@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 
 from observer_retrait import POINTS, TRACES, empreinte
-from relire_retrait import (appels, attribution, campagne, compteur, intervalle, lire,
+from relire_retrait import (appels, attribution, campagne, compteur, hors_session, intervalle,
+                            lire,
                             nominal, operation, panne, prefixes, route)
 
 
@@ -61,6 +62,16 @@ class Lecture(unittest.TestCase):
             with self.assertRaises(ValueError):
                 intervalle(trace, voisin)
 
+    def test_origine_hors_session(self):
+        tables = dict(sid=56, contexte=56, vecteur=86, routes=1, eim=False)
+        ligne = route(dict(index=5, destination=0, vecteur=86))
+        trace = b"e1000e_irq_msi_notify MSI notify 0x4\n"+ligne+b"\n"
+        hors_session(tables, trace)
+        for t, journal in [(dict(tables, sid=64), trace), (tables, trace.replace(b"0x4\n", b"0x1\n")),
+                           (tables, trace+ligne.replace(b"4056", b"4051")+b"\n")]:
+            with self.assertRaises(ValueError):
+                hors_session(t, journal)
+
     def test_gel_et_restitution(self):
         ouvert, gel = 1 << 63, 1 << 62
         mots = [3, 3, ouvert+3, gel+7, 7, 7]
@@ -99,6 +110,7 @@ def contre_epreuves(root):
     cas = {c["profil"]: c for c in campagne(root)["cas"]}
     mesure = cas["multi-msi"]["cycles"][0]["suivi"] is not None
     for mode, chemin, valeur, motif in (
+        ("multi-msi", "ordre/9/suivi_irq", -1, "Suivi IRQ" if mesure else "Couverture"),
         ("multi-msi", "ordre/7/rax", 0, "REVOKED"),
         ("multi-msix", "ordre/6/operation", 3, "PORTAL"),
         ("multi-msix", "ordre/15/cs", 8, "Ring 3"),
@@ -108,6 +120,7 @@ def contre_epreuves(root):
         ("multi-msi", "ordre/3/traces/serie.log/1", "0"*64, "Préfixe"),
         ("multi-msi", "jalons/1/tables/routes/56/index", 200, "IRQ non attribuée"),
         ("multi-msix", "ordre/6/commande", 4, "Bus master"),
+        ("multi-piloteperdu", "jalons/1/tables/routes/56/destination", 1, "Route du pilote"),
         ("multi-faute", "jalons/3/tables/domaines/56/cadres", [], "quarantaine"),
         ("multi-piloteperdu", "reemplois", [{}], "quarantaine"),
     ):
@@ -122,7 +135,7 @@ def contre_epreuves(root):
             if mode in ("multi-msi", "multi-msix"):
                 nominal(mode, o, vues, fichiers, mesure)
             else:
-                panne(mode, o, vues)
+                panne(mode, o, vues, fichiers)
         except ValueError as exc:
             if motif not in str(exc):
                 raise
