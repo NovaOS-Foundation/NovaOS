@@ -53,6 +53,23 @@ class Rapprochement(unittest.TestCase):
         with self.assertRaises(ValueError):
             pertes(dict(o, noyau=o["noyau"][:-1]), frames, frames[1::2])
 
+    def test_meme_verrou_pour_le_pid(self):
+        from pathlib import Path
+        import shutil
+        import subprocess
+        import tempfile
+        ici = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as tmp:
+            for nom in ("banc.py", "observateur.py"):
+                shutil.copyfile(ici / nom, Path(tmp) / nom)
+            subprocess.run(["git", "apply", "--no-index", "--unidiff-zero",
+                            ici / "foundation_q35.patch"], cwd=tmp, check=True)
+            code = (Path(tmp) / "banc.py").read_text()
+            self.assertIn('PARTAGE/".qualification-utilitaires-exclusive.lock/owner.json"', code)
+            self.assertIn('titulaire["pid"]==os.getpid()', code)
+            self.assertIn("qualification(PARTAGE, verrou", code)
+            self.assertNotIn("OS-worktrees", code)
+
     def test_doublon(self):
         with self.assertRaises(ValueError):
             unique([("tx", 1), ("tx", 1)])

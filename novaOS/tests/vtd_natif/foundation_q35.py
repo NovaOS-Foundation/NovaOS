@@ -16,7 +16,7 @@ ADAPT = BASE / "auxiliaires"
 BANQUE = R / "inactif/admission.fd"
 FICHIERS = {
     "banc.py": ("8d23846e09a2e1a5843fb48246c5b77fa2ef9909485d5f6ac29c89d6820ec43f",
-                "df770c9581ff202280d4bb2c9a7598abbc9f12f5dbedd2c5754d3b7e75c355de"),
+                "23b7373a92ab37430e76aab2c85d036fb1f1fcba8fadd355afb665d47ca36dbe"),
     "observateur.py": ("203e80a0dd4dc50a8f0014bf079f16f8e701a2a141b826195274878601682158",
                        "9bce3dd55992a62ef2186948b51819b99dcaf4f67e9822679ce4cfb6f4107270"),
 }
