@@ -1,0 +1,214 @@
+{
+  "candidate_only": {
+    "OS-build/passif/live-admission-a8": "887f88355ae3e06bae60bf524a085ed37d39e8d6922e7e51b9dce43aa3fcb291",
+    "OS-build/passif/live-admission-a8.stripped": "93aabedbf33bb3812ddab140b67cc60779c554aa6409b00ce9d8b304000ee5f9"
+  },
+  "locations": [
+    {
+      "column": 39,
+      "new": 231,
+      "offset": 1803768,
+      "old": 232
+    },
+    {
+      "column": 65,
+      "new": 246,
+      "offset": 1803912,
+      "old": 247
+    },
+    {
+      "column": 34,
+      "new": 944,
+      "offset": 1805432,
+      "old": 945
+    },
+    {
+      "column": 36,
+      "new": 960,
+      "offset": 1805824,
+      "old": 961
+    },
+    {
+      "column": 33,
+      "new": 986,
+      "offset": 1805848,
+      "old": 987
+    },
+    {
+      "column": 34,
+      "new": 1009,
+      "offset": 1805872,
+      "old": 1010
+    },
+    {
+      "column": 38,
+      "new": 1031,
+      "offset": 1805992,
+      "old": 1032
+    },
+    {
+      "column": 52,
+      "new": 1046,
+      "offset": 1806128,
+      "old": 1047
+    },
+    {
+      "column": 32,
+      "new": 1003,
+      "offset": 1807256,
+      "old": 1004
+    },
+    {
+      "column": 42,
+      "new": 973,
+      "offset": 1807480,
+      "old": 974
+    },
+    {
+      "column": 34,
+      "new": 789,
+      "offset": 1808136,
+      "old": 790
+    },
+    {
+      "column": 43,
+      "new": 704,
+      "offset": 1876320,
+      "old": 705
+    },
+    {
+      "column": 42,
+      "new": 428,
+      "offset": 1877240,
+      "old": 429
+    },
+    {
+      "column": 60,
+      "new": 493,
+      "offset": 1877328,
+      "old": 494
+    },
+    {
+      "column": 70,
+      "new": 1155,
+      "offset": 1877792,
+      "old": 1156
+    },
+    {
+      "column": 30,
+      "new": 272,
+      "offset": 1877816,
+      "old": 273
+    },
+    {
+      "column": 27,
+      "new": 88,
+      "offset": 1878696,
+      "old": 89
+    },
+    {
+      "column": 98,
+      "new": 418,
+      "offset": 1878848,
+      "old": 419
+    },
+    {
+      "column": 37,
+      "new": 165,
+      "offset": 4443720,
+      "old": 166
+    },
+    {
+      "column": 33,
+      "new": 533,
+      "offset": 6604088,
+      "old": 534
+    },
+    {
+      "column": 33,
+      "new": 534,
+      "offset": 6604112,
+      "old": 535
+    },
+    {
+      "column": 33,
+      "new": 535,
+      "offset": 6604136,
+      "old": 536
+    }
+  ],
+  "pairs": {
+    "OS-build/passif/cargo/x86_64-unknown-none/release/inventaire": {
+      "after": "57d9e0af9c84612a96864055d7e78bbf6f6cfec87dbf13d96144b0210b13506f",
+      "before": "57d9e0af9c84612a96864055d7e78bbf6f6cfec87dbf13d96144b0210b13506f",
+      "changed_load_bytes": 0,
+      "identical": true
+    },
+    "OS-build/passif/paquets/alx.elf": {
+      "after": "10773018011fbbd9f9d0af4e8a246c07fab461f215e3b4872b32337062b7e586",
+      "before": "10773018011fbbd9f9d0af4e8a246c07fab461f215e3b4872b32337062b7e586",
+      "changed_load_bytes": 0,
+      "identical": true
+    },
+    "OS-build/passif/paquets/e1000e.elf": {
+      "after": "2886b6b7748373cafed0f1a6dc94d83e5852f54bde41d4206406c4d6bda4fa81",
+      "before": "2886b6b7748373cafed0f1a6dc94d83e5852f54bde41d4206406c4d6bda4fa81",
+      "changed_load_bytes": 0,
+      "identical": true
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "after": "010cbce6f6ac07cf144d797394e1d48c21c8022457fb4bfb04a59f1fdb02ad0c",
+      "before": "be851524ab757095c39ffef2049d909096a9cd1deb71b3916735f0cea97c37a6",
+      "changed_load_bytes": 22,
+      "identical": false
+    },
+    "OS-build/passif/photo-decodeurs.stripped": {
+      "after": "0d545f099363e91bb31d3bd6239a2846301520cdeb7da3dc58cf952874c05a33",
+      "before": "6131567ebd8602b31c4db555f8e95079f06031bb571233faae268fdb2229eac9",
+      "changed_load_bytes": 22,
+      "identical": false
+    },
+    "products/arm": {
+      "after": "0ddda741817e4f948e38a7a29e309594476c354d34c0b91893af7816f925def8",
+      "before": "0ddda741817e4f948e38a7a29e309594476c354d34c0b91893af7816f925def8",
+      "changed_load_bytes": 0,
+      "identical": true
+    },
+    "products/arm.stripped": {
+      "after": "0be636180f29e0ca97d181dc603bff19804e291ea8cfb31a3f6ae025b7c61b1b",
+      "before": "0be636180f29e0ca97d181dc603bff19804e291ea8cfb31a3f6ae025b7c61b1b",
+      "changed_load_bytes": 0,
+      "identical": true
+    },
+    "products/modele.elf": {
+      "after": "fa53b686e485fc02f84061f4c446137ff521b09e082e2c1a227ec0c599d39dc0",
+      "before": "fa53b686e485fc02f84061f4c446137ff521b09e082e2c1a227ec0c599d39dc0",
+      "changed_load_bytes": 0,
+      "identical": true
+    },
+    "products/q35": {
+      "after": "6a8d639b8c0188281e19848b5a9a5260eb7094d99b3e01d000cd9fefb671eacf",
+      "before": "65b0f67258822a575fd66ae726eb422fa6b0caf2eb7bdaadb24976217515ec17",
+      "changed_load_bytes": 0,
+      "identical": false
+    },
+    "products/q35.stripped": {
+      "after": "b6c312474f7118bd374b02420c82639f0946307df1f93d8cb63719650669f4e0",
+      "before": "b6c312474f7118bd374b02420c82639f0946307df1f93d8cb63719650669f4e0",
+      "changed_load_bytes": 0,
+      "identical": true
+    },
+    "products/x86": {
+      "after": "233bd2210a19e08cef56aa9a9ebb73ea6df37ea129c3111e4947d6992d6fa6fc",
+      "before": "45998c59c8da92400ad7b427c7350fce25fa39d5d451f5b40287025a7bd0cdc8",
+      "changed_load_bytes": 0,
+      "identical": false
+    },
+    "products/x86.stripped": {
+      "after": "fa1f398d349bb95ca5ea60bbb45598d3adb8af375ee0b75f1b7de4ad2f25ed40",
+      "before": "fa1f398d349bb95ca5ea60bbb45598d3adb8af375ee0b75f1b7de4ad2f25ed40",
+      "changed_load_bytes": 0,
+      "identical": true
+    }
+  }
+}
