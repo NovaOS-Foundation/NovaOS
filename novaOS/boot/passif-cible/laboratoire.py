@@ -61,7 +61,22 @@ def relire(serie, labo):
     return extrait
 
 
-def vm(d, image, fds, preuve, code):
+def photographier(proc, d, limite):
+    # La série déclenche la prise de vue. L'image devra être relue séparément.
+    fin = b"FIN LAB FICTIF" if d.name == "fictif" else b"FIN P25-1 / PHOTO"
+    serie = d/"serie.log"
+    while proc.poll() is None and time.monotonic() < limite:
+        if serie.is_file() and fin in serie.read_bytes():
+            time.sleep(.25)
+            cmd = dict(execute="screendump", id="photo", arguments=dict(filename="console.ppm"))
+            proc.stdin.write(json.dumps(cmd).encode()+b"\n")
+            proc.stdin.flush()
+            return
+        time.sleep(.05)
+    raise RuntimeError("Marqueur absent avant extinction ou délai")
+
+
+def vm(d, image, fds, preuve, code, video):
     lecture, fd = fds
     exiger("," not in str(image) + str(d), "Chemin QEMU")
     args = ["qemu-system-x86_64", "-machine", "q35,accel=tcg,smm=on,sata=off",
@@ -74,6 +89,8 @@ def vm(d, image, fds, preuve, code):
             "-drive", "if=pflash,unit=1,format=raw,file.driver=file,file.filename=/dev/fdset/95,file.locking=off",
             "-drive", f"if=none,id=cle,format=raw,readonly=on,file={image}",
             "-device", "qemu-xhci,addr=05.0", "-device", "usb-storage,drive=cle,bootindex=1,removable=on"]
+    if video:
+        args += ["-device", "VGA,addr=02.0"]
     preuve["commande"] = args
     debut = time.monotonic()
     with (d/"qmp.log").open("xb") as out, (d/"qemu.log").open("xb") as err, sp.Popen(
@@ -82,7 +99,9 @@ def vm(d, image, fds, preuve, code):
         try:
             proc.stdin.write(b'{"execute":"qmp_capabilities"}\n')
             proc.stdin.flush()
-            preuve["sortie"] = proc.wait(timeout=210)
+            if video:
+                photographier(proc, d, debut+200)
+            preuve["sortie"] = proc.wait(timeout=max(1, debut+210-time.monotonic()))
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -97,10 +116,14 @@ def vm(d, image, fds, preuve, code):
     arrets = [e["data"] for e in evenements if e.get("event") == "SHUTDOWN"]
     exiger(preuve["sortie"] == 0 and arrets == [{"guest": True, "reason": "guest-shutdown"}],
            "Extinction demandée par l'invité non constatée")
+    if video:
+        exiger([e for e in evenements if e.get("id") == "photo"] == [{"return": {}, "id": "photo"}],
+               "Capture QMP")
+        preuve["ppm_a_relire"] = digest(d/"console.ppm")
     preuve["arret"] = arrets[0]
 
 
-def campagne(root, images):
+def campagne(root, images, video):
     espace = (BASE/"OS-build").resolve(strict=True)
     exiger(root.parent == espace and not root.exists(), "Sortie privée neuve sous OS-build")
     for p, sha in images:
@@ -149,7 +172,7 @@ def campagne(root, images):
                               image=sha, essai=str(d))
                     with b.utilisation(banque, passage, attendu=precedent, inscriptible=True,
                                        verifier_politique=inspecter) as fds:
-                        vm(d, p, fds, passage, code)
+                        vm(d, p, fds, passage, code, video)
                     precedent = passage["apres"]["fichier"]
                     exiger(digest(p) == sha, "Image modifiée")
                     passage["ecran"] = relire((d/"serie.log").read_text(), nom == "fictif")
@@ -169,9 +192,10 @@ def campagne(root, images):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--video", action="store_true", help="Profil graphique distinct avec capture QMP")
     cli.add_argument("sortie", type=Path)
     for nom in ("commun", "fictif"):
         cli.add_argument(nom, type=Path)
         cli.add_argument("sha_" + nom)
     a = cli.parse_args()
-    campagne(a.sortie, [(a.commun, a.sha_commun), (a.fictif, a.sha_fictif)])
+    campagne(a.sortie, [(a.commun, a.sha_commun), (a.fictif, a.sha_fictif)], a.video)
