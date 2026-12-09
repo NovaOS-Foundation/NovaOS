@@ -559,6 +559,14 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             0x31000,
             Droits::LectureEcriture,
         )],
+        // Les deux décodeurs MMIO de cette maquette, sans translation.
+        decodages: &[LOCAL.bar, VOISIN.bar].map(|cpu| p::Fenetre {
+            pci: Plage {
+                debut: cpu,
+                octets: 32768,
+            },
+            cpu,
+        }),
         protegees: &[
             production::RESERVE,
             Plage {
@@ -948,4 +956,86 @@ fn notification_attendue_sans_repli() {
         .is_err()
     );
     assert!(c.sceller(b).is_none());
+}
+
+// Applique le même consommateur aux fenêtres relevées. Les placements de RAM
+// sont des sondes arithmétiques. Aucune page des ordinateurs n'est allouée.
+#[test]
+#[ignore = "nécessite les deux rapports passifs vérifiés"]
+fn decodeurs_observes() {
+    use std::io::Read;
+    let mut texte = String::new();
+    std::io::stdin().read_to_string(&mut texte).unwrap();
+    let mut mots = texte.split_ascii_whitespace();
+    let mut nombre = || u64::from_str_radix(mots.next().unwrap(), 16).unwrap();
+    for (nom, profil, effectif, ponts) in [
+        ("TGP", Profil::I219Tgp, 258, 4),
+        ("ALX", Profil::AlxB0, 259, 3),
+    ] {
+        let bar = Plage {
+            debut: nombre(),
+            octets: nombre(),
+        };
+        let n = nombre();
+        assert_eq!(n, if nom == "TGP" { 3 } else { 2 });
+        let zones: Vec<_> = (0..n)
+            .map(|_| {
+                let pci = Plage {
+                    debut: nombre(),
+                    octets: nombre(),
+                };
+                p::Fenetre {
+                    pci,
+                    cpu: pci.debut,
+                }
+            })
+            .collect();
+        let x = p::Exclusions::verifier(&zones, 48, bar).unwrap();
+        for mio in [384u64, 4096, 16384, 32768, 65536, 131072] {
+            let mut total = 0;
+            for (i, (a, _)) in carte(profil).pages(profil).unwrap().enumerate() {
+                let ram = page((mio << 20) - (2 * i as u64 + 1) * 4096);
+                x.traduction(page(a), ram).unwrap();
+                total += 1;
+            }
+            assert_eq!(total, effectif);
+            println!("PLACEMENT {nom} {mio} {total}");
+        }
+        for z in zones.iter() {
+            for a in [z.cpu, z.cpu + z.pci.octets - 4096] {
+                assert_eq!(
+                    x.traduction(page(a), page(0x100000)),
+                    Err(vtd::Refus::Permission)
+                );
+                assert_eq!(
+                    x.traduction(page(0x100000), page(a)),
+                    Err(vtd::Refus::Permission)
+                );
+            }
+        }
+        assert_eq!(nombre(), ponts);
+        for _ in 0..ponts {
+            let rid = u16::try_from(nombre()).unwrap();
+            let n = nombre();
+            assert!(n <= 1024);
+            let mut mots = std::collections::BTreeMap::new();
+            for _ in 0..n {
+                let off = usize::try_from(nombre()).unwrap();
+                if let Some(valeur) = mots.insert(off, u32::try_from(nombre()).unwrap()) {
+                    panic!("doublon {valeur}")
+                }
+            }
+            let mut dernier = None;
+            let resultat = vtd::PontIsole::lire(adresse(rid), |o| {
+                dernier = Some(o);
+                mots.get(&o).copied()
+            });
+            let off = dernier.unwrap();
+            println!(
+                "PONT {nom} {rid:04x} {resultat:?} dernier={off:03x} present={}",
+                mots.contains_key(&off)
+            );
+        }
+    }
+    assert!(mots.next().is_none());
 }

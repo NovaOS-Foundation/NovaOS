@@ -15,11 +15,11 @@ from mesure_foundation import empreinte, exiger, original_inactif
 
 
 def relire(texte):
-    lignes = [s for s in texte.splitlines() if s.startswith("BAIL ")]
+    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret "))]
     def prendre():
         exiger(bool(lignes), "Trace incomplète")
         return lignes.pop(0)
-    exiger(not any(x in texte for x in ("Panique du noyau", "Erreur fatale")), "Arrêt invité")
+    exiger(not any(x in texte for x in ("Panique", "Erreur fatale")), "Arrêt invité")
     vus = set()
     g = retenus = 0
     for profil in ("TGP", "ALX"):
@@ -30,18 +30,30 @@ def relire(texte):
             exiger(m and len(set(m.groups()) | vus) == len(vus) + 2, "Identités distinctes")
             vus.update(m.groups())
             prefixe = "BAIL appel pid=" + m[1]
-            exiger(prendre() == prefixe + " op=1 phase=Soumis resultat=Ok(128)", "Soumission")
+            sorties = {m[1]: 12 if cas == 1 else 0, m[2]: 0}
+            def appel():
+                while lignes and lignes[0].startswith("PROC "):
+                    fin = re.fullmatch(r"PROC pid=(\d+) niveau=Ring3 pc=0x[0-9a-f]+ sortie=(\d+)", prendre())
+                    exiger(fin and sorties.pop(fin[1], None) == int(fin[2]), "Sortie Ring 3 du cycle")
+                suivant = prendre()
+                if suivant.startswith(prefixe + " "):
+                    exiger(m[1] in sorties, "Appel après sortie")
+                return suivant
+
+            exiger(appel() == prefixe + " op=1 phase=Soumis resultat=Ok(128)", "Soumission")
             if cas == 2:
-                exiger(prendre() == prefixe + " op=2 phase=Incertain resultat=Err(12)", "Ancienne génération")
+                exiger(appel() == prefixe + " op=2 phase=Incertain resultat=Err(12)", "Ancienne génération")
             if cas == 0:
                 for op, phase in [(2, "Livre"), (3, "Ferme")]:
-                    exiger(prendre() == prefixe + f" op={op} phase={phase} resultat=Ok(128)", "Ordre")
+                    exiger(appel() == prefixe + f" op={op} phase={phase} resultat=Ok(128)", "Ordre")
             else:
                 retenus += 1
-            exiger(prendre() == f"BAIL fin generation={g} tiers=refuse mort=revoquee "
+            exiger(appel() == f"BAIL fin generation={g} tiers=refuse mort=revoquee "
                    f"rappel={str(cas == 0).lower()} retenus={retenus} issue=Exit({12 if cas == 1 else 0})",
                    "Sortie ou quarantaine")
-    exiger(lignes == ["BAIL termine cycles=6 retenus=4"], "Fin unique")
+            exiger(not sorties, "Processus sans sortie")
+    exiger(lignes == ["BAIL termine cycles=6 retenus=4",
+                      "SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
     return dict(cycles=g, processus=len(vus), restitues=g-retenus, retenus=retenus)
 
 
@@ -117,7 +129,7 @@ def demarrer(b, dossier, digest):
                         fin = time.monotonic() + 150
                         while vm.poll() is None and time.monotonic() < fin:
                             texte = serie.read_text(errors="replace") if serie.exists() else ""
-                            if any(x in texte for x in ("BAIL termine", "Panique", "Erreur fatale")):
+                            if any(x in texte for x in ("SMP arret motif=", "Panique", "Erreur fatale")):
                                 break
                             time.sleep(.15)
                     finally:
