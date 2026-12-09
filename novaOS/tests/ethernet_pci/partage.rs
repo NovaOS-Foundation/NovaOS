@@ -55,9 +55,9 @@ fn traduction(did: u16, iova: u64, ram: u64, droits: Droits) -> Mapping {
         },
     }
 }
-fn inventaire(fs: &[Fonction]) -> Inventaire<'_> {
+fn inventaire(fs: &[Fonction], reserve: bool) -> Inventaire<'_> {
     // Table minimale synthétique, une DRHD couvrant NIC et stockage.
-    let mut d = [0u8; 64];
+    let mut d = vec![0u8; 64];
     d[..4].copy_from_slice(b"DMAR");
     d[4] = 64;
     d[8] = 1;
@@ -66,6 +66,14 @@ fn inventaire(fs: &[Fonction]) -> Inventaire<'_> {
     d[50] = 16;
     d[52] = 1;
     d[56..].copy_from_slice(&UNITE.to_le_bytes());
+    if reserve {
+        // RMRR du stockage 00:08.0, une page en identité.
+        d.extend([1, 0, 32, 0, 0, 0, 0, 0]);
+        d.extend(0x31000u64.to_le_bytes());
+        d.extend(0x31fffu64.to_le_bytes());
+        d.extend([1, 8, 0, 0, 0, 0, 8, 0]);
+        d[4] = 96;
+    }
     d[9] = 0u8.wrapping_sub(d.iter().copied().fold(0u8, u8::wrapping_add));
     Inventaire::decouvrir_groupes(&[&d], fs).unwrap()
 }
@@ -399,8 +407,18 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         classe,
         pont: None,
     });
-    let inv = inventaire(&fs);
-    assert!(inv.unite_froide_singleton(adresse(SID), false).is_err());
+    // Le groupe à un SID est compatible avec un voisin autonome.
+    // C'est la réservation du voisin qui interdit ici une racine neuve.
+    assert_eq!(
+        inventaire(&fs, false).unite_froide_singleton(adresse(SID), false),
+        Ok((UNITE, 48))
+    );
+    let inv = inventaire(&fs, true);
+    assert_eq!(
+        inv.unite_froide_singleton(adresse(SID), false),
+        Err(vtd::Refus::Reservation)
+    );
+    assert!(inv.perimetre_froid(adresse(SID)).is_err());
     let mut boot = [0; 32];
     boot[..16].copy_from_slice(&cle.boot);
     let l = remise::Liaison {
@@ -427,7 +445,7 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             lien: l,
             consommateurs: &consommateurs,
             irq: &[],
-            reservations: &[],
+            reservations: &[(STOCK, page(0x31000))],
         },
         voisins: &[traduction(
             VOISIN.did,
