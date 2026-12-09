@@ -47,6 +47,12 @@ def unique(motif, texte):
     return valeurs[0]
 
 
+def operation(texte, numero, pid):
+    """Une seule opération réussie de ce type, y compris au milieu du journal."""
+    observe = unique(rf"^VTDM port pid=(\d+) op={numero} resultat=Ok\(\(\)\)$", texte)
+    exiger(observe == pid, f"Opération {numero} attribuée à un autre pilote")
+
+
 def interruptions(trace):
     return [l for l in trace.splitlines() if l.startswith(b"vtd_ir_remap_msi ")
             and l.endswith(b"data 0x4056)")]
@@ -72,17 +78,20 @@ def nominal(mode, o, vues, fichiers):
         debut = serie(vues[j-1])
         inc, epoch = unique(r"^VTDM admission incarnation=(\d+) epoque=(\d+)$",
                             serie(admission)[len(debut):])
-        exiger(int(inc) == i+1, "Incarnation")
+        provisoire, actif = unique(r"^VTDM source fermee restitution=6 racine=[0-9a-f]+ GSTS=[0-9a-f]+ epochs=(\d+)/(\d+)$",
+                                    serie(admission)[len(debut):])
+        exiger(int(inc) == i+1 and int(provisoire) < int(actif) == int(epoch)
+               and (not tours or tours[-1]["epoque"] < int(provisoire)), "Incarnation ou époque")
         travail = serie(appel)[len(serie(admission)):]
         pid = unique(r"^VTDM port pid=(\d+) op=2 resultat=Ok\(\(\)\)$", travail)
-        exiger(re.findall(r"^VTDM port pid=(\d+) op=3 resultat=Ok\(\(\)\)$", travail) == [pid],
-               "Collecte d’un autre pilote")
+        operation(travail, 3, pid)
         notifications = int(unique(r"^VTDM 82574 DD TX/RX=1/1 octets=60/60 IRQ=(\d+) ICR=[0-9a-f]+ index=0$", travail))
-        exiger(notifications > 0 and (mode != "multi-msix" or notifications == 4), "IRQ invitée")
+        msix = re.findall(r"^VTDM MSI-X cause=[0-9a-f]+ IRQ=(\d+) IMS=0 PBA=0$", travail, re.M)
+        exiger(notifications > 0 and (notifications == 4 and msix == ["2", "4"]
+                                    if mode == "multi-msix" else not msix), "IRQ invitée")
         fin = serie(retour)[len(serie(coupe)):]
-        exiger(re.findall(r"^VTDM port pid=(\d+) op=4 resultat=Ok\(\(\)\)$", fin) == [pid],
-               "Fermeture initiale non attribuée")
-        exiger("VTDM port " not in serie(refus)[len(serie(retour)):], "Nouvelle commande matérielle")
+        operation(fin, 4, pid)
+        exiger(serie(retour) == serie(rappel) == serie(refus), "Série modifiée pendant le rappel")
         sortie = serie(sorti)[len(serie(refus)):]
         exiger(unique(r"^PROC pid=(\d+) niveau=Ring3 pc=0x[0-9a-f]+ sortie=0$", sortie) == pid
                and "VTDM pilote Ring3 resultat=Ok(0) retrait=true cadres=15 " in sortie,
@@ -90,6 +99,8 @@ def nominal(mode, o, vues, fichiers):
         exiger(trames(admission["ethernet.pcap"]) == frames[:2*i], "Trafic avant admission")
         for v in (appel, retour, rappel, refus, sorti):
             exiger(trames(v["ethernet.pcap"]) == frames[:2*i+2], "Capture hors du cycle")
+        # Le lecteur antérieur nomme « msix » la forme DD TX/RX de 60 octets.
+        # Ce contrôle de descripteurs est commun. Le mode IRQ est vérifié à part.
         comparer_anneaux("msix", ordre[j+2]["anneaux"], frames[2*i:2*i+2])
         ir = avant["routes"]["56"]
         source = 0xfee00010 | ir["index"] << 5
@@ -104,6 +115,7 @@ def nominal(mode, o, vues, fichiers):
                           irq_invite=notifications, remappages=len(bloc),
                           wait_avant=avant["wait"], wait_apres=apres["wait"],
                           retour=ordre[j+4]["rax"], rappel=ordre[j+6]["rax"],
+                          cadres_rendus=len(o["reemplois"][i]["marques"]),
                           trames=[empreinte(x) for x in frames[2*i:2*i+2]]))
     exiger(tours[0]["pid"] != tours[1]["pid"] and tours[0]["did"] != tours[1]["did"],
            "Absence de nouveau pilote ou domaine")
@@ -129,7 +141,8 @@ def panne(mode, o, vues):
         exiger("VTDM faute DMA materielle rid=0038 iova=10000 cause=6 quarantaine=true" in serie,
                "Faute non attribuée avant poursuite du voisin")
     else:
-        exiger("VTDM quarantaine masque=true IEC=true restitution=0" in serie, "Pilote perdu")
+        exiger("VTDM quarantaine masque=true IEC=true restitution=0" in serie
+               and 'resultat=Err("faute Ring 3")' in serie and "faute=#UD" in serie, "Pilote perdu")
     exiger(f"retrait=false cadres={15+retenus} " in serie, "Bilan de quarantaine")
     return dict(retenus=retenus, did=initial["did"])
 
@@ -156,6 +169,7 @@ def scenario(run):
 def campagne(root):
     p = lire(root / "provenance.json")
     r = lire(root / "retrait.json")
+    exiger({"PK", "KEK", "db", "dbx"} <= r["bases"].keys(), "Bases protégées")
     exiger(p["pilote"] == PILOTE and set(p["images"]) == set(CAS), "Pilote et images")
     exiger(r["copie_supprimee"] and r["verrou_libere"] and not r["avant_ouverture"]
            and tuple(x["essai"] for x in r["controles"]) == CAS, "Cycle du magasin")
@@ -171,6 +185,7 @@ def campagne(root):
                ("profil", "noyau", "image")) and e["image"] == p["images"][run.name], "Identité")
         exiger(o["confinement_ip"] is True and o["liaison_locale"] == "AF_UNIX sous verrou NovaOS",
                "Liaison locale")
+        exiger(m["initialisations"] == o["apres"]["exceptions"], "Initialisations")
         exiger(m["bases_verifiees"] and m["avant"] == precedent == o["avant"]["fichier"]
                and m["apres"] == o["apres"]["fichier"]
                and o["avant"]["bases"] == o["apres"]["bases"] == r["bases"], "Chaîne de confiance")
