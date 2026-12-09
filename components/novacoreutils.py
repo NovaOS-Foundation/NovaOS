@@ -112,7 +112,9 @@ def validate(parent, recorded, cut):
     kernel.check(parent.parent, package)
     driver = drivers.pin()
     drivers.distinct(driver, kit, package)
-    checked = drivers.checked_receipt(parent.parent, driver)
+    require(isinstance(recorded["novaDrivers"], dict), "Missing driver receipt")
+    checked = drivers.bind_bench(parent.parent, driver, revision, drivers.checked_receipt(parent.parent, driver),
+                                 recorded["novaDrivers"].get("history"))
     require(json.dumps(recorded.get("novaDrivers"), sort_keys=True) == json.dumps(checked, sort_keys=True),
             "Missing or wrong NovaDrivers provenance")
     shell_lock = shell.pin()
@@ -228,6 +230,7 @@ def assemble(repo, output, revision, cut, fs_repo, sdk_repo, kernel_repo, driver
         # The Drivers neighbour inventory includes the shared tests directory.
         installed_shell = shell.export(shell_repo, stage, shell_lock, git)
         installed = drivers.export(drivers_repo, stage, driver, git)
+        installed = drivers.bind_bench(stage, driver, sha, installed, drivers.bench_proof(source, sha, driver, git))
         installed_net = net.checked_receipt(stage, sha, network, kit, package, driver, shell_lock)
         net.check_history(source, sha, installed_net, git)
         proof = auth.history_proof(source, sha, identity, git)

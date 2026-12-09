@@ -259,7 +259,12 @@ class LockTests(unittest.TestCase):
         good["novaKernel"] = nc.kernel.receipt(package)
         receipt.write_text(json.dumps(good))
         run(False)  # Four valid suppliers cannot stand in for the fifth.
-        good["novaDrivers"] = nc.drivers.checked_receipt(self.base, driver)
+        if driver.get("format") == nc.projection.CHAIN:
+            bench = self.base / nc.drivers.BENCH
+            bench.write_bytes(nc.git(nc.HERE.parent, "show", revision + ":" + nc.drivers.BENCH))
+        proof = nc.drivers.bench_proof(nc.HERE.parent, revision, driver, nc.git)
+        good["novaDrivers"] = nc.drivers.bind_bench(
+            self.base, driver, revision, nc.drivers.checked_receipt(self.base, driver), proof)
         receipt.write_text(json.dumps(good))
         checksum = receipt.with_suffix(".sha256")
         checksum.write_bytes(nc.receipt_digest(receipt.read_bytes()))
@@ -291,6 +296,25 @@ class LockTests(unittest.TestCase):
         # A partial publication and invalid JSON provenance must stop parallel Make.
         run(False)
         valid = receipt.read_bytes()
+        if driver.get("format") == nc.projection.CHAIN:
+            original_bench = bench.read_bytes()
+            checksum.write_bytes(nc.receipt_digest(valid))
+            bench.write_bytes(original_bench + b"// changed\n")
+            run(False)
+            bench.write_bytes(original_bench)
+            bench.chmod(0o755)
+            run(False)
+            bench.chmod(0o644)
+        for name in ("novaKernel", "novaDrivers"):
+            entry = good[name]
+            if entry.get("format") != nc.projection.CHAIN:
+                continue
+            for forged in (dict(entry, lineage=[]), dict(entry, base={}),
+                           dict(entry, commit=entry["base"]["commit"])):
+                raw = json.dumps(dict(good, **{name: forged})).encode()
+                receipt.write_bytes(raw)
+                checksum.write_bytes(nc.receipt_digest(raw))
+                run(False)  # A fresh local checksum cannot replace chain evidence.
         historical = nc.kernel.predecessor(package)
         if historical is not None:
             stale = nc.kernel.receipt(historical)

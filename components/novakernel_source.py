@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Verified NovaKernel inputs. Only the reviewed integration lock selects versions."""
 import json
-import os
 from pathlib import Path
 import re
 
@@ -32,9 +31,21 @@ BASE = "f3efc891e01352b49225941d15b74cb28be73910"
 BASE_DIGEST = "b94b3de897d5d4939f1dca52ce432bc85707347a8ff2f1feeef0fac07b228607"
 
 
+REVIEWED = "41187bc8e50919be15a46f1a815c5431a3ff87534c6abafec6017b29e445f6c9"
+
+
+def lineage(lock):
+    prior, edges = projection.replacements(lock, REVIEWED)
+    base = predecessor(prior)
+    require(base is not None, "expected the reviewed v1 predecessor")
+    return base, [(prior, prior["previous"]), *edges]
+
+
 def predecessor(lock):
     """Invert the replacements and compare the entire lock with the reviewed base."""
     require(isinstance(lock, dict), "lock object")
+    if lock.get("format") == projection.CHAIN:
+        return lineage(lock)[0]
     if set(lock) == FIELDS:
         return None
     require(set(lock) == FIELDS | {"format", "base", "previous"} and lock["format"] == FORMAT,
@@ -54,39 +65,6 @@ def predecessor(lock):
         require(before["mode"] == now["mode"] and before["blob"] != now["blob"],
                 f"expected content-only replacement {name}")
     return historical
-
-
-def independent(repo, git):
-    # The assembler already clears Git environment overrides, disables replace
-    # objects and lazy fetch, and allows no transport. Reject disk alternates too.
-    for name in ("objects/info/alternates", "info/grafts", "shallow"):
-        path = repo / os.fsdecode(git(repo, "rev-parse", "--git-path", name).removesuffix(b"\n"))
-        require(not os.path.lexists(path), f"external or incomplete history: {name}")
-
-
-def install_successor(repo, root, lock, base, git):
-    independent(repo, git)
-    original = projection.verified_listing(repo, base, git, owned, DIRECTORIES)
-    current = projection.listing(repo, lock["commit"], lock["tree"], git)
-    headers = git(repo, "cat-file", "commit", lock["commit"]).split(b"\n\n", 1)[0].splitlines()
-    require([h for h in headers if h.startswith(b"parent ")] == [b"parent " + BASE.encode()],
-            "expected one direct child of the reviewed delivery")
-    # Include every directory (even empty) and all non-imported delivery files.
-    # Only the ancestors of a replaced file may change their tree identity.
-    replaced = set(lock["previous"])
-    parents = {p.as_posix() for name in replaced for p in Path(name).parents if p != Path(".")}
-    require(current.keys() == original.keys(), "addition or removal outside replacement format")
-    changed = {n for n in current if current[n] != original[n]}
-    require(changed == replaced | parents and all(current[p][0] == "040000" for p in parents),
-            "undeclared tree change or incomplete delta")
-    for name, data in projection.verified_files(repo, base, original, git):
-        row = (lock["files"] if name in lock["files"] else lock["notices"])[name]
-        require(current[name] == (row["mode"], row["blob"]), f"successor mode or blob {name}")
-        if name in replaced:
-            data = git(repo, "cat-file", "blob", row["blob"])
-            match(name, row, data)
-        if name in lock["files"]:
-            projection.write_file(root, name, row, data)
 
 
 def pin():
@@ -114,6 +92,8 @@ def pin():
 
 
 def receipt(lock):
+    if lock.get("format") == projection.CHAIN:
+        return projection.chain_receipt(lock, LOCK, *lineage(lock))
     result = projection.receipt(lock, LOCK)
     if "format" in lock:
         result["replacements"] = {
@@ -142,9 +122,13 @@ def check(root, lock):
 
 
 def export(repo, root, lock, git):
-    base = predecessor(lock)
+    if lock.get("format") == projection.CHAIN:
+        base, edges = lineage(lock)
+    else:
+        base = predecessor(lock)
+        edges = [(lock, lock["previous"])] if base is not None else []
     if base is None:
         projection.install(repo, root, lock, git, owned, DIRECTORIES)
     else:
-        install_successor(repo, root, lock, base, git)
+        projection.install_chain(repo, root, base, edges, git, owned, DIRECTORIES)
     check(root, lock)
