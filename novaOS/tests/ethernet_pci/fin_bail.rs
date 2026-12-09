@@ -265,10 +265,11 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
 trait Simulation {
     fn verifier(&self, c: qi::Cible) -> Option<()>;
     fn ouvrir(&self, t: &Table) -> Option<()>;
-    fn echanger(&self, t: &Table, file: &mut FileRx) -> Option<()>;
+    fn echanger(&self, cible: qi::Cible, t: &Table, file: &mut FileRx) -> Option<()>;
     fn sceller(&self) -> Option<[u64; 2]>;
     fn fermer(&self, t: &Table) -> Option<()>;
     fn vide(&self) -> bool;
+    fn destination(&self, drain: bool) -> u32;
     fn isoler(&self, t: &Table);
 }
 struct Gestion<'a> {
@@ -397,7 +398,8 @@ impl qi::File for Unite<'_, '_> {
         Some(qi::Vue {
             cible,
             alias,
-            destination: (!g.irte_fermee).then_some(0),
+            destination: (!g.irte_fermee)
+                .then(|| g.simulation.map_or(0, |s| s.destination(g.t.draine.get()))),
             present: g.t.dma.get(),
             sequence,
         })
