@@ -1,5 +1,10 @@
 {
-  "commit": "f3efc891e01352b49225941d15b74cb28be73910",
+  "base": {
+    "commit": "f3efc891e01352b49225941d15b74cb28be73910",
+    "lock_sha256": "b94b3de897d5d4939f1dca52ce432bc85707347a8ff2f1feeef0fac07b228607",
+    "tree": "db26e1aa7e8ecabe41cf119a62c73ea2fc7b73da"
+  },
+  "commit": "e4c8cb630538721f04a826566b61831f91e026ed",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -135,11 +140,11 @@
       "sha256": "9c8b177ddb9fc1c524aa27b13b8515b4f7f902e3ae9c9c07f2881f5f5713f8e5"
     },
     "novaOS/kernel/src/admission_a8.rs": {
-      "blob": "3c3f0b348fcd8a93bcb5c8d9d33bb24812c261a4",
-      "bytes": 67298,
+      "blob": "fc1d6c479d0f96df55ed14da7b7f5132bea984e2",
+      "bytes": 67225,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "ad9eff2ea18805f3a564b7dd5a7811151081519043a4b47085d7f9260a15dbef"
+      "sha256": "c36f536102358a7436ea963d0930910ca40c2c14e71bf70cad13a24831756d79"
     },
     "novaOS/kernel/src/arch/aarch64/context.rs": {
       "blob": "12f00e7e474c92c3bea8088165df599090769363",
@@ -884,11 +889,11 @@
       "sha256": "e03ffac2193cc2dd4265e778d2883ec565be6df390dfd4fabb367e10324b5e02"
     },
     "novaOS/kernel/src/hardware/physical_dma/natif.rs": {
-      "blob": "539303465e07861b0d036919f227ccd35c720d1d",
-      "bytes": 49543,
+      "blob": "3ce24062a52b0535cd6bac6ccc32171c5f521fdc",
+      "bytes": 49127,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "3bab32d27a3d65a4c83019bec5412c90753dae7ccb7b4a9a9322e61920bc5edf"
+      "sha256": "18a31cdd6472a5e903e25c833f95ef12f71740d6e4b8011bcc392261858c441f"
     },
     "novaOS/kernel/src/hardware/physical_dma/port_82574.rs": {
       "blob": "9838211d6e5e117d2e2a93ed4532cb40a4d87d61",
@@ -898,11 +903,11 @@
       "sha256": "063424a1c82171ed9fb4bfbbbe8dd2ba6fe39678ce943b865a7e2b03d8e9cb2c"
     },
     "novaOS/kernel/src/hardware/physical_dma/port_oem.rs": {
-      "blob": "717dcea3b60077f02af05ad9c7244c484acb8f6c",
-      "bytes": 17654,
+      "blob": "7f60dbfb5be91a835fe7548a43cfc8dfbecd4f4b",
+      "bytes": 23144,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "2bfeeb6fd68961957927496d6716a667a472b51760918f7cdda8e2d1e783816f"
+      "sha256": "fe10ca1173e23822aa793e2c0127e09912da400e8cdde8239e7478076e0a6c8d"
     },
     "novaOS/kernel/src/hardware/physical_dma/suivi_irq.rs": {
       "blob": "816629b8894ce8d66a7f6b9f41a62fb3877f7157",
@@ -1766,6 +1771,7 @@
       "sha256": "ba05f01d268bb141e26e2486f6e6fa42aee9d91f8f257454e2b359f61bd6505f"
     }
   },
+  "format": "novakernel-replacements-v1",
   "inventory_sha256": "b6a1e166efc352114bd52e2f33c4ad7f7591d68ee3e6c109dc4aa8a1288b2c5c",
   "manifest_sha256": "3af9a5f4290dc4bb23e4045171cf3aee0bbf068e81029d5df3979ca26a3ddc97",
   "notices": {
@@ -1833,8 +1839,31 @@
       "sha256": "18875d2df894c48cae35b82f0d627cbc4fb37ef857661e9ca49109ddf701ca54"
     }
   },
+  "previous": {
+    "novaOS/kernel/src/admission_a8.rs": {
+      "blob": "3c3f0b348fcd8a93bcb5c8d9d33bb24812c261a4",
+      "bytes": 67298,
+      "mode": "100644",
+      "role": "kernel",
+      "sha256": "ad9eff2ea18805f3a564b7dd5a7811151081519043a4b47085d7f9260a15dbef"
+    },
+    "novaOS/kernel/src/hardware/physical_dma/natif.rs": {
+      "blob": "539303465e07861b0d036919f227ccd35c720d1d",
+      "bytes": 49543,
+      "mode": "100644",
+      "role": "kernel",
+      "sha256": "3bab32d27a3d65a4c83019bec5412c90753dae7ccb7b4a9a9322e61920bc5edf"
+    },
+    "novaOS/kernel/src/hardware/physical_dma/port_oem.rs": {
+      "blob": "717dcea3b60077f02af05ad9c7244c484acb8f6c",
+      "bytes": 17654,
+      "mode": "100644",
+      "role": "kernel",
+      "sha256": "2bfeeb6fd68961957927496d6716a667a472b51760918f7cdda8e2d1e783816f"
+    }
+  },
   "projection": "67872ae0c6697a20c015f500b5dd838fb9d63550",
   "projection_tree": "ecf99cd50335dad6584640056541587f05f895fa",
   "repository": "https://github.com/NovaOS-Foundation/NovaKernel.git",
-  "tree": "db26e1aa7e8ecabe41cf119a62c73ea2fc7b73da"
+  "tree": "0ded90b1b1a9886c28ae04beff3f24b577518b2d"
 }
