@@ -15,7 +15,7 @@
 | Enfant NovaKernel requis | `e4c8cb630538721f04a826566b61831f91e026ed` |
 | Arbre Kernel | `0ded90b1b1a9886c28ae04beff3f24b577518b2d` |
 
-Le [verrou](../../../../components/novakernel.lock.json) a pour SHA-256 `41187bc8e50919be15a46f1a815c5431a3ff87534c6abafec6017b29e445f6c9`. Les huit autres verrous restent identiques. La livraison 04A et ses qualifications décrivent la base. Pour reproduire ce lot, obtenir aussi l’enfant exact dans le magasin local privé avant assemblage.
+Le [verrou](../../../../components/novakernel.lock.json) a pour SHA-256 `4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e`. Les huit autres verrous restent identiques. La livraison 04A et ses qualifications décrivent la base. Pour reproduire ce lot, obtenir aussi l’enfant exact dans le magasin local privé avant assemblage.
 
 Le [lecteur](../../../../components/novakernel_source.py) distingue la projection historique et le format explicite `novakernel-replacements-v1`. Il reconstitue le verrou historique par inversion de `previous`, contrôle son empreinte canonique, sa projection, sa livraison, son inventaire et son manifeste, y compris les anciens objets remplacés. Il exige ensuite un enfant direct à parent unique, les mêmes chemins, types et modes, et exactement les remplacements déclarés dans l’arbre entier. Seuls leurs répertoires parents changent aussi d’objet. Ce format délimite ce premier cas. Un autre historique ou des ajouts et retraits nécessiteraient une évolution revue. Aucune obligation de regrouper les travaux futurs.
 

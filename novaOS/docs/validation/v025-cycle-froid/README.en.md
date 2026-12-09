@@ -15,7 +15,7 @@
 | Required NovaKernel child | `e4c8cb630538721f04a826566b61831f91e026ed` |
 | Kernel tree | `0ded90b1b1a9886c28ae04beff3f24b577518b2d` |
 
-The [lock](../../../../components/novakernel.lock.json) has SHA-256 `41187bc8e50919be15a46f1a815c5431a3ff87534c6abafec6017b29e445f6c9`. The other eight locks are unchanged. Delivery 04A and its qualifications describe the baseline. Reproduction also requires the exact child in the local private store before assembly.
+The [lock](../../../../components/novakernel.lock.json) has SHA-256 `4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e`. The other eight locks are unchanged. Delivery 04A and its qualifications describe the baseline. Reproduction also requires the exact child in the local private store before assembly.
 
 The [reader](../../../../components/novakernel_source.py) distinguishes the historical projection and the explicit `novakernel-replacements-v1` format. It reconstructs the historical lock by reversing `previous`, verifies its canonical digest, projection, delivery, inventory and manifest, including replaced historical objects. It then requires a direct child with a single parent, identical paths, types and modes, and exactly the declared replacements across the entire tree. Only ancestor directories also change object IDs. This format covers this first case. Other histories, additions or removals need a reviewed extension. Future work need not be combined into one commit.
 
