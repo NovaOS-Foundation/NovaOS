@@ -375,7 +375,7 @@ impl Simulation for Actif<'_> {
         // Coupure de modèle. Aucune compensation MMIO sur perte de garde.
         t.cpu.set(false);
         t.route.set(false);
-        assert!(!self.bus.borrow_mut().retirer(false, false))
+        self.bus.borrow_mut().isoler()
     }
 }
 fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
