@@ -16,6 +16,8 @@ At revisions 09B and 09C, the generated page check run with `--catalogue` failed
 
 [Kernel withdrawal 04C and checked 5I/5U/5W commands](novakernel/retrait/README.en.md) · [Historical evidence index](novakernel/retrait/historique.md) · [Kernel lock](../novakernel.lock.json). NovaKernel supplies all 252 files. Use the original revision for [04B](https://github.com/NaviStorm/NovaOS/tree/05f1e7351da45de46abeb91574fc68f985ae815c/components/raccordement/novakernel). Keep the delivery, projection and connecting history locally via NOVAKERNEL_REPO.
 
+The [Kernel successor and replay](../../novaOS/docs/validation/v025-cycle-froid/README.en.md) also require the exact child pinned by the lock. Its three replacements are checked separately from the historical projection.
+
 Create a fresh assembly for this revision. Validation now checks the receipt schema and its local digest. Keep both hidden files together under components. This detects accidental substitution and assumes a trusted private directory with one writer.
 
 [SDK withdrawal, decisions and replay](novasdk/retrait/README.en.md). Run current direct Cargo, rustc or client commands inside the private assembly through `python3 -B components/novacoreutils.py run -- command arguments`. Run `python3 -B components/check_sdk_registry.py "$os"` there with full local NovaOS history and the qualified compiler. Historical Git export recipes require their original revision.

@@ -16,6 +16,8 @@ Aux révisions 09B et 09C, la vérification des pages générées avec `--catalo
 
 [Retrait Kernel 04C et commandes 5I/5U/5W](novakernel/retrait/README.md) · [Index des pièces historiques](novakernel/retrait/historique.md) · [Verrou Kernel](../novakernel.lock.json). NovaKernel fournit les 252 fichiers. Pour rejouer [04B](https://github.com/NaviStorm/NovaOS/tree/05f1e7351da45de46abeb91574fc68f985ae815c/components/raccordement/novakernel), utiliser sa révision. Conserver localement la livraison, la projection et leur ascendance.
 
+Le [successeur Kernel et son rejeu](../../novaOS/docs/validation/v025-cycle-froid/README.md) exigent aussi l’enfant exact du verrou. Ses trois remplacements sont contrôlés séparément de la projection historique.
+
 Recréer les assemblages antérieurs pour cette révision. Le contrôle vérifie désormais aussi le schéma et l’empreinte locale du reçu. Garder ensemble les deux fichiers cachés dans components. Une empreinte locale détecte une substitution accidentelle. La confiance repose toujours sur un espace privé et un seul écrivain.
 
 [Retrait NovaSDK 03C, décisions et rejeu](novasdk/retrait/README.md). Les chemins relatifs du SDK, les contrats et les clients existent dans l’assemblage. Pour les commandes directes courantes, employer `python3 -B components/novacoreutils.py run -- commande arguments` dans cet arbre privé. Les anciennes recettes qui exportent Git exigent leur révision originale.
