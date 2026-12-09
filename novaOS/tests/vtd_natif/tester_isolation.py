@@ -17,6 +17,8 @@ def verifier(texte, niveau):
     debut = ligne("BAIL debut profil=TGP ")
     retard = texte.replace(proc, "").replace(fin, fin + proc)
     essais = [
+        texte.replace("en_vol=3", "en_vol=0", 1),
+        texte.replace("ArretIncomplet", "Arret", 1),
         texte.replace("msi=absente", "msi=livree", 1),
         texte.replace("intx=masque", "intx=actif", 1),
         texte.replace("consommateur=1", "consommateur=0", 1),

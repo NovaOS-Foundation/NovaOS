@@ -50,6 +50,7 @@ def relire(texte, niveau="Ring3"):
                 for t in (11, 12):
                     exiger(appel() == f"BAIL ALX t={t} consommateur=1 msi=absente intx=masque", "MSI absente")
                     exiger(appel() == prefixe + " op=2 phase=Soumis resultat=Ok(128)", "Attente ALX")
+                exiger(appel() == prefixe + " op=8 phase=ArretIncomplet resultat=Ok(128)", "Arrêt sans crédit")
             if cas in (0, 4):
                 for op, phase in [(2, "Livre"), (8, "Arret")]:
                     exiger(appel() == prefixe + f" op={op} phase={phase} resultat=Ok(128)", "Ordre")
@@ -59,8 +60,9 @@ def relire(texte, niveau="Ring3"):
                 exiger(appel() == prefixe + " op=3 phase=" + fin, "Restitution")
             if cas:
                 retenus += 1
+            en_vol = {0: 0, 4: 1}.get(cas, 3)
             exiger(appel() == f"BAIL fin generation={g} tiers=refuse mort=revoquee "
-                   f"rappel={str(cas == 0).lower()} retenus={retenus} issue=Exit({12 if cas == 1 else 0})",
+                   f"rappel={str(cas == 0).lower()} retenus={retenus} en_vol={en_vol} issue=Exit({12 if cas == 1 else 0})",
                    "Sortie ou quarantaine")
             exiger(not sorties, "Processus sans sortie")
     exiger(lignes == ["BAIL termine cycles=9 retenus=7",

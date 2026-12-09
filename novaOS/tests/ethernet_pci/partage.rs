@@ -1174,10 +1174,12 @@ fn decodeurs_observes() {
             );
             let hors = graphe.hors_fenetre(l.adresse(), cible_bar.pci).unwrap();
             println!(
-                "LECTURE {nom} {:04x} {id:08x} {rev:02x} {n} {retour} {opaque} {} {:?} {cap} {ctl} {hors}",
+                "LECTURE {nom} {:04x} {id:08x} {rev:02x} {n} {retour} {opaque} {} {:?} {cap} {ctl} {hors} {}",
                 l.adresse().rid,
                 off.unwrap_or(0),
-                l.disposition()
+                l.disposition(),
+                l.heritage()
+                    .map_or_else(|| "-".into(), |x| format!("{x:x}"))
             );
         }
         for f in &fs {
@@ -1190,12 +1192,24 @@ fn decodeurs_observes() {
                 let [r, c, b] = [Flux::Requete, Flux::Completion, Flux::Traduit]
                     .map(|flux| graphe.redirection(s, d, flux).unwrap());
                 assert!(![r, c, b].contains(&Portee::Active));
+                assert_eq!(graphe.attribuer(s, d), Err(vtd::Refus::Alias));
+                let sens = graphe.lecture_non_postee(s, d).unwrap();
+                assert_eq!((sens.aller, sens.requete, sens.traduit), (t, r, b));
+                let [vs, vd] = sens.validation;
+                let [us, ud] = sens.amont;
+                let retour = sens.retour;
                 let affectations = barres
                     .iter()
                     .filter(|x| x.adresse == d)
                     .map(|a| {
                         assert_eq!(graphe.vers_affectation(s, d, a.pci).unwrap(), t);
-                        format!("{:x}+{:x}", a.pci.debut, a.pci.octets)
+                        let mut exclus = 0;
+                        for p in &lectures {
+                            let hors = graphe.hors_fenetre(p.adresse(), a.pci).unwrap();
+                            assert_eq!(hors, Some(p.adresse()) != t.sortie);
+                            exclus += usize::from(hors);
+                        }
+                        format!("{:x}+{:x}/{exclus}", a.pci.debut, a.pci.octets)
                     })
                     .collect::<Vec<_>>();
                 let plages = if affectations.is_empty() {
@@ -1204,7 +1218,7 @@ fn decodeurs_observes() {
                     affectations.join(",")
                 };
                 println!(
-                    "TRAJET {nom} {:04x} {:04x} {} {} {r:?} {c:?} {b:?} {plages}",
+                    "TRAJET {nom} {:04x} {:04x} {} {} {r:?} {c:?} {b:?} {retour:?} {vs:?} {vd:?} {us:?} {ud:?} alias-refuse {plages}",
                     s.rid,
                     d.rid,
                     fmt(t.entree),
