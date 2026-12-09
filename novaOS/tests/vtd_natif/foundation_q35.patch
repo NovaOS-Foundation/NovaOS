@@ -1,0 +1,43 @@
+--- a/banc.py
++++ b/banc.py
+@@ -18 +18 @@
+-NOVA = Path(__file__).resolve().parents[2]
++from mesure_foundation import NOVA, PARTAGE, original_inactif, silence
+@@ -21 +21 @@
+-from developpement import (ARCHIVE_OFF_SHA, FW, FW_SHA, OFF, comparer_bases, h, originaux, records,
++from developpement import (ARCHIVE_OFF_SHA, FW, FW_SHA, OFF, comparer_bases, h, records,
+@@ -134 +134 @@
+-    refs = originaux()
++    refs = original_inactif()
+@@ -161 +161 @@
+-        with qualification(NOVA.parent.parent/"OS-worktrees", verrou, action="VT-d natif NovaOS Q35"):
++        with qualification(PARTAGE, verrou, action="VT-d natif NovaOS Q35"):
+@@ -234,0 +235,2 @@
++                                if mode in ("msix", "delai", "icmp", "udp4", "suite"):
++                                    journal["silence"] = silence(q, run, journal, mode)
+@@ -257 +259 @@
+-        require(refs==originaux(), "Original modifié")
++        require(refs==original_inactif(), "Original modifié")
+@@ -272 +274 @@
+-    with qualification(NOVA.parent.parent / "OS-worktrees", verrou, action="Retrait de la copie 5M"):
++    with qualification(PARTAGE, verrou, action="Retrait de la copie 5M"):
+@@ -278 +280 @@
+-        initial = records(originaux()["inactif"])
++        initial = records(original_inactif()["inactif"])
+@@ -317 +319 @@
+-        require(not banque.exists() and h(originaux()["inactif"]) == OFF, "Retrait ou original")
++        require(not banque.exists() and h(original_inactif()["inactif"]) == OFF, "Retrait ou original")
+--- a/observateur.py
++++ b/observateur.py
+@@ -137,0 +138 @@
++    etat["iova"] = {str(i): p & ~4095 for i, p in ptes.items()}
+@@ -195,0 +197,3 @@
++    from mesure_foundation import anneaux, fermeture
++    if mode == "msix":
++        adrs[fermeture(elf)] = "avant_retrait"
+@@ -266,0 +271,2 @@
++                elif nom=="avant_retrait":
++                    journal["anneaux"] = anneaux(q, run, journal["tables_avant"])
+@@ -292,0 +299,2 @@
++                    if mode=="delai":
++                        journal["anneaux"] = anneaux(q, run, journal["tables_apres"])
