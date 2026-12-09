@@ -124,6 +124,11 @@ impl CanalPhy for Dialogue<'_, '_> {
         self.t.bar.poser(o, v);
         m.en_cours = None;
         m.traite = n;
+        // Réponse apparemment correcte, rupture brève avant la lecture
+        // de garde de sortie. Le client ne doit jamais recevoir le mot.
+        if self.actif.panne == Panne::MdioRupture {
+            self.actif.poste.incident(Panne::Exclusion);
+        }
         Some((
             if self.actif.panne == Panne::MdioAncien {
                 n - 1

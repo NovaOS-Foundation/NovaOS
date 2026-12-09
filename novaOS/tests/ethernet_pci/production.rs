@@ -43,6 +43,7 @@ struct Memoire {
     irta: u64,
     gsts: u32,
     tables: BTreeMap<u64, Bloc>,
+    retirees: BTreeMap<u64, Bloc>,
     ir: Bloc,
     prochain: u64,
     incidents: [u64; 4],
@@ -106,6 +107,7 @@ impl Memoire {
             irta: SERVICE[1],
             gsts: 0xc7000000,
             tables: BTreeMap::from([(SERVICE[0], Box::new([0; 4096]))]),
+            retirees: BTreeMap::new(),
             ir: Box::new([0; 4096]),
             prochain: PARC,
             incidents: [0; 4],
@@ -150,6 +152,7 @@ impl Memoire {
                 }
             }
         }
+        assert!(self.retirees.insert(a, page).is_none());
         Some(())
     }
     fn effacer_contexte(&mut self) -> Option<()> {
@@ -166,9 +169,10 @@ impl Memoire {
                 usize::from(s >> 8) * 2,
                 0,
             );
-            self.tables.remove(&ctx)?;
+            let ancienne = self.tables.remove(&ctx)?;
+            assert!(self.retirees.insert(ctx, ancienne).is_none());
         }
-        // Les copies de tables retirées ne sont plus accessibles. Le parc
+        // Les anciennes pages sont détachées de la racine et conservées. Le parc
         // demeure réservé sans recyclage, même en cas d'échec du WAIT.
         self.effacer_arbre(a, 4)
     }
@@ -219,6 +223,11 @@ impl Registre {
             || m.incidents != [0; 4]
         {
             return None;
+        }
+        // Tous les cadres attribués restent comptabilisés, même lorsque
+        // le WAIT ne revient jamais. Une page retirée ne peut être active.
+        for a in (PARC..m.prochain).step_by(4096) {
+            (m.tables.contains_key(&a) ^ m.retirees.contains_key(&a)).then_some(())?;
         }
         let mut ctx = vec![Contexte {
             rid: self.stock,
@@ -425,6 +434,28 @@ impl Poste {
         }
         conforme
     }
+    pub(super) fn verifier_parc(&self) {
+        let m = self.mem.borrow();
+        assert_eq!(
+            m.tables.len() - 1 + m.retirees.len(),
+            ((m.prochain - PARC) / 4096) as usize
+        );
+        assert!(m.retirees.keys().all(|a| !m.tables.contains_key(a)));
+        assert_eq!(m.etat == Phase::Retiree, !m.retirees.is_empty());
+        assert_eq!(m.marche(m.stock, 0x31000), Some((0x31000, 3)));
+    }
+    // Résolution de la route du banc, indépendante de la lecture de cause.
+    // Ne simule ni signal électrique ni entrée dans un gestionnaire CPU.
+    pub(super) fn destination(&self, sid: u16, index: u16) -> Option<(u8, u8)> {
+        self.borne()?;
+        let m = self.mem.borrow();
+        let i = usize::from(index) * 2;
+        if i >= 512 || lire(&m.ir, i + 1) != (0x40000 | u64::from(sid)) {
+            return None;
+        }
+        let v = lire(&m.ir, i);
+        (v & 1 != 0).then_some(((v >> 40) as u8, (v >> 16) as u8))
+    }
     pub(super) fn bilan(&self) {
         assert_eq!(self.vue(), Some((None, false)));
         assert_eq!(self.mem.borrow().etat, Phase::Retiree);
@@ -600,6 +631,42 @@ fn populations_discontinues_et_tables_sur_adresses_observees() {
             }
         }
         assert_eq!((fs.len(), unites.len()), (n, nb));
+        // Deux provenances distinctes. Comparer les affectations déclarées
+        // aux observations R05, sans déduire une identité de démarrage.
+        let dmar: &[u8] = if nom == "ALX" {
+            include_bytes!("../fixtures/hardware/msi-ge62-6qc/ACPI/DMAR.bin")
+        } else {
+            include_bytes!("../fixtures/hardware/dynabook-tecra-a50-j/ACPI/DMAR.bin")
+        };
+        let fonctions: Vec<_> = fs
+            .iter()
+            .map(|(&sid, &(_, _, classe, _))| Fonction {
+                adresse: adresse(sid),
+                titulaire: None,
+                classe: classe >> 8,
+                pont: ponts
+                    .iter()
+                    .find(|p| p.0 == sid)
+                    .map(|p| (p.1 as u8, p.2 as u8)),
+            })
+            .collect();
+        let mut declaration = vtd::decrire(dmar, &fonctions).unwrap();
+        declaration.unites.sort_unstable();
+        assert_eq!(
+            declaration.unites,
+            unites.keys().copied().collect::<Vec<_>>()
+        );
+        assert_eq!(
+            declaration.affectations,
+            fs.values().map(|v| v.0).collect::<Vec<_>>()
+        );
+        assert_eq!(
+            Inventaire::decouvrir_groupes(&[dmar], &fonctions).err(),
+            Some(vtd::Refus::Alias)
+        );
+        let mut doublon = fonctions.clone();
+        doublon.push(fonctions[0]);
+        assert!(vtd::decrire(dmar, &doublon).is_err());
         assert_eq!(unites[&0xfed91000], if nom == "ALX" { 15 } else { 18 });
         assert_eq!(unites.values().filter(|&&c| c == 0).count(), 1);
         assert!(fs[&eth].0 == 0xfed91000 && fs[&eth].1 == id && fs[&eth].3);
