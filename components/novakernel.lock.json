@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "2284992784b5d0b0dea432b44ac44f481da308e1",
+  "commit": "58f20b02ee0e550d0bab0ac6e83c16ba03c1a644",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -120,11 +120,11 @@
       "sha256": "c1910d05545bbce628c32128c595280cd5a17b28dfbbbba49a04a2c611c4d5bd"
     },
     "novaOS/boot/diagnostic-5u/remise_plateforme.rs": {
-      "blob": "27d36769b8531d823f2094cb0f47b1fc9f0281f7",
-      "bytes": 38442,
+      "blob": "e1f5c5c59641ea6eb03cfc2fe05f99c559fabad0",
+      "bytes": 39236,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "47399454b5e79927509a1bb44d59df10a7aaaf18f18bbea28dd9252c060e3a76"
+      "sha256": "66a6dda10d9e92bd40bbebfb27f2421b1d8050282198245a674d899b15357b67"
     },
     "novaOS/boot/diagnostic-5u/reprise_native.rs": {
       "blob": "a0d7334f1f3ac0ff2a13a722623e565576742d56",
@@ -141,11 +141,11 @@
       "sha256": "8cb1a4ec1c23fc0544d04f7deba0b5195fbb006cab894dbee0198143bf1fb32e"
     },
     "novaOS/boot/diagnostic-5u/tests_groupes.rs": {
-      "blob": "949db15cfc4f9bbc10ba41fc84803ff688a5d520",
-      "bytes": 17449,
+      "blob": "5275d6ce2407bf35c4b16a8151d02deb2600b204",
+      "bytes": 18790,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "f93c1df7865d6c661914f4467ea065ca6854e9d6a926c8de3ad69c62d6d02e92"
+      "sha256": "e5b7cd120b9b806f3724b6fee4e5bd04d44a2c247f704f145d783334b47062a7"
     },
     "novaOS/kernel/Cargo.toml": {
       "blob": "27571cb019807a74152188b5fcf3183bd6bc749e",
@@ -1999,7 +1999,27 @@
         }
       },
       "tree": "ae6277754332bd87d7a1573d9183b91bda9a3e9c"
+    },
+    {
+      "commit": "2284992784b5d0b0dea432b44ac44f481da308e1",
+      "previous": {
+        "novaOS/boot/diagnostic-5u/remise_plateforme.rs": {
+          "blob": "27d36769b8531d823f2094cb0f47b1fc9f0281f7",
+          "bytes": 38442,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "47399454b5e79927509a1bb44d59df10a7aaaf18f18bbea28dd9252c060e3a76"
+        },
+        "novaOS/boot/diagnostic-5u/tests_groupes.rs": {
+          "blob": "949db15cfc4f9bbc10ba41fc84803ff688a5d520",
+          "bytes": 17449,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "f93c1df7865d6c661914f4467ea065ca6854e9d6a926c8de3ad69c62d6d02e92"
+        }
+      },
+      "tree": "0bd184331a23bfb444f0a5c922a699353e5fc1cd"
     }
   ],
-  "tree": "0bd184331a23bfb444f0a5c922a699353e5fc1cd"
+  "tree": "2512ec6d045cedf1e3e12263b5131b68c191e5dc"
 }

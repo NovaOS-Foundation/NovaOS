@@ -182,3 +182,93 @@ impl Actif<'_> {
         })
     }
 }
+
+// Capturer l'émission d'une commande, indépendamment du répondeur du cycle.
+// Une requête non admise ne doit pas parvenir au transport.
+#[test]
+fn filtre_phy_avant_transport() {
+    struct Temoin {
+        commandes: Vec<u32>,
+        reponse: u32,
+        gardes: Cell<usize>,
+    }
+    impl CanalPhy for Temoin {
+        fn garde(&self, _: qi::Cible, n: u64) -> Option<()> {
+            self.gardes.set(self.gardes.get() + 1);
+            (n == 1).then_some(())
+        }
+        fn demander(&mut self, _: u64, _: u8, c: u32) -> Option<()> {
+            self.commandes.push(c);
+            Some(())
+        }
+        fn relire(&mut self) -> Option<(u64, u32)> {
+            Some((1, self.reponse))
+        }
+    }
+    for (alx, pci) in [
+        (true, (0xe0a11969, 0x02000010)),
+        (false, (0x15fc8086, 0x02000020)),
+    ] {
+        let b = bail();
+        let cible = qi::Cible {
+            boot: b.boot,
+            titulaire: b.owner,
+            incarnation: b.incarnation,
+            epoque: b.epoch,
+            unite: UNITE,
+            segment: 0,
+            sid: SID,
+            pci,
+            did: LOCAL.did,
+            index: 5,
+            vecteur: LOCAL.vecteur,
+            service: SERVICE,
+        };
+        let base = if alx { 0x07a00000 } else { 0x08400000 };
+        for r in 0u8..=31 {
+            let cmd = base | u32::from(r) << 16;
+            let reponse = (if alx { cmd & !(1 << 23) } else { cmd | 1 << 28 }) | 0x1234;
+            let mut t = Temoin {
+                commandes: vec![],
+                reponse,
+                gardes: Cell::new(0),
+            };
+            let ecriture = if alx {
+                cmd & !(1 << 21)
+            } else {
+                (cmd & !(2 << 26)) | (1 << 26)
+            };
+            for (n, c, k) in [
+                (1, ecriture, 1),
+                (1, cmd | 1, 1),
+                (1, cmd ^ (1 << 16), 1),
+                (0, cmd, 1),
+                (1, cmd, 0),
+                (2, cmd, 1),
+            ] {
+                assert!(lire_phy(&mut t, cible, n, r, c, k).is_none());
+                assert!(t.commandes.is_empty());
+            }
+            t.gardes.set(0);
+            let v = lire_phy(&mut t, cible, 1, r, cmd, 1);
+            if [1, 2, 3].contains(&r) || alx && [17, 19].contains(&r) {
+                assert_eq!(v, Some(reponse));
+                assert_eq!(t.commandes, [cmd]);
+                assert_eq!(t.gardes.get(), 3);
+                for fin in [
+                    u32::MAX,
+                    reponse | 65535,
+                    cmd,
+                    reponse ^ (1 << 16),
+                    reponse | if alx { 1 << 27 } else { 1 << 30 },
+                ] {
+                    t.reponse = fin;
+                    assert!(lire_phy(&mut t, cible, 1, r, cmd, 1).is_none());
+                }
+            } else {
+                assert_eq!(v, None);
+                assert!(t.commandes.is_empty());
+            }
+        }
+    }
+}

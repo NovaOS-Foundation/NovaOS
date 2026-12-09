@@ -606,7 +606,15 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         .map(|(a, r, d)| traduction(LOCAL.did, a, r, traduit(sens(d))))
         .collect();
     assert_eq!(observe, pages);
-    let poste = Poste::nouveau(l, patrimoine.garde, &pages);
+    // Le producteur ignore la carte finale attendue par le consommateur.
+    let poste = Poste::nouveau(
+        remise::Liaison {
+            carte_finale: [0; 32],
+            ..l
+        },
+        patrimoine.garde,
+        &pages,
+    );
     poste.demarrer().unwrap();
     let mut ancien = Ancien {
         p: patrimoine,
