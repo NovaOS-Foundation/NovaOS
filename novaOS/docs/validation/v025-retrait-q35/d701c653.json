@@ -1,0 +1,228 @@
+{
+  "cas": [
+    {
+      "cycles": [
+        {
+          "annonces": [
+            "e1000e_irq_msi_notify MSI notify 0x1"
+          ],
+          "cadres_rendus": 8,
+          "did": 1,
+          "drainage": [],
+          "epoque": 2,
+          "incarnation": 1,
+          "index_irq": 6,
+          "irq_invite": 2,
+          "pid": 1,
+          "rappel": 10,
+          "remappages": 2,
+          "remappages_au_jalon_actif": 2,
+          "retour": 0,
+          "suivi": null,
+          "trames": [
+            "496f5350e1d9de85deb85cce7d458172ad2f83816e1be7c4453d96bd498ebc9e",
+            "36258cdbb50507b109fa1e053991af253d1e300d3a389f7a7cd8a81457269d46"
+          ],
+          "wait_apres": 10,
+          "wait_avant": 7
+        },
+        {
+          "annonces": [
+            "e1000e_irq_msi_notify MSI notify 0x1"
+          ],
+          "cadres_rendus": 8,
+          "did": 3,
+          "drainage": [],
+          "epoque": 4,
+          "incarnation": 2,
+          "index_irq": 6,
+          "irq_invite": 2,
+          "pid": 2,
+          "rappel": 10,
+          "remappages": 2,
+          "remappages_au_jalon_actif": 2,
+          "retour": 0,
+          "suivi": null,
+          "trames": [
+            "496f5350e1d9de85deb85cce7d458172ad2f83816e1be7c4453d96bd498ebc9e",
+            "36258cdbb50507b109fa1e053991af253d1e300d3a389f7a7cd8a81457269d46"
+          ],
+          "wait_apres": 17,
+          "wait_avant": 14
+        }
+      ],
+      "lectures": [
+        2,
+        3,
+        130,
+        133,
+        135,
+        135,
+        264,
+        266,
+        268,
+        268
+      ],
+      "profil": "multi-msi",
+      "sha256": {
+        "controle.json": "4900587b48e37e2b12183016d7cf69564139b79bca62c22bf2717520285733ae",
+        "entrees.json": "48701ce2f3d88071233f3e56d4c3056c77bbdc5f32978859dd69a33b94c9c90d",
+        "ethernet.pcap": "7086323dfc7bc3771ed48125f965310dc21880b84005c729fcdac138c6eccd9d",
+        "qemu.log": "536413a717cbb9d546c6d45f09723f5ddfa68fc80c681f16e60ba55d7286e6e4",
+        "serie.log": "29d68b91a1a01216a4c51ff5f64a873fc51009bd7e286679317600ac3075a352"
+      },
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 4
+    },
+    {
+      "cycles": [
+        {
+          "annonces": [
+            "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0",
+            "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0"
+          ],
+          "cadres_rendus": 8,
+          "did": 1,
+          "drainage": [
+            [
+              "400000",
+              "2"
+            ],
+            [
+              "100000",
+              "4"
+            ]
+          ],
+          "epoque": 2,
+          "incarnation": 1,
+          "index_irq": 6,
+          "irq_invite": 4,
+          "pid": 1,
+          "rappel": 10,
+          "remappages": 4,
+          "remappages_au_jalon_actif": 2,
+          "retour": 0,
+          "suivi": null,
+          "trames": [
+            "28154ad61e6430606c688462e4372c5234687fc5397945d9baec3a4d51c32865",
+            "d333ab89e5b6e3fa2b6cf3a8cc13c1590f530c412d15f95f5d8b59a68bad1d3e"
+          ],
+          "wait_apres": 10,
+          "wait_avant": 7
+        },
+        {
+          "annonces": [
+            "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0",
+            "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0"
+          ],
+          "cadres_rendus": 8,
+          "did": 3,
+          "drainage": [
+            [
+              "400000",
+              "2"
+            ],
+            [
+              "100000",
+              "4"
+            ]
+          ],
+          "epoque": 4,
+          "incarnation": 2,
+          "index_irq": 6,
+          "irq_invite": 4,
+          "pid": 2,
+          "rappel": 10,
+          "remappages": 4,
+          "remappages_au_jalon_actif": 2,
+          "retour": 0,
+          "suivi": null,
+          "trames": [
+            "28154ad61e6430606c688462e4372c5234687fc5397945d9baec3a4d51c32865",
+            "d333ab89e5b6e3fa2b6cf3a8cc13c1590f530c412d15f95f5d8b59a68bad1d3e"
+          ],
+          "wait_apres": 17,
+          "wait_avant": 14
+        }
+      ],
+      "lectures": [
+        2,
+        2,
+        132,
+        135,
+        137,
+        137,
+        257,
+        260,
+        262,
+        262
+      ],
+      "profil": "multi-msix",
+      "sha256": {
+        "controle.json": "bf35e6c38a8a18e9b647fd2a466aa21019057111974193973921725666f4fa2b",
+        "entrees.json": "387e3b1551a8c940f3c85eca8a2c910832f5ad7d366e8a11511a37d254cf4a2f",
+        "ethernet.pcap": "41ee9ef932d30ff0c98bbac198713041a047c25eb74ce3f5a4cadabfe01286d8",
+        "qemu.log": "4aad460824d8a2d3d0dfb15a3a3eadb5136633d0c11acda8d63e2cf1e716ef25",
+        "serie.log": "64bde3a3999c7ec21cfb3fd7700074e2d17d4a148978cb3e9eba1aeccb82dca0"
+      },
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 4
+    },
+    {
+      "did": 1,
+      "lectures": [
+        2,
+        3,
+        6,
+        7
+      ],
+      "profil": "multi-faute",
+      "retenus": 6,
+      "sha256": {
+        "controle.json": "383a144b3432e3348a1137f78eefd7ec2ed6b931e1475e7a9e25068553891a75",
+        "entrees.json": "9136ec2637db3a2cdf2fab83b8d65e97452df4329dfcc9064f5c28c536c7c1f5",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "42b6dd8fb31eab4a9b9c5d5486f4046726bfb495c8b36fdd7301a8686825bb17",
+        "serie.log": "54b391046b97638c8a38b210b544ba7241a4ef17e701bdf39bc8a0fe6aff287f"
+      },
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 0
+    },
+    {
+      "did": 1,
+      "lectures": [
+        2,
+        4,
+        84,
+        87,
+        87
+      ],
+      "profil": "multi-piloteperdu",
+      "retenus": 8,
+      "sha256": {
+        "controle.json": "1b475c096215afffd60908a8a817aea45807832edd359e62de9890eff940b31e",
+        "entrees.json": "efc2a18ecb507b92a798d3f90b82c8b944f26f87223d48bb9cd0acf50abae479",
+        "ethernet.pcap": "1521520eae3140c7f04c358a794dd78be6a320aaecc9e7a0bd251754fd853540",
+        "qemu.log": "5ea9b07585fdcbd77690ada2b7f2f71719d33ab09fa532ffe9b5bd51c35c8b2b",
+        "serie.log": "96bdccea97a799488651f2fe864b08dc0ef35c509a341bd7b05f7717170ad9a0"
+      },
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2
+    },
+    {
+      "profil": "irqinattendue",
+      "sha256": {
+        "controle.json": "63b8843932643f361c73b921ae8708f8481401fd66c89e813f8ca0b8ec9803f3",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "30e1642469d1d2879d3325856a8d3c440ce449fbefc67ae2bac977013e79eb72",
+        "serie.log": "dd0b0fc85a38e72ab799b6fe7df01488ced9184d973365b27bc4d89c68ce45dd"
+      },
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 0
+    }
+  ],
+  "elf": "bfc8abb4cd88ab506d3c29c8fe9ab23f6f984afb20f46343719e3c81d74455af",
+  "noyau": "39c57541b56cd6fdc82fc3f1f226cc268efedfaf434b0d2f21b865f0f65a5e74",
+  "pilote": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
+  "revision": "d701c6531a770fd06748e7945de8dbda78908a02"
+}
