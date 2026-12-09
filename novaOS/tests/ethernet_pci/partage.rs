@@ -35,6 +35,7 @@ enum Panne {
     MdioDelai,
     MdioEcho,
     MdioAncien,
+    MdioRupture,
     Identite,
     Drain,
     DrainTardif,
@@ -290,22 +291,29 @@ impl Simulation for Actif<'_> {
             let copie = bus.copie(0x200000 + 2048 * j, rx.len());
             assert_eq!(copie, rx);
             // Une transition de lien pendant TX ne solde rien. Le modèle
-            // distingue lecture ICR, W1C et acquittement PHY supposé sur ALX.
+            // distingue lecture ICR, W1C et lecture destructive du PHY simulé.
             if i == 0 {
                 nic.cause |= if intel { 4 } else { 1 << 12 }
             }
-            if self.panne == Panne::SansIrq {
-                // Contrat de notification simulé uniquement. Une complétion existe
-                // dans le modèle mais aucune notification ne parvient au client.
-                assert!(!intel && i == 0 && nic.cause != 0);
+            let irq = if !intel && i == 0 {
+                // Une seule notification contractuelle du modèle. La route
+                // provient de la table installée. Les autres tours sondent.
                 c.attendre_alx(b, 10, 12).ok()?;
-                assert_eq!(c.reception_alx(b, 11, None).unwrap(), None);
-                assert!(c.reception_alx(b, 12, None).is_err());
-                assert_eq!(c.etat().tx, [0, 1]);
-                assert!(c.signaler(b, seq, nic.icr()).is_err());
-                return None;
-            }
-            let irq = c.signaler(b, seq, nic.icr()).ok()?;
+                assert_eq!(c.reception_alx(b, 10, None).unwrap(), None);
+                assert_eq!(self.poste.destination(STOCK, 5), None);
+                assert_eq!(self.poste.destination(SID, 5), Some((0, LOCAL.vecteur)));
+                if self.panne == Panne::SansIrq {
+                    assert!(nic.cause != 0);
+                    assert_eq!(c.reception_alx(b, 11, None).unwrap(), None);
+                    assert!(c.reception_alx(b, 12, None).is_err());
+                    assert_eq!(c.etat().tx, [0, 1]);
+                    assert!(c.signaler(b, seq, nic.icr()).is_err());
+                    return None;
+                }
+                c.reception_alx(b, 11, Some((seq, nic.icr()))).ok()??
+            } else {
+                c.signaler(b, seq, nic.icr()).ok()?
+            };
             assert!(irq.tx && irq.rx && irq.lien == (i == 0));
             assert_eq!(c.etat().tx, [seq - 1, seq]);
             let n = if self.panne == Panne::Ordre {
@@ -743,6 +751,7 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             Panne::Commande | Panne::Phy | Panne::Ordre => assert_eq!(actif.echanges.get(), 0),
             Panne::MdioDelai
             | Panne::MdioEcho
+            | Panne::MdioRupture
             | Panne::MdioAncien
             | Panne::Identite
             | Panne::SansIrq => assert_eq!(actif.echanges.get(), 0),
@@ -769,6 +778,7 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         pages.len(),
         bus.quarantaine
     );
+    poste.verifier_parc();
     drop(bus);
     drop(retenue);
     drop(garde);
@@ -788,6 +798,7 @@ fn deux_profils_six_hauteurs_et_quarantaines() {
             Panne::Exclusion,
             Panne::MdioDelai,
             Panne::MdioEcho,
+            Panne::MdioRupture,
             Panne::MdioAncien,
             Panne::Identite,
             Panne::Drain,
