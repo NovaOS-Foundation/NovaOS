@@ -559,6 +559,23 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             0x31000,
             Droits::LectureEcriture,
         )],
+        registres_bar: &[
+            p::RegistresBar {
+                adresse: adresse(SID),
+                mots: &[LOCAL.bar as u32, 0, 0, 0, 0, 0],
+            },
+            p::RegistresBar {
+                adresse: adresse(STOCK),
+                mots: &[VOISIN.bar as u32, 0, 0, 0, 0, 0],
+            },
+        ],
+        barres: &[LOCAL, VOISIN].map(|z| p::AffectationBar {
+            adresse: adresse(if z.bar == LOCAL.bar { SID } else { STOCK }),
+            pci: Plage {
+                debut: z.bar,
+                octets: 32768,
+            },
+        }),
         // Les deux décodeurs MMIO de cette maquette, sans translation.
         decodages: &[LOCAL.bar, VOISIN.bar].map(|cpu| p::Fenetre {
             pci: Plage {
@@ -1012,6 +1029,88 @@ fn decodeurs_observes() {
                     Err(vtd::Refus::Permission)
                 );
             }
+        }
+        let cible = adresse(u16::try_from(nombre()).unwrap());
+        let mut fs = Vec::new();
+        let mut configs = Vec::new();
+        let mut barres = Vec::new();
+        for _ in 0..nombre() {
+            let a = adresse(u16::try_from(nombre()).unwrap());
+            assert!(!fs.iter().any(|f: &Fonction| f.adresse == a));
+            let classe = u32::try_from(nombre()).unwrap();
+            let pont = if classe == 0x060400 {
+                Some((
+                    u8::try_from(nombre()).unwrap(),
+                    u8::try_from(nombre()).unwrap(),
+                ))
+            } else {
+                None
+            };
+            fs.push(Fonction {
+                adresse: a,
+                classe,
+                pont,
+                titulaire: None,
+            });
+            configs.push((
+                a,
+                (0..if pont.is_some() { 2 } else { 6 })
+                    .map(|_| u32::try_from(nombre()).unwrap())
+                    .collect::<Vec<_>>(),
+            ));
+            for _ in 0..nombre() {
+                barres.push(p::AffectationBar {
+                    adresse: a,
+                    pci: Plage {
+                        debut: nombre(),
+                        octets: nombre(),
+                    },
+                });
+            }
+        }
+        let regs: Vec<_> = configs
+            .iter()
+            .map(|(a, w)| p::RegistresBar {
+                adresse: *a,
+                mots: w,
+            })
+            .collect();
+        barres.sort_unstable_by_key(|r| r.pci.debut);
+        let mut divergences = Vec::new();
+        for r in &regs {
+            let mut pi: Vec<_> = barres
+                .iter()
+                .filter(|z| z.adresse == r.adresse)
+                .map(|z| z.pci.debut)
+                .collect();
+            pi.sort_unstable();
+            let accord = r.bases().is_ok_and(|v| {
+                let mut pci: Vec<_> = v.into_iter().flatten().collect();
+                pci.sort_unstable();
+                pci == pi
+            });
+            if !accord {
+                divergences.push(r.adresse.rid);
+            }
+        }
+        let resultat = x.confronter(&fs, &regs, &barres, cible, bar);
+        println!(
+            "BAR {nom} fonctions={} plages={} divergences={divergences:04x?} confrontation={resultat:?}",
+            fs.len(),
+            barres.len()
+        );
+        if nom == "TGP" {
+            assert_eq!(divergences, [0xa8, 0xaa, 0xfd]);
+            assert!(resultat.is_err());
+            // La seule base active non couverte suffit même sans les deux BAR nuls.
+            let i = regs.iter().position(|r| r.adresse.rid == 0xfd).unwrap();
+            let a = regs[i].bases().unwrap()[0].unwrap();
+            assert_eq!(a, 0xfe010000);
+            assert!(!zones.iter().any(|z| z.cpu <= a && a < z.cpu + z.pci.octets));
+            assert!(!barres.iter().any(|z| z.adresse == regs[i].adresse));
+        } else {
+            assert!(divergences.is_empty());
+            resultat.unwrap(); // concordance spatiale uniquement
         }
         assert_eq!(nombre(), ponts);
         for _ in 0..ponts {
