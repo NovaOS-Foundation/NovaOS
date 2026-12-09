@@ -6,4 +6,4 @@
 -                d.resume()
 +                suivi.reprendre(d,q,run,journal,mode)
 @@ -154,0 +156 @@
-+                    suivi.jalon(d,run,journal,mode,n)
++                    suivi.jalon(d,run,journal,mode,n,elf)

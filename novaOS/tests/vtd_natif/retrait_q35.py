@@ -9,12 +9,12 @@ import sys
 
 import foundation_q35 as f
 from mesure_foundation import empreinte, exiger
-from observer_retrait import CAS, PILOTE, pilote
+from observer_retrait import CAS, NOMINAUX, PILOTE, pilote
 from relire_foundation import lire
 from relire_retrait import campagne
 
 AVANT = "f227f59b424fee34051f40dca9aa67ee557a721f99bd54352109c66d2c066736"
-APRES = "30a61ea1b8b142e31029bb3da137e69058788a60fa9e1e34d6e4464b33792e61"
+APRES = "315c1790962b0e814127d533eb7d8096279356583cc688fb1bd74e2c2ee3c04f"
 
 
 def charger(preparer):
@@ -38,12 +38,12 @@ def ecrire(nom, valeur):
         sortie.write("\n")
 
 
-def lancer():
+def lancer(profils):
     banc = charger(True)
     elf = f.R / "cargo/x86_64-unknown-none/release/novaos"
     pilote(elf)
     images = {}
-    for mode in CAS:
+    for mode in profils:
         run = f.R / mode
         run.mkdir(mode=0o700)
         banc.medium(f.R, run, mode)
@@ -51,14 +51,14 @@ def lancer():
     recu = f.NOVA.parent / "components/.novacoreutils.json"
     ecrire("provenance.json", dict(revision=lire(recu)["novaOS"],
            recu=empreinte(recu.read_bytes()), elf=empreinte(elf.read_bytes()),
-           pilote=PILOTE, images=images))
+           pilote=PILOTE, images=images, profils=profils))
     from mmio import accord
-    f.creer(banc, images[CAS[0]])
+    f.creer(banc, images[profils[0]])
     try:
         # Comme dans la recette corrigée, seul l'enfant relit la copie sous
         # verrou et consomme l'accord. Le parent enchaîne les journaux.
         precedent = banc.OFF
-        for mode in CAS:
+        for mode in profils:
             run = f.R / mode
             accord(f.R, "initialisation-ovmf-a8", fichier=precedent, firmware=banc.FW_SHA,
                    image=images[mode], essai=str(run))
@@ -74,9 +74,11 @@ def lancer():
 if __name__ == "__main__":
     os.umask(0o077)
     if sys.argv[1:] == ["campagne"]:
-        lancer()
+        lancer(CAS)
+    elif sys.argv[1:] == ["nominaux"]:
+        lancer(NOMINAUX)
     elif len(sys.argv) == 3 and sys.argv[1] == "demarrer" and sys.argv[2] in CAS:
         exiger(os.environ.get("NOVA_CONFINER_BANC") == "1", "Confinement IP")
         charger(False).executer(f.R, f.R / sys.argv[2], sys.argv[2])
     else:
-        raise SystemExit("retrait_q35.py campagne")
+        raise SystemExit("retrait_q35.py campagne | nominaux")
