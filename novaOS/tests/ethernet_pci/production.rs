@@ -587,14 +587,37 @@ impl Poste {
     }
 }
 
-// Seules les adresses de ces deux observations sont réutilisées ici.
+// Comparaison des affectations déclarées. Aucune déduction de titularité.
 // Le sous-ensemble à deux SID ci-dessous est artificiel et sans admission.
 #[test]
 fn populations_discontinues_et_tables_sur_adresses_observees() {
+    populations(None)
+}
+
+#[test]
+#[ignore = "Entrée privée sous contrôle de relire_dmar_prive.py"]
+fn declarations_privees() {
+    use std::io::Read;
+    let mut lecteur = std::io::stdin().lock();
+    let mut table = || {
+        let mut taille = [0u8; 4];
+        lecteur.read_exact(&mut taille).unwrap();
+        let n = u32::from_le_bytes(taille) as usize;
+        assert!((48..=16384).contains(&n));
+        let mut octets = vec![0; n];
+        lecteur.read_exact(&mut octets).unwrap();
+        octets
+    };
+    let tables = [table(), table()];
+    assert_eq!(lecteur.read(&mut [0]).unwrap(), 0);
+    populations(Some(&tables))
+}
+
+fn populations(prive: Option<&[Vec<u8>; 2]>) {
     let source = include_str!("population_partage.txt");
     for (nom, n, nb, eth, id, stock, amont) in [
-        ("ALX", 16, 3, 0x0300, 0xe0a11969u32, 0x00b8, 0x00e3),
-        ("TGP", 21, 5, 0x00fe, 0x15fc8086u32, 0x5800, 0x00e8),
+        ("ALX", 16, 2, 0x0300, 0xe0a11969u32, 0x00b8, 0x00e3),
+        ("TGP", 21, 4, 0x00fe, 0x15fc8086u32, 0x5800, 0x00e8),
     ] {
         let mut unites = BTreeMap::new();
         let mut fs = BTreeMap::new();
@@ -650,25 +673,37 @@ fn populations_discontinues_et_tables_sur_adresses_observees() {
                     .map(|p| (p.1 as u8, p.2 as u8)),
             })
             .collect();
-        let mut declaration = vtd::decrire(dmar, &fonctions).unwrap();
-        declaration.unites.sort_unstable();
-        assert_eq!(
-            declaration.unites,
-            unites.keys().copied().collect::<Vec<_>>()
-        );
-        assert_eq!(
-            declaration.affectations,
-            fs.values().map(|v| v.0).collect::<Vec<_>>()
-        );
-        assert_eq!(
-            Inventaire::decouvrir_groupes(&[dmar], &fonctions).err(),
-            Some(vtd::Refus::Alias)
-        );
+        let bases: Vec<_> = unites.keys().copied().collect();
+        let attendues: Vec<_> = fs.values().map(|v| v.0).collect();
+        let comparer = |table: &[u8]| {
+            let mut d = vtd::decrire(table, &fonctions).unwrap();
+            d.unites.sort_unstable();
+            assert_eq!(d.unites.len(), bases.len());
+            assert_eq!(d.affectations.len(), attendues.len());
+            // La partition doit être identique même pour la fixture dont
+            // toutes les adresses de remappeurs sont volontairement fictives.
+            for (i, u) in d.affectations.iter().enumerate() {
+                assert!(d.unites.contains(u));
+                for (j, v) in d.affectations.iter().enumerate() {
+                    assert_eq!(u == v, attendues[i] == attendues[j]);
+                }
+            }
+            assert_eq!(
+                Inventaire::decouvrir_groupes(&[table], &fonctions).err(),
+                Some(vtd::Refus::Alias)
+            );
+            d.unites == bases && d.affectations == attendues
+        };
+        assert!(!comparer(dmar), "fixture synthétique confondue avec R05");
+        if let Some(tables) = prive {
+            assert!(comparer(&tables[usize::from(nom == "TGP")]));
+            println!("DMAR privee conforme {nom} fonctions={n} unites={nb}");
+        }
         let mut doublon = fonctions.clone();
         doublon.push(fonctions[0]);
         assert!(vtd::decrire(dmar, &doublon).is_err());
         assert_eq!(unites[&0xfed91000], if nom == "ALX" { 15 } else { 18 });
-        assert_eq!(unites.values().filter(|&&c| c == 0).count(), 1);
+        assert!(unites.values().all(|&c| c > 0));
         assert!(fs[&eth].0 == 0xfed91000 && fs[&eth].1 == id && fs[&eth].3);
         assert!(fs[&stock].0 == fs[&eth].0 && fs[&stock].2 >> 24 == 1 && fs[&stock].3);
         for &s in fs.keys().filter(|&&s| s >= 256) {

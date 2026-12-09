@@ -28,6 +28,10 @@ def produire(d):
         vus = []
         print(nom)
         for g in sorted(groupes, key=lambda x: x["base"]):
+            if g["cible"] == "MCHBAR":
+                r.exiger(not g.get("fonctions_declarees"), "MCHBAR inattendu")
+                continue
+            r.exiger(g["cible"] == "DRHD", "Type de carte inconnu")
             print("DRHD", g["base"])
             for b in sorted(g.get("fonctions_declarees", [])):
                 vus.append(b)
