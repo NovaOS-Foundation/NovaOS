@@ -1,0 +1,171 @@
+{
+  "commun": [
+    {
+      "profil": "msix",
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2
+    },
+    {
+      "profil": "delai",
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 1
+    },
+    {
+      "profil": "piloteperdu",
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 2
+    },
+    {
+      "profil": "dmafaute",
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 0
+    },
+    {
+      "profil": "irqinattendue",
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 0
+    },
+    {
+      "profil": "sata",
+      "terminal": "VTDM terminal Err(\"AHCI herite actif\")",
+      "trames": 0
+    },
+    {
+      "profil": "nvme",
+      "terminal": "VTDM terminal Err(\"propriete NVMe non remise\")",
+      "trames": 0
+    },
+    {
+      "profil": "xhci",
+      "terminal": "VTDM terminal Err(\"propriete xHCI non remise\")",
+      "trames": 0
+    },
+    {
+      "profil": "multi-faute",
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 0
+    },
+    {
+      "profil": "icmp",
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2
+    },
+    {
+      "profil": "udp4",
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2
+    },
+    {
+      "livrees": 611,
+      "profil": "suite",
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 933
+    }
+  ],
+  "construction": "84dbfe8e01d2b97d0dc24b96ab8adfc062c3fd75",
+  "drivers": "9f176eb7f2eeb5cd2a23f44b211a7cbfd9980934",
+  "elf": "cc73f42ed8b452cd94ee7487885ec879feebdaa2bb94b635d0f65b5bc2963e96",
+  "kernel": "fd043c839b93e6e72fb49a10debaedeb1570f267",
+  "noyau": "8e9f117e2b8044bd84d9697f55c4b1d7c7f22350e9dad16f0f35aaa907686904",
+  "profils": [
+    {
+      "annonces_wait": 20,
+      "ecritures": 0,
+      "lectures_voisin": 267,
+      "profil": "multi-msi",
+      "rapprochement_page": true,
+      "retraits": [
+        {
+          "cadres_rendus": 8,
+          "contexte_present": 9,
+          "contexte_retire": 10,
+          "did": 1,
+          "epoque": 2,
+          "iec": 8,
+          "incarnation": 1,
+          "irq_invite": 2,
+          "nombre_annonces": 1,
+          "remappages": 2
+        },
+        {
+          "cadres_rendus": 8,
+          "contexte_present": 16,
+          "contexte_retire": 17,
+          "did": 3,
+          "epoque": 4,
+          "iec": 15,
+          "incarnation": 2,
+          "irq_invite": 2,
+          "nombre_annonces": 1,
+          "remappages": 2
+        }
+      ],
+      "trames": 4
+    },
+    {
+      "annonces_wait": 20,
+      "ecritures": 0,
+      "lectures_voisin": 270,
+      "profil": "multi-msix",
+      "rapprochement_page": true,
+      "retraits": [
+        {
+          "cadres_rendus": 8,
+          "contexte_present": 9,
+          "contexte_retire": 10,
+          "did": 1,
+          "epoque": 2,
+          "iec": 8,
+          "incarnation": 1,
+          "irq_invite": 4,
+          "nombre_annonces": 2,
+          "remappages": 4
+        },
+        {
+          "cadres_rendus": 8,
+          "contexte_present": 16,
+          "contexte_retire": 17,
+          "did": 3,
+          "epoque": 4,
+          "iec": 15,
+          "incarnation": 2,
+          "irq_invite": 4,
+          "nombre_annonces": 2,
+          "remappages": 4
+        }
+      ],
+      "trames": 4
+    },
+    {
+      "annonces_wait": 7,
+      "cadres_retenus": 6,
+      "ecritures": 0,
+      "lectures_voisin": 5,
+      "profil": "multi-faute",
+      "rapprochement_page": true,
+      "retraits": [],
+      "trames": 0
+    },
+    {
+      "annonces_wait": 11,
+      "cadres_retenus": 8,
+      "ecritures": 0,
+      "lectures_voisin": 130,
+      "profil": "multi-piloteperdu",
+      "rapprochement_page": true,
+      "retraits": [],
+      "trames": 2
+    },
+    {
+      "annonces_wait": 6,
+      "ecritures": 0,
+      "profil": "irqinattendue",
+      "rapprochement_page": false,
+      "retraits": [],
+      "trames": 0
+    }
+  ],
+  "recu": "437d38088fd438ced7e3ee472492cda40b43ed84669e48d4ef180bd17af3b5c0",
+  "recu_construction": "25ad28dcc26103bd6ed7b7a72a0be45457d60f0a31ae3170c2f16a9953692fc8",
+  "revision": "242874fb8594bab51118a8a7699bd7c9a9d37acb"
+}
