@@ -16,6 +16,8 @@ from relire_retrait import campagne
 AVANT = "f227f59b424fee34051f40dca9aa67ee557a721f99bd54352109c66d2c066736"
 APRES = "315c1790962b0e814127d533eb7d8096279356583cc688fb1bd74e2c2ee3c04f"
 
+APRES_QI = "9bc5b350fc21ac4d562672b598bfb124b7bc3b97599708c7cef79bec10e5d48f"
+
 
 def charger(preparer, *, qi=False):
     banc = f.charger(preparer, qi=qi)
@@ -26,7 +28,13 @@ def charger(preparer, *, qi=False):
         shutil.copyfile(source, cible)
         subprocess.run(["git", "apply", "--no-index", "--unidiff-zero",
                         f.ICI / "observer_retrait.patch"], cwd=f.ADAPT, check=True)
-    exiger(empreinte(cible.read_bytes()) == APRES, "Observateur de retrait")
+        if qi:
+            code = cible.read_bytes()
+            point = b"wait=lo>>32,"
+            exiger(empreinte(code) == APRES and code.count(point) == 1, "Point QMP du WAIT")
+            # Conserver la page déjà lue par QMP, sans accès supplémentaire.
+            cible.write_bytes(code.replace(point, point + b"page_wait=statut,"))
+    exiger(empreinte(cible.read_bytes()) == (APRES_QI if qi else APRES), "Observateur de retrait")
     import multidomaines
     exiger(Path(multidomaines.__file__) == cible, "Origine du lecteur multi")
     return banc
