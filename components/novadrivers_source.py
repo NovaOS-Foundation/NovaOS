@@ -10,6 +10,7 @@ import projection_source as projection
 LOCK = Path(__file__).resolve().with_name("novadrivers.lock.json")
 URL = "https://github.com/NovaOS-Foundation/NovaDrivers.git"
 NOTICE = "novaOS/LICENSE"
+REVIEWED = "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730"
 # These subtrees contain only driver inputs and the three original NovaOS reports.
 # Other directories are mixed. Bind their immediate neighbours at assembly time.
 PRIVATE = ("libs/catalogue-pilotes", "libs/gestionnaire-pilotes", "user/ethernet-pci",
@@ -28,8 +29,10 @@ def require(ok, message):
 def pin():
     require(not LOCK.is_symlink() and LOCK.is_file(), "missing or linked lock")
     lock = json.loads(LOCK.read_bytes(), object_pairs_hook=projection.unique)
-    require(set(lock) == {"repository", "commit", "tree", "projection", "projection_tree",
-                          "inventory_sha256", "manifest_sha256", "files", "notices"}, "lock fields")
+    base = lock
+    if lock.get("format") == projection.CHAIN:
+        base, _ = projection.replacements(lock, REVIEWED)
+    require(set(base) == projection.DELIVERY, "lock fields")
     require(lock["repository"] == URL, "repository")
     for key in ("commit", "tree", "projection", "projection_tree"):
         require(re.fullmatch("[0-9a-f]{40}", lock[key]), key)
@@ -38,7 +41,7 @@ def pin():
     files = lock["files"]
     require(len(files) == 165 and set(lock["notices"]) == {NOTICE} and NOTICE not in files, "scope")
     rows = files | lock["notices"]
-    raw = (json.dumps(rows, indent=2, sort_keys=True) + "\n").encode()
+    raw = projection.canonical(base["files"] | base["notices"])
     require(projection.digest(raw) == lock["inventory_sha256"], "inventory")
     for name, row in rows.items():
         require(name.startswith("novaOS/") and all(
@@ -97,11 +100,40 @@ def neighbours(root, files):
 def checked_receipt(root, lock):
     root = root.resolve(strict=True)
     projection.check_files(root, lock)
-    return dict(projection.receipt(lock, LOCK),
-                neighbours_sha256=neighbours(root, lock["files"]))
+    result = (projection.chain_receipt(lock, LOCK, *projection.replacements(lock, REVIEWED))
+              if lock.get("format") == projection.CHAIN else projection.receipt(lock, LOCK))
+    return dict(result, neighbours_sha256=neighbours(root, lock["files"]))
 
 
 def export(repo, root, lock, git):
     # The entire delivered novaOS subtree must equal the projected subtree.
-    projection.install(repo, root, lock, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
+    if lock.get("format") == projection.CHAIN:
+        base, edges = projection.replacements(lock, REVIEWED)
+        projection.install_chain(repo, root, base, edges, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
+    else:
+        projection.install(repo, root, lock, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
     return checked_receipt(root, lock)
+
+
+# The cross-component retirement bench belongs to the integrator. Only the
+# successor's validation.rs includes it. Bind its exact object to that revision.
+BENCH = "novaOS/tests/ethernet_pci/fin_bail.rs"
+
+
+def bind_bench(root, lock, revision, receipt, proof):
+    if lock.get("format") != projection.CHAIN:
+        return receipt
+    path = root / BENCH
+    require(BENCH not in lock["files"] and path.resolve(strict=True) == path and path.is_file()
+            and path.stat().st_nlink == 1 and not path.stat().st_mode & 0o111, "integrator bench")
+    data = path.read_bytes()
+    row = dict(mode="100644", blob=projection.oid("blob", data), bytes=len(data),
+               sha256=projection.digest(data), owner="NovaOS")
+    projection.verify_neighbours(revision, {BENCH}, {BENCH: row}, proof, require)
+    return dict(receipt, history=proof, integrator={BENCH: row})
+
+
+def bench_proof(source, revision, lock, git):
+    if lock.get("format") == projection.CHAIN:
+        return projection.history_proof(source, revision, {BENCH}, git)
+    return None
