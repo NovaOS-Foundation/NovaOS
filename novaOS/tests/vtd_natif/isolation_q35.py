@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: MIT
+"""Q35 sans NIC. Un profil de laboratoire, une copie inactive et un seul démarrage."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess as sp
+import sys
+import time
+
+import foundation_q35 as f
+from mesure_foundation import empreinte, exiger, original_inactif
+
+
+def relire(texte):
+    lignes = [s for s in texte.splitlines() if s.startswith("BAIL ")]
+    def prendre():
+        exiger(bool(lignes), "Trace incomplète")
+        return lignes.pop(0)
+    exiger(not any(x in texte for x in ("Panique du noyau", "Erreur fatale")), "Arrêt invité")
+    vus = set()
+    g = retenus = 0
+    for profil in ("TGP", "ALX"):
+        for cas in (1, 2, 0):
+            g += 1
+            m = re.fullmatch(rf"BAIL debut profil={profil} cas={cas} generation={g} "
+                             r"pilote=(\d+) client=(\d+) racines=distinctes cadre=inaccessible", prendre())
+            exiger(m and len(set(m.groups()) | vus) == len(vus) + 2, "Identités distinctes")
+            vus.update(m.groups())
+            prefixe = "BAIL appel pid=" + m[1]
+            exiger(prendre() == prefixe + " op=1 phase=Soumis resultat=Ok(128)", "Soumission")
+            if cas == 2:
+                exiger(prendre() == prefixe + " op=2 phase=Incertain resultat=Err(12)", "Ancienne génération")
+            if cas == 0:
+                for op, phase in [(2, "Livre"), (3, "Ferme")]:
+                    exiger(prendre() == prefixe + f" op={op} phase={phase} resultat=Ok(128)", "Ordre")
+            else:
+                retenus += 1
+            exiger(prendre() == f"BAIL fin generation={g} tiers=refuse mort=revoquee "
+                   f"rappel={str(cas == 0).lower()} retenus={retenus} issue=Exit({12 if cas == 1 else 0})",
+                   "Sortie ou quarantaine")
+    exiger(lignes == ["BAIL termine cycles=6 retenus=4"], "Fin unique")
+    return dict(cycles=g, processus=len(vus), restitues=g-retenus, retenus=retenus)
+
+
+def image(b, dossier):
+    stage = dossier / "stage"
+    stage.mkdir()
+    cible = f.BASE / "iso-x86_64-unknown-none"
+    elf = cible / "novaos"
+    acteur = cible / "acteur.elf"
+    exiger(elf.read_bytes().count(acteur.read_bytes()) == 1, "Acteur embarqué")
+    chargeur = f.R / "limine"
+    noyau = stage / "NOVAOS.ELF"
+    sp.run(["llvm-objcopy", "--strip-all", elf, noyau], check=True)
+    conf = ("timeout: 0\neditor_enabled: no\nremember_last_entry: no\nserial: yes\n"
+            "hash_mismatch_panic: yes\n/NovaOS IPC RAM\n    protocol: limine\n"
+            "    path: boot():/NOVAOS.ELF#" + hashlib.blake2b(noyau.read_bytes()).hexdigest()
+            + "\n    cmdline: ethernet-bail-ram\n").encode()
+    (stage / "limine.conf").write_bytes(conf)
+    boot = stage / "BOOTX64.EFI"
+    shutil.copyfile(chargeur / "bin/BOOTX64.EFI", boot)
+    sp.run([chargeur / "bin/limine", "enroll-config", boot, hashlib.blake2b(conf).hexdigest()], check=True)
+    b.notices(stage / "TIERS.TXT", chargeur, dict(os.environ, TMPDIR=str(dossier),
+              CARGO_TARGET_DIR=str(f.BASE / "iso-cargo")))
+    support = dossier / "demarrage.img"
+    digest = b.construire(support, stage, 68 << 20)
+    recu = f.NOVA.parent / "components/.novacoreutils.json"
+    preuves = {p.name: empreinte(p.read_bytes()) for p in (elf, acteur, noyau, boot, recu)}
+    preuves.update(image=digest, revision=json.loads(recu.read_text())["novaOS"])
+    (dossier / "entrees.json").write_text(json.dumps(preuves, indent=2) + "\n")
+    return digest
+
+
+def demarrer(b, dossier, digest):
+    from confinement_local import restreindre
+    journal, verrou = {}, {}
+    try:
+        with b.qualification(f.PARTAGE, verrou, action="Ethernet IPC RAM Q35 sans NIC"):
+            restreindre()
+            original = b.records(original_inactif()["inactif"])
+            db, = (b.h(v[1]) for k, v in original.items() if k[0] == "db")
+            def inspecter(p):
+                brut = p.read_bytes()
+                etat = b.records(brut)
+                bases = b.comparer_bases(original, etat, db)
+                exiger(etat.get(b.regression.LIMINE) == original.get(b.regression.LIMINE), "Chargeur")
+                return dict(fichier=b.h(brut), bases=bases,
+                            exceptions=b.verifier_journal(brut, bases, b.regression.LIMINE))
+            support = dossier / "demarrage.img"
+            exiger(support.resolve(strict=True) == support and empreinte(support.read_bytes()) == digest
+                   and b.h(b.FW.read_bytes()) == b.FW_SHA, "Entrées du démarrage")
+            b.verifier_accord("initialisation-ovmf-a8", f.BANQUE, fichier=b.OFF,
+                              firmware=b.FW_SHA, image=digest, essai=str(dossier))
+            with b.utilisation(f.BANQUE, journal, attendu=b.OFF, inscriptible=True,
+                               verifier_politique=inspecter) as (lecture, fd):
+                owner = f.PARTAGE / ".qualification-utilitaires-exclusive.lock/owner.json"
+                exiger(json.loads(owner.read_text())["pid"] == os.getpid(), "Verrou")
+                serie = dossier / "serie.log"
+                args = ["qemu-system-x86_64", "-machine", "q35,accel=tcg,smm=on,sata=off",
+                        "-global", "driver=cfi.pflash01,property=secure,value=on", "-cpu", "max,-x2apic",
+                        "-smp", "1", "-m", "384", "-nodefaults", "-nic", "none", "-display", "none",
+                        "-monitor", "none", "-serial", "file:" + str(serie), "-no-reboot",
+                        "-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={b.FW}",
+                        "-add-fd", f"fd={fd.fileno()},set=95,opaque=banque-privee",
+                        "-add-fd", f"fd={lecture.fileno()},set=95,opaque=lecture-banque",
+                        "-drive", "if=pflash,unit=1,format=raw,file.driver=file,file.filename=/dev/fdset/95,file.locking=off",
+                        "-drive", f"if=none,id=bootdisk,format=raw,snapshot=on,file={support}",
+                        "-device", "virtio-blk-pci,addr=05.0,drive=bootdisk,disable-modern=on,romfile=,bootindex=1"]
+                journal["commande"] = args
+                with (dossier / "qemu.log").open("xb") as log, sp.Popen(
+                        args, cwd=dossier, stdin=sp.DEVNULL, stdout=log, stderr=log,
+                        pass_fds=(lecture.fileno(), fd.fileno())) as vm:
+                    try:
+                        fin = time.monotonic() + 150
+                        while vm.poll() is None and time.monotonic() < fin:
+                            texte = serie.read_text(errors="replace") if serie.exists() else ""
+                            if any(x in texte for x in ("BAIL termine", "Panique", "Erreur fatale")):
+                                break
+                            time.sleep(.15)
+                    finally:
+                        if vm.poll() is None:
+                            vm.terminate()
+                        try:
+                            vm.wait(timeout=10)
+                        except sp.TimeoutExpired:
+                            vm.kill()
+                            vm.wait()
+                            raise
+                journal["resultat"] = relire(serie.read_text(errors="replace"))
+    finally:
+        (dossier / "controle.json").write_text(json.dumps(dict(ovmf=journal,
+            verrou_libere="liberation" in verrou), indent=2) + "\n")
+
+
+def campagne():
+    b = f.charger(True)
+    from mmio import accord
+    dossier = f.R / "isolation"
+    dossier.mkdir(mode=0o700)
+    digest = image(b, dossier)
+    f.creer(b, digest)
+    try:
+        accord(f.R, "initialisation-ovmf-a8", fichier=b.OFF, firmware=b.FW_SHA,
+               image=digest, essai=str(dossier))
+        sp.run([sys.executable, "-B", __file__, "demarrer", digest], check=True)
+    finally:
+        b.retirer(f.R)
+        exiger(empreinte(b.FW.read_bytes()) == b.FW_SHA, "Original firmware")
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    if sys.argv[1:] == ["campagne"]:
+        campagne()
+    elif len(sys.argv) == 3 and sys.argv[1] == "demarrer":
+        demarrer(f.charger(False), f.R / "isolation", sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "relire":
+        print(json.dumps(relire(Path(sys.argv[2]).read_text(errors="replace"))))
+    else:
+        raise SystemExit("campagne | relire serie.log")
