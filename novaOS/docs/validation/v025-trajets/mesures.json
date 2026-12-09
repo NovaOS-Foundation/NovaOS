@@ -1,0 +1,234 @@
+{
+  "elf": {
+    "OS-build/passif/live-admission-a8": {
+      "apres": "38e11963b8f5d58eb12b809261219b1654b7d423f8dd66c9af610f8fd6ca1cbf",
+      "avant": "ea90270ef15f2ad2d1905427049174d75162c53a57f95cdf382eeac606dc00e5",
+      "identite_charge": false
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "apres": "845076913e91c4333b88556778cfa6db7e3c830678675b8c0247b8033a2df03b",
+      "avant": "f3b80b07388e40367d398de316daec28b097db7a7aba20cf20e8eb84ab825eba",
+      "identite_charge": false
+    },
+    "products/arm": {
+      "apres": "cc55e9814f8b1afe8da7b5c2902014d09e15b509803a2d942b32800745b83239",
+      "avant": "cc55e9814f8b1afe8da7b5c2902014d09e15b509803a2d942b32800745b83239",
+      "identite_charge": true
+    },
+    "products/modele.elf": {
+      "apres": "353ece06a78dad8b16cb4e99d1efc2c58b7f1d3256d0bb04a655f2fe804345ff",
+      "avant": "353ece06a78dad8b16cb4e99d1efc2c58b7f1d3256d0bb04a655f2fe804345ff",
+      "identite_charge": true
+    },
+    "products/q35": {
+      "apres": "1ee687e57acf2e35e8c80e55e35480657a19abf9c3cdd797ab46bb433a5a5550",
+      "avant": "e08d0a284e11ec6d50882132d11fe2db6e82f25c03f641fd49dee0bbdc85bbca",
+      "identite_charge": false
+    },
+    "products/x86": {
+      "apres": "452aefaeb05d6cb59286ba817b834d56dedffb4e90ff51bd789b7c85b519723c",
+      "avant": "c7ac5563dffc73c01cd40cdc235ced4487466eae554230588a4d7cae15e453bb",
+      "identite_charge": true
+    }
+  },
+  "invites": {
+    "EL0": {
+      "acteur": "a37c365ec54557b61e9e92cf4fdcff18ade01eafba0f84644857b6090d8d0695",
+      "bilan": {
+        "cycles": 9,
+        "processus": 18,
+        "restitues": 2,
+        "retenus": 7
+      },
+      "noyau": "62106d3afb9484ce980802176dca08c3de47558fd999541ecba52f75a2da41a8",
+      "revision": "e25b5680c7e703f19f3d50e0631630a6f82ac22b",
+      "support": "5e0ae1d9e10ade6cd69afaad162acae2b0d035d07371eca4651b6b603300d4dc"
+    },
+    "Ring3": {
+      "acteur": "48a43fd3838439a5c031fce58650bf158038c0d98a70f16cf762049c98d3fb66",
+      "bilan": {
+        "cycles": 9,
+        "processus": 18,
+        "restitues": 2,
+        "retenus": 7
+      },
+      "noyau": "2d5374f304873729a91601adcd525edab102b70f524c95c99fd1d511a18b7892",
+      "revision": "e25b5680c7e703f19f3d50e0631630a6f82ac22b",
+      "support": "17c7915f09c77ba4286b355654ad7f20f2050e49dc5a5bd2bc920da389641929"
+    },
+    "irqinattendue": {
+      "cycles": [],
+      "retenus": null,
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 0
+    },
+    "multi-faute": {
+      "cycles": [],
+      "retenus": 6,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 0
+    },
+    "multi-msi": {
+      "cycles": [
+        {
+          "cadres_rendus": 8,
+          "incarnation": 1,
+          "irq_invite": 2,
+          "remappages": 2
+        },
+        {
+          "cadres_rendus": 8,
+          "incarnation": 2,
+          "irq_invite": 2,
+          "remappages": 2
+        }
+      ],
+      "retenus": null,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 4
+    },
+    "multi-msix": {
+      "cycles": [
+        {
+          "cadres_rendus": 8,
+          "incarnation": 1,
+          "irq_invite": 4,
+          "remappages": 4
+        },
+        {
+          "cadres_rendus": 8,
+          "incarnation": 2,
+          "irq_invite": 4,
+          "remappages": 4
+        }
+      ],
+      "retenus": null,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 4
+    },
+    "multi-piloteperdu": {
+      "cycles": [],
+      "retenus": 8,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2
+    }
+  },
+  "pilote82574": "763746eca48597e87069343eec976293988daa189ebb4d205104872e72508487",
+  "recoupement_rmrr": {
+    "ALX": {
+      "chevauchement": false,
+      "fenetres_ponts": 4,
+      "fenetres_racine": 2,
+      "octets_par_RID_decimal": [
+        [
+          16,
+          75497472
+        ],
+        [
+          160,
+          131072
+        ]
+      ]
+    },
+    "TGP": {
+      "chevauchement": false,
+      "fenetres_ponts": 6,
+      "fenetres_racine": 3,
+      "octets_par_RID_decimal": [
+        [
+          16,
+          75497472
+        ]
+      ]
+    }
+  },
+  "revision": "e25b5680c7e703f19f3d50e0631630a6f82ac22b",
+  "trajets": {
+    "ALX": {
+      "depuis_carte": {
+        "comparaisons": 48,
+        "fenetres_ordinaires_hors_plage": 44,
+        "plages": 16,
+        "sans_plage": 5,
+        "trajets": 15
+      },
+      "vers_carte": {
+        "comparaisons": 45,
+        "fenetres_ordinaires_hors_plage": 30,
+        "plages": 15,
+        "sans_plage": 0,
+        "trajets": 15
+      }
+    },
+    "TGP": {
+      "depuis_carte": {
+        "comparaisons": 68,
+        "fenetres_ordinaires_hors_plage": 66,
+        "plages": 17,
+        "sans_plage": 7,
+        "trajets": 20
+      },
+      "vers_carte": {
+        "comparaisons": 80,
+        "fenetres_ordinaires_hors_plage": 80,
+        "plages": 20,
+        "sans_plage": 0,
+        "trajets": 20
+      }
+    }
+  },
+  "unites": {
+    "ALX": {
+      "00000000fed90000": {
+        "gsts": "0x0",
+        "phmr": true,
+        "plmr": true,
+        "pmen": null,
+        "tes": false,
+        "version": "0x10"
+      },
+      "00000000fed91000": {
+        "gsts": "0x0",
+        "phmr": true,
+        "plmr": true,
+        "pmen": null,
+        "tes": false,
+        "version": "0x10"
+      }
+    },
+    "TGP": {
+      "00000000fed84000": {
+        "gsts": "0x40000000",
+        "phmr": true,
+        "plmr": true,
+        "pmen": null,
+        "tes": false,
+        "version": "0x10"
+      },
+      "00000000fed85000": {
+        "gsts": "0x40000000",
+        "phmr": true,
+        "plmr": true,
+        "pmen": null,
+        "tes": false,
+        "version": "0x10"
+      },
+      "00000000fed90000": {
+        "gsts": "0x40000000",
+        "phmr": true,
+        "plmr": true,
+        "pmen": null,
+        "tes": false,
+        "version": "0x40"
+      },
+      "00000000fed91000": {
+        "gsts": "0x40000000",
+        "phmr": true,
+        "plmr": true,
+        "pmen": null,
+        "tes": false,
+        "version": "0x10"
+      }
+    }
+  }
+}
