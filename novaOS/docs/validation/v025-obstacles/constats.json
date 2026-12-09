@@ -1,0 +1,167 @@
+{
+  "ALX": {
+    "admission": false,
+    "bar0": [
+      "0xdf100000",
+      "0xdf140000"
+    ],
+    "different_acquisitions": true,
+    "gm107_vsec": {
+      "bytes": 36,
+      "identifier": 1,
+      "offset": "0x600",
+      "revision": 1,
+      "semantics": null
+    },
+    "intx_disabled": false,
+    "masters": 9,
+    "mcfg": [
+      "0xe0000000",
+      255
+    ],
+    "msi_capacity": 16,
+    "msi_enabled": false,
+    "msi_offset": "0xc0",
+    "msix_count": 16,
+    "msix_enabled": false,
+    "msix_mcfg_locators": [
+      "0xe03000dc",
+      "0xe03000e0"
+    ],
+    "pba": null,
+    "pmcsr_offset": "0x44",
+    "shared": 15,
+    "source": "3f7edcfead95ccf2adcff815226bb607e4474f0e4e259b36e0412f64733bf925",
+    "table": null,
+    "units": {
+      "0xfed90000": {
+        "abort_dma": false,
+        "cap": "0x1c0000c40660462",
+        "drd": true,
+        "dwd": true,
+        "ecap": "0x7e3ff0505e",
+        "gsts": "0x0",
+        "high": true,
+        "ir": true,
+        "ires": false,
+        "low": true,
+        "pmen": null,
+        "qi": true,
+        "tes": false,
+        "version": "0x10"
+      },
+      "0xfed91000": {
+        "abort_dma": false,
+        "cap": "0xd2008c40660462",
+        "drd": true,
+        "dwd": true,
+        "ecap": "0xf050da",
+        "gsts": "0x0",
+        "high": true,
+        "ir": true,
+        "ires": false,
+        "low": true,
+        "pmen": null,
+        "qi": true,
+        "tes": false,
+        "version": "0x10"
+      }
+    }
+  },
+  "TGP": {
+    "admission": false,
+    "bar0": [
+      "0x84400000",
+      "0x84420000"
+    ],
+    "different_acquisitions": true,
+    "intx_disabled": false,
+    "lgmr": null,
+    "lgmr_conflicting_enabled_words": [
+      "0x84400001",
+      "0x84410001"
+    ],
+    "lgmr_mcfg_locator": "0xc00f8098",
+    "masters": 10,
+    "mcfg": [
+      "0xc0000000",
+      88
+    ],
+    "msi_capacity": 1,
+    "msi_enabled": false,
+    "msi_offset": "0xd0",
+    "pmcsr_offset": "0xcc",
+    "shared": 18,
+    "source": "73e35283b168a5e75f555bc0070eade0e7d56d6a984c0dede63d3604a7c49e23",
+    "spi": [
+      "0xfe010000",
+      "0xfe011000"
+    ],
+    "units": {
+      "0xfed84000": {
+        "abort_dma": false,
+        "cap": "0xd2008c40660462",
+        "drd": true,
+        "dwd": true,
+        "ecap": "0xf050da",
+        "gsts": "0x40000000",
+        "high": true,
+        "ir": true,
+        "ires": false,
+        "low": true,
+        "pmen": null,
+        "qi": true,
+        "tes": false,
+        "version": "0x10"
+      },
+      "0xfed85000": {
+        "abort_dma": false,
+        "cap": "0xd2008c40660462",
+        "drd": true,
+        "dwd": true,
+        "ecap": "0xf050da",
+        "gsts": "0x40000000",
+        "high": true,
+        "ir": true,
+        "ires": false,
+        "low": true,
+        "pmen": null,
+        "qi": true,
+        "tes": false,
+        "version": "0x10"
+      },
+      "0xfed90000": {
+        "abort_dma": false,
+        "cap": "0x1c0000c40660462",
+        "drd": true,
+        "dwd": true,
+        "ecap": "0x29a00f0505e",
+        "gsts": "0x40000000",
+        "high": true,
+        "ir": true,
+        "ires": false,
+        "low": true,
+        "pmen": null,
+        "qi": true,
+        "tes": false,
+        "version": "0x40"
+      },
+      "0xfed91000": {
+        "abort_dma": false,
+        "cap": "0xd2008c40660462",
+        "drd": true,
+        "dwd": true,
+        "ecap": "0xf050da",
+        "gsts": "0x40000000",
+        "high": true,
+        "ir": true,
+        "ires": false,
+        "low": true,
+        "pmen": null,
+        "qi": true,
+        "tes": false,
+        "version": "0x10"
+      }
+    }
+  }
+}
