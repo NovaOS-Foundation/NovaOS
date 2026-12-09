@@ -14,7 +14,8 @@ import foundation_q35 as f
 from mesure_foundation import empreinte, exiger, original_inactif
 
 
-def relire(texte):
+def relire(texte, niveau="Ring3"):
+    exiger(niveau in ("Ring3", "EL0"), "Niveau inconnu")
     lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret "))]
     def prendre():
         exiger(bool(lignes), "Trace incomplète")
@@ -33,8 +34,8 @@ def relire(texte):
             sorties = {m[1]: 12 if cas == 1 else 0, m[2]: 0}
             def appel():
                 while lignes and lignes[0].startswith("PROC "):
-                    fin = re.fullmatch(r"PROC pid=(\d+) niveau=Ring3 pc=0x[0-9a-f]+ sortie=(\d+)", prendre())
-                    exiger(fin and sorties.pop(fin[1], None) == int(fin[2]), "Sortie Ring 3 du cycle")
+                    fin = re.fullmatch(rf"PROC pid=(\d+) niveau={niveau} pc=0x[0-9a-f]+ sortie=(\d+)", prendre())
+                    exiger(fin and sorties.pop(fin[1], None) == int(fin[2]), "Sortie utilisateur du cycle")
                 suivant = prendre()
                 if suivant.startswith(prefixe + " "):
                     exiger(m[1] in sorties, "Appel après sortie")

@@ -47,6 +47,10 @@ def plage(ab):
     return [hex(x) for x in ab]
 
 
+def optionnel(mots, offset):
+    return hex(mots[offset]) if offset in mots else None
+
+
 def projeter(dossier):
     resultat, flux = {}, []
     for n, digest, nom, bdf, ident in CAS:
@@ -118,7 +122,7 @@ def projeter(dossier):
                 detail.update(cap=hex(w[0x144]), ctl=hex(w[0x148]), suivant=hex(w[0x220]))
             if nom == "TGP":
                 exiger(0x220 in chaine and w[0x220] & 0xffff == 13, "En-tête ACS")
-                detail.update(mot_224=hex(w[0x224]), mot_228=hex(w[0x228]))
+                detail.update(mot_224=hex(w[0x224]), mot_228=optionnel(w, 0x228))
             bilan["ponts"][k] = detail
             # Rejeu privé uniquement. Ne publier aucun mot brut des captures.
             ligne(sid(k), len(w))

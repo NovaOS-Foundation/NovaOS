@@ -6,8 +6,8 @@ import sys
 from isolation_q35 import relire
 
 
-def verifier(texte):
-    bilan = relire(texte)
+def verifier(texte, niveau):
+    bilan = relire(texte, niveau)
     lignes = texte.splitlines()
     def ligne(prefixe):
         return next(x for x in lignes if x.startswith(prefixe)) + "\n"
@@ -19,7 +19,7 @@ def verifier(texte):
     essais = [
         texte + "Panique du noyau\n",
         texte.replace(proc, ""), texte.replace(proc, proc * 2), retard,
-        texte.replace(proc, proc.replace("Ring3", "Ring0")),
+        texte.replace(proc, proc.replace(niveau, "Ring0")),
         texte.replace(proc, proc.replace("sortie=12", "sortie=0")),
         texte.replace(debut, debut.replace("distinctes", "communes")),
         texte.replace("mort=revoquee", "mort=inconnue", 1),
@@ -30,7 +30,7 @@ def verifier(texte):
     ]
     for n, contre in enumerate(essais, 1):
         try:
-            relire(contre)
+            relire(contre, niveau)
         except ValueError:
             continue
         raise AssertionError(f"Contre-épreuve acceptée {n}")
@@ -38,4 +38,4 @@ def verifier(texte):
 
 
 if __name__ == "__main__":
-    verifier(Path(sys.argv[1]).read_text())
+    verifier(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv) > 2 else "Ring3")
