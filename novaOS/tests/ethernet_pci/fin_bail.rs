@@ -49,6 +49,8 @@ enum Cas {
     ApresSceau,
     ApresRetour,
     Pret,
+    AncienPilote,
+    TxOuvert,
     Autre,
     Compteur,
     Phy,
@@ -155,7 +157,76 @@ impl Table {
         self.lignes.get() == [Some(LOCAL), Some(VOISIN)]
     }
 }
+// La source du gestionnaire compte les dépôts et retours acceptés.
+// Elle ne lit jamais les curseurs privés du pilote. Le modèle de silicium
+// sert à préparer la file, sans prétendre relier son bus aux barrières RAM.
+struct FileRx {
+    pilote: Option<ethernet_pci::port::Port>,
+    annonce: Option<[u64; 2]>,
+    depots: u64,
+    retours: u64,
+}
+
+fn charger(tgp: bool, cas: Cas) -> FileRx {
+    use crate::{modele, support::*};
+    use ethernet_pci::{registres, selection::Profil, silicium::Rx};
+    let profil = if tgp { Profil::I219Tgp } else { Profil::AlxB0 };
+    let mut bus = modele::Bus::nouveau(tgp);
+    let mut nic = modele::Nic::nouveau(tgp);
+    let mut pilote = port_neuf(profil);
+    for i in 0..10 {
+        let w = pilote.configuration_anneaux(bail(), i).unwrap().unwrap();
+        nic.ecrire(w.offset, w.bits, w.valeur);
+    }
+    assert!(pilote.configuration_anneaux(bail(), 10).unwrap().is_none());
+    assert!(nic.bases_valides());
+    bus.bme = true;
+    pilote
+        .lien(bail(), [0, 0x24], if tgp { 0x83 } else { 0xa800 })
+        .unwrap();
+    let mut depots = 0u64;
+    let mut retours = 0u64;
+    // Un tour complet, puis huit prêts encore ouverts à la fermeture.
+    for i in 0..296u16 {
+        let d = pilote.preter_rx(bail()).unwrap();
+        assert_eq!((d.index, d.serie), (depots as u8, depots + 1));
+        let stride = if tgp { 16u64 } else { 8 };
+        assert_eq!(u64::from(d.longueur), stride);
+        bus.cpu(
+            0x2000 + stride * u64::from(d.index),
+            &d.octets[..stride as usize],
+        );
+        let w = registres::producteur(profil, false, d.index);
+        nic.ecrire(w.offset, w.bits, w.valeur);
+        depots += 1;
+        if i < 288 {
+            let paquet = trame(false, 60, i);
+            let statut = nic.injecter(&mut bus, &paquet);
+            let lu = bus.copie(0x20_0000 + 2048 * u64::from(d.index), paquet.len());
+            assert_eq!(lu, paquet);
+            assert_eq!(
+                pilote.recevoir(bail(), d.index, d.serie, &statut, &lu),
+                Ok(Rx::Trame(lu.len()))
+            );
+            retours += 1;
+        }
+    }
+    if cas == Cas::TxOuvert {
+        pilote
+            .emettre(bail(), 0, &trame(true, 60, 1), &mut [0; 1514])
+            .unwrap();
+    }
+    assert_eq!((retours, depots), (288, 296));
+    FileRx {
+        pilote: Some(pilote),
+        annonce: None,
+        depots,
+        retours,
+    }
+}
+
 struct Gestion<'a> {
+    file: FileRx,
     t: &'a Table,
     b: Bail,
     cas: Cas,
@@ -220,8 +291,8 @@ impl Garde for Gestion<'_> {
             self.t.seq.set(self.t.seq.get() + 2)
         }
         Some(Solde {
-            consomme: 288,
-            produit: 296,
+            consomme: self.file.retours,
+            produit: self.file.depots,
             autres: u64::from(self.cas == Cas::Autre),
         })
     }
@@ -245,6 +316,16 @@ impl Autorite<Bail> for Gestion<'_> {
     }
     fn revoquer(&mut self, _: &Bail) -> Option<()> {
         self.t.noter("CPU");
+        let mut cle = crate::support::bail();
+        if self.cas == Cas::AncienPilote {
+            cle.incarnation -= 1;
+        }
+        let annonce = self.file.pilote.take()?.sceller_rx(cle);
+        assert_eq!(
+            annonce.is_none(),
+            matches!(self.cas, Cas::AncienPilote | Cas::TxOuvert)
+        );
+        self.file.annonce = annonce;
         self.t.cpu.set(false);
         (self.cas != Cas::Revoquer).then_some(())
     }
@@ -343,11 +424,11 @@ impl Autorite<Bail> for Gestion<'_> {
     type Constat = FinMasquee;
     fn corroborer(&self, b: &Bail) -> Option<FinMasquee> {
         self.t.noter("profil");
-        let rx = if self.cas == Cas::Pret {
-            [32, 40]
-        } else {
-            [288, 296]
-        };
+        let mut rx = self.file.annonce?;
+        if self.cas == Cas::Pret {
+            // Mêmes indices modulo 256, même nombre de prêts, mauvais tour.
+            rx = rx.map(|v| v - 256);
+        }
         confirmer_fin_masquee(self, *b, self.t.seq.get(), rx)
     }
     fn fermer_sources(&mut self, _: &Bail) -> Option<()> {
@@ -402,9 +483,13 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
     }
     t.bar.poser(0x5f04, 4096);
     t.bar.poser(0xf00, 0x12340000);
+    let cle = crate::support::bail();
     let b = Bail {
-        boot: [1, 2],
-        ids: [3, 4, 5, 6, 7],
+        boot: [
+            u64::from_le_bytes(cle.boot[..8].try_into().unwrap()),
+            u64::from_le_bytes(cle.boot[8..].try_into().unwrap()),
+        ],
+        ids: [cle.port, cle.owner, cle.channel, cle.incarnation, cle.epoch],
         profil,
         phy: 0x12345001,
         taille: 32768,
@@ -443,7 +528,12 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
     t.irq.signaler(true);
     let mut bail = Retenue::lier(
         p,
-        Gestion { t: &t, b, cas },
+        Gestion {
+            t: &t,
+            b,
+            cas,
+            file: charger(tgp, cas),
+        },
         Titre {
             b,
             lot: if cas == Cas::MauvaisLot {
@@ -542,6 +632,8 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             Cas::InvalidationIrq => assert_eq!(dernier, Some("retrait IRQ")),
             Cas::Traduction | Cas::Epuisement => assert_eq!(dernier, Some("retrait DMA")),
             Cas::Pret
+            | Cas::AncienPilote
+            | Cas::TxOuvert
             | Cas::Autre
             | Cas::Compteur
             | Cas::Phy
@@ -629,6 +721,8 @@ fn commun(p: Variante) {
         Cas::ApresSceau,
         Cas::ApresRetour,
         Cas::Pret,
+        Cas::AncienPilote,
+        Cas::TxOuvert,
         Cas::Autre,
         Cas::Compteur,
         Cas::Phy,
