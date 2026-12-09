@@ -17,8 +17,8 @@ AVANT = "f227f59b424fee34051f40dca9aa67ee557a721f99bd54352109c66d2c066736"
 APRES = "315c1790962b0e814127d533eb7d8096279356583cc688fb1bd74e2c2ee3c04f"
 
 
-def charger(preparer):
-    banc = f.charger(preparer)
+def charger(preparer, *, qi=False):
+    banc = f.charger(preparer, qi=qi)
     source = f.ICI / "multidomaines.py"
     cible = f.ADAPT / source.name
     exiger(empreinte(source.read_bytes()) == AVANT, "Observateur historique")
@@ -38,8 +38,9 @@ def ecrire(nom, valeur):
         sortie.write("\n")
 
 
-def lancer(profils):
-    banc = charger(True)
+def lancer(profils, *, qi=False):
+    banc = charger(True, qi=qi)
+    commande = "demarrer-acquits" if qi else "demarrer"
     elf = f.R / "cargo/x86_64-unknown-none/release/novaos"
     pilote(elf)
     images = {}
@@ -62,7 +63,7 @@ def lancer(profils):
             run = f.R / mode
             accord(f.R, "initialisation-ovmf-a8", fichier=precedent, firmware=banc.FW_SHA,
                    image=images[mode], essai=str(run))
-            subprocess.run([sys.executable, "-B", __file__, "demarrer", mode], check=True,
+            subprocess.run([sys.executable, "-B", __file__, commande, mode], check=True,
                            env=dict(os.environ, NOVA_CONFINER_BANC="1"))
             precedent = lire(run / "controle.json")["ovmf"]["apres"]["fichier"]
             print(mode, "contrôle du banc terminé", flush=True)
@@ -77,8 +78,12 @@ if __name__ == "__main__":
         lancer(CAS)
     elif sys.argv[1:] == ["nominaux"]:
         lancer(NOMINAUX)
-    elif len(sys.argv) == 3 and sys.argv[1] == "demarrer" and sys.argv[2] in CAS:
+    elif sys.argv[1:] == ["acquits"]:
+        lancer(CAS, qi=True)
+    elif (len(sys.argv) == 3 and sys.argv[1] in ("demarrer", "demarrer-acquits")
+          and sys.argv[2] in CAS):
         exiger(os.environ.get("NOVA_CONFINER_BANC") == "1", "Confinement IP")
-        charger(False).executer(f.R, f.R / sys.argv[2], sys.argv[2])
+        banc = charger(False, qi=sys.argv[1] == "demarrer-acquits")
+        banc.executer(f.R, f.R / sys.argv[2], sys.argv[2])
     else:
-        raise SystemExit("retrait_q35.py campagne | nominaux")
+        raise SystemExit("retrait_q35.py campagne | nominaux | acquits")

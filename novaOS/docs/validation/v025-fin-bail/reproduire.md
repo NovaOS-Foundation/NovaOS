@@ -12,7 +12,7 @@
 
 | Fournisseur / owner | Parent | Enfant / child | SHA-256 du verrou / lock |
 | --- | --- | --- | --- |
-| NovaKernel | e4c8cb630538721f04a826566b61831f91e026ed | 3a0cffd1e073dbeed7f86dd9f245c3fa5ce51503 | 85500935945df89a21e98630091e443700cdcd54a7d3b9e4555d5845bde036d9 |
+| NovaKernel | e4c8cb630538721f04a826566b61831f91e026ed | 3a0cffd1e073dbeed7f86dd9f245c3fa5ce51503 | c5b2c75cf4c14cbab11b2e8d6cf1e5be4e2717696819e2c38d271f42e010f0a9 |
 | NovaDrivers | e362d17a641f6885f64853c5bf73e39f9bcebe25 | 9f176eb7f2eeb5cd2a23f44b211a7cbfd9980934 | 122df68cb9d13c2929bda591ab69de920c00c2676418960938ebeed1add6141a |
 
 Le format explicite `nova-source-replacements-v2` remonte au verrou antérieur canonique épinglé, y compris le premier successeur Kernel. Chaque étape impose un enfant direct unique et vérifie les deux arbres entiers. Seuls des remplacements nominatifs à rôle et mode constants sont admis. Deux par fournisseur ici. Les sept autres verrous restent identiques. Les bases historiques et notices sont revérifiées. Le reçu engage la chaîne et, côté Drivers, l’objet Git du banc intégrateur. Sommes locales sans signature. Le générateur [successor_lock.py](../../../../components/successor_lock.py) prépare une proposition, seul l’assemblage vérifie toute la chaîne. Conserver les objets intermédiaires.
