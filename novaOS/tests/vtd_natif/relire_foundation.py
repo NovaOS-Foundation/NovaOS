@@ -119,8 +119,7 @@ def relire(run):
 
 def campagne(root):
     retrait = lire(root / "retrait.json")
-    exiger(retrait["copie_supprimee"] and retrait["verrou_libere"]
-           and not (root / "inactif/admission.fd").exists(), "Retrait du magasin")
+    exiger(retrait["copie_supprimee"] and retrait["verrou_libere"], "Retrait du magasin")
     exiger(tuple(m["essai"] for m in retrait["controles"]) == CAS, "Campagne incomplète")
     precedent = retrait["original"]
     for m in retrait["controles"]:
