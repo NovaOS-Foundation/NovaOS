@@ -1,0 +1,370 @@
+{
+  "boards": {
+    "physical_tests": 0,
+    "population": "38516a05a4ab724598826360ba9566d8921a0425360cc4976b3561a710df9502",
+    "records": "7cd153a17147387f176a994b6d3cd1813af1cc5a71733e621368293025a9d184"
+  },
+  "elf": {
+    "OS-build/passif/live-admission-a8": {
+      "load_sha256": [
+        "5972ce150ac0bdff2d876a28a1deb6d47c25e625b23c18a0c69e46f79bd91729",
+        "5972ce150ac0bdff2d876a28a1deb6d47c25e625b23c18a0c69e46f79bd91729"
+      ],
+      "raw": [
+        "d86d22b6dda652c12fe418393b3cb61357fd805e4bbced74c96660b38e28a36c",
+        "daf3f60f9533fb1e2fe0e1edcd7889ddbebd28eb721a6d5682f2ae655cbdcb3d"
+      ],
+      "same_loads": true,
+      "stripped": [
+        "3a44a2b8cd7b9c73db8138da252b145cab87b68ccdb9f9b36f9b8d8980f3fdde",
+        "3a44a2b8cd7b9c73db8138da252b145cab87b68ccdb9f9b36f9b8d8980f3fdde"
+      ]
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "load_sha256": [
+        "ff0443e0801621430039c4098ef857a3cd87886c7d7c1305f678e5976fd0762d",
+        "ff0443e0801621430039c4098ef857a3cd87886c7d7c1305f678e5976fd0762d"
+      ],
+      "raw": [
+        "9018168cc5c24e70685e7b1a5b40f13ba936a8c9f93c221497f5efea1d54c2a5",
+        "f7fa9b1a3505e09e73094b628b55f305776ebca17c549659e6fb942e21f6c74d"
+      ],
+      "same_loads": true,
+      "stripped": [
+        "6f6396c8d182ad5bd515e6379aa4f493dec9e052df0afdc7e9cf3173deb162c2",
+        "6f6396c8d182ad5bd515e6379aa4f493dec9e052df0afdc7e9cf3173deb162c2"
+      ]
+    },
+    "products/arm": {
+      "load_sha256": [
+        "33a2063caf7799c93be0d98c075e423f78295882194449c9d2342c809ade93c5",
+        "33a2063caf7799c93be0d98c075e423f78295882194449c9d2342c809ade93c5"
+      ],
+      "raw": [
+        "d2288ecc06bc82360f0f680c469335dd055d64abb8fa5407e4ba86e06955bbd2",
+        "d2288ecc06bc82360f0f680c469335dd055d64abb8fa5407e4ba86e06955bbd2"
+      ],
+      "same_loads": true,
+      "stripped": [
+        "53f32a238240fecce9b9ddd94469123aed5388004315d763e75e5a4f256d68bc",
+        "53f32a238240fecce9b9ddd94469123aed5388004315d763e75e5a4f256d68bc"
+      ]
+    },
+    "products/modele.elf": {
+      "load_sha256": [
+        "0e24f08104f806f22de75eb126c66a0210f40af20aa4c403d2b1280ab30b7b59",
+        "2d42cab313b5dec51586dfb40e9b7f70c08a974fd6255b0a446916d1618dfa71"
+      ],
+      "raw": [
+        "00de1a7a50b7bbd20feffd5e552e8f87918af75146f7a1b9c46c4b3658240de2",
+        "4f0b4e2977e0640a3be0dcfd2f0df836e22ea6874490eb6eb3c8e4803f3c3398"
+      ],
+      "same_loads": false
+    },
+    "products/q35": {
+      "load_sha256": [
+        "683f8ff54a7a73e934ab104349c003fecc392a047672352abd7f939213ce0080",
+        "fc334f3dadd72c31f67aaeb12e52734cc5040dfd38be507d5fff958f1d571765"
+      ],
+      "raw": [
+        "c542fe448961ab2e21c53e4507b753188449393aa524c641a65123fcfc10db5a",
+        "60348862da1a5108aeb3c2d45468b0210dce14c9fe40e5bc9216c59fb084ea07"
+      ],
+      "same_loads": false,
+      "stripped": [
+        "4176a3b0ba1fba4ff5b91c71dab602eb5fc869eb473bf3952b4fbf189a775846",
+        "33a853c260523f9f7af81e219a51f11675d76ae6beb2e149d45f50d78d13ef75"
+      ]
+    },
+    "products/x86": {
+      "load_sha256": [
+        "2d22f17f5840624e29c3f7d160e8b5d69e2aa02ea8e85bfd4c32ca38176cba02",
+        "2d22f17f5840624e29c3f7d160e8b5d69e2aa02ea8e85bfd4c32ca38176cba02"
+      ],
+      "raw": [
+        "6b307f115ccb831ec1b3467c12c0ffc5a4a27ddb85ca6f774b9cfd652c5d62fa",
+        "160e6a9791d53648da175dad44dfd005d34dc9a905f14c66afebb750ea927b7b"
+      ],
+      "same_loads": true,
+      "stripped": [
+        "61192acaf71a26fe5851497415f1021644bff25ac55fe004b650e5ee40e0f073",
+        "61192acaf71a26fe5851497415f1021644bff25ac55fe004b650e5ee40e0f073"
+      ]
+    }
+  },
+  "guest": {
+    "driver": "0e3a5aa5fdac31abd5a15440506990fb3ac8276ad6808c1e7629ff2a2079998d",
+    "profiles": {
+      "irqinattendue": {
+        "cycles": [],
+        "frames": 0,
+        "page_match": false,
+        "retained": null,
+        "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+        "wait_announcements": 6
+      },
+      "multi-faute": {
+        "cycles": [],
+        "frames": 0,
+        "page_match": true,
+        "retained": 6,
+        "terminal": "VTDM terminal Ok(())",
+        "wait_announcements": 7
+      },
+      "multi-msi": {
+        "cycles": [
+          {
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "incarnation": 1,
+            "irq_invite": 2,
+            "remappages": 2
+          },
+          {
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "incarnation": 2,
+            "irq_invite": 4,
+            "remappages": 4
+          }
+        ],
+        "frames": 4,
+        "page_match": true,
+        "retained": null,
+        "terminal": "VTDM terminal Ok(())",
+        "wait_announcements": 20
+      },
+      "multi-msix": {
+        "cycles": [
+          {
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "incarnation": 1,
+            "irq_invite": 4,
+            "remappages": 4
+          },
+          {
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "incarnation": 2,
+            "irq_invite": 4,
+            "remappages": 4
+          }
+        ],
+        "frames": 4,
+        "page_match": true,
+        "retained": null,
+        "terminal": "VTDM terminal Ok(())",
+        "wait_announcements": 20
+      },
+      "multi-piloteperdu": {
+        "cycles": [],
+        "frames": 2,
+        "page_match": true,
+        "retained": 8,
+        "terminal": "VTDM terminal Ok(())",
+        "wait_announcements": 11
+      }
+    },
+    "revision": "5fcbe637374a6b8bffc4d00e7d46bbe4f5ec6b6d"
+  },
+  "scenarios_per_host": {
+    "AlxB0/131072/Aucune": [
+      257,
+      259,
+      0
+    ],
+    "AlxB0/16384/Aucune": [
+      257,
+      259,
+      0
+    ],
+    "AlxB0/32768/Aucune": [
+      257,
+      259,
+      0
+    ],
+    "AlxB0/384/Attente": [
+      257,
+      259,
+      259
+    ],
+    "AlxB0/384/Aucune": [
+      257,
+      259,
+      0
+    ],
+    "AlxB0/384/Commande": [
+      0,
+      259,
+      259
+    ],
+    "AlxB0/384/EnVol": [
+      257,
+      259,
+      259
+    ],
+    "AlxB0/384/Fin": [
+      257,
+      259,
+      259
+    ],
+    "AlxB0/384/Generation": [
+      257,
+      259,
+      259
+    ],
+    "AlxB0/384/Journal": [
+      257,
+      259,
+      259
+    ],
+    "AlxB0/384/Ordre": [
+      0,
+      259,
+      259
+    ],
+    "AlxB0/384/Phy": [
+      0,
+      259,
+      259
+    ],
+    "AlxB0/384/Pret": [
+      257,
+      259,
+      259
+    ],
+    "AlxB0/384/Route": [
+      257,
+      259,
+      259
+    ],
+    "AlxB0/384/Tx": [
+      256,
+      259,
+      259
+    ],
+    "AlxB0/384/Voisin": [
+      257,
+      259,
+      259
+    ],
+    "AlxB0/4096/Aucune": [
+      257,
+      259,
+      0
+    ],
+    "AlxB0/65536/Aucune": [
+      257,
+      259,
+      0
+    ],
+    "I219Tgp/131072/Aucune": [
+      257,
+      258,
+      0
+    ],
+    "I219Tgp/16384/Aucune": [
+      257,
+      258,
+      0
+    ],
+    "I219Tgp/32768/Aucune": [
+      257,
+      258,
+      0
+    ],
+    "I219Tgp/384/Attente": [
+      257,
+      258,
+      258
+    ],
+    "I219Tgp/384/Aucune": [
+      257,
+      258,
+      0
+    ],
+    "I219Tgp/384/Commande": [
+      0,
+      258,
+      258
+    ],
+    "I219Tgp/384/EnVol": [
+      257,
+      258,
+      258
+    ],
+    "I219Tgp/384/Fin": [
+      257,
+      258,
+      258
+    ],
+    "I219Tgp/384/Generation": [
+      257,
+      258,
+      258
+    ],
+    "I219Tgp/384/Journal": [
+      257,
+      258,
+      258
+    ],
+    "I219Tgp/384/Ordre": [
+      0,
+      258,
+      258
+    ],
+    "I219Tgp/384/Pret": [
+      257,
+      258,
+      258
+    ],
+    "I219Tgp/384/Route": [
+      257,
+      258,
+      258
+    ],
+    "I219Tgp/384/Tx": [
+      256,
+      258,
+      258
+    ],
+    "I219Tgp/384/Voisin": [
+      257,
+      258,
+      258
+    ],
+    "I219Tgp/4096/Aucune": [
+      257,
+      258,
+      0
+    ],
+    "I219Tgp/65536/Aucune": [
+      257,
+      258,
+      0
+    ]
+  }
+}
