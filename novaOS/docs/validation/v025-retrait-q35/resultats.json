@@ -1,0 +1,196 @@
+{
+  "cas": [
+    {
+      "cycles": [
+        {
+          "annonces": [
+            "e1000e_irq_msi_notify MSI notify 0x1"
+          ],
+          "cadres_rendus": 8,
+          "did": 1,
+          "drainage": [],
+          "epoque": 2,
+          "incarnation": 1,
+          "index_irq": 6,
+          "irq_invite": 2,
+          "pid": 1,
+          "rappel": 10,
+          "remappages": 2,
+          "remappages_au_jalon_actif": 2,
+          "retour": 0,
+          "suivi": {
+            "actif": 2,
+            "avant": 0,
+            "gel": 2,
+            "sortie": 2
+          },
+          "trames": [
+            "660665d07d5673904bb60fadb630d119f23cb1ce3dd8fda064a9bcf9299fe424",
+            "461889c1c492996806e6264552eeb178cedf8d12ddfffc2addf771312447b28c"
+          ],
+          "wait_apres": 10,
+          "wait_avant": 7
+        },
+        {
+          "annonces": [
+            "e1000e_irq_msi_notify MSI notify 0x1"
+          ],
+          "cadres_rendus": 8,
+          "did": 3,
+          "drainage": [],
+          "epoque": 4,
+          "incarnation": 2,
+          "index_irq": 6,
+          "irq_invite": 2,
+          "pid": 2,
+          "rappel": 10,
+          "remappages": 2,
+          "remappages_au_jalon_actif": 2,
+          "retour": 0,
+          "suivi": {
+            "actif": 4,
+            "avant": 2,
+            "gel": 4,
+            "sortie": 4
+          },
+          "trames": [
+            "660665d07d5673904bb60fadb630d119f23cb1ce3dd8fda064a9bcf9299fe424",
+            "461889c1c492996806e6264552eeb178cedf8d12ddfffc2addf771312447b28c"
+          ],
+          "wait_apres": 17,
+          "wait_avant": 14
+        }
+      ],
+      "lectures": [
+        2,
+        2,
+        131,
+        134,
+        136,
+        136,
+        264,
+        266,
+        268,
+        268
+      ],
+      "profil": "multi-msi",
+      "sha256": {
+        "controle.json": "c7d67e516add8d833eb3eb38f7f34f9d48e93892d3d3c469c3758e0893a89f1d",
+        "entrees.json": "48701ce2f3d88071233f3e56d4c3056c77bbdc5f32978859dd69a33b94c9c90d",
+        "ethernet.pcap": "8632e05b3fef015b177be275f45e6048cc9e4d900d54287f3c14679f96ede378",
+        "qemu.log": "7e600247d0e6367e0c647a78b2350a6e71d7b1824b91fb6529cb5cc1fb921dc9",
+        "serie.log": "34bb2c2e00aaf30cec1a15d15d5a5647af05d4761bebefb921ca3e621e4b7a5b"
+      },
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 4
+    },
+    {
+      "cycles": [
+        {
+          "annonces": [
+            "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0",
+            "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0"
+          ],
+          "cadres_rendus": 8,
+          "did": 1,
+          "drainage": [
+            [
+              "400000",
+              "2"
+            ],
+            [
+              "100000",
+              "4"
+            ]
+          ],
+          "epoque": 2,
+          "incarnation": 1,
+          "index_irq": 6,
+          "irq_invite": 4,
+          "pid": 1,
+          "rappel": 10,
+          "remappages": 4,
+          "remappages_au_jalon_actif": 2,
+          "retour": 0,
+          "suivi": {
+            "actif": 2,
+            "avant": 0,
+            "gel": 4,
+            "sortie": 4
+          },
+          "trames": [
+            "36d1ef2fd91779e962fe4fac7c32637463090533fa856ccd99438104ca14e3d7",
+            "489f0adcf0809e03a1b169e0c8a9637390cdabdc7c7686ab3ab2b2482fe33387"
+          ],
+          "wait_apres": 10,
+          "wait_avant": 7
+        },
+        {
+          "annonces": [
+            "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0",
+            "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0"
+          ],
+          "cadres_rendus": 8,
+          "did": 3,
+          "drainage": [
+            [
+              "400000",
+              "2"
+            ],
+            [
+              "100000",
+              "4"
+            ]
+          ],
+          "epoque": 4,
+          "incarnation": 2,
+          "index_irq": 6,
+          "irq_invite": 4,
+          "pid": 2,
+          "rappel": 10,
+          "remappages": 4,
+          "remappages_au_jalon_actif": 2,
+          "retour": 0,
+          "suivi": {
+            "actif": 6,
+            "avant": 4,
+            "gel": 8,
+            "sortie": 8
+          },
+          "trames": [
+            "36d1ef2fd91779e962fe4fac7c32637463090533fa856ccd99438104ca14e3d7",
+            "489f0adcf0809e03a1b169e0c8a9637390cdabdc7c7686ab3ab2b2482fe33387"
+          ],
+          "wait_apres": 17,
+          "wait_avant": 14
+        }
+      ],
+      "lectures": [
+        2,
+        2,
+        133,
+        136,
+        138,
+        138,
+        266,
+        269,
+        271,
+        271
+      ],
+      "profil": "multi-msix",
+      "sha256": {
+        "controle.json": "5875054c75fe4c3b52649f55ea50b3ff2d428995103f8f43636e781d452e7fb8",
+        "entrees.json": "387e3b1551a8c940f3c85eca8a2c910832f5ad7d366e8a11511a37d254cf4a2f",
+        "ethernet.pcap": "f216a2783b7616a8aca57783e5d0e894b8e85e87cc9bf533da3da308164a4334",
+        "qemu.log": "4fb7e0363215a5cac0d000746c96569d0233d0f7b9164c812bb0634e161230a8",
+        "serie.log": "9d09bb43961661f795be02d28f3201a6fb51f3e68cb99474010e6ef03f69066c"
+      },
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 4
+    }
+  ],
+  "elf": "bfc8abb4cd88ab506d3c29c8fe9ab23f6f984afb20f46343719e3c81d74455af",
+  "noyau": "39c57541b56cd6fdc82fc3f1f226cc268efedfaf434b0d2f21b865f0f65a5e74",
+  "pilote": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
+  "revision": "71f9a66e34c74e6bdec9d06f722fd6995bd16680"
+}
