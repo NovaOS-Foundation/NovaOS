@@ -24,7 +24,7 @@ def relire(texte, niveau="Ring3"):
     vus = set()
     g = retenus = 0
     for profil in ("TGP", "ALX"):
-        for cas in (1, 2, 0):
+        for cas in ((1, 2, 4, 0) if profil == "TGP" else (1, 2, 4, 3, 0)):
             g += 1
             m = re.fullmatch(rf"BAIL debut profil={profil} cas={cas} generation={g} "
                              r"pilote=(\d+) client=(\d+) racines=distinctes cadre=inaccessible", prendre())
@@ -41,19 +41,29 @@ def relire(texte, niveau="Ring3"):
                     exiger(m[1] in sorties, "Appel après sortie")
                 return suivant
 
+            for op in [4, 5, *([6]*7), 7]:
+                exiger(appel() == prefixe + f" op={op} phase=Libre resultat=Ok(128)", "Station, anneaux, PHY, MAC")
             exiger(appel() == prefixe + " op=1 phase=Soumis resultat=Ok(128)", "Soumission")
             if cas == 2:
                 exiger(appel() == prefixe + " op=2 phase=Incertain resultat=Err(12)", "Ancienne génération")
-            if cas == 0:
-                for op, phase in [(2, "Livre"), (3, "Ferme")]:
+            if cas == 3:
+                for t in (11, 12):
+                    exiger(appel() == f"BAIL ALX t={t} consommateur=1 msi=absente intx=masque", "MSI absente")
+                    exiger(appel() == prefixe + " op=2 phase=Soumis resultat=Ok(128)", "Attente ALX")
+            if cas in (0, 4):
+                for op, phase in [(2, "Livre"), (8, "Arret")]:
                     exiger(appel() == prefixe + f" op={op} phase={phase} resultat=Ok(128)", "Ordre")
-            else:
+                exiger(appel() == f"BAIL retrait ram generation={g} residu={str(cas == 4).lower()}", "Drainage")
+            if cas in (0, 3, 4):
+                fin = "Ferme resultat=Ok(128)" if not cas else "Incertain resultat=Err(12)"
+                exiger(appel() == prefixe + " op=3 phase=" + fin, "Restitution")
+            if cas:
                 retenus += 1
             exiger(appel() == f"BAIL fin generation={g} tiers=refuse mort=revoquee "
                    f"rappel={str(cas == 0).lower()} retenus={retenus} issue=Exit({12 if cas == 1 else 0})",
                    "Sortie ou quarantaine")
             exiger(not sorties, "Processus sans sortie")
-    exiger(lignes == ["BAIL termine cycles=6 retenus=4",
+    exiger(lignes == ["BAIL termine cycles=9 retenus=7",
                       "SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
     return dict(cycles=g, processus=len(vus), restitues=g-retenus, retenus=retenus)
 
