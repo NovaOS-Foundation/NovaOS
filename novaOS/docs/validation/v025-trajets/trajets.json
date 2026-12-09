@@ -1,0 +1,1849 @@
+{
+  "ALX": {
+    "admission": false,
+    "alias": "inconnus",
+    "carte": "0000:03:00.0",
+    "dma_irq": "non_demontres",
+    "exclusions": [
+      "GM107"
+    ],
+    "ponts": {
+      "0000:00:01.0": {
+        "bridge_control": "10",
+        "cap": null,
+        "ctl": null,
+        "disposition": "Indeterminee",
+        "entetes": 3,
+        "fenetres": [
+          [
+            "0xde000000",
+            "0xdf100000"
+          ],
+          [
+            "0xc0000000",
+            "0xd2000000"
+          ]
+        ],
+        "hors_bar_nic": true,
+        "id": "19018086",
+        "memoire": true,
+        "opaque": true,
+        "position_acs": null,
+        "retour": false,
+        "revision": "07"
+      },
+      "0000:00:1c.0": {
+        "bridge_control": "-",
+        "cap": 15,
+        "ctl": 0,
+        "disposition": "Separee",
+        "entetes": 3,
+        "fenetres": [
+          [
+            "0xdf200000",
+            "0xdf300000"
+          ]
+        ],
+        "hors_bar_nic": true,
+        "id": "a1108086",
+        "memoire": true,
+        "opaque": true,
+        "position_acs": 320,
+        "retour": false,
+        "revision": "f1"
+      },
+      "0000:00:1c.3": {
+        "bridge_control": "-",
+        "cap": 15,
+        "ctl": 0,
+        "disposition": "Separee",
+        "entetes": 3,
+        "fenetres": [
+          [
+            "0xdf100000",
+            "0xdf200000"
+          ]
+        ],
+        "hors_bar_nic": false,
+        "id": "a1138086",
+        "memoire": true,
+        "opaque": true,
+        "position_acs": 320,
+        "retour": false,
+        "revision": "f1"
+      }
+    },
+    "source": "3f7edcfead95ccf2adcff815226bb607e4474f0e4e259b36e0412f64733bf925",
+    "trajets": [
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:00.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:00.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:01.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:01.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "b0000000+10000000/3",
+          "dd000000+1000000/3"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:02.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:02.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df310000+10000/3"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:14.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:14.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df32e000+1000/3"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:14.2"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:14.2",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df32d000+1000/3"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:16.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:16.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df328000+2000/3",
+          "df32b000+1000/3",
+          "df32c000+1000/3"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:17.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:17.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1c.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:1c.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1c.3"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:1c.3",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:1f.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df324000+4000/3"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.2"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:1f.2",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df300000+10000/3",
+          "df320000+4000/3"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.3"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:1f.3",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inconnue",
+          "Racine"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df32a000+1000/3"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.4"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inconnue"
+        ],
+        "de": "0000:00:1f.4",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Inconnue",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Inconnue"
+        ],
+        "UF": [
+          "Inconnue",
+          "Inconnue"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "c0000000+10000000/2",
+          "d0000000+2000000/2",
+          "de000000+1000000/2"
+        ],
+        "sortie": "0000:00:01.0",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:01:00.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Inconnue",
+          "Inconnue",
+          "Inconnue"
+        ],
+        "SV": [
+          "Inconnue",
+          "Inactive"
+        ],
+        "UF": [
+          "Inconnue",
+          "Inconnue"
+        ],
+        "de": "0000:01:00.0",
+        "entree": "0000:00:01.0",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Inactive"
+        ],
+        "UF": [
+          "Inconnue",
+          "Inconnue"
+        ],
+        "de": "0000:03:00.0",
+        "entree": "0000:00:1c.3",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df200000+2000/2"
+        ],
+        "sortie": "0000:00:1c.0",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:02:00.0"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Inactive"
+        ],
+        "UF": [
+          "Inconnue",
+          "Inconnue"
+        ],
+        "de": "0000:02:00.0",
+        "entree": "0000:00:1c.0",
+        "plages_PI_et_nombre_ports_exclus": [
+          "df100000+40000/2"
+        ],
+        "sortie": "0000:00:1c.3",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:03:00.0"
+      }
+    ]
+  },
+  "TGP": {
+    "admission": false,
+    "alias": "inconnus",
+    "carte": "0000:00:1f.6",
+    "dma_irq": "non_demontres",
+    "exclusions": [
+      "PI",
+      "SPI"
+    ],
+    "ponts": {
+      "0000:00:07.0": {
+        "bridge_control": "-",
+        "cap": null,
+        "ctl": null,
+        "disposition": "Indeterminee",
+        "entetes": 3,
+        "fenetres": [
+          [
+            "0x78000000",
+            "0x84200000"
+          ],
+          [
+            "0x6020000000",
+            "0x603c000000"
+          ]
+        ],
+        "hors_bar_nic": true,
+        "id": "9a238086",
+        "memoire": true,
+        "opaque": true,
+        "position_acs": 544,
+        "retour": false,
+        "revision": "01"
+      },
+      "0000:00:07.1": {
+        "bridge_control": "-",
+        "cap": null,
+        "ctl": null,
+        "disposition": "Indeterminee",
+        "entetes": 3,
+        "fenetres": [
+          [
+            "0x6a000000",
+            "0x76200000"
+          ],
+          [
+            "0x6000000000",
+            "0x601c000000"
+          ]
+        ],
+        "hors_bar_nic": true,
+        "id": "9a258086",
+        "memoire": true,
+        "opaque": true,
+        "position_acs": 544,
+        "retour": false,
+        "revision": "01"
+      },
+      "0000:00:1c.0": {
+        "bridge_control": "-",
+        "cap": 31,
+        "ctl": 0,
+        "disposition": "Compacte",
+        "entetes": 6,
+        "fenetres": [
+          [
+            "0x84300000",
+            "0x84400000"
+          ]
+        ],
+        "hors_bar_nic": true,
+        "id": "a0bf8086",
+        "memoire": true,
+        "opaque": true,
+        "position_acs": 544,
+        "retour": true,
+        "revision": "20"
+      },
+      "0000:00:1d.0": {
+        "bridge_control": "-",
+        "cap": 31,
+        "ctl": 0,
+        "disposition": "Compacte",
+        "entetes": 6,
+        "fenetres": [
+          [
+            "0x84200000",
+            "0x84300000"
+          ]
+        ],
+        "hors_bar_nic": true,
+        "id": "a0b08086",
+        "memoire": true,
+        "opaque": true,
+        "position_acs": 544,
+        "retour": true,
+        "revision": "20"
+      }
+    },
+    "source": "73e35283b168a5e75f555bc0070eade0e7d56d6a984c0dede63d3604a7c49e23",
+    "trajets": [
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:00.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "4000000000+2000000000/4",
+          "603c000000+1000000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:02.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:02.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:07.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:07.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:07.1"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:07.1",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d150000+10000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:0d.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:0d.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d100000+40000/4",
+          "603d171000+1000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:0d.2"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:0d.2",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d140000+10000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:14.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:14.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d168000+4000/4",
+          "603d170000+1000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:14.2"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:14.2",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d164000+4000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:14.3"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:14.3",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d16f000+1000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:15.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:15.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d16e000+1000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:15.2"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:15.2",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d16d000+1000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:16.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:16.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1c.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1c.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1d.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1d.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.0",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d000000+100000/4",
+          "603d160000+4000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.3"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.3",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "603d16c000+1000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.4"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.4",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.5"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Racine"
+        ],
+        "UF": [
+          "Racine",
+          "Racine"
+        ],
+        "de": "0000:00:1f.5",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inactive"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84300000+1000/3"
+        ],
+        "sortie": "0000:00:1c.0",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:57:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inactive",
+          "Racine"
+        ],
+        "de": "0000:57:00.0",
+        "entree": "0000:00:1c.0",
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      },
+      {
+        "CR_retour": "Inactive",
+        "RR_CR_TB_entree": [
+          "Racine",
+          "Racine",
+          "Racine"
+        ],
+        "SV": [
+          "Racine",
+          "Inactive"
+        ],
+        "UF": [
+          "Racine",
+          "Inactive"
+        ],
+        "de": "0000:00:1f.6",
+        "entree": null,
+        "plages_PI_et_nombre_ports_exclus": [
+          "84200000+4000/3"
+        ],
+        "sortie": "0000:00:1d.0",
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:58:00.0"
+      },
+      {
+        "CR_retour": "Racine",
+        "RR_CR_TB_entree": [
+          "Inactive",
+          "Inactive",
+          "Inactive"
+        ],
+        "SV": [
+          "Inactive",
+          "Racine"
+        ],
+        "UF": [
+          "Inactive",
+          "Racine"
+        ],
+        "de": "0000:58:00.0",
+        "entree": "0000:00:1d.0",
+        "plages_PI_et_nombre_ports_exclus": [
+          "84400000+20000/4"
+        ],
+        "sortie": null,
+        "verdict": "refus_alias_non_etablis",
+        "vers": "0000:00:1f.6"
+      }
+    ]
+  }
+}
