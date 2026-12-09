@@ -13,8 +13,8 @@
 
 | Verrou / Lock | SHA-256 | Imports | Notices |
 |---|---|---:|---:|
-| [Kernel](../../../../components/novakernel.lock.json) | `028abde1b033b57544d41b67d2830b470292cfe4b40bfbd8f8d88230e2a0407a` | 252 | 9 |
-| [Drivers](../../../../components/novadrivers.lock.json) | `89379e5aff4f483a81b5de35b272bc9f96c996801d155e2460508697df93ed08` | 165 | 1 |
+| [Kernel](../../../../components/novakernel.lock.json) | `5a60f162bc80834e8fd63fbdba39884cf44b7e89c5606b41d46291f62cca0d93` | 252 | 9 |
+| [Drivers](../../../../components/novadrivers.lock.json) | `73193b4448faabb8fbcc82a7933577488c0001abfa4758bb8767c86b86dc5c4b` | 165 | 1 |
 
 ## Ownership
 
