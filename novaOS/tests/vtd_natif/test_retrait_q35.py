@@ -6,10 +6,31 @@ import unittest
 from pathlib import Path
 
 from observer_retrait import POINTS, TRACES, empreinte
-from relire_retrait import appels, campagne, lire, nominal, panne, prefixes
+from relire_retrait import appels, campagne, lire, nominal, operation, panne, prefixes
+
+
+def modifier(cible, chemin, valeur):
+    *parents, cle = chemin.split("/")
+    for k in parents:
+        cible = cible[int(k) if isinstance(cible, list) else k]
+    cible[int(cle) if isinstance(cible, list) else cle] = valeur
 
 
 class Lecture(unittest.TestCase):
+    def test_indice_ou_identifiant(self):
+        o = [{"56": {"cadres": [1, 2]}}]
+        modifier(o, "0/56/cadres/1", 3)
+        self.assertEqual(o, [{"56": {"cadres": [1, 3]}}])
+
+    def test_attribution_multiligne(self):
+        for op in (3, 4):
+            ligne = f"VTDM port pid=2 op={op} resultat=Ok(())\n"
+            texte = "avant\n" + ligne + "après\n"
+            operation(texte, op, "2")
+            for faux in (texte.replace("pid=2", "pid=1"), texte + ligne, "avant\naprès\n"):
+                with self.assertRaises(ValueError):
+                    operation(faux, op, "2")
+
     def test_retours(self):
         tables = dict(domaines={"64": {}}, routes={"64": {}})
         etapes = [dict(pc=pc, etape=nom, cs=35, rax=val, operation=4, taille=128,
@@ -45,17 +66,15 @@ def contre_epreuves(root):
         ("multi-msix", "ordre/7/tables/routes", {}, "voisin divergent"),
         ("multi-msi", "ordre/11/anneaux/emis", "00"*60, "DMA TX"),
         ("multi-msi", "ordre/3/traces/serie.log/1", "0"*64, "Préfixe"),
+        ("multi-msi", "jalons/1/tables/routes/56/index", 200, "IRQ non attribuée"),
+        ("multi-msix", "ordre/6/commande", 4, "Bus master"),
         ("multi-faute", "jalons/3/tables/domaines/56/cadres", [], "quarantaine"),
         ("multi-piloteperdu", "reemplois", [{}], "quarantaine"),
     ):
         run = root / mode
         o = lire(run / "controle.json")["ovmf"]
         fichiers = {n: (run / n).read_bytes() for n in TRACES}
-        cible = o
-        *parents, cle = [int(x) if x.isdigit() else x for x in chemin.split("/")]
-        for k in parents:
-            cible = cible[k]
-        cible[cle] = valeur
+        modifier(o, chemin, valeur)
         try:
             vues = list(prefixes(o["ordre"], fichiers))
             if mode in ("multi-msi", "multi-msix"):
