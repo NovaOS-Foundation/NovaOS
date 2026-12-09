@@ -1,0 +1,39 @@
+# PCIe Ethernet v0.25.0 · NV25 model exchange
+
+[Français](README.md) · [Reproduction](reproduire.md) · [Measurements](mesures.json) · [Observations](observations.zip)
+
+**9 December 2026. Laboratory only. A8 stays closed and v0.25.0 remains open.** On each host architecture, all nine ordered pairings of I219 TGP, ALX B0 and 82574L exchanged two frames with a fresh challenge. Both endpoints recovered their credit, received the correct bytes, withdrew their ports and refused the subsequent probes. Injected loss and corruption each prevented a positive report. These results apply to the synchronous memory model.
+
+## Implementation
+
+The [bridge](../../../tests/ethernet_pci/echange_nv25.py) starts two [Rust processes](../../../tests/ethernet_pci/nv25/bout.rs). Each owns its binding, rings, pages, controller model and counters. Selection uses the Ethernet class and laboratory tuples `8086:15fc/20`, `1969:e0a1/10`, `8086:10d3/00`. No host network interface or PCI device is accessed. The cross-component harness belongs to the integrator. It uses the actual `Port` code, NovaDrivers’ `Nic` and `Bus` models and NovaNet’s `Binding` in the assembly. It does not run the Ring 3 actors, loader or privileged broker.
+
+1. Arm RX before TX. The station sends a 60-byte NV25 frame excluding FCS. The peer derives the challenge from its own RX copy and checks direction, addresses and bytes before replying. The station checks the response.
+2. Keep the pre-consumption TX copy, controller output timestamped by the bridge in the PCAP, completed remote RX copy and returned TX credit separate. TX advances only on credit. Intel reads DD back from model memory. The ALX model exposes no consumer register. The adapter counts completed extractions from `Nic.transmettre` and checks IRQ and acknowledgement. This simulated index establishes no ALX hardware register result.
+3. Check causes, descriptors, intermediate progress, both withdrawals, pending model transactions and a synthetic storage witness. After closing both sides, probe refusal of an RX loan, the same transmission, an IRQ and model DMA access. Silence covers those probes only. There is no cable timing, hardware race coverage or real invalidation proof.
+4. Read both logs, bridge counters and PCAP back before issuing the existing v1 report. Hash observed copies. Count bridge loss separately from port rejection. The processes share a supervisor. Local hashes cannot authenticate the source or freshness of third-party evidence. Keep the model context with the report.
+
+**Corrected defect.** Since [4cd3817e](https://github.com/NaviStorm/NovaOS/commit/4cd3817ed1cf193443a8b1a3ae9ef116affedb91), ordinary JSON decoding kept the last occurrence of a repeated key. At baseline the command returned zero and corroborated counters with `"pertes": 1, "pertes": 0`. The reader now rejects duplicate keys at every depth. Regression coverage includes the command and reader. The v1 schema and success criteria are unchanged.
+
+## Results and limits
+
+Measured revision `edc544f2dfb0c02550cb736e8e869f702312ef0f`, tree `e5319b2fc50f926d8d93bb17d0c38fe06db22858`, from Foundation `93b81b25744ff3d19671fcdce50e243660ee3ce1`. Review additions leave harness inputs unchanged. All nine locks are unchanged. No provider, service, capability, ABI, P9 or boot image change.
+
+| Check | Observed scope |
+|---|---|
+| Rust on native ARM64 Darwin and x86_64 under Rosetta | 27 existing and 7 new tests passed per ISA. Cases include missing completion, stale binding, filtering, late IRQ, incomplete stop and retained quarantine in the harness. Two existing IRQ tracker warnings about `fetch_update`. |
+| ARM64 Python | 2 oracle and 9 harness tests passed on each run. 45 distinct Rust and Python test identifiers, 90 passes. Python remained native during the Rosetta run. |
+| Transport | 18 successful exchanges and 4 archived refusals, 22 distinct challenges. A lost response produced two captured frames, one delivery, no station RX and no returned peer TX credit. Simulated BME stopped, with 258 TGP and 259 ALX pages retained. A corrupted response reached the receiving port but failed the challenge. Interrupted closure diagnostics are expected. |
+| Bare metal | Built `ethernet_v1` and `ethernet_pci` for x86_64 and AArch64. No guest execution. |
+| Registry | Private index, 863 paths scanned, 9 ABI tests, 48 selectors and 5 record tests passed. The first run failed a record test with unset `NOVAOS_TMPDIR`. The full rerun used a directory under OS-build. Outside the assembly the recipe refused before creating output. |
+
+**Reused evidence.** The [broker](../v025-courtier-ethernet/README.en.md) and [passive candidate](../v025-courtier-passif/README.en.md) commits are ancestors of the baseline despite review notices at the time. Measurements list objects compared with 4cd3817e. The broker evidence checker reread its records, including 13 Q35 Ethernet scenarios. In the [abd6ed06 archive](https://github.com/NaviStorm/NovaOS/commit/abd6ed0639f36eca99e6272cb21b9a8ff5b7a616), both `msix` and `piloteperdu` contain an NVT1 request and an NVR1 reply matching their respective peer observations. Only the former log confirms both completions and withdrawal. The latter records a Ring 3 fault and zero returned pages. Neither exchange is NV25.
+
+**Not run.** No new Q35 or ArmVirt VM, UEFI store, hardware, performance, stack suite or boot menu exercise. Guest paths and system allocation are unchanged. The 384 MiB, 4, 16, 32, 64 and 128 GiB points remain for the applicable system candidate. No new or transferred memory result. The six passive MSI/Dynabook boots and 53 QR records for image `965e8fccad6bb2cd871bb3cbdbc8c305162d7c0501d70cc99bf3aec3765ad50b` retain their original scope.
+
+## Remaining path to v0.25.0
+
+- **Dynabook first.** The [latest passive record](../v025-courtier-passif/physical.md) classifies the PI window producer as 4097, previously 1. This classification grants no BAR0 exclusivity. Request the vendor handover policy for BIOS 2.90 and the exact configuration, with verifiable means to bind all four units, ranges, writers and transitions to the same boot. Require continuous protection from the first exposed pages to final invalidation or demonstrable inhibition of every relevant master. The [final EFI map](https://uefi.org/specs/UEFI/2.10/07_Services_Boot_Services.html#efi-boot-services-exitbootservices) and [platform requirements](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-kernel-dma-protection) cannot establish continuity on this machine. No third party was contacted.
+- Bind single-use authority, the final map, BAR and CPU/cache exclusions to that epoch. Establish cessation of SMM/ME/MAC/PHY interference. On FED91000, RTPS without TES and unknown ownership prohibit root substitution. Outstanding evidence covers freezing 18 functions including ten observed bus masters, draining transactions and IRQs, aliases, bridges, reservations, routing and USB/NVMe preservation. FED90000 remains outside the active mechanism. Q35 controls its root history separately.
+- **MSI.** Obtain verifiable Skylake/PCH routing, bridge and alias data. ACS `000f/0000` does not establish P2P separation. Preserve the GM107 veto and protection of neighbours and storage.
+- **Only after evidence and separate decisions**, qualify withdrawal without transmission, then an isolated exchange with external observations, invalidations, silence, unchanged storage and safe reuse or quarantine on every authorised profile. Apply the [platform matrix](../v025-plateforme-ethernet/README.en.md) and passive validations before integrating any boot change. The [existing stack](../../reconciliation-v0300/connectivite.en.md) retains its prior scope. This work qualifies no physical device, active image, installation or release.

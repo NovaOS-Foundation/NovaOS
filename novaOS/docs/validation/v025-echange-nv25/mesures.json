@@ -1,0 +1,141 @@
+{
+  "arbre": "e5319b2fc50f926d8d93bb17d0c38fe06db22858",
+  "base": "93b81b25744ff3d19671fcdce50e243660ee3ce1",
+  "executions": {
+    "aarch64": {
+      "sha256": {
+        "aarch64-unknown-none-softfloat/libethernet_pci.rlib": "ed7665fd95e613a606946a045d1ec7376db155e1f0d4efa4d992cc7e4446d5b1",
+        "aarch64-unknown-none-softfloat/libethernet_v1.rlib": "1ec2ee76e30bbb9899a5ce7a7a1b40309f850f382d61faf7cc93865c60606938",
+        "bout": "48a0632643ea83e617a00202e7a9cc8d66c09c3257a3bbea3115ab2584927b53",
+        "bout-tests": "460c0f3dcfc4d65fc88ed771fa60eb0c12f704987676bd431e3ce9c90016598b",
+        "libethernet_pci.rlib": "27161a0805368b2ba73cd9c65dc3862480d3fbe301fa5c53ef6728a472bd1738",
+        "libethernet_v1.rlib": "3114ddef59411e058427701dd38c399584b6632d6ef7b912f6ce3682153726ef",
+        "validation-tests": "585b39eaab046029c63cf140cbc177b3ab3fa6b5cc294058a8adbc76adcd1150"
+      }
+    },
+    "x86_64": {
+      "sha256": {
+        "bout": "408fc2fbd69b0f80d875a0c4a29a317f5cb88aa2f5d2bdda44db30a290b11a4d",
+        "bout-tests": "8717d67e7ced7f965866a654b9388069d36c179b7688636b312a7d27a787653b",
+        "libethernet_pci.rlib": "3dcc9651aa959810678a287cde88d5fb23357c218bbf3abf67b21641ea116207",
+        "libethernet_v1.rlib": "c65625aaee801496c52476069ded7945773d10f1e29217ed4d15bab105e6a286",
+        "validation-tests": "40f21242e90cd8a11c72f0afb43319fc68da4391d2188bcf8c533402206dc57f",
+        "x86_64-unknown-none/libethernet_pci.rlib": "7c4b64d0fb1e9a1f565c8281dc583d0633ce05a1f3da7eea88fc2897e0993680",
+        "x86_64-unknown-none/libethernet_v1.rlib": "35a328415681af4552ce0016c20351ae80b849189e3d7913e42938f796abc0fd"
+      }
+    }
+  },
+  "identite_4cd3817e": {
+    "novaOS/kernel/src/hardware/physical_dma/natif.rs": "539303465e07861b0d036919f227ccd35c720d1d",
+    "novaOS/tests/ethernet_pci/modele.rs": "debaa0b2de0635c433025b994b51b6f7faf8720a",
+    "novaOS/tests/ethernet_pci/support.rs": "c0c639d2b0d29e048bc58260a672f5d4084c911b",
+    "novaOS/tests/ethernet_v1/lib.rs": "c00f3093960443dd7e6e6379386f47ec64620170",
+    "novaOS/user/ethernet-pci/natif.rs": "4fbb8f316f13f85eae72bc00ee816bdd541ef9f1",
+    "novaOS/user/ethernet-pci/port.rs": "bf485860c0e9a4e15cca2eaae0481ce0c9133f4c",
+    "novaOS/user/ethernet-pci/selection.rs": "e9da2ff109c45b65bb8831d086230eeacfa456cb"
+  },
+  "modeles": true,
+  "outils": {
+    "macOS": "27.2.1 26B131",
+    "python": "3.15.2 arm64",
+    "rustc": "1.99.1 (58cf8f9c3 2026-10-13)",
+    "sha256_python": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+    "sha256_rustc": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1"
+  },
+  "qualification_physique": false,
+  "revision": "edc544f2dfb0c02550cb736e8e869f702312ef0f",
+  "sources": {
+    "novaOS/tests/ethernet_pci/echange_nv25.py": "549e0fececc48eefe9439bcb46580282d54dbdfb1a99a70e36f08bcb8602fc65",
+    "novaOS/tests/ethernet_pci/nv25/bout.rs": "72ea47e9d4f3f8989df7309cf5d143c6b154ad0b772513aa4e13460e509043ea",
+    "novaOS/tests/ethernet_pci/nv25/qualifier.sh": "98cae10166af0b23d174d10e749fdbd1ea31978364f3f38b3c3915bbe3b3b44f",
+    "novaOS/tests/ethernet_pci/nv25/relire_lot.py": "827434e3e674f86e689efe6dc7a50a869bbfbc975ee510d38c4f4fab8d5990b2",
+    "novaOS/tests/ethernet_pci/nv25/test_echange.py": "6d64404623cff850f165768280c1c59fe7989a4c5d7fb353f79b0981f7cf11d5",
+    "novaOS/tests/ethernet_pci/premier_echange.py": "5867274580033ff8ca8629dbffd785fb98c673f502352f98fca4fcab449ad712",
+    "novaOS/tests/ethernet_pci/test_premier_echange.py": "bc80c358b52e4db6987704265aaf8c242caac98dece899d464abb55bef8ca9ba"
+  },
+  "tests_par_passage": [
+    "test alx_b0_520_tx_rx",
+    "test commandes_mdio_clauses_et_adresses_par_profil",
+    "test erreurs_rx_retrait_et_perte_de_recu",
+    "test identites_et_variantes",
+    "test intel_82574_520_tx_rx",
+    "test intel_tgp_520_tx_rx",
+    "test mappings_errones_et_saturation",
+    "test offre::tests::gel_sans_soumission_tardive",
+    "test offre::tests::tous_les_bits_et_rejeu_au_tour_suivant",
+    "test port_oem::tests::deux_familles_arret_borne_sans_activer_intx",
+    "test port_oem::tests::indices_tgp_ne_valent_pas_remise_phy",
+    "test port_oem::tests::pmcsr_uniquement_apres_validation_des_bornes",
+    "test port_oem::tests::refus_irreversibles_et_verrou_conserve",
+    "test port_oem::tests::traductions_exactes_sans_mapper_les_trous",
+    "test port_oem::tests::veto_gestion_titre_et_alimentation",
+    "test production_double_privee_et_perte_de_preuve",
+    "test programmation_unique_et_sens_des_commandes_mac",
+    "test refus_rejeu_apres_un_tour_et_writeback_etranger",
+    "test registres_station_phy_et_irq",
+    "test remise_et_retrait_lies_au_bail",
+    "test retour_mdio_lie_au_phy_a_la_commande_et_au_registre",
+    "test revision_propriete_phy_errata_et_repos",
+    "test scellement_rx_sans_restitution_implicite",
+    "test suivi_irq::tests::interruption_dans_la_fenetre_de_retrait",
+    "test suivi_irq::tests::retrait_et_alarme_persistante",
+    "test test_prise::perte_apres_les_deux_messages_interdit_la_premiere_base",
+    "test test_prise::prise_et_restitution_exclusives",
+    "test tests::credit_unique_et_retrait_definitif",
+    "test tests::empreinte_de_bail_et_filtre",
+    "test tests::irq_sans_consommation_ou_dd_ne_rend_aucun_credit",
+    "test tests::notification_tardive_invalide_le_silence",
+    "test tests::pas_de_credit_sur_simple_soumission_ou_irq_absente",
+    "test tests::retrait_incomplet_ne_recycle_pas",
+    "test tests::sortie_sur_le_fil_sans_retour_du_credit",
+    "test_aller_retour_et_refus (__main__.Capture.test_aller_retour_et_refus)",
+    "test_compteurs_et_retrait (__main__.Capture.test_compteurs_et_retrait)",
+    "test_deux_captures_q35_ne_prouvent_pas_le_meme_retrait (__main__.Archives.test_deux_captures_q35_ne_prouvent_pas_le_meme_retrait)",
+    "test_aucun_bilan_sur_reponse_alteree (__main__.Echange.test_aucun_bilan_sur_reponse_alteree)",
+    "test_chaque_source_est_necessaire (__main__.Echange.test_chaque_source_est_necessaire)",
+    "test_deux_processus_et_oracle_v1 (__main__.Echange.test_deux_processus_et_oracle_v1)",
+    "test_pair_ne_repond_pas_a_un_artefact (__main__.Echange.test_pair_ne_repond_pas_a_un_artefact)",
+    "test_perte_drainage_et_silence_reverifies (__main__.Echange.test_perte_drainage_et_silence_reverifies)",
+    "test_perte_du_retour_malgre_deux_trames_capturees (__main__.Echange.test_perte_du_retour_malgre_deux_trames_capturees)",
+    "test_rejet_port_observe_et_terminal (__main__.Echange.test_rejet_port_observe_et_terminal)",
+    "test_relecture_ne_se_fie_pas_au_bilan (__main__.Echange.test_relecture_ne_se_fie_pas_au_bilan)"
+  ],
+  "verrous": {
+    "novaauth.lock.json": {
+      "commit": "f435bae92ba42df60faebb8021a97232b0546ce2",
+      "sha256": "3044bba13f346240b58cc6c5c112557a65d1b971daccc99c94aba6ce1b272d74"
+    },
+    "novacoreutils.lock.json": {
+      "commit": "543aeb997dc2edca011e4ed5123c615a3c9eeb27",
+      "sha256": "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b"
+    },
+    "novadrivers.lock.json": {
+      "commit": "e362d17a641f6885f64853c5bf73e39f9bcebe25",
+      "sha256": "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730"
+    },
+    "novafs.lock.json": {
+      "commit": "f38b6404a2b0a7b14dabf732706744b76b408ebc",
+      "sha256": "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002"
+    },
+    "novakernel.lock.json": {
+      "commit": "f3efc891e01352b49225941d15b74cb28be73910",
+      "sha256": "b94b3de897d5d4939f1dca52ce432bc85707347a8ff2f1feeef0fac07b228607"
+    },
+    "novakeystore.lock.json": {
+      "commit": "435c7db3051354460eed9dd3ee752c371e109763",
+      "sha256": "26332732126a61fee88f6e7c73b98edd4e67eb7c9fecfa29cd4be448ae98d06c"
+    },
+    "novanet.lock.json": {
+      "commit": "2ec802c3eac30bafda509eaa32a383b2714567de",
+      "sha256": "7cf02886a6878392d46f420009176ec380e5b252059f8f4f726bce678a9eac51"
+    },
+    "novasdk.lock.json": {
+      "commit": "df8e59aafca7ca75aa57413f09644721fd7a99ec",
+      "sha256": "b67121704d8f48dbac649e05deba6032b70cb5b31435f45e89b009bb9f1dc339"
+    },
+    "novashell.lock.json": {
+      "commit": "b9e283e801f67ebc536d7ae235f768375cd03da3",
+      "sha256": "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6"
+    }
+  }
+}
