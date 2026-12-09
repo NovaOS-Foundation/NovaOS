@@ -26,6 +26,28 @@ def digest(p):
     return empreinte(p.read_bytes())
 
 
+def esp(cd):
+    # Même constructeur FAT32 que Q35. Changer uniquement le nom court du
+    # chargeur dans la nouvelle entrée de répertoire, puis relire les deux FAT.
+    from support_a8 import fat_files, notices
+    from support import DATA, PART, S, volume
+    pe = (cd/"EFI/BOOT/BOOTAA64.EFI").read_bytes()
+    blocs, _ = volume(0, "NOVAOS", pe)
+    entree = bytearray(blocs[DATA+2])
+    exiger(entree[64:75] == b"BOOTX64 EFI", "Entrée du chargeur")
+    entree[64:75] = b"BOOTAA64EFI"
+    blocs[DATA+2] = entree
+    chemin = cd / "boot/esp.bin"
+    with chemin.open("xb") as fichier:
+        fichier.truncate(PART*S)
+        for secteur, data in blocs.items():
+            exiger(0 <= secteur*S < PART*S and secteur*S+len(data) <= PART*S, "Étendue FAT")
+            fichier.seek(secteur*S)
+            fichier.write(data)
+    attendu = {"EFI/BOOT/BOOTAA64.EFI": pe, "LICENCES.TXT": notices()}
+    exiger(fat_files(chemin.read_bytes(), (0, PART*S), "NOVAOS") == attendu, "Relecture ESP")
+
+
 def preparer(archive):
     cible = "aarch64-unknown-none-softfloat"
     kernel = BASE / ("iso-" + cible) / "novaos"
@@ -41,12 +63,20 @@ def preparer(archive):
     # Conserver la politique Limine et les contrôles du CD historique.
     script = recette.read_text()
     exiger(script.count("cmdline: smp-test") == 1, "Entrée du chargeur")
-    sp.run(["sh", "-c", script.replace("cmdline: smp-test", "cmdline: ethernet-bail-ram"),
+    # La recette figée utilise pyfatfs, absent du profil Foundation.
+    # Réutiliser sa préparation du chargeur et son emballage ISO de part et d'autre de l'ESP.
+    debut = script[:script.index('"$py" -B - <<')]
+    fin = script[script.index("xorriso -as mkisofs"):]
+    sp.run(["sh", "-c", debut.replace("cmdline: smp-test", "cmdline: ethernet-bail-ram"),
             recette, D, archive, sys.executable, kernel], check=True)
+    cd = D/"cd-arm"
+    esp(cd)
+    sp.run(["sh", "-ec", 'r="$1"\n' + fin, recette, D], cwd=cd, check=True)
     iso = D / "arm-smp.iso"
     def lire(p):
         return sp.check_output(["/usr/bin/tar", "-xOf", iso, p])
-    exiger(lire("boot/novaos.elf") == kernel.read_bytes()
+    exiger(lire("boot/esp.bin") == (cd/"boot/esp.bin").read_bytes()
+           and lire("boot/novaos.elf") == kernel.read_bytes()
            and lire("limine.conf") == (NOVA/"boot/limine.conf").read_bytes()
            + b"    cmdline: ethernet-bail-ram\n", "Contenu du CD")
     recu = NOVA.parent / "components/.novacoreutils.json"

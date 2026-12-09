@@ -1108,6 +1108,22 @@ fn decodeurs_observes() {
             assert_eq!(a, 0xfe010000);
             assert!(!zones.iter().any(|z| z.cpu <= a && a < z.cpu + z.pci.octets));
             assert!(!barres.iter().any(|z| z.adresse == regs[i].adresse));
+            // Exclusion DMI du profil passif, source 5, rôle 6. Aucun titre
+            // ajouté aux affectations. Les fenêtres PI seules laisseraient
+            // passer cette paire d'adresses dans le filtre spatial isolé.
+            let spi = page(a);
+            let ordinaire = page(0x100000);
+            x.traduction(spi, ordinaire).unwrap();
+            x.traduction(ordinaire, spi).unwrap();
+            let mut avec_fixe = zones.clone();
+            avec_fixe.push(p::Fenetre { pci: spi, cpu: a });
+            avec_fixe.sort_unstable_by_key(|z| z.cpu);
+            let filtre = p::Exclusions::verifier(&avec_fixe, 48, bar).unwrap();
+            for (bus, ram) in [(spi, ordinaire), (ordinaire, spi)] {
+                assert_eq!(filtre.traduction(bus, ram), Err(vtd::Refus::Permission));
+            }
+            assert!(filtre.confronter(&fs, &regs, &barres, cible, bar).is_err());
+            println!("EXCLUSION SPI bus=refuse cpu=refuse titre=absent");
         } else {
             assert!(divergences.is_empty());
             resultat.unwrap(); // concordance spatiale uniquement
