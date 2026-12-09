@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: MIT
+"""Rejouer les profils existants avec les lectures Ring 3 du lot de retrait."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+import foundation_q35 as f
+from mesure_foundation import empreinte, exiger
+from observer_retrait import CAS, PILOTE, pilote
+from relire_foundation import lire
+from relire_retrait import campagne
+
+AVANT = "f227f59b424fee34051f40dca9aa67ee557a721f99bd54352109c66d2c066736"
+APRES = "30a61ea1b8b142e31029bb3da137e69058788a60fa9e1e34d6e4464b33792e61"
+
+
+def charger(preparer):
+    banc = f.charger(preparer)
+    source = f.ICI / "multidomaines.py"
+    cible = f.ADAPT / source.name
+    exiger(empreinte(source.read_bytes()) == AVANT, "Observateur historique")
+    if preparer:
+        shutil.copyfile(source, cible)
+        subprocess.run(["git", "apply", "--no-index", "--unidiff-zero",
+                        f.ICI / "observer_retrait.patch"], cwd=f.ADAPT, check=True)
+    exiger(empreinte(cible.read_bytes()) == APRES, "Observateur de retrait")
+    import multidomaines
+    exiger(Path(multidomaines.__file__) == cible, "Origine du lecteur multi")
+    return banc
+
+
+def ecrire(nom, valeur):
+    with (f.R / nom).open("x") as sortie:
+        json.dump(valeur, sortie, sort_keys=True, indent=2)
+        sortie.write("\n")
+
+
+def lancer():
+    banc = charger(True)
+    elf = f.R / "cargo/x86_64-unknown-none/release/novaos"
+    pilote(elf)
+    images = {}
+    for mode in CAS:
+        run = f.R / mode
+        run.mkdir(mode=0o700)
+        banc.medium(f.R, run, mode)
+        images[mode] = lire(run / "entrees.json")["image"]
+    recu = f.NOVA.parent / "components/.novacoreutils.json"
+    ecrire("provenance.json", dict(revision=lire(recu)["novaOS"],
+           recu=empreinte(recu.read_bytes()), elf=empreinte(elf.read_bytes()),
+           pilote=PILOTE, images=images))
+    from mmio import accord
+    f.creer(banc, images[CAS[0]])
+    try:
+        # Comme dans la recette corrigée, seul l'enfant relit la copie sous
+        # verrou et consomme l'accord. Le parent enchaîne les journaux.
+        precedent = banc.OFF
+        for mode in CAS:
+            run = f.R / mode
+            accord(f.R, "initialisation-ovmf-a8", fichier=precedent, firmware=banc.FW_SHA,
+                   image=images[mode], essai=str(run))
+            subprocess.run([sys.executable, "-B", __file__, "demarrer", mode], check=True,
+                           env=dict(os.environ, NOVA_CONFINER_BANC="1"))
+            precedent = lire(run / "controle.json")["ovmf"]["apres"]["fichier"]
+            print(mode, "contrôle du banc terminé", flush=True)
+    finally:
+        banc.retirer(f.R)
+    ecrire("resultats.json", campagne(f.R))
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    if sys.argv[1:] == ["campagne"]:
+        lancer()
+    elif len(sys.argv) == 3 and sys.argv[1] == "demarrer" and sys.argv[2] in CAS:
+        exiger(os.environ.get("NOVA_CONFINER_BANC") == "1", "Confinement IP")
+        charger(False).executer(f.R, f.R / sys.argv[2], sys.argv[2])
+    else:
+        raise SystemExit("retrait_q35.py campagne")

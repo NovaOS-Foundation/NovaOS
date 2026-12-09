@@ -1,0 +1,9 @@
+--- a/multidomaines.py
++++ b/multidomaines.py
+@@ -6,0 +7 @@
++import observer_retrait as suivi
+@@ -123 +124 @@
+-                d.resume()
++                suivi.reprendre(d,q,run,journal,mode)
+@@ -154,0 +156 @@
++                    suivi.jalon(d,run,journal,mode,n)
