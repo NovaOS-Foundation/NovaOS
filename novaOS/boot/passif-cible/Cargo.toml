@@ -1,0 +1,31 @@
+[package]
+name = "novapassif"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+autobins = false
+autotests = false
+
+[workspace]
+
+[lib]
+path = "sonde.rs"
+
+[[bin]]
+name = "passif"
+path = "efi.rs"
+test = false
+
+[[bin]]
+name = "temoin"
+path = "temoin.rs"
+test = false
+
+[dependencies]
+r-efi = "=6.0.0"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+overflow-checks = true
