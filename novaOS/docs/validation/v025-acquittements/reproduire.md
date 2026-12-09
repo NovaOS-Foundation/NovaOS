@@ -8,7 +8,7 @@ Utiliser des magasins locaux indépendants, les neuf fournisseurs fixés et les 
 
 Use independent local stores with the nine pinned suppliers and auxiliary registry objects. BASE, TECH and OBS are clean NovaOS copies at the revisions below. REPORT contains this procedure. TOP is the physical parent of OS-build and OS-worktrees, REPOS the supplier parent. Use absolute paths and fresh directories. Allow 18 GiB above the 30 GiB free floor and check each phase. No downloads. Keep private evidence outside Git.
 
-Darwin ARM64 27.2.1, Rosetta x86_64, Rust/Cargo 1.99.1, LLVM objcopy 23.1.7, Python 3.15.2. LAB = Python 3.12.16 + virt-firmware 24.11. QEMU 11.1.4. LIM = Limine 10.8.5, SHA-256 `84e1e2789a0be980f791627da0e9b189b9ae95cf629acd1994992ba3dc275c5d`. Verrou Kernel / Kernel lock `b1e91d80565a2efef8b287d05fcc0ee663779b9fd42cd90db837aa9350e6b054`. Drivers `122df68cb9d13c2929bda591ab69de920c00c2676418960938ebeed1add6141a`.
+Darwin ARM64 27.2.1, Rosetta x86_64, Rust/Cargo 1.99.1, LLVM objcopy 23.1.7, Python 3.15.2. LAB = Python 3.12.16 + virt-firmware 24.11. QEMU 11.1.4. LIM = Limine 10.8.5, SHA-256 `84e1e2789a0be980f791627da0e9b189b9ae95cf629acd1994992ba3dc275c5d`. Verrou Kernel / Kernel lock `f189e923b4bf9d23a481bce3112b2c867783be4320c07d7907dd473e7fc0886e`. Drivers `174893ddd5d3a3da840cde689c390239ab335adb98a2f138eb54fd3b0d8f192f`.
 
 ## Construction hors ligne · Offline build
 
