@@ -12,6 +12,9 @@
 @@ -161 +161 @@
 -        with qualification(NOVA.parent.parent/"OS-worktrees", verrou, action="VT-d natif NovaOS Q35"):
 +        with qualification(PARTAGE, verrou, action="VT-d natif NovaOS Q35"):
+@@ -170 +170 @@
+-                titulaire=json.loads((NOVA.parent.parent/"OS-worktrees/.qualification-utilitaires-exclusive.lock/owner.json").read_bytes())
++                titulaire=json.loads((PARTAGE/".qualification-utilitaires-exclusive.lock/owner.json").read_bytes())
 @@ -234,0 +235,2 @@
 +                                if mode in ("msix", "delai", "icmp", "udp4", "suite"):
 +                                    journal["silence"] = silence(q, run, journal, mode)
