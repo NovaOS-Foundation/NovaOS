@@ -1,0 +1,64 @@
+{
+  "OS-build/passif/live-admission-a8": {
+    "raw": [
+      "470f1054a1851a17692211176daf29aec9ee4329f6f5a7423e123a2721c39e30",
+      "a8139175de37ef683ad2bce0638c881bf7e24ac8daa02f10f256a1c6b7b82a77"
+    ],
+    "same_loads": true,
+    "stripped": [
+      "adb3444e77d2b915689ca3e523a04a21a645a8d7fc6d6a61184ee56c3d775079",
+      "adb3444e77d2b915689ca3e523a04a21a645a8d7fc6d6a61184ee56c3d775079"
+    ]
+  },
+  "OS-build/passif/photo-decodeurs": {
+    "raw": [
+      "42db1bcc7dd645c43c1adce01c91f06521cd3cbc7b3ddf36c788000c18db7396",
+      "abcbac770a6eb44259fb64ded42a4f36f7108d552c0e7d0cc94207d4d1278256"
+    ],
+    "same_loads": true,
+    "stripped": [
+      "2db3053e839a734630441176e083ba8cf42b5d3e1fbbcb154750541a6230fdc9",
+      "2db3053e839a734630441176e083ba8cf42b5d3e1fbbcb154750541a6230fdc9"
+    ]
+  },
+  "products/arm": {
+    "raw": [
+      "39247dd1accfbf215719dff5af4cccdb2d8307b6d550de9485e24ae9a6a38d44",
+      "2dbb1ed9ba61e2d47f77808025f7d172b73ffc04acce761157683943e001758a"
+    ],
+    "same_loads": true,
+    "stripped": [
+      "dc39deb4aabfb049ebb30849fb7cc1702752c57ef5c16f33c544f513ec19975e",
+      "dc39deb4aabfb049ebb30849fb7cc1702752c57ef5c16f33c544f513ec19975e"
+    ]
+  },
+  "products/modele.elf": {
+    "raw": [
+      "b653916bbe733cc3fdf7c5572de1da8668fb3bf332f858c72b56dc7178ac8d40",
+      "b653916bbe733cc3fdf7c5572de1da8668fb3bf332f858c72b56dc7178ac8d40"
+    ],
+    "same_loads": true
+  },
+  "products/q35": {
+    "raw": [
+      "6da688be87a18af7044b743ad850a76278f23cc9a0333c6793afac13a1a92fdf",
+      "d96fc97a400617ff1c169d0768bc7d30861391f3fa81d59da110def17f8c6941"
+    ],
+    "same_loads": false,
+    "stripped": [
+      "257b5eb83d3f0c643b74e21a798276702623eeda05d9c177af268dd7f44f50b0",
+      "7e01aaf826cba4cf4c0aa4dab05113e8e906523378f6f7642342893cc96bf9af"
+    ]
+  },
+  "products/x86": {
+    "raw": [
+      "76da5ce691aaac6206f714904c06ea1a49975fe8d79600bc3415cb67e96f8ff5",
+      "99b115909212c5ed95acc58e25ed57761372c34565cf109bce2ca0bf2d4a78fc"
+    ],
+    "same_loads": true,
+    "stripped": [
+      "e4dd3552ca47da789e9e1878554ce3bb39a229f57038ecf08117810aca62f540",
+      "e4dd3552ca47da789e9e1878554ce3bb39a229f57038ecf08117810aca62f540"
+    ]
+  }
+}
