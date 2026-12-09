@@ -68,6 +68,14 @@ def projeter(dossier):
         config = {x["bdf"]: mots(x) for x in fs}
         exiger(len(config) == len(fs) and config[bdf][0] == ident and incluse(bar)
                and config[bdf][16] & ~15 == bar[0], "BAR et identité")
+        if nom == "TGP":
+            h, spi = config["0000:00:00.0"], config["0000:00:1f.5"]
+            exiger((h[0], h[8]) == (0x9a148086, 0x06000001)
+                   and (spi[0], spi[8], spi[4]&0xffff, spi[16])
+                   == (0xa0a48086, 0x0c800020, 0x402, 0xfe010000), "Profil SPI fixe")
+            for rid in ("0000:00:15.0", "0000:00:15.2"):
+                w = config[rid]
+                exiger((w[4]&6, w[16], w[20]) == (4, 4, 0), "Base non affectée")
         groupes, = [x["groupes"] for x in rows if x["type"] == "cartes_natives"]
         unite, = [g for g in groupes if g["cible"] == "DRHD" and bdf in g["fonctions_declarees"]]
         voisins = unite["fonctions_declarees"]
@@ -142,8 +150,8 @@ def main():
     for arch, isa in (("aarch64", "-arm64"), ("x86_64", "-x86_64")):
         trace = subprocess.check_output(["/usr/bin/arch", isa, args.hotes/arch/"validation",
             "--ignored", "--exact", "fin_bail::partage::decodeurs_observes", "--nocapture"], input=flux).decode()
-        lignes = [x for x in trace.splitlines() if x.startswith(("PLACEMENT ", "PONT ", "BAR "))]
-        exiger("1 passed; 0 failed" in trace and len(lignes) == 21, "Lecture incomplète")
+        lignes = [x for x in trace.splitlines() if x.startswith(("PLACEMENT ", "PONT ", "BAR ", "EXCLUSION "))]
+        exiger("1 passed; 0 failed" in trace and len(lignes) == 22, "Lecture incomplète")
         lectures.append(lignes)
     exiger(lectures[0] == lectures[1], "Divergence entre hôtes")
     print(json.dumps(dict(releves=bilan, relecture=lectures[0]), indent=2, sort_keys=True))

@@ -9,6 +9,7 @@ from mesure_foundation import anneaux, empreinte, exiger
 
 # Sélection avant lecture, jamais de repli selon les octets rencontrés.
 PROFILS = {
+    "isolation": "763746eca48597e87069343eec976293988daa189ebb4d205104872e72508487",
     "partage-vtd": "0e3a5aa5fdac31abd5a15440506990fb3ac8276ad6808c1e7629ff2a2079998d",
     "historique": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
     "retrait-oem": "bbd5e54a7640bb6e228cfb0a23dd6e85eeb666dd8a03400430cbb21d6adde134",
