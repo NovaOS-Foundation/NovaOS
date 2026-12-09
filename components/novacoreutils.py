@@ -107,7 +107,8 @@ def validate(parent, recorded, cut):
     require(recorded.get("novaFS") == storage, "Missing or wrong NovaFS revision")
     fs.check(parent.parent / "novaFS", storage, built=True)
     package = kernel.pin()
-    require(recorded.get("novaKernel") == kernel.receipt(package), "Missing or wrong NovaKernel provenance")
+    require(json.dumps(recorded.get("novaKernel"), sort_keys=True) == json.dumps(kernel.receipt(package), sort_keys=True),
+            "Missing or wrong NovaKernel provenance")
     kernel.check(parent.parent, package)
     driver = drivers.pin()
     drivers.distinct(driver, kit, package)

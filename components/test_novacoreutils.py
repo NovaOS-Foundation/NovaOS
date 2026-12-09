@@ -291,6 +291,15 @@ class LockTests(unittest.TestCase):
         # A partial publication and invalid JSON provenance must stop parallel Make.
         run(False)
         valid = receipt.read_bytes()
+        historical = nc.kernel.predecessor(package)
+        if historical is not None:
+            stale = nc.kernel.receipt(historical)
+            stale["lock_sha256"] = nc.kernel.BASE_DIGEST
+            for invalid_kernel in (stale, dict(good["novaKernel"], replacements={})):
+                raw = json.dumps(dict(good, novaKernel=invalid_kernel)).encode()
+                receipt.write_bytes(raw)
+                checksum.write_bytes(nc.receipt_digest(raw))
+                run(False)  # Even a recomputed checksum cannot upgrade historical provenance.
         for invalid in (
             json.dumps({k: v for k, v in good.items() if k != "novaOS"}).encode(),
             json.dumps(dict(good, novaOS="invalid")).encode(),

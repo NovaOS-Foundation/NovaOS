@@ -113,7 +113,7 @@ def listing(repo, commit, tree, git):
     return rows
 
 
-def install(repo, root, lock, git, owned, directories_exact, *, inventory_key=None):
+def verified_listing(repo, lock, git, owned, directories_exact, *, inventory_key=None):
     require(not git(repo, "rev-parse", "--show-prefix").strip(), "expected repository root")
     delivery = listing(repo, lock["commit"], lock["tree"], git)
     projection = listing(repo, lock["projection"], lock["projection_tree"], git)
@@ -136,14 +136,28 @@ def install(repo, root, lock, git, owned, directories_exact, *, inventory_key=No
     selected = parsed if inventory_key is None else parsed[inventory_key]
     require(digest(inventory) == lock["inventory_sha256"] and selected == rows, "inventory")
     require(digest(blob("migration/SHA256SUMS")) == lock["manifest_sha256"], "manifest")
-    for name, row in rows.items():
-        require(projection[name] == (row["mode"], row["blob"]), f"mode or blob {name}")
+    return delivery
+
+
+def verified_files(repo, lock, delivery, git):
+    for name, row in (lock["files"] | lock["notices"]).items():
+        require(delivery[name] == (row["mode"], row["blob"]), f"mode or blob {name}")
         data = git(repo, "cat-file", "blob", row["blob"])
         match(name, row, data)
+        yield name, data
+
+
+def write_file(root, name, row, data):
+    dest = root / name
+    require(dest.resolve() == dest, f"linked destination {name}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with dest.open("xb") as stream:
+        stream.write(data)
+    dest.chmod(int(row["mode"], 8) & 0o777)
+
+
+def install(repo, root, lock, git, owned, directories_exact, *, inventory_key=None):
+    delivery = verified_listing(repo, lock, git, owned, directories_exact, inventory_key=inventory_key)
+    for name, data in verified_files(repo, lock, delivery, git):
         if name in lock["files"]:
-            dest = root / name
-            require(dest.resolve() == dest, f"linked destination {name}")
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            with dest.open("xb") as stream:
-                stream.write(data)
-            dest.chmod(int(row["mode"], 8) & 0o777)
+            write_file(root, name, lock["files"][name], data)
