@@ -1,0 +1,136 @@
+# Reproduire et relire · Build and replay
+
+[FR](README.md) · [EN](README.en.md) · [Prérequis Q35 / Q35 prerequisites](../v025-ethernet-q35/reproduire.md)
+
+## Entrées · Inputs
+
+Session zsh sur macOS 27.2.1 ARM64 avec Rosetta. Utiliser des chemins physiques absolus. TOP contient OS-build et OS-worktrees. P contient les neuf magasins fournisseurs. BASE, TECH et OBS sont des copies propres indépendantes de NovaOS avec les objets auxiliaires historiques nécessaires au registre. REPORT désigne ce dossier de revue. Les deux fournisseurs candidats sont locaux. Aucun téléchargement implicite. Vérifier les versions résolues avant reprise. Prévoir 18 Gio au-dessus des 30 Gio libres, surveiller à chaque phase et conserver sorties et codes privés. Choisir un identifiant neuf. Ne jamais écraser une campagne.
+
+Use zsh on macOS 27.2.1 ARM64 with Rosetta and absolute physical paths. TOP contains OS-build and OS-worktrees. P contains nine local supplier stores. BASE, TECH and OBS are clean independent NovaOS copies including the auxiliary registry history. REPORT points to this review directory. Both supplier candidates are local. No implicit downloads. Check resolved tools first. Allow 18 GiB above the 30 GiB free floor, check each phase and retain private logs and exit codes. Choose a fresh identifier. Never overwrite a campaign.
+
+Rust/Cargo 1.99.1, rustc LLVM 23.1.1, llvm-objcopy 23.1.7, Python 3.15.2, QEMU 11.1.4. LAB = Python 3.12.16 avec / with virt-firmware. LIM = Limine 10.8.5. SHA-256 des exécutables résolus et de l’archive / selected tools and input SHA-256.
+
+```text
+1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1  rustc
+6d576d8058f8ca643e8fce55b64ee3c614ba64c9da2e536bae843e6a2e1f3951  cargo
+6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5  python3
+ab825fde913c394f6fb8dc57da39108ad98e1827a5404119993de3d3bc6d8fb7  LAB
+e251fc33d52f610336cf150376f2df6ba9f67ebdd4929975066f73926bb7442d  llvm-objcopy
+b333f1df65c746ee63425d1fee34ec5d27bd5ef8478bfe5d354e0f67a4ba221b  qemu-system-x86_64
+84e1e2789a0be980f791627da0e9b189b9ae95cf629acd1994992ba3dc275c5d  LIM
+```
+
+## Hôtes, assemblage et cibles · Hosts, assembly and targets
+
+```sh
+set -eu
+umask 077
+: "${TOP:?}" "${P:?}" "${BASE:?}" "${TECH:?}" "${OBS:?}" "${REPORT:?}" "${LAB:?}" "${LIM:?}" "${ID:?}"
+[[ "$ID" = [a-zA-Z0-9]* && "$ID" != */* ]]
+export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0
+export CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0 PYTHONDONTWRITEBYTECODE=1
+unset CARGO_TARGET_DIR
+test "$(git -C "$BASE" rev-parse HEAD)" = 6cda3bc2772daa295dd3c20ea44956afb6bc5a21
+test "$(git -C "$TECH" rev-parse HEAD)" = b0080c1f146d59e39e6b71f25dd52f8ae3bf1db1
+test "$(git -C "$OBS" rev-parse HEAD)" = 5fcbe637374a6b8bffc4d00e7d46bbe4f5ec6b6d
+git -C "$OBS" diff --name-status HEAD^ HEAD
+(cd "$REPORT" && shasum -a 256 -c SHA256SUMS)
+B="$TOP/OS-build/NovaOS/$ID"
+S="$B/system"
+D=novaOS/tests/vtd_natif
+Q="$B/OS-build/vtd-remise-materielle"
+E="$B/evidence"
+df -k "$TOP/OS-build"
+mkdir "$B"
+mkdir "$E" "$B/before" "$B/tmp" "$B/gates"
+export TMPDIR="$B/tmp" NOVAOS_TMPDIR="$B/tmp"
+export RUSTC="$(rustup which --toolchain stable rustc)"
+export RUSTDOC="$(rustup which --toolchain stable rustdoc)"
+export PATH="$(dirname "$RUSTC"):/opt/homebrew/opt/llvm/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+py=$(command -v python3)
+assemble() {
+  (cd "$1" && "$py" -B components/novacoreutils.py assemble "$P/NovaCoreUtils" "$S" \
+    --novafs-repo "$P/NovaFS" --novasdk-repo "$P/NovaSDK" \
+    --novakernel-repo "$P/NovaKernel" --novadrivers-repo "$P/NovaDrivers" \
+    --novashell-repo "$P/NovaShell" --novanet-repo "$P/NovaNet" \
+    --novaauth-repo "$P/NovaAuth" --novakeystore-repo "$P/NovaKeyStore")
+}
+run() { (cd "$S" && "$py" -B components/novacoreutils.py run -- "$@"); }
+assemble "$BASE"
+run "$py" -B "$D/qualifier_froid.py"
+mv "$S" "$B/products" "$B/cargo" "$B/OS-build" "$B/before/"
+df -k "$B"
+assemble "$TECH"
+run "$py" -B "$D/qualifier_froid.py"
+for a in aarch64 x86_64
+do
+  run "$RUSTC" --edition=2024 --test --target "$a-apple-darwin" novaOS/boot/diagnostic-5u/lib.rs -o "$B/unites-$a"
+  "$B/unites-$a"
+  run "$RUSTC" --edition=2024 --test --target "$a-apple-darwin" novaOS/kernel/src/hardware/physical_dma/suivi_irq.rs -o "$B/gates/irq-$a"
+  "$B/gates/irq-$a"
+  "$B/products/host/$a/validation" fin_bail --nocapture --test-threads=1 > "$E/controle-cycles-$a" 2>&1
+done
+(cd "$S" && PATH="/usr/bin:$PATH" "$py" -B components/check_sdk_registry.py "$TECH")
+cd "$TECH"
+"$py" -B components/test_novakernel_successor.py "$P/NovaKernel" "$B/gates"
+"$py" -B components/test_successor_chain.py "$P/NovaKernel" "$P/NovaDrivers" "$B/gates"
+"$py" -B components/test_novacoreutils.py "$P/NovaCoreUtils" "$B/gates" \
+  --novafs "$P/NovaFS" --novasdk "$P/NovaSDK" --novakernel "$P/NovaKernel" \
+  --novadrivers "$P/NovaDrivers" --novashell "$P/NovaShell" --novanet "$P/NovaNet" \
+  --novaauth "$P/NovaAuth" --novakeystore "$P/NovaKeyStore"
+for a in x86_64-unknown-none aarch64-unknown-none-softfloat x86_64-unknown-uefi aarch64-unknown-uefi
+do
+  run cargo build --manifest-path novaOS/boot/diagnostic-5u/Cargo.toml --release --locked --offline --target "$a" --target-dir "$B/gates/cargo"
+done
+mv "$S" "$B/tech"
+assemble "$OBS"
+mkdir -p "$B/libs"
+for a in x86_64-unknown-none aarch64-unknown-none-softfloat;do
+ u="$B/libs/$a";mkdir "$u"
+ opts=(--edition=2024 --target "$a" --crate-type=rlib -Coverflow-checks=yes -Cpanic=abort -O)
+ run "$RUSTC" "${opts[@]}" --crate-name ethernet_v1 novaOS/tests/ethernet_v1/lib.rs -o "$u/libethernet_v1.rlib"
+ run "$RUSTC" "${opts[@]}" --crate-name ethernet_pci --extern "ethernet_v1=$u/libethernet_v1.rlib" novaOS/user/ethernet-pci/lib.rs -o "$u/libethernet_pci.rlib"
+ shasum -a 256 "$u"/*.rlib >> "$E/bare"
+done
+```
+
+## Q35 et comparaison · Q35 and comparison
+
+Réutiliser le noyau et le pilote de TECH seulement après vérification du delta de deux fichiers Python du lecteur. Appliquer le protocole permanent, y compris en cas d’échec. Original 5M inactif en lecture seule. La recette gère une copie unique sous verrou partagé pour toute utilisation, contrôles et retrait compris. Vérifier avant et après chaque démarrage les bases PK, KEK, db, dbx et seules variations admises, puis la chaîne, le retrait, l’intégrité de l’original et la libération. Arrêter au premier écart. Ne pas intervenir sur un verrou existant.
+
+Reuse the TECH kernel and driver only after checking the two Python reader changes. Apply the standing protocol even on failure. Inactive 5M original read only. The recipe manages one copy under the shared lock for every access, checks and removal included. Check PK, KEK, db, dbx and permitted changes before and after each boot, then chain, removal, original integrity and lock release. Stop on any mismatch. Leave existing locks alone.
+
+```sh
+cd "$OBS"
+df -k "$B"
+export CARGO_TARGET_DIR="$Q/cargo" NOVA_PROFIL_RETRAIT_Q35=partage-vtd
+mkdir -p "$Q"
+run "$LAB" -B "$D/test_implantation_partage.py" "$B/before" "$B"
+for t in test_retrait_q35 test_foundation tester_verrou_foundation
+do
+  run "$LAB" -B "$D/$t.py"
+done
+run sh "$D/chargeur.sh" "$LIM" "$Q/limine"
+sub=x86_64-unknown-none/release
+mkdir -p "$Q/cargo/$sub"
+cp "$B/products/q35" "$Q/cargo/$sub/novaos"
+for driver in "$B/cargo/$sub"/build/novaos-*/out/82574-natif.elf
+do
+  dest="$Q/cargo/$sub/${driver#"$B/cargo/$sub/"}"
+  mkdir -p "$(dirname "$dest")"
+  cp "$driver" "$dest"
+done
+test ! -e "$TOP/OS-worktrees/.qualification-utilitaires-exclusive.lock"
+run "$LAB" -B "$D/retrait_q35.py" acquits
+test ! -e "$Q/inactif/admission.fd"
+test ! -e "$TOP/OS-worktrees/.qualification-utilitaires-exclusive.lock"
+"$LAB" -B "$S/$D/relire_acquits.py" "$Q" > "$E/relecture-qi"
+"$LAB" -B "$S/$D/relire_retrait.py" "$Q" > "$E/relecture-retrait"
+"$LAB" -B "$S/$D/test_retrait_q35.py" --preuves "$Q"
+"$py" -B "$REPORT/verifier.py" "$B" "$E" > "$E/comparaison.json"
+diff -u "$REPORT/comparaison.json" "$E/comparaison.json"
+```
+
+Les lecteurs complets et leurs refus précèdent le filtrage. `load_sha256` couvre machine, entrée, en-têtes PT_LOAD et SHA-256 des octets de chaque segment en JSON compact. Les empreintes brutes, chemins de compilation et comptes IRQ peuvent varier. Examiner chaque écart. Une implantation inconnue exige une nouvelle revue. Ne jamais adapter automatiquement les attentes. Conserver les preuves privées vérifiées et leurs prérequis, contrôler les dépendances avant de retirer uniquement les temporaires de ce passage. La comparaison ELF exige les produits des deux constructions. Les lecteurs Q35 peuvent relire les traces conservées sans VM.
+
+Run both full readers and negative checks before filtering. `load_sha256` covers machine, entry, PT_LOAD headers and each segment byte digest in compact JSON. Raw hashes, build paths and IRQ counts may vary. Review every difference. Unknown layouts require fresh review. Never update expectations automatically. Retain verified private evidence and prerequisites. Check dependencies before removing only this run’s temporary files. ELF comparison requires both builds. Q35 readers can replay retained traces without a VM.
