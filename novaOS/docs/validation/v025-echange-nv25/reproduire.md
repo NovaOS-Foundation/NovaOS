@@ -55,6 +55,16 @@ Les cibles Darwin sont `aarch64-apple-darwin` et `x86_64-apple-darwin`. Les deux
 
 The Darwin targets are `aarch64-apple-darwin` and `x86_64-apple-darwin`. Only the two libraries are also built for `aarch64-unknown-none-softfloat` and `x86_64-unknown-none`. The script invokes rustc directly after checking the receipt and requires a fresh output directory. Protect the assembly from concurrent writers. Raw individual calls do not repeat that check.
 
+## Rôle du superviseur · Supervisor responsibilities
+
+Les deux processus Rust exercent les ports. Dans `executer()`, le superviseur Python interprète le défi et construit la réponse avec `repondre(recue)` à partir de la copie RX du pair. Il fournit cette réponse à la commande `tx` du pair, puis compare la copie RX de la station à la réponse attendue. Les journaux distincts ne démontrent ni deux applications invitées autonomes ni deux observateurs indépendants du superviseur.
+
+Dans le cas de perte du retour, suivre `traverser()`. Après capture, la livraison échoue et le pont s’interrompt avant d’envoyer `completion` au pair. Le crédit TX reste donc en attente et le banc refuse le bilan. Une perte à destination sur matériel peut coexister avec une transmission locale terminée.
+
+The two Rust processes exercise the ports. In `executer()`, the Python supervisor interprets the challenge and builds the reply with `repondre(recue)` from the peer’s RX copy. It supplies the reply to the peer’s `tx` command, then compares the station’s RX copy with the expected reply. Separate journals establish neither two autonomous guest applications nor two observers independent of the supervisor.
+
+For the lost reply, follow `traverser()`. Delivery fails after capture and the bridge stops before sending `completion` to the peer. The TX credit therefore remains outstanding and the harness refuses the report. On hardware, loss at the destination can coexist with a completed local transmission.
+
 ## Bornes et lecture des refus · Bounds and refusals
 
 Une ouverture sert un aller et un retour de 60 octets chacun, premier descripteur et un crédit, conformément à ce témoin. Une seconde offre ou une réponse supplémentaire invalide l’essai. Les 258 ou 259 pages résultent de la géométrie fixe de la fixture. Ces valeurs ne dimensionnent pas un pilote de production. Les cinq secondes par réponse de processus sont une limite administrative du banc local. Un délai dépassé invalide le passage. Réexaminer ce délai en cas de changement d’hôte ou de transport. Les deux tests d’interruption provoquent volontairement des diagnostics de fin prématurée. Une capture partielle ne suffit jamais.
