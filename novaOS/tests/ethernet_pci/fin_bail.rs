@@ -260,7 +260,19 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
     }
 }
 
+// Le chemin historique à deux SID reste le témoin. Le profil actif
+// possède un SID unique et conserve le même bus jusqu'au verdict terminal.
+trait Simulation {
+    fn verifier(&self, c: qi::Cible) -> Option<()>;
+    fn ouvrir(&self, t: &Table) -> Option<()>;
+    fn echanger(&self, t: &Table, file: &mut FileRx) -> Option<()>;
+    fn sceller(&self) -> Option<[u64; 2]>;
+    fn fermer(&self, t: &Table) -> Option<()>;
+    fn vide(&self) -> bool;
+    fn isoler(&self, t: &Table);
+}
 struct Gestion<'a> {
+    simulation: Option<&'a dyn Simulation>,
     file: FileRx,
     etape: usize,
     compteur: u32,
@@ -366,7 +378,11 @@ impl qi::File for Unite<'_, '_> {
     fn vue(&self) -> Option<qi::Vue<'_>> {
         let g = &self.0;
         let mut cible = g.identite();
-        let mut alias = &ALIAS[..];
+        let mut alias = if g.simulation.is_some() {
+            &ALIAS[..1]
+        } else {
+            &ALIAS[..]
+        };
         let mut sequence = g.compteur;
         match g.cas {
             Cas::PerimeAvant => cible.incarnation -= 1,
@@ -396,7 +412,7 @@ impl qi::File for Unite<'_, '_> {
     }
     fn enlever_contextes(&mut self) -> Option<()> {
         let g = &mut self.0;
-        assert_eq!(g.etape, 3);
+        assert_eq!(g.etape, if g.simulation.is_some() { 2 } else { 3 });
         assert!(g.t.dma.replace(false));
         Some(())
     }
@@ -419,14 +435,17 @@ impl qi::File for Unite<'_, '_> {
             }
         }
         // Oracle de la fixture pour DID 7, IRTE 5, SID 0038 et 0401.
+        let unique = g.simulation.is_some();
+        let dernier = if unique { 2 } else { 4 };
         let attendu: &[u64] = match i {
+            1 | 2 if unique => &[0x38_0007_0031, 0x7_00e2],
             0 => &[0x5_0000_0014],
             1 | 3 => &[0x38_0007_0031],
             2 | 4 => &[0x401_0007_0031, 0x7_00e2],
             _ => panic!("commande après fin"),
         };
         assert_eq!(commandes, attendu);
-        assert_eq!(g.t.dma.get(), i < 3);
+        assert_eq!(g.t.dma.get(), i <= dernier / 2);
         g.compteur = g.compteur.checked_add(1)?;
         let mut source = (g.identite().unite, g.identite().service);
         let mut cmd = commandes.to_vec();
@@ -482,7 +501,7 @@ impl qi::File for Unite<'_, '_> {
         if i == 0 {
             g.t.irq_invalidee.set(true)
         }
-        if i == 4 {
+        if i == dernier {
             let seq = if g.cas == Cas::Epuisement {
                 u64::MAX - 1
             } else {
@@ -505,12 +524,20 @@ impl Autorite<Bail> for Gestion<'_> {
         {
             return None;
         }
+        if let Some(s) = self.simulation {
+            s.verifier(self.identite())?;
+        }
         let n = self.t.bornes.get() + 1;
         self.t.bornes.set(n);
         (self.exclusive(*b) && self.cas != Cas::Borne(n)).then_some(())
     }
     fn revoquer(&mut self, _: &Bail) -> Option<()> {
         self.t.noter("CPU");
+        if let Some(s) = self.simulation {
+            self.t.cpu.set(false);
+            self.file.annonce = s.sceller();
+            return Some(());
+        }
         let mut cle = crate::support::bail();
         if self.cas == Cas::AncienPilote {
             cle.incarnation -= 1;
@@ -574,7 +601,7 @@ impl Autorite<Bail> for Gestion<'_> {
     }
     fn drainer(&mut self, _: &Bail) -> Option<()> {
         self.t.noter("drainage");
-        if self.cas == Cas::Transaction {
+        if self.cas == Cas::Transaction || self.simulation.is_some_and(|s| !s.vide()) {
             return None;
         }
         self.t.draine.set(true);
@@ -591,12 +618,14 @@ impl Autorite<Bail> for Gestion<'_> {
         self.t.purge.set(true);
         Some(())
     }
-    type Alias = [u16; 2];
+    type Alias = Vec<u16>;
     fn alias(&self, _: &Bail, _: &Titre) -> Option<Self::Alias> {
-        Some(if self.cas == Cas::Double {
-            [SID, SID]
+        Some(if self.simulation.is_some() {
+            vec![SID]
+        } else if self.cas == Cas::Double {
+            vec![SID, SID]
         } else {
-            ALIAS
+            ALIAS.to_vec()
         })
     }
     fn cible(&self, b: &Bail, t: &Titre) -> Option<qi::Cible> {
@@ -667,10 +696,16 @@ impl Autorite<Bail> for Gestion<'_> {
         }
         let solde = self.apres_revocation(*b)?;
         avant.concorde(*b, self.t.seq.get(), solde).then_some(())?;
-        (self.t.ferme.get() && self.t.irq.nombre() == 1 && self.cas != Cas::Doute).then_some(())
+        (self.t.ferme.get()
+            && self.t.irq.nombre() == u64::from(self.simulation.is_none())
+            && self.cas != Cas::Doute)
+            .then_some(())
     }
     fn isoler(&mut self, b: &Bail) {
         self.t.noter("isolement");
+        if let Some(s) = self.simulation {
+            s.isoler(self.t);
+        }
         Garde::isoler(self, *b)
     }
 }
@@ -743,6 +778,7 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
     let mut bail = Retenue::lier(
         p,
         Gestion {
+            simulation: None,
             t: &t,
             b,
             cas,
@@ -1048,3 +1084,7 @@ fn alx_fin_de_bail() {
         parcours(Variante::Alx, c);
     }
 }
+
+#[cfg(partage)]
+#[path = "partage.rs"]
+mod partage;
