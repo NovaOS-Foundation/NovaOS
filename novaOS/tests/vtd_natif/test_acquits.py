@@ -9,7 +9,30 @@ from relire_acquits import (MARQUE, campagne, cycle, file_qi, instant, lire, pre
                             TRACES, verifier)
 
 
+class Origine(unittest.TestCase):
+    def test_page_independante(self):
+        def trace(page):
+            return (f"vtd_inv_desc invalidate desc type wait high {page:#x} low 0x100000065\n"
+                    f"vtd_inv_desc_wait_sw wait invalidate status write addr {page:#x} data 0x1\n").encode()
+        tab = dict(wait=1, descripteurs=["0x100000065"], fsts=0, page_wait=4096)
+        instant(tab, trace(4096), 4096)
+        autre = trace(8192)
+        with self.assertRaisesRegex(ValueError, "page lue par QMP"):
+            instant(tab, autre, file_qi(autre)[2])
+        del tab["page_wait"]
+        with self.assertRaisesRegex(ValueError, "page lue par QMP"):
+            instant(tab, trace(4096), 4096)
+
+
+racine = None
+
+
 class Acquits(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if racine is None:
+            raise unittest.SkipTest("Relecture privée par test_acquits.py DOSSIER_DES_CINQ_PROFILS")
+
     def test_trace(self):
         for mode in ("multi-msi", "multi-msix"):
             run = racine / mode
@@ -50,8 +73,11 @@ class Acquits(unittest.TestCase):
                 cycle(t, copie, lignes)
             trace = vues[4]["qemu.log"]
             _, _, page = file_qi(trace)
-            with self.assertRaises(ValueError):
-                instant(tables[2], trace, page + 4096)
+            # Même déplacement dans tous les descripteurs ET toutes les
+            # annonces du modèle. La trace seule reste cohérente.
+            autre = trace.replace(hex(page).encode(), hex(page + 4096).encode())
+            with self.assertRaisesRegex(ValueError, "page lue par QMP"):
+                instant(tables[2], autre, file_qi(autre)[2])
             with self.assertRaises(ValueError):
                 instant(tables[2], vues[5]["qemu.log"], page)
 

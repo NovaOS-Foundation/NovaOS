@@ -61,6 +61,8 @@ def mots(tab):
 
 
 def instant(tab, trace, page):
+    exiger(type(tab.get("page_wait")) is int and tab["page_wait"] == page,
+           "Adresse WAIT différente de la page lue par QMP")
     exiger(file_qi(trace) == (mots(tab), tab["wait"], page) and tab["fsts"] == 0,
            "Désaccord QMP, trace ou état de faute")
 
@@ -105,12 +107,17 @@ def scenario(run, cas):
     exiger(fichiers["serie.log"].count(MARQUE) == (2 if nominal else 0),
            "Nombre de quittances terminales")
     resultat = dict(profil=run.name, annonces_wait=n, retraits=[])
+    if run.name == "irqinattendue":
+        # Le banc mono-domaine ne publie pas ces tables. Aucun retour admis.
+        return dict(resultat, rapprochement_page=False)
+    vues = list(prefixes(o["ordre"], fichiers))
+    tables = [j["tables"] for j in o["jalons"]]
+    indices = (0, 1, 2, 4, 8, 9, 10, 12, 16, 17) if nominal else range(len(vues))
+    for i, t in zip(indices, tables, strict=True):
+        instant(t, vues[i]["qemu.log"], page)
+    instant(tables[-1], trace, page)
+    resultat["rapprochement_page"] = True
     if nominal:
-        vues = list(prefixes(o["ordre"], fichiers))
-        tables = [j["tables"] for j in o["jalons"]]
-        for i, t in zip((0, 1, 2, 4, 8, 9, 10, 12, 16, 17), tables, strict=True):
-            instant(t, vues[i]["qemu.log"], page)
-        instant(tables[-1], trace, page)
         for i, tour in enumerate(cas["cycles"]):
             j = 1 + 8*i
             avant = vues[j+3]["serie.log"]
