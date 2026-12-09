@@ -79,14 +79,46 @@ def projeter(dossier):
         ligne(bar[0], bar[1]-bar[0], len(zones))
         for lo, hi in zones:
             ligne(lo, hi-lo)
+        ligne(sid(bdf), len(config))
+        bilan["hors_classes_partage"] = []
+        bilan["ecarts_bases"] = {}
+        for k, w in sorted(config.items()):
+            classe = w[8] >> 8
+            entete = w[12] >> 16 & 127
+            exiger(entete == int(k in ponts), "Type d'en-tête")
+            if classe not in (0x020000, 0x060400, 0x010601, 0x010802, 0x0c0330):
+                bilan["hors_classes_partage"].append(k)
+            ligne(sid(k), classe)
+            if k in ponts:
+                ligne(w[24] >> 8 & 255, w[24] >> 16 & 255)
+            ligne(*(w[i] for i in range(16, 24 if entete else 40, 4)))
+            plages = list(filter(None, (intervalle(x) for x in ds if x["contexte"].get("bdf") == k)))
+            ligne(len(plages))
+            for lo, hi in plages:
+                ligne(lo, hi-lo)
+            if nom == "TGP" and sid(k) in (0xa8, 0xaa, 0xfd):
+                bilan["ecarts_bases"][k] = dict(mse=bool(w[4]&2), bme=bool(w[4]&4),
+                    bar0=[hex(w[16]), hex(w[20])], pi=list(map(plage, plages)))
         ligne(len(ponts))
         for k, w in sorted(ponts.items()):
             fenetres = list(pont(w))
             exiger(all(map(incluse, fenetres)), "Décodage de pont hors racine")
-            detail = dict(fenetres=list(map(plage, fenetres)), mem=bool(w[4]&2))
+            # Diagnostic structurel uniquement. Un en-tête rencontré après
+            # un refus du lecteur strict ne vaut pas validation de la chaîne.
+            chaine = []
+            offset = 0x100
+            while offset:
+                exiger(0x100 <= offset <= 0xffc and offset % 4 == 0 and
+                       offset not in chaine and w[offset] not in (0, 0xffffffff), "Chaîne observée")
+                chaine.append(offset)
+                offset = w[offset] >> 20
+            detail = dict(entetes={hex(i): hex(w[i]) for i in chaine}, fenetres=list(map(plage, fenetres)), mem=bool(w[4]&2))
             if w[0] in (0xa1108086, 0xa1138086):
                 exiger(w[0x100] >> 20 == 0x140 and w[0x140] == 0x2201000d, "Chaîne ACS")
                 detail.update(cap=hex(w[0x144]), ctl=hex(w[0x148]), suivant=hex(w[0x220]))
+            if nom == "TGP":
+                exiger(0x220 in chaine and w[0x220] & 0xffff == 13, "En-tête ACS")
+                detail.update(mot_224=hex(w[0x224]), mot_228=hex(w[0x228]))
             bilan["ponts"][k] = detail
             # Rejeu privé uniquement. Ne publier aucun mot brut des captures.
             ligne(sid(k), len(w))
@@ -106,8 +138,8 @@ def main():
     for arch, isa in (("aarch64", "-arm64"), ("x86_64", "-x86_64")):
         trace = subprocess.check_output(["/usr/bin/arch", isa, args.hotes/arch/"validation",
             "--ignored", "--exact", "fin_bail::partage::decodeurs_observes", "--nocapture"], input=flux).decode()
-        lignes = [x for x in trace.splitlines() if x.startswith(("PLACEMENT ", "PONT "))]
-        exiger("1 passed; 0 failed" in trace and len(lignes) == 19, "Lecture incomplète")
+        lignes = [x for x in trace.splitlines() if x.startswith(("PLACEMENT ", "PONT ", "BAR "))]
+        exiger("1 passed; 0 failed" in trace and len(lignes) == 21, "Lecture incomplète")
         lectures.append(lignes)
     exiger(lectures[0] == lectures[1], "Divergence entre hôtes")
     print(json.dumps(dict(releves=bilan, relecture=lectures[0]), indent=2, sort_keys=True))
