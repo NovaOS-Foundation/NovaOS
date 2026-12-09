@@ -26,6 +26,7 @@ enum Panne {
     Commande,
     Phy,
     Ordre,
+    Route,
     EnVol,
     Pret,
     Attente,
@@ -82,6 +83,7 @@ struct Ancien<'a> {
     b: p::Bail,
     lot: &'a [Mapping],
     j: Vec<p::Intervalle>,
+    borne: Cell<usize>,
     rang: usize,
     reserve: bool,
     ferme: bool,
@@ -124,12 +126,14 @@ impl p::Surveillance for Ancien<'_> {
         if self.voisin.get() {
             patrimoine.stockage = [9; 32]
         }
+        let n = self.borne.get();
+        self.borne.set(n + 1);
         Some(p::Observation {
             patrimoine,
             bail: self.b,
             lot: self.lot,
-            intervalles: &self.j,
-            maintenant: self.j.last()?.fin,
+            intervalles: self.j.get(..n)?,
+            maintenant: n as u64,
             incident: self.incident.get().then_some(1),
         })
     }
@@ -145,7 +149,8 @@ impl ActiviteModele<Bail> for Gestion<'_> {
     }
     fn echanger_modele(&mut self, b: &Bail) -> Option<()> {
         (*b == self.b).then_some(())?;
-        self.simulation?.echanger(self.t, &mut self.file)
+        let cible = self.identite();
+        self.simulation?.echanger(cible, self.t, &mut self.file)
     }
     fn fermer_modele(&mut self, b: &Bail) -> Option<()> {
         (*b == self.b).then_some(())?;
@@ -223,7 +228,7 @@ impl Simulation for Actif<'_> {
         }
         Some(())
     }
-    fn echanger(&self, t: &Table, file: &mut FileRx) -> Option<()> {
+    fn echanger(&self, cible: qi::Cible, t: &Table, file: &mut FileRx) -> Option<()> {
         let b = bail();
         let p = self.profil;
         let intel = p == Profil::I219Tgp;
@@ -235,6 +240,7 @@ impl Simulation for Actif<'_> {
         // Un tour entier, retour au premier descripteur, relecture des deux
         // types de complétion. Les comptes du gestionnaire suivent les dépôts.
         for i in 0..257u16 {
+            self.verifier(cible)?;
             assert!(t.cpu.get() && bus.bme && t.cfg.lire(4) == 0x80100406);
             let seq = u64::from(i) + 1;
             let tx = trame(true, 1514, i);
@@ -246,6 +252,7 @@ impl Simulation for Actif<'_> {
             let w = registres::producteur(p, true, d.index);
             nic.ecrire(w.offset, w.bits, w.valeur);
             assert_eq!(nic.transmettre(&mut bus), tx);
+            self.verifier(cible)?;
             let r = c.preter_rx(b).ok()?;
             assert_eq!((r.index, r.serie), (d.index, seq));
             let stride = if intel { 16 } else { 8 };
@@ -356,6 +363,9 @@ impl Simulation for Actif<'_> {
         t.cfg.poser(4, 0x80100402);
         self.bus.borrow_mut().bme = false;
         Some(())
+    }
+    fn destination(&self, drain: bool) -> u32 {
+        u32::from(drain && self.panne == Panne::Route)
     }
     fn vide(&self) -> bool {
         let b = self.bus.borrow();
@@ -493,25 +503,20 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         .map(|(i, (a, s))| traduction(LOCAL.did, a, haut - (2 * i as u64 + 1) * 4096, traduit(s)))
         .collect();
     assert_eq!(pages.len(), if intel { 258 } else { 259 });
-    let bus = Bus::nouveau(intel);
+    let bus = Bus::placer(intel, Some(haut)).unwrap();
     let observe: Vec<_> = bus
-        .traductions()
-        .enumerate()
-        .map(|(i, (a, d))| {
-            traduction(
-                LOCAL.did,
-                a,
-                haut - 4096 - i as u64 * 8192,
-                traduit(sens(d)),
-            )
-        })
+        .placement()
+        .map(|(a, r, d)| traduction(LOCAL.did, a, r, traduit(sens(d))))
         .collect();
     assert_eq!(observe, pages);
     let incident = Cell::new(false);
     let voisin = Cell::new(false);
     use p::Passage::*;
+    // Horloge logique du modèle. Chaque observation scelle un préfixe
+    // de plus. L'épuisement de la fixture est un refus, même sans incident.
     let j = [PremierePage, RepriseEfi, SortieEfi, Recouvrement, Noyau]
         .into_iter()
+        .chain(std::iter::repeat_n(Noyau, 700))
         .enumerate()
         .map(|(n, phase)| p::Intervalle {
             debut: n as u64,
@@ -520,7 +525,7 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             lien: l,
             carte: l.carte_finale,
             garde: patrimoine.garde,
-            pieces: [[n as u8 + 1; 32]; 4],
+            pieces: [[(n % 250 + 1) as u8; 32]; 4],
         })
         .collect();
     let mut ancien = Ancien {
@@ -528,6 +533,7 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         b: titre,
         lot: &observe,
         j,
+        borne: Cell::new(5),
         rang: 0,
         reserve: false,
         ferme: false,
@@ -652,7 +658,23 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             "{profil:?} {panne:?}"
         );
         assert!(retenue.en_quarantaine() && t.isole.get() && t.reserve() && !t.disponible(LOCAL));
+        // Une réponse ultérieure, même favorable, ne rend pas le lot.
+        assert!(!bus.retirer(true, true));
         assert_eq!(bus.quarantaine, pages.len());
+        let journal = t.journal.borrow();
+        match panne {
+            Panne::Route => assert!(t.draine.get() && !journal.contains(&"retrait IRQ")),
+            Panne::Fin => assert!(t.invalide.get() && t.irq.incident()),
+            Panne::Pret | Panne::Tx => assert!(t.invalide.get() && journal.contains(&"profil")),
+            Panne::EnVol => assert!(journal.contains(&"drainage") && !t.draine.get()),
+            Panne::Attente => assert!(t.irq_invalidee.get() && !t.dma.get() && !t.invalide.get()),
+            Panne::Generation => assert!(t.irq_invalidee.get() && t.dma.get()),
+            Panne::Commande | Panne::Phy | Panne::Ordre => assert_eq!(actif.echanges.get(), 0),
+            Panne::Journal | Panne::Voisin => {
+                assert!(actif.echanges.get() == 257 && !journal.contains(&"CPU"))
+            }
+            Panne::Aucune => unreachable!(),
+        }
         assert_eq!(bus.traductions().count(), pages.len());
         assert!(retenue.interdit(&b));
         assert!(matches!(retenue.retirer(&b), Err(Refus::Quarantaine)));
@@ -680,6 +702,7 @@ fn deux_profils_six_hauteurs_et_quarantaines() {
             Panne::Voisin,
             Panne::Commande,
             Panne::Ordre,
+            Panne::Route,
             Panne::EnVol,
             Panne::Pret,
             Panne::Attente,
@@ -695,6 +718,9 @@ fn deux_profils_six_hauteurs_et_quarantaines() {
 #[test]
 fn geometries_et_causes_incompletes() {
     for p in [Profil::I219Tgp, Profil::AlxB0] {
+        for taille in [0, 4096, 4097, 1 << 20] {
+            assert!(Bus::placer(p == Profil::I219Tgp, Some(taille)).is_none())
+        }
         let m = carte(p);
         let v: Vec<_> = m.pages(p).unwrap().collect();
         for i in 0..v.len() {
