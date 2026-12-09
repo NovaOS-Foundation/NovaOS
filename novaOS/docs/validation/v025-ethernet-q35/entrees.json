@@ -1,0 +1,72 @@
+{
+  "embarqués_sha256": {
+    "82574-application_pci.elf": "40a375f3031d099eae4589de9f56cc1bd2020f97aace33ad63c70a15c70cd302",
+    "82574-client.elf": "6f46abbeb245d3bf71a388eff96c75ea08e1230800fe375fcd84030a026c52c2",
+    "82574-natif.elf": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
+    "82574-service.elf": "be5b1410377dc20a64059f61a0454d59b7592b96d4de6ed90abf191e5416c985"
+  },
+  "fournisseurs": {
+    "novaauth": {
+      "commit": "f435bae92ba42df60faebb8021a97232b0546ce2",
+      "tree": "24724e5879030c895b648abd086d4fb8cbd72861",
+      "verrou_sha256": "3044bba13f346240b58cc6c5c112557a65d1b971daccc99c94aba6ce1b272d74"
+    },
+    "novacoreutils": {
+      "commit": "543aeb997dc2edca011e4ed5123c615a3c9eeb27",
+      "tree": "5427ca116f245d4c471066a6dd0d82f3d82942f8",
+      "verrou_sha256": "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b"
+    },
+    "novadrivers": {
+      "commit": "e362d17a641f6885f64853c5bf73e39f9bcebe25",
+      "tree": "ebb480e87735611de257ebf0da54a7d14d546c84",
+      "verrou_sha256": "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730"
+    },
+    "novafs": {
+      "commit": "f38b6404a2b0a7b14dabf732706744b76b408ebc",
+      "tree": "0abbc21df1c355a1b0fc1c17198bd59eab0a7587",
+      "verrou_sha256": "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002"
+    },
+    "novakernel": {
+      "commit": "f3efc891e01352b49225941d15b74cb28be73910",
+      "tree": "db26e1aa7e8ecabe41cf119a62c73ea2fc7b73da",
+      "verrou_sha256": "b94b3de897d5d4939f1dca52ce432bc85707347a8ff2f1feeef0fac07b228607"
+    },
+    "novakeystore": {
+      "commit": "435c7db3051354460eed9dd3ee752c371e109763",
+      "tree": "5fe55ffd65ec60af9c00a02c9ca407acb63f53f1",
+      "verrou_sha256": "26332732126a61fee88f6e7c73b98edd4e67eb7c9fecfa29cd4be448ae98d06c"
+    },
+    "novanet": {
+      "commit": "2ec802c3eac30bafda509eaa32a383b2714567de",
+      "tree": "b50fde6dbc3b2ba56b02c0bf73bcccf9ba1f10e1",
+      "verrou_sha256": "7cf02886a6878392d46f420009176ec380e5b252059f8f4f726bce678a9eac51"
+    },
+    "novasdk": {
+      "commit": "df8e59aafca7ca75aa57413f09644721fd7a99ec",
+      "tree": "4c387c5f54ef47f8c1abaf9bffacda7998599914",
+      "verrou_sha256": "b67121704d8f48dbac649e05deba6032b70cb5b31435f45e89b009bb9f1dc339"
+    },
+    "novashell": {
+      "commit": "b9e283e801f67ebc536d7ae235f768375cd03da3",
+      "tree": "ae36b0aa131427fbfd558661911c1f63c4b4f397",
+      "verrou_sha256": "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6"
+    }
+  },
+  "inventaire_prive_sha256": "700db08718e91f04c96702ffa1113d9f2fe84162dde1eba39b342d420da7c947",
+  "outils_et_chargeur_sha256": {
+    "BOOTX64.EFI": "f70857989e7c5154dc9e299073b33da4c998f1752475c47f460a66e0fdbb1d5a",
+    "cargo": "6d576d8058f8ca643e8fce55b64ee3c614ba64c9da2e536bae843e6a2e1f3951",
+    "limine-10.8.5.tar.xz": "84e1e2789a0be980f791627da0e9b189b9ae95cf629acd1994992ba3dc275c5d",
+    "llvm-nm": "3fd850200457b5962a56260cc120381605b9f0df0377b7ec15013a522ffe8cc5",
+    "llvm-objcopy": "e251fc33d52f610336cf150376f2df6ba9f67ebdd4929975066f73926bb7442d",
+    "python": "ab825fde913c394f6fb8dc57da39108ad98e1827a5404119993de3d3bc6d8fb7",
+    "qemu-system-x86_64": "b333f1df65c746ee63425d1fee34ec5d27bd5ef8478bfe5d354e0f67a4ba221b",
+    "rustc": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1"
+  },
+  "recus_sha256": {
+    "0faad4a45f20faabd2da3ab6f3eba025c1c2a503": "4c062c250a328080433e000f79a89e63a0409bae3841792b493f0e4429d84d7c",
+    "22f0da147b16d42d6440089daaf8cfad025fda77": "0b4b51ea90cf640dcc49085b80005440a9115e8b1989072e939a960c14762ff4",
+    "68ab2631c3437c3228d15f214c6423e516a1426c": "51b8984f779d6c0ae064058962dd47dcb16f1746a2d657d144157dd0b7f56364",
+    "a2fa09c3200ab5df9dfaf8d7ee40750372fe07ec": "9635f0ac1c753c3315f7a51cded5fc60b695c9e93ffcff8d61c3dbb4ff656d61"
+  }
+}

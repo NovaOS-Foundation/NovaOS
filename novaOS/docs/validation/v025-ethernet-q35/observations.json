@@ -1,0 +1,551 @@
+{
+  "construction": {
+    "elf": "5fd73605b274f220c508107173b1b098a2e4d70b49d520fdce2ace98b67c500e",
+    "images": {
+      "delai": "83ad99743a5443903fb925207bc7c72e4f1905bcfc4b36095fe30ba0e4733119",
+      "dmafaute": "d785b11dbac9929bacb15f1a347094a10d81357c77668de7770f066fab803d0f",
+      "icmp": "e17cc247a29392987b3027d3ea15fcfe1d8a88b26830cc59d15af10bbba18903",
+      "irqinattendue": "d1a5047d8c5cc377ec52e7fc4fd785e6823e03d4c6e5d6bf2525f9ddef6c82ee",
+      "msix": "d8bc5d68f96d58af36c7030a9eb3376c155f454c18efb2743e1eaf432d768566",
+      "multi-faute": "08d07b1192dd218e9022d924e42ac5be868476296e318bb278603bb7d8d38f32",
+      "nvme": "9bbe1831a810ad750cabdf78d86f3c473004e434405bc09f68f3c1ba4d0cffe1",
+      "piloteperdu": "538a1c786aeff55602ea224b4630b4acc99a3100db69881c0efd5b451c73846e",
+      "sata": "bd534476a287dd9a12dc2c397b492246f95284ed6814f447f8ce9810113e3679",
+      "suite": "f8039bb296c753dc5d2958d4af29f4dd69c94486e1a1bf76724bf3cf222e99c2",
+      "udp4": "32e6b3f3252bdadde6b4531b857a35f52a07390aef821341c732d3938659438b",
+      "xhci": "8ec1f79bf48c108106d0f040b197e925a386a65a1fbbe17f1e16505f1d0391bd"
+    },
+    "recu": "51b8984f779d6c0ae064058962dd47dcb16f1746a2d657d144157dd0b7f56364",
+    "revision": "68ab2631c3437c3228d15f214c6423e516a1426c"
+  },
+  "copie_supprimee": true,
+  "firmware": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+  "noyau_charge": "2d116b0cb5f011607f5b0df0887e72a9720cbc49fd35327819c59e80b5a48e7a",
+  "original": "8c09b326b45951f539619b4d0f33e5e8fdbafa1cca9b173468f9df7e4a7725e0",
+  "refus_relecture": [
+    {
+      "champ": [
+        "anneaux",
+        "tx"
+      ],
+      "profil": "delai",
+      "refus": "Descripteur ou complétion locale TX"
+    },
+    {
+      "champ": [
+        "anneaux",
+        "rx"
+      ],
+      "profil": "delai",
+      "refus": "RX complété ou modifié sans réponse"
+    },
+    {
+      "champ": [
+        "anneaux",
+        "recu"
+      ],
+      "profil": "msix",
+      "refus": "Réception complète ou DMA RX"
+    },
+    {
+      "champ": [
+        "silence",
+        "fin",
+        "evenements"
+      ],
+      "profil": "msix",
+      "refus": "Activité, BME, tables ou témoin après verdict"
+    },
+    {
+      "champ": [
+        "silence",
+        "vm_en_marche_aux_bornes"
+      ],
+      "profil": "msix",
+      "refus": "Fenêtre non observée"
+    },
+    {
+      "champ": [
+        "tables_apres",
+        "wait"
+      ],
+      "profil": "msix",
+      "refus": "Ordre des invalidations au retrait"
+    },
+    {
+      "champ": [
+        "tables_apres",
+        "routes"
+      ],
+      "profil": "piloteperdu",
+      "refus": "Quarantaine ou purge IEC"
+    },
+    {
+      "champ": [
+        "faute",
+        "cause"
+      ],
+      "profil": "dmafaute",
+      "refus": "Faute hors domaine"
+    },
+    {
+      "champ": [
+        "compteurs_fin",
+        "wr_operations"
+      ],
+      "profil": "irqinattendue",
+      "refus": "Accès au disque protégé"
+    },
+    {
+      "champ": [
+        "pair"
+      ],
+      "profil": "msix",
+      "refus": "Désaccord pair/PCAP"
+    }
+  ],
+  "retrait_sha256": "4cd304adad042aa3ae602309c24e9977de23fa9b5443ac60739bc9ff95a06adb",
+  "scenarios": [
+    {
+      "commande_pci_finale": 1027,
+      "correlation_sha256": "347b0fb64ad9130ae083a78e9418c36fca3543d904090f303e4a1e9d40eab926",
+      "descripteurs": {
+        "rx": "0000000000000000030000003c000000",
+        "tx": "00300000000000003c00000b01000000"
+      },
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "dma_sha256": [
+        "66958d49260e714154110c9f9b0d561ff0b85e7aaf2ad244999e1f637046a2ba",
+        "22bcb83512f997af2117c064fb4f7f42eb0c895e35312b8686e8718d7953e521"
+      ],
+      "evenements_traces": 15,
+      "extraits": [
+        "VTDM 82574 DD TX/RX=1/1 octets=60/60 IRQ=4 ICR=80500002 index=0",
+        "VTDM pilote Ring3 resultat=Ok(0) retrait=true cadres=5 IQH=368 FSTS=0"
+      ],
+      "feuilles": [],
+      "fil_sha256": [
+        "66958d49260e714154110c9f9b0d561ff0b85e7aaf2ad244999e1f637046a2ba",
+        "22bcb83512f997af2117c064fb4f7f42eb0c895e35312b8686e8718d7953e521"
+      ],
+      "pages_stables": 8,
+      "profil": "msix",
+      "reemploi_cpu": 8,
+      "remappages": 4,
+      "routes": 0,
+      "rx_dd": true,
+      "sha256": {
+        "controle.json": "da493d8bd27ae4fd1fbf647531b8cfbd2c895dfaeab7836c6f23f588f2e371ee",
+        "ethernet.pcap": "10c7601f0bb3a942a722489e4747c3493b18c6c703e4c5664916702f68a347e1",
+        "qemu.log": "9c7f5333d7659a5ac59e1c92a1d4272677a894f656498e39d27e640938277585",
+        "serie.log": "d677091aa7e00cd2b0810b5c5d0be473f3f0d94159b08a8d2184cdf43d5d8a9e"
+      },
+      "silence_ns": 2003723625,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2,
+      "tx_dd": true,
+      "wait": 8
+    },
+    {
+      "commande_pci_finale": 1027,
+      "correlation_sha256": "26d7e3330c4eca45f5d7e720bce75f8246d4a6e3c97b103799a2a20542b950a3",
+      "descripteurs": {
+        "rx": "00400000000000000000000000000000",
+        "tx": "00300000000000003c00000b01000000"
+      },
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "dma_sha256": [
+        "65a714ace4829e8ab7e950d11548e99867079d51fd8a73d744dd0c407e4a4229"
+      ],
+      "evenements_traces": 4,
+      "extraits": [
+        "VTDM quarantaine masque=true IEC=true restitution=0",
+        "VTDM pilote Ring3 resultat=Ok(12) retrait=false cadres=13 IQH=272 FSTS=0"
+      ],
+      "feuilles": [
+        3,
+        3,
+        1,
+        2
+      ],
+      "fil_sha256": [
+        "65a714ace4829e8ab7e950d11548e99867079d51fd8a73d744dd0c407e4a4229"
+      ],
+      "pages_stables": 8,
+      "profil": "delai",
+      "reemploi_cpu": 0,
+      "remappages": 2,
+      "routes": 0,
+      "rx_dd": false,
+      "sha256": {
+        "controle.json": "c50d481a60bd9e08b8eb8030680b63fbae2183cefb3e7dfe3c64d35ec54ec71f",
+        "ethernet.pcap": "ea49ad696985e50f7690c32e92fb8495b5381f78741a92cd30a1849cdf54b36a",
+        "qemu.log": "ca37e5b300951ae5dd433bdd85445a0972a3572e6dca8a02b1014360df955944",
+        "serie.log": "be25430bb715add91f9a83f740f6d660443d8018ef620ed29ce77dc0fe34ee6f"
+      },
+      "silence_ns": 2005032166,
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 1,
+      "tx_dd": true,
+      "wait": 6
+    },
+    {
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "extraits": [
+        "VTDM quarantaine masque=true IEC=true restitution=0",
+        "VTDM pilote Ring3 resultat=Err(\"faute Ring 3\") retrait=false cadres=13 IQH=272 FSTS=0"
+      ],
+      "feuilles": [
+        3,
+        3,
+        1,
+        2
+      ],
+      "profil": "piloteperdu",
+      "reemploi_cpu": 0,
+      "remappages": 2,
+      "routes": 0,
+      "sha256": {
+        "controle.json": "782935f7d3549a766388b148db414c38721f65b8f19d799b4e8e29078eba9de4",
+        "ethernet.pcap": "c3c183e198bdfccf00231f9098d2d7bf42bed984e2d335ccd699d67f804edd84",
+        "qemu.log": "5740b4ae7fab7cd8811668ccee2d3393092359eb47bed73894af9673437b5ee6",
+        "serie.log": "20351723cad2d87bd37ea766b37cd8dfb25b46d1ad09f12c0c5bb42e44040683"
+      },
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 2,
+      "wait": 6
+    },
+    {
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "extraits": [
+        "VTDM faute DMA materielle rid=0038 iova=5000 cause=6 quarantaine=true",
+        "VTDM pilote Ring3 resultat=Err(\"faute DMA confirmee\") retrait=false cadres=11 IQH=112 FSTS=2"
+      ],
+      "feuilles": [
+        1,
+        2
+      ],
+      "profil": "dmafaute",
+      "reemploi_cpu": 0,
+      "remappages": 0,
+      "routes": 0,
+      "sha256": {
+        "controle.json": "b010247d1768d44e27329439ba6fb2b55bce8ed0aee116095e9b823ffd0954bd",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "37f0f9ff9a20fa52024fc648f6e4facbd2d50f2fa04338b5f268eb9d8101cc82",
+        "serie.log": "9a4086ec54fccd08f15a4a25cbc282018732983c5a1e927e2fbbe094607a31cd"
+      },
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 0,
+      "wait": 2
+    },
+    {
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "extraits": [
+        "VTDM IRQ hors session vecteur=56 cause=LSC notifications=0",
+        "VTDM quarantaine masque=true IEC=true restitution=0",
+        "VTDM pilote Ring3 resultat=Err(\"interruption hors session confirmee\") retrait=false cadres=13 IQH=272 FSTS=0"
+      ],
+      "feuilles": [
+        3,
+        3,
+        1,
+        2
+      ],
+      "profil": "irqinattendue",
+      "reemploi_cpu": 0,
+      "remappages": 1,
+      "routes": 0,
+      "sha256": {
+        "controle.json": "e3a8c9cf6322693a38d51277500fa62662691e967a14e15476d8086faad187c6",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "fd2081b5b415496dee0341e97e6c42976c7088d718820ea41c18f9007e99b3be",
+        "serie.log": "dd0b0fc85a38e72ab799b6fe7df01488ced9184d973365b27bc4d89c68ce45dd"
+      },
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 0,
+      "wait": 6
+    },
+    {
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "extraits": [],
+      "profil": "sata",
+      "reemploi_cpu": 0,
+      "remappages": 0,
+      "sha256": {
+        "controle.json": "3d5b43eaed591bd120b7fc704e0f73541701f0b7556ef3aa06cb723ac2ac73e5",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "8f6b232c63fa8f87057812120b919bb8b70006582dde6ae1385723b76528bddc",
+        "serie.log": "99bd22363879bc28ab386929cd1f78b9594d233ed29332610426220828d1e57e"
+      },
+      "terminal": "VTDM terminal Err(\"AHCI herite actif\")",
+      "trames": 0
+    },
+    {
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "extraits": [],
+      "profil": "nvme",
+      "reemploi_cpu": 0,
+      "remappages": 0,
+      "sha256": {
+        "controle.json": "269d82f18199c664b0ed4f1fac61cd7de636c769807ba6cd7b3cac6a4619a457",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "f2904ab4dd0d19f3a97ca07b3f40425312dabbc542e5ac3c30e26703e1e5aad6",
+        "serie.log": "0c91115c85bd30c41545beee0b32f3398a32d8bba6169582358eacf99a9ea93f"
+      },
+      "terminal": "VTDM terminal Err(\"propriete NVMe non remise\")",
+      "trames": 0
+    },
+    {
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "extraits": [],
+      "profil": "xhci",
+      "reemploi_cpu": 0,
+      "remappages": 0,
+      "sha256": {
+        "controle.json": "a0527104f86f5fc9f5fdc90e9f9e10de1489f6e2aa634b13a5ae1c3e7aa59cc7",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "068e0c38d3543f53504a77b4d0987bc1f4810943c7031146e6539fc8be20bce4",
+        "serie.log": "cca40653941f44e5f95c107b333d068cbceaa98dd03945140564b09deefb4f9b"
+      },
+      "terminal": "VTDM terminal Err(\"propriete xHCI non remise\")",
+      "trames": 0
+    },
+    {
+      "disques": {
+        "compteurs_entree": {
+          "bootdisk": {
+            "flush_operations": 6,
+            "rd_bytes": 8308736,
+            "rd_operations": 272,
+            "wr_bytes": 0,
+            "wr_operations": 0
+          },
+          "donnees": {
+            "flush_operations": 0,
+            "rd_bytes": 0,
+            "rd_operations": 0,
+            "wr_bytes": 0,
+            "wr_operations": 0
+          },
+          "interne": {
+            "flush_operations": 0,
+            "rd_bytes": 0,
+            "rd_operations": 0,
+            "wr_bytes": 0,
+            "wr_operations": 0
+          }
+        },
+        "compteurs_fin": {
+          "bootdisk": {
+            "flush_operations": 6,
+            "rd_bytes": 8308736,
+            "rd_operations": 272,
+            "wr_bytes": 0,
+            "wr_operations": 0
+          },
+          "donnees": {
+            "flush_operations": 0,
+            "rd_bytes": 2048,
+            "rd_operations": 4,
+            "wr_bytes": 0,
+            "wr_operations": 0
+          },
+          "interne": {
+            "flush_operations": 0,
+            "rd_bytes": 0,
+            "rd_operations": 0,
+            "wr_bytes": 0,
+            "wr_operations": 0
+          }
+        }
+      },
+      "extraits": [
+        "VTDM faute DMA materielle rid=0038 iova=10000 cause=6 quarantaine=true",
+        "VTDM pilote Ring3 resultat=Err(\"faute DMA confirmee\") retrait=false cadres=21 IQH=192 FSTS=0",
+        "VTDM disque apres panne NIC lectures=4 avant=2 CPU=0"
+      ],
+      "jalons": [
+        1,
+        7,
+        8,
+        9
+      ],
+      "profil": "multi-faute",
+      "sha256": {
+        "controle.json": "50e0486d90097a09d8a3fc2280a89647bc2c582893dccd6a225a494e98d4c42c",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "ec2f05bc5e51d3f7f2b1d98e169b6831c462dff5b5eecd12233ea55b1f28ab23",
+        "serie.log": "9693cb87884d3959c1363304edc6c9d1dab6d6c06bc6e7a4b559aeb5b4e5604b"
+      },
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 0
+    },
+    {
+      "commande_pci_finale": 1027,
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "evenements_traces": 6,
+      "extraits": [
+        "VTDM 82574 DD TX/RX=1/1 octets=60/60 IRQ=2 ICR=80000083 index=0",
+        "VTDM Ethernet v1 client=Exit(0) service=Exit(0)",
+        "VTDM pilote Ring3 resultat=Ok(0) retrait=true cadres=5 IQH=368 FSTS=0"
+      ],
+      "feuilles": [],
+      "pages_stables": 8,
+      "profil": "icmp",
+      "reemploi_cpu": 8,
+      "remappages": 2,
+      "routes": 0,
+      "sha256": {
+        "controle.json": "8c83a8befe638312ca0fe37a8071894f47a5733db7945db73af8232aacf078f9",
+        "ethernet.pcap": "983ced65fdad8cec1e54e7335511f5f903d91f01e3c821e7f9b18143451d5ddd",
+        "qemu.log": "41e5986d9decd55bc2124f1bf4a62e8c0ddd17933fa0d026225cdedd811942d1",
+        "serie.log": "90c51a5db67a63e36cccf0cb1243120cf4496e6c2922a69519059a6c501c812a"
+      },
+      "silence_ns": 2002380250,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2,
+      "wait": 8
+    },
+    {
+      "commande_pci_finale": 1027,
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "evenements_traces": 6,
+      "extraits": [
+        "VTDM 82574 DD TX/RX=1/1 octets=60/60 IRQ=2 ICR=80000083 index=0",
+        "VTDM Ethernet v1 client=Exit(0) service=Exit(0)",
+        "VTDM pilote Ring3 resultat=Ok(0) retrait=true cadres=5 IQH=368 FSTS=0"
+      ],
+      "feuilles": [],
+      "pages_stables": 8,
+      "profil": "udp4",
+      "reemploi_cpu": 8,
+      "remappages": 2,
+      "routes": 0,
+      "sha256": {
+        "controle.json": "f5815c19620aba3d41eb4d9b4ed8168881dcad9bbbf1f46bf449799edbd41f2a",
+        "ethernet.pcap": "0fa1cfe2af439cc48ada64a07abb2e6639ef1eda7e1c8042a167711c29674486",
+        "qemu.log": "20ffaa7def224e8531d1e1356945036bcbe7c00d1fec69a5a2594e38a4fcf6b1",
+        "serie.log": "8941c69fd1f938190a3f7c6fe30a5a29fbbcbd74c77b6ac59b7355cd1d1c63e0"
+      },
+      "silence_ns": 2001866542,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2,
+      "wait": 8
+    },
+    {
+      "commande_pci_finale": 1027,
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "evenements_traces": 3014,
+      "extraits": [
+        "VTDM application SDK UDP Exit(0)",
+        "VTDM serveur SDK TCP Exit(0)",
+        "VTDM Ethernet v1 client=Exit(0) service=Exit(0)",
+        "VTDM pilote Ring3 resultat=Ok(0) retrait=true cadres=5 IQH=368 FSTS=0"
+      ],
+      "feuilles": [],
+      "livrees": 608,
+      "pages_stables": 8,
+      "pertes": [
+        {
+          "credit": "VTDM 82574 DD TX octets=342 IRQ=15 cause=1 index=6",
+          "rang_tx": 7,
+          "trame": "6141f32c4358d265f2220dc5f332b02bd804efec5cb7127222cdb6e0477e96eb"
+        },
+        {
+          "credit": "VTDM 82574 DD TX octets=201 IRQ=16 cause=1 index=7",
+          "rang_tx": 8,
+          "trame": "6dc5d5ab4389aa77ec2f5e088b9db5af500da9b49843e76cdded17eddd8dae51"
+        },
+        {
+          "credit": "VTDM 82574 DD TX octets=102 IRQ=57 cause=1 index=0",
+          "rang_tx": 25,
+          "trame": "4f6fa8da0761c5385f0b8b9af52a1bc8467fbcd45314d838e42d0731d30806f7"
+        }
+      ],
+      "profil": "suite",
+      "reemploi_cpu": 8,
+      "remappages": 1153,
+      "routes": 0,
+      "sha256": {
+        "controle.json": "8a910e7995b61873e5b039a747ab2e2360dd351310d58e1471f8beb08ee15400",
+        "ethernet.pcap": "29b7554082192fec5a4b44ab770f74cafdc81bf71d004ef253a4b6078418ce82",
+        "livraison.pcap": "bc1f96a884240828e4cb9d11603d3c518702d2177fff11856caf3db88aaefb81",
+        "qemu.log": "8cc26ceb161aee712418f5c8da699bc4cd3968e622fc63efc44309bf2e37d2e1",
+        "serie.log": "6bcb37823f894aecf21b24351004432290f9a50d3740b4ad40048fc5339cc255"
+      },
+      "silence_ns": 2005032500,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 930,
+      "tx": 611,
+      "wait": 8
+    }
+  ],
+  "verrou_libere": true
+}
