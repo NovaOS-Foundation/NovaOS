@@ -1,0 +1,118 @@
+{
+  "construction": "de70a3a0b3c5af877a997c4b8ea8dbe2752efe4c",
+  "elf": {
+    "OS-build/passif/live-admission-a8": {
+      "apres": "fc10ad9a974c3807d33f86f4fefcf85ebd9083939b4f16dcec43162f8aecbfdd",
+      "avant": "fc10ad9a974c3807d33f86f4fefcf85ebd9083939b4f16dcec43162f8aecbfdd",
+      "identite_charge": true
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "apres": "311ed43c76895f75e586e9919d38f6ca31de89d98aaf7f6cd7d63129c68160a2",
+      "avant": "311ed43c76895f75e586e9919d38f6ca31de89d98aaf7f6cd7d63129c68160a2",
+      "identite_charge": true
+    },
+    "products/arm": {
+      "apres": "db115c3a853b172c2293b2f615ec993dadacd83f8d0784fe78b730e7485f271c",
+      "avant": "db115c3a853b172c2293b2f615ec993dadacd83f8d0784fe78b730e7485f271c",
+      "identite_charge": true
+    },
+    "products/modele.elf": {
+      "apres": "8f35acc783c867a3c0d0ccceaf2509d97e44b05c68e6e127a928a52c8e6ad88a",
+      "avant": "8f35acc783c867a3c0d0ccceaf2509d97e44b05c68e6e127a928a52c8e6ad88a",
+      "identite_charge": true
+    },
+    "products/q35": {
+      "apres": "afef1ae9e8a97c9148479eea0b1dbdf51b8967cbfe834615b8be705877841407",
+      "avant": "67adce5c756139f8f43447aa3ff08c0319d0573e77563601198b8b0a0d5810b6",
+      "identite_charge": false
+    },
+    "products/x86": {
+      "apres": "ed0bc593d5422cf8e5ab0b9671045cd4771e34bb31d40df4f760c8b843b7b062",
+      "avant": "ed0bc593d5422cf8e5ab0b9671045cd4771e34bb31d40df4f760c8b843b7b062",
+      "identite_charge": true
+    }
+  },
+  "invites": {
+    "EL0": {
+      "acteur": "c5d7ff9532e07f2d25505ee81c1ffdf8336ff4b3cf9a305aec1c330cf9103e5f",
+      "bilan": {
+        "cycles": 9,
+        "processus": 18,
+        "restitues": 2,
+        "retenus": 7
+      },
+      "noyau": "1650a995ecf0e3c37ce8529a2dcb678ecd17aea6cd09eec59485b695eb14fcc5",
+      "revision": "de70a3a0b3c5af877a997c4b8ea8dbe2752efe4c",
+      "support": "681da9d845773844facfcc698bd3da87f1a76576e52e7682bde1dec23e351c73"
+    },
+    "Ring3": {
+      "acteur": "587bb804b2eac3fa55d9de8dddb7f25ee15c157abaec3bb77ae79208bac7c3ad",
+      "bilan": {
+        "cycles": 9,
+        "processus": 18,
+        "restitues": 2,
+        "retenus": 7
+      },
+      "noyau": "5d1103dd1e9cfdf32b1c775d596bde263c0c0d90603890dffdf48e85524656d1",
+      "revision": "de70a3a0b3c5af877a997c4b8ea8dbe2752efe4c",
+      "support": "3dbdfa7e85cc8d1ede689b9accec3024264b1a5a7853ae6d4cf0af993130b465"
+    },
+    "irqinattendue": {
+      "cycles": [],
+      "retenus": null,
+      "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+      "trames": 0
+    },
+    "multi-faute": {
+      "cycles": [],
+      "retenus": 6,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 0
+    },
+    "multi-msi": {
+      "cycles": [
+        {
+          "cadres_rendus": 8,
+          "incarnation": 1,
+          "irq_invite": 2,
+          "remappages": 2
+        },
+        {
+          "cadres_rendus": 8,
+          "incarnation": 2,
+          "irq_invite": 2,
+          "remappages": 2
+        }
+      ],
+      "retenus": null,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 4
+    },
+    "multi-msix": {
+      "cycles": [
+        {
+          "cadres_rendus": 8,
+          "incarnation": 1,
+          "irq_invite": 4,
+          "remappages": 4
+        },
+        {
+          "cadres_rendus": 8,
+          "incarnation": 2,
+          "irq_invite": 4,
+          "remappages": 4
+        }
+      ],
+      "retenus": null,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 4
+    },
+    "multi-piloteperdu": {
+      "cycles": [],
+      "retenus": 8,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 2
+    }
+  },
+  "lecteur": "b16b5f9b1d4c948751715556883bda1170ca8fbc"
+}
