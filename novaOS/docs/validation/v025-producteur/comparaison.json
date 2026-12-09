@@ -1,0 +1,620 @@
+{
+  "boards": {
+    "physical_tests": 0,
+    "population": "38516a05a4ab724598826360ba9566d8921a0425360cc4976b3561a710df9502",
+    "records": "7cd153a17147387f176a994b6d3cd1813af1cc5a71733e621368293025a9d184"
+  },
+  "elf": {
+    "OS-build/passif/live-admission-a8": {
+      "load_sha256": [
+        "5de2fd1f5cee73247e8e3eebc3c8932b5b88c9c31846125740cc4bda3e983bb9",
+        "0bcf1ada1ff31f08567771da62648be4290617c554e771ceb83abe332fa60599"
+      ],
+      "raw": [
+        "d0ba5a2ff44aaa92eed5e9c861bf7d75c637f44c115ce24c605580d94bea0551",
+        "27cd3b4a2c9078a0d1cfa347accbb6c28810cf93f0f737cb15f59e8dc36d173c"
+      ],
+      "same_loads": false,
+      "stripped": [
+        "b17adfa4146163cb3e2040955e432f09ae32628b7bc0b1fd18feeef8dc4e01e5",
+        "64736cecc77a7a22ba63fb77fc9ea47ed7ccb712ffa2ed3d925ab487c331d580"
+      ]
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "load_sha256": [
+        "7cbf7b2ea253233aa88aebbd71d40b3bb2cd9b0d550f23aada45e6cc77059ebf",
+        "e359254bbc7ac1b1640b2a51dc43caac595f414c8526477c44911ca944438761"
+      ],
+      "raw": [
+        "6078e63b1f8ff031d8ac647a1b194676e4dd3e9bacb20bb29e20be0544833554",
+        "98431dc5ed5fe192fcc3f23ff8efe956fcb3ea43fd8e0d41f43903796f56ea61"
+      ],
+      "same_loads": false,
+      "stripped": [
+        "190dcafb3a5f4fb67e86aec6d5edef0b956294e7542ce0fd77c35f06dddf3eba",
+        "ce07016d9cb14710950876de29723a8139c9c38db1e426d8c77008827c336c7a"
+      ]
+    },
+    "products/arm": {
+      "load_sha256": [
+        "6f4d52783e7175d08e355d98b09a86fe4a40623b8fe2604799a416d7ea869c23",
+        "6f4d52783e7175d08e355d98b09a86fe4a40623b8fe2604799a416d7ea869c23"
+      ],
+      "raw": [
+        "ce8950ef3456ba436d6a3d3d8178bbfe5cea08fc59377e93db14be5c1cf675bb",
+        "ce8950ef3456ba436d6a3d3d8178bbfe5cea08fc59377e93db14be5c1cf675bb"
+      ],
+      "same_loads": true,
+      "stripped": [
+        "81b24f51e884f82f1366c8f6ee5adc1654e27a88eb4544dbcbe46eed6789cced",
+        "81b24f51e884f82f1366c8f6ee5adc1654e27a88eb4544dbcbe46eed6789cced"
+      ]
+    },
+    "products/modele.elf": {
+      "load_sha256": [
+        "57b17332b20b8c8e55104d362cdbe6d6917993823a1059fe1f126360eafd8f7f",
+        "57b17332b20b8c8e55104d362cdbe6d6917993823a1059fe1f126360eafd8f7f"
+      ],
+      "raw": [
+        "785c3f695321d82b54c2921dfb5d0b958e91c6a058917bad4cbaddfac2d6b02c",
+        "785c3f695321d82b54c2921dfb5d0b958e91c6a058917bad4cbaddfac2d6b02c"
+      ],
+      "same_loads": true
+    },
+    "products/q35": {
+      "load_sha256": [
+        "e2fa2c8b2a81a8bbb3668e8327ace2583307210bff3cccfaae248199c75b2d04",
+        "41959e675584e00f4c18e88b19a1f577a88f383df1895e3d86994ace868661a9"
+      ],
+      "raw": [
+        "5ab119152bb163d4fc668d2d830469580cc57e1d72a250c08305e0ece191996d",
+        "46ff8d7199edb2dc95d634ead4468dc0147fc1aedecabbc5242e38633ec0fc9e"
+      ],
+      "same_loads": false,
+      "stripped": [
+        "ee5c32e48e1f1e14c0c9a8dc4ab53f88ee04f7756ec410acd163311e1e706852",
+        "ca552295b592747fb5d2ad1252d2662833858c5ad542d4f45fc15695d78e1e9b"
+      ]
+    },
+    "products/x86": {
+      "load_sha256": [
+        "538877e664904237e7deabe9ce25837893c43f226bab54130f24382e0a8fb9b6",
+        "538877e664904237e7deabe9ce25837893c43f226bab54130f24382e0a8fb9b6"
+      ],
+      "raw": [
+        "801e3ee6bde224d47b25300e1c4f8b3adada3060887d5f43117c8998dadca29e",
+        "ba748c2d54faac60c309e447613963e2e937d06afb75d073fca777eff5977d72"
+      ],
+      "same_loads": true,
+      "stripped": [
+        "6b2d31f6766546ecf8e76cd7434a62a6c45f1dffbd2f1f10cba86a0541ecd617",
+        "6b2d31f6766546ecf8e76cd7434a62a6c45f1dffbd2f1f10cba86a0541ecd617"
+      ]
+    }
+  },
+  "guest": {
+    "driver": "0e3a5aa5fdac31abd5a15440506990fb3ac8276ad6808c1e7629ff2a2079998d",
+    "profiles": {
+      "irqinattendue": {
+        "cycles": [],
+        "frames": 0,
+        "page_match": false,
+        "retained": null,
+        "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+        "wait_announcements": 6
+      },
+      "multi-faute": {
+        "cycles": [],
+        "frames": 0,
+        "page_match": true,
+        "retained": 6,
+        "terminal": "VTDM terminal Ok(())",
+        "wait_announcements": 7
+      },
+      "multi-msi": {
+        "cycles": [
+          {
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "incarnation": 1,
+            "irq_invite": 4,
+            "remappages": 4
+          },
+          {
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "incarnation": 2,
+            "irq_invite": 2,
+            "remappages": 2
+          }
+        ],
+        "frames": 4,
+        "page_match": true,
+        "retained": null,
+        "terminal": "VTDM terminal Ok(())",
+        "wait_announcements": 20
+      },
+      "multi-msix": {
+        "cycles": [
+          {
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "incarnation": 1,
+            "irq_invite": 4,
+            "remappages": 4
+          },
+          {
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "incarnation": 2,
+            "irq_invite": 4,
+            "remappages": 4
+          }
+        ],
+        "frames": 4,
+        "page_match": true,
+        "retained": null,
+        "terminal": "VTDM terminal Ok(())",
+        "wait_announcements": 20
+      },
+      "multi-piloteperdu": {
+        "cycles": [],
+        "frames": 2,
+        "page_match": true,
+        "retained": 8,
+        "terminal": "VTDM terminal Ok(())",
+        "wait_announcements": 11
+      }
+    },
+    "revision": "e478a82b200f2bd9b75758847b57b21d50a9a6a9"
+  },
+  "passive_packages": {
+    "alx.elf": "10773018011fbbd9f9d0af4e8a246c07fab461f215e3b4872b32337062b7e586",
+    "alx.pkg01": "1ecaa7ec437149122755065236b9f48f30d1e4ae3f679ee6d1da59310ad495a5",
+    "alx.sig": "9e72d0b7a32e7baff6e9b8d7c1949f6188fb799e279d53c710e6b15bc1bdcd33",
+    "alx.toml": "14c34d2cfdd79d4c05e0818aac8c39faf208afa9a13b99c7cb4b184ac489b6d6",
+    "e1000e.elf": "2886b6b7748373cafed0f1a6dc94d83e5852f54bde41d4206406c4d6bda4fa81",
+    "e1000e.pkg01": "b80a5c24ceb50d7c893a4b04f899d28c5063bc90ad9fbc56f879226c3c68dbef",
+    "e1000e.sig": "d79df84773af5e45a10c5fc8280d2e5202ef250afcf3e1cdd31568e148cacf32",
+    "e1000e.toml": "10f21c272a021e624ff92e77383ee8609cb3f1113a774eb5105812ea74e0f800"
+  },
+  "population": "81a690aafffadd704509c118d4ddaeb3c2c2fc4d50bd693a5bffd5d74eaffdea",
+  "scenarios_per_host": {
+    "cases": {
+      "AlxB0/131072/Aucune": [
+        257,
+        259,
+        0
+      ],
+      "AlxB0/16384/Aucune": [
+        257,
+        259,
+        0
+      ],
+      "AlxB0/32768/Aucune": [
+        257,
+        259,
+        0
+      ],
+      "AlxB0/384/Attente": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Aucune": [
+        257,
+        259,
+        0
+      ],
+      "AlxB0/384/Commande": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/Drain": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/DrainTardif": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/EnVol": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Exclusion": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Feuille": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Fin": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Generation": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Identite": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/Irte": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Journal": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/MdioAncien": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/MdioDelai": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/MdioEcho": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/MdioRupture": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/Ordre": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/Phy": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/Pret": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Racine": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/Route": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/384/SansIrq": [
+        0,
+        259,
+        259
+      ],
+      "AlxB0/384/Tx": [
+        256,
+        259,
+        259
+      ],
+      "AlxB0/384/Voisin": [
+        257,
+        259,
+        259
+      ],
+      "AlxB0/4096/Aucune": [
+        257,
+        259,
+        0
+      ],
+      "AlxB0/65536/Aucune": [
+        257,
+        259,
+        0
+      ],
+      "I219Tgp/131072/Aucune": [
+        257,
+        258,
+        0
+      ],
+      "I219Tgp/16384/Aucune": [
+        257,
+        258,
+        0
+      ],
+      "I219Tgp/32768/Aucune": [
+        257,
+        258,
+        0
+      ],
+      "I219Tgp/384/Attente": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Aucune": [
+        257,
+        258,
+        0
+      ],
+      "I219Tgp/384/Commande": [
+        0,
+        258,
+        258
+      ],
+      "I219Tgp/384/Drain": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/DrainTardif": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/EnVol": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Exclusion": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Feuille": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Fin": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Generation": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Identite": [
+        0,
+        258,
+        258
+      ],
+      "I219Tgp/384/Irte": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Journal": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/MdioAncien": [
+        0,
+        258,
+        258
+      ],
+      "I219Tgp/384/MdioDelai": [
+        0,
+        258,
+        258
+      ],
+      "I219Tgp/384/MdioEcho": [
+        0,
+        258,
+        258
+      ],
+      "I219Tgp/384/MdioRupture": [
+        0,
+        258,
+        258
+      ],
+      "I219Tgp/384/Ordre": [
+        0,
+        258,
+        258
+      ],
+      "I219Tgp/384/Pret": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Racine": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Route": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/384/Tx": [
+        256,
+        258,
+        258
+      ],
+      "I219Tgp/384/Voisin": [
+        257,
+        258,
+        258
+      ],
+      "I219Tgp/4096/Aucune": [
+        257,
+        258,
+        0
+      ],
+      "I219Tgp/65536/Aucune": [
+        257,
+        258,
+        0
+      ]
+    },
+    "seals": {
+      "AlxB0/131072/Aucune": {
+        "detached": 5,
+        "intervals": 738,
+        "versions": [
+          44,
+          667,
+          10,
+          17
+        ]
+      },
+      "AlxB0/16384/Aucune": {
+        "detached": 5,
+        "intervals": 738,
+        "versions": [
+          44,
+          667,
+          10,
+          17
+        ]
+      },
+      "AlxB0/32768/Aucune": {
+        "detached": 5,
+        "intervals": 738,
+        "versions": [
+          44,
+          667,
+          10,
+          17
+        ]
+      },
+      "AlxB0/384/Aucune": {
+        "detached": 5,
+        "intervals": 738,
+        "versions": [
+          44,
+          667,
+          10,
+          17
+        ]
+      },
+      "AlxB0/4096/Aucune": {
+        "detached": 5,
+        "intervals": 738,
+        "versions": [
+          44,
+          667,
+          10,
+          17
+        ]
+      },
+      "AlxB0/65536/Aucune": {
+        "detached": 5,
+        "intervals": 738,
+        "versions": [
+          44,
+          667,
+          10,
+          17
+        ]
+      },
+      "I219Tgp/131072/Aucune": {
+        "detached": 5,
+        "intervals": 701,
+        "versions": [
+          44,
+          630,
+          10,
+          17
+        ]
+      },
+      "I219Tgp/16384/Aucune": {
+        "detached": 5,
+        "intervals": 701,
+        "versions": [
+          44,
+          630,
+          10,
+          17
+        ]
+      },
+      "I219Tgp/32768/Aucune": {
+        "detached": 5,
+        "intervals": 701,
+        "versions": [
+          44,
+          630,
+          10,
+          17
+        ]
+      },
+      "I219Tgp/384/Aucune": {
+        "detached": 5,
+        "intervals": 701,
+        "versions": [
+          44,
+          630,
+          10,
+          17
+        ]
+      },
+      "I219Tgp/4096/Aucune": {
+        "detached": 5,
+        "intervals": 701,
+        "versions": [
+          44,
+          630,
+          10,
+          17
+        ]
+      },
+      "I219Tgp/65536/Aucune": {
+        "detached": 5,
+        "intervals": 701,
+        "versions": [
+          44,
+          630,
+          10,
+          17
+        ]
+      }
+    }
+  }
+}
