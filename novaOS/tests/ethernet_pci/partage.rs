@@ -547,6 +547,7 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             contrat: [5; 32],
         });
     let patrimoine = p::Patrimoine {
+        commutation_ram: None,
         vue: remise::Vue {
             lien: l,
             consommateurs: &consommateurs,
@@ -1129,6 +1130,7 @@ fn decodeurs_observes() {
             resultat.unwrap(); // concordance spatiale uniquement
         }
         assert_eq!(nombre(), ponts);
+        let mut lectures = Vec::new();
         for _ in 0..ponts {
             let rid = u16::try_from(nombre()).unwrap();
             let n = nombre();
@@ -1140,6 +1142,9 @@ fn decodeurs_observes() {
                     panic!("doublon {valeur}")
                 }
             }
+            lectures.push(
+                vtd::trajets::Lecture::lire(adresse(rid), |i| mots.get(&i).copied()).unwrap(),
+            );
             let mut dernier = None;
             let resultat = vtd::PontIsole::lire(adresse(rid), |o| {
                 dernier = Some(o);
@@ -1150,6 +1155,62 @@ fn decodeurs_observes() {
                 "PONT {nom} {rid:04x} {resultat:?} dernier={off:03x} present={}",
                 mots.contains_key(&off)
             );
+        }
+        // Même flux de captures pour les deux lecteurs. Aucun titre n'est
+        // injecté pour combler les alias inconnus dans la collecte passive.
+        use vtd::trajets::{Carte as Graphe, Flux, Portee};
+        let graphe = Graphe::verifier(&fs, &lectures).unwrap();
+        let fmt = |a: Option<Adresse>| a.map_or_else(|| "-".into(), |x| format!("{:04x}", x.rid));
+        let cible_bar = barres
+            .iter()
+            .find(|x| x.adresse == cible && x.pci == bar)
+            .unwrap();
+        for l in &lectures {
+            let (id, rev) = l.identite();
+            let (n, retour, opaque, off) = l.chaine();
+            let (cap, ctl) = l.acs().map_or_else(
+                || ("-".into(), "-".into()),
+                |(a, b)| (format!("{a:x}"), format!("{b:x}")),
+            );
+            let hors = graphe.hors_fenetre(l.adresse(), cible_bar.pci).unwrap();
+            println!(
+                "LECTURE {nom} {:04x} {id:08x} {rev:02x} {n} {retour} {opaque} {} {:?} {cap} {ctl} {hors}",
+                l.adresse().rid,
+                off.unwrap_or(0),
+                l.disposition()
+            );
+        }
+        for f in &fs {
+            if f.adresse == cible {
+                continue;
+            }
+            for (s, d) in [(cible, f.adresse), (f.adresse, cible)] {
+                let t = graphe.trajet(s, d).unwrap();
+                assert!(t.titulaire_source.is_none() && t.titulaire_destination.is_none());
+                let [r, c, b] = [Flux::Requete, Flux::Completion, Flux::Traduit]
+                    .map(|flux| graphe.redirection(s, d, flux).unwrap());
+                assert!(![r, c, b].contains(&Portee::Active));
+                let affectations = barres
+                    .iter()
+                    .filter(|x| x.adresse == d)
+                    .map(|a| {
+                        assert_eq!(graphe.vers_affectation(s, d, a.pci).unwrap(), t);
+                        format!("{:x}+{:x}", a.pci.debut, a.pci.octets)
+                    })
+                    .collect::<Vec<_>>();
+                let plages = if affectations.is_empty() {
+                    "-".into()
+                } else {
+                    affectations.join(",")
+                };
+                println!(
+                    "TRAJET {nom} {:04x} {:04x} {} {} {r:?} {c:?} {b:?} {plages}",
+                    s.rid,
+                    d.rid,
+                    fmt(t.entree),
+                    fmt(t.sortie)
+                );
+            }
         }
     }
     assert!(mots.next().is_none());
