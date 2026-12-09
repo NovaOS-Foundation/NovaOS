@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 
 from observer_retrait import POINTS, TRACES, empreinte
-from relire_retrait import appels, campagne, lire, nominal, operation, panne, prefixes
+from relire_retrait import (appels, attribution, campagne, compteur, intervalle, lire,
+                            nominal, operation, panne, prefixes, route)
 
 
 def modifier(cible, chemin, valeur):
@@ -30,6 +31,44 @@ class Lecture(unittest.TestCase):
             for faux in (texte.replace("pid=2", "pid=1"), texte + ligne, "avant\naprès\n"):
                 with self.assertRaises(ValueError):
                     operation(faux, op, "2")
+
+    def test_msi_par_cycle(self):
+        a = ["e1000e_irq_msi_notify MSI notify 0x1"]
+        attribution("multi-msi", a, 4, 3, [])
+        attribution("multi-msi", a, 2, 2, [])
+        for annonces, n in [(a, 0), (a, 5), ([], 1), (["MSI-X"], 3)]:
+            with self.assertRaises(ValueError):
+                attribution("multi-msi", annonces, 4, n, [])
+
+    def test_msix_strict(self):
+        a = ["e1000e_irq_msix_notify_vec MSI-X notify vector 0x0"] * 2
+        d = [("400000", "2"), ("100000", "4")]
+        attribution("multi-msix", a, 4, 4, d)
+        for args in [(a, 4, 3, d), (a, 5, 4, d), (a, 4, 4, d[::-1]),
+                     (a, 4, 4, d[:1]), (a[:1], 4, 4, d)]:
+            with self.assertRaises(ValueError):
+                attribution("multi-msix", *args)
+
+    def test_routes_et_intercycle(self):
+        r = dict(index=6, vecteur=0x56, destination=0)
+        nic = route(r)
+        voisin = route(dict(index=5, vecteur=0x51, destination=0))
+        self.assertEqual(intervalle(voisin+b"\n"+nic+b"\n", voisin, nic), ([], 1))
+        for cle in r:
+            with self.assertRaises(ValueError):
+                intervalle(route(dict(r, **{cle: 1}))+b"\n", voisin, nic)
+        for trace in (nic+b"\n", b"e1000e_irq_msi_notify MSI notify 0x1\n", voisin):
+            with self.assertRaises(ValueError):
+                intervalle(trace, voisin)
+
+    def test_gel_et_restitution(self):
+        ouvert, gel = 1 << 63, 1 << 62
+        mots = [3, 3, ouvert+3, gel+7, 7, 7]
+        self.assertEqual(compteur(mots, 3, 4)["gel"], 7)
+        for i, v in [(0, 2), (1, 4), (2, 3), (3, gel+5), (3, gel+8),
+                     (3, gel+(1 << 61)+7), (4, 8), (5, 8)]:
+            with self.assertRaises(ValueError):
+                compteur(mots[:i]+[v]+mots[i+1:], 3, 4)
 
     def test_retours(self):
         tables = dict(domaines={"64": {}}, routes={"64": {}})
@@ -57,7 +96,8 @@ class Lecture(unittest.TestCase):
 
 def contre_epreuves(root):
     # Modifier uniquement des copies en mémoire après validation du jeu complet.
-    campagne(root)
+    cas = {c["profil"]: c for c in campagne(root)["cas"]}
+    mesure = cas["multi-msi"]["cycles"][0]["suivi"] is not None
     for mode, chemin, valeur, motif in (
         ("multi-msi", "ordre/7/rax", 0, "REVOKED"),
         ("multi-msix", "ordre/6/operation", 3, "PORTAL"),
@@ -71,6 +111,8 @@ def contre_epreuves(root):
         ("multi-faute", "jalons/3/tables/domaines/56/cadres", [], "quarantaine"),
         ("multi-piloteperdu", "reemplois", [{}], "quarantaine"),
     ):
+        if mode not in cas:
+            continue
         run = root / mode
         o = lire(run / "controle.json")["ovmf"]
         fichiers = {n: (run / n).read_bytes() for n in TRACES}
@@ -78,7 +120,7 @@ def contre_epreuves(root):
         try:
             vues = list(prefixes(o["ordre"], fichiers))
             if mode in ("multi-msi", "multi-msix"):
-                nominal(mode, o, vues, fichiers)
+                nominal(mode, o, vues, fichiers, mesure)
             else:
                 panne(mode, o, vues)
         except ValueError as exc:

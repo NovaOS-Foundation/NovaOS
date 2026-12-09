@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Points de lecture du seul pilote Q35 identifié. Aucun registre invité écrit."""
+from functools import cache
+import subprocess
+
 from mesure_foundation import anneaux, empreinte, exiger
 
 PILOTE = "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51"
@@ -27,8 +30,23 @@ def empreintes(run):
     return resultat
 
 
-def jalon(d, run, journal, mode, n):
-    journal.setdefault("ordre", []).append(dict(etape=n, traces=empreintes(run)))
+@cache
+def adresse_irq(elf):
+    lignes = subprocess.check_output(
+        ["/opt/homebrew/opt/llvm/bin/llvm-nm", "-C", "--defined-only", elf], text=True)
+    adresse, = [int(x.split()[0], 16) for x in lignes.splitlines()
+                if x.endswith(" b novaos::hardware::physical_dma::port_82574::IRQ")]
+    return adresse
+
+
+def jalon(d, run, journal, mode, n, elf):
+    mesure = dict(etape=n, traces=empreintes(run))
+    if mode in NOMINAUX:
+        # Le noyau est arrêté sur son propre jalon, avant la reprise de TCG.
+        brut = bytes.fromhex(d.command(f"m{adresse_irq(elf):x},8"))
+        exiger(len(brut) == 8, "Lecture du suivi IRQ")
+        mesure["suivi_irq"] = int.from_bytes(brut, "little")
+    journal.setdefault("ordre", []).append(mesure)
     if n == 2 and mode in NOMINAUX:
         for adresse in POINTS:
             d.watch(adresse)
