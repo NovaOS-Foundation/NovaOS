@@ -1229,3 +1229,131 @@ fn decodeurs_observes() {
     }
     assert!(mots.next().is_none());
 }
+// Préparation des deux profils cuivre. Registres Clause 22 et retours du
+// canal privé uniquement. Le pair n'est pas un PHY physique.
+#[cfg(test)]
+mod accord {
+    use super::*;
+    use ethernet_pci::phy::{Canal, donnee_lue};
+    #[test]
+    fn alx_attend_start_et_busy() {
+        for bits in [1 << 23, 1 << 27, (1 << 23) | (1 << 27)] {
+            assert_eq!(donnee_lue(Profil::AlxB0, 4, 0x07240007 | bits), Ok(None));
+        }
+        assert_eq!(donnee_lue(Profil::AlxB0, 4, 0x07240007), Ok(Some(7)));
+    }
+    struct Cuivre {
+        p: Profil,
+        lectures: usize,
+        modifier: Option<(usize, u16)>,
+        cuivre100: bool,
+        mac: u32,
+    }
+    impl Canal for Cuivre {
+        fn lire(&mut self, r: u8, cmd: u32) -> Option<u32> {
+            let i = self.lectures;
+            self.lectures += 1;
+            let (reg, mut v) = [
+                (2, 0x1234),
+                (3, 0x5670),
+                (1, 0),
+                (1, 0x24),
+                (0, 0x1000),
+                (4, 0x1e1),
+                (5, 0x41e1),
+                (9, 0x200),
+                (10, 0x3800),
+                (17, 0xa800),
+                (2, 0x1234),
+                (3, 0x5670),
+                (1, 0x24),
+            ][i];
+            assert_eq!(r, reg);
+            if self.cuivre100 {
+                v = match i { 7 | 8 => 0, 9 => 0x6800, _ => v };
+            }
+            if let Some((j, x)) = self.modifier {
+                if j == i {
+                    v = x;
+                }
+            }
+            let alx = self.p == Profil::AlxB0;
+            assert_eq!(
+                cmd,
+                (if alx { 0x07a00000 } else { 0x08400000 }) | u32::from(r) << 16
+            );
+            Some(
+                (if alx {
+                    cmd & !(1 << 23)
+                } else {
+                    cmd | (1 << 28)
+                }) | u32::from(v),
+            )
+        }
+        fn statut_mac(&mut self) -> Option<u32> {
+            assert_eq!(self.p, Profil::I219Tgp);
+            assert_eq!(self.lectures, 9);
+            self.lectures += 1;
+            Some(self.mac)
+        }
+    }
+    #[test]
+    fn accord_avant_mac_et_perte_pendant_la_lecture() {
+        let b = bail();
+        for p in [Profil::I219Tgp, Profil::AlxB0] {
+            let creer = || Cuivre {
+                p,
+                lectures: 0,
+                modifier: None,
+                cuivre100: false,
+                mac: 0x83,
+            };
+            let mut c = Cycle::prendre(crate::support::port(p), b).unwrap();
+            let mut ok = creer();
+            assert_eq!(
+                c.sonder_negocie(b, 0x12345670, &mut ok).unwrap(),
+                Lien::Actif {
+                    mbits: 1000,
+                    duplex: true
+                }
+            );
+            assert_eq!(ok.lectures, 13);
+            let mut lent = Cuivre { cuivre100: true, mac: 0x43, ..creer() };
+            assert_eq!(c.sonder_negocie(b, 0x12345670, &mut lent).unwrap(),
+                       Lien::Actif { mbits: 100, duplex: true });
+            for (i, x) in [
+                (0, 0),
+                (2, 0x10),
+                (3, 4),
+                (4, 0x1200),
+                (4, 0x5000),
+                (5, 0x21e1),
+                (6, 0x1e1),
+                (6, 0x61e1),
+                (7, 0),
+                (8, 0xb800),
+                (8, 0x1800),
+                (9, 0x6800),
+                (10, 0x1235),
+                (11, 0x5671),
+                (12, 0x20),
+                (12, 0x34),
+                (12, 0xffff),
+            ] {
+                let mut c = Cycle::prendre(crate::support::port(p), b).unwrap();
+                c.sonder_negocie(b, 0x12345670, &mut creer()).unwrap();
+                let mut erreur = Cuivre {
+                    modifier: Some((i, x)),
+                    mac: if i == 9 { 0x43 } else { 0x83 },
+                    ..creer()
+                };
+                assert!(
+                    c.sonder_negocie(b, 0x12345670, &mut erreur).is_err(),
+                    "{p:?} {i}"
+                );
+                assert!(c.preter_rx(b).is_err());
+                assert!(c.sceller(b).is_none());
+            }
+        }
+    }
+}
