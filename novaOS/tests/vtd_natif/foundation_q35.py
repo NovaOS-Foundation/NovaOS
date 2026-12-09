@@ -75,9 +75,22 @@ def creer(banc, image):
         exiger(BANQUE.read_bytes() == original, "Copie 5M")
 
 
+def enchainer(banc, images):
+    from mmio import accord
+    # Le parent transmet uniquement le SHA du journal précédent (OFF au départ).
+    # Sous verrou, l'enfant sélectionne et consomme l'accord avec le SHA lu sur disque.
+    precedent = banc.OFF
+    for mode in CAS:
+        accord(R, "initialisation-ovmf-a8", fichier=precedent, firmware=banc.FW_SHA,
+               image=images[mode], essai=str(R / mode))
+        subprocess.run([sys.executable, "-B", __file__, "demarrer", mode], check=True,
+                       env=dict(os.environ, NOVA_CONFINER_BANC="1"))
+        precedent = lire(R / mode / "controle.json")["ovmf"]["apres"]["fichier"]
+        print(json.dumps(relire(R / mode)), flush=True)
+
+
 def lancer():
     banc = charger(True)
-    from mmio import accord
     elf = R / "cargo/x86_64-unknown-none/release/novaos"
     fermeture(elf)
     images = {}
@@ -91,20 +104,11 @@ def lancer():
                       elf=empreinte(elf.read_bytes()), images=images)
     with (R / "provenance.json").open("x") as f:
         json.dump(provenance, f, indent=2)
+    creer(banc, images["msix"])
     try:
-        creer(banc, images["msix"])
-        precedent = banc.OFF
-        for mode in CAS:
-            exiger(empreinte(BANQUE.read_bytes()) == precedent, "Chaîne interrompue")
-            accord(R, "initialisation-ovmf-a8", fichier=precedent, firmware=banc.FW_SHA,
-                   image=images[mode], essai=str(R / mode))
-            subprocess.run([sys.executable, "-B", __file__, "demarrer", mode], check=True,
-                           env=dict(os.environ, NOVA_CONFINER_BANC="1"))
-            precedent = lire(R / mode / "controle.json")["ovmf"]["apres"]["fichier"]
-            print(json.dumps(relire(R / mode)), flush=True)
+        enchainer(banc, images)
     finally:
-        if BANQUE.exists():
-            banc.retirer(R)
+        banc.retirer(R)
     with (R / "resultats.json").open("x") as f:
         json.dump(campagne(R), f, indent=2, sort_keys=True)
         f.write("\n")
