@@ -28,6 +28,14 @@ def digest(p):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def code_verifie(source, attendu):
+    # Le répertoire partagé Homebrew est un lien. Seul le code OVMF
+    # épinglé peut venir de cette indirection. QEMU reçoit le chemin résolu.
+    code = source.resolve(strict=True)
+    exiger("," not in str(code) and digest(code) == attendu, "Code OVMF")
+    return code
+
+
 def ecrire(p, v):
     with p.open("x") as f:
         json.dump(v, f, indent=2)
@@ -53,14 +61,14 @@ def relire(serie, labo):
     return extrait
 
 
-def vm(d, image, fds, preuve):
+def vm(d, image, fds, preuve, code):
     lecture, fd = fds
     exiger("," not in str(image) + str(d), "Chemin QEMU")
     args = ["qemu-system-x86_64", "-machine", "q35,accel=tcg,smm=on,sata=off",
             "-global", "driver=cfi.pflash01,property=secure,value=on", "-cpu", "max,-x2apic",
             "-smp", "1", "-m", "384", "-nodefaults", "-nic", "none", "-display", "none",
             "-monitor", "none", "-serial", "file:" + str(d/"serie.log"), "-no-reboot", "-qmp", "stdio",
-            "-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={b.FW}",
+            "-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={code}",
             "-add-fd", f"fd={fd.fileno()},set=95,opaque=banque-privee",
             "-add-fd", f"fd={lecture.fileno()},set=95,opaque=lecture-banque",
             "-drive", "if=pflash,unit=1,format=raw,file.driver=file,file.filename=/dev/fdset/95,file.locking=off",
@@ -107,7 +115,7 @@ def campagne(root, images):
             original = original_inactif()["inactif"]
             initial = b.records(original)
             db, = (b.h(v[1]) for k, v in initial.items() if k[0] == "db")
-            exiger(digest(b.FW) == b.FW_SHA, "Code OVMF")
+            code = code_verifie(b.FW, b.FW_SHA)
             rapport.update(original=b.h(original), code=b.FW_SHA)
             banque.parent.mkdir(mode=0o700)
 
@@ -136,18 +144,18 @@ def campagne(root, images):
                     d.mkdir(mode=0o700)
                     passage = dict(profil=nom, image=sha)
                     rapport["passages"].append(passage)
-                    exiger(digest(p) == sha and digest(b.FW) == b.FW_SHA, "Entrées")
+                    exiger(digest(p) == sha and code_verifie(b.FW, b.FW_SHA) == code, "Entrées")
                     appliquer("initialisation-ovmf-a8", fichier=precedent, firmware=b.FW_SHA,
                               image=sha, essai=str(d))
                     with b.utilisation(banque, passage, attendu=precedent, inscriptible=True,
                                        verifier_politique=inspecter) as fds:
-                        vm(d, p, fds, passage)
+                        vm(d, p, fds, passage, code)
                     precedent = passage["apres"]["fichier"]
                     exiger(digest(p) == sha, "Image modifiée")
                     passage["ecran"] = relire((d/"serie.log").read_text(), nom == "fictif")
             finally:
                 rapport["original_final"] = b.h(original_inactif()["inactif"])
-                exiger(rapport["original_final"] == b.OFF and digest(b.FW) == b.FW_SHA, "Originaux")
+                exiger(rapport["original_final"] == b.OFF and code_verifie(b.FW, b.FW_SHA) == code, "Originaux")
                 rapport["final"] = inspecter(banque)
                 dernier = next((p["apres"]["fichier"] for p in reversed(rapport["passages"])
                                 if "apres" in p), b.OFF)
