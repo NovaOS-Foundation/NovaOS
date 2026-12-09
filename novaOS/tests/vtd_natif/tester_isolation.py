@@ -16,7 +16,16 @@ def verifier(texte, niveau):
     fin = ligne("BAIL fin generation=1 ")
     debut = ligne("BAIL debut profil=TGP ")
     retard = texte.replace(proc, "").replace(fin, fin + proc)
+    annulation = ligne("BAIL annulation ram ")
     essais = [
+        texte.replace("numero=256 indice=255", "numero=256 indice=0", 1),
+        texte.replace("offres=257 porte_tx=0", "offres=257 porte_tx=1", 1),
+        texte.replace("numero=257 indice=0", "numero=1 indice=0", 1),
+        texte.replace("op=9 phase=Libre", "op=1 phase=Libre", 1),
+        texte.replace(annulation, ""),
+        texte.replace(annulation, annulation * 2),
+        texte.replace("retenus_rx=1", "retenus_rx=0", 1),
+        texte.replace("retenus_rx=2", "retenus_rx=0", 1),
         texte.replace("en_vol=3", "en_vol=0", 1),
         texte.replace("ArretIncomplet", "Arret", 1),
         texte.replace("msi=absente", "msi=livree", 1),

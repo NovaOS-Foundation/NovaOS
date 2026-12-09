@@ -41,7 +41,7 @@ def relire(texte, niveau="Ring3"):
                     exiger(m[1] in sorties, "Appel après sortie")
                 return suivant
 
-            for op in [4, 5, *([6]*7), 7]:
+            for op in [4, 5, *([6]*13), 9, 9, 7]:
                 exiger(appel() == prefixe + f" op={op} phase=Libre resultat=Ok(128)", "Station, anneaux, PHY, MAC")
             exiger(appel() == prefixe + " op=1 phase=Soumis resultat=Ok(128)", "Soumission")
             if cas == 2:
@@ -52,14 +52,26 @@ def relire(texte, niveau="Ring3"):
                     exiger(appel() == prefixe + " op=2 phase=Soumis resultat=Ok(128)", "Attente ALX")
                 exiger(appel() == prefixe + " op=8 phase=ArretIncomplet resultat=Ok(128)", "Arrêt sans crédit")
             if cas in (0, 4):
-                for op, phase in [(2, "Livre"), (8, "Arret")]:
-                    exiger(appel() == prefixe + f" op={op} phase={phase} resultat=Ok(128)", "Ordre")
+                for n in range(1, 258 if cas == 0 else 2):
+                    if n > 1:
+                        for op, phase in [(9, "Libre"), (1, "Soumis")]:
+                            exiger(appel() == prefixe + f" op={op} phase={phase} resultat=Ok(128)", "Réarmement")
+                    if n in (1, 255, 256, 257):
+                        exiger(appel() == f"BAIL anneau numero={n} indice={(n-1)%256} offres={n+1} porte_tx={n%256}",
+                               "Rotation ou publication")
+                    exiger(appel() == prefixe + " op=2 phase=Livre resultat=Ok(128)", "Complétion")
+                exiger(appel() == prefixe + " op=8 phase=Arret resultat=Ok(128)", "Arrêt")
                 exiger(appel() == f"BAIL retrait ram generation={g} residu={str(cas == 4).lower()}", "Drainage")
+                if not cas:
+                    exiger(appel() == f"BAIL annulation ram generation={g} pret=258", "Dernier prêt RAM")
             if cas in (0, 3, 4):
                 fin = "Ferme resultat=Ok(128)" if not cas else "Incertain resultat=Err(12)"
                 exiger(appel() == prefixe + " op=3 phase=" + fin, "Restitution")
             if cas:
                 retenus += 1
+            lus, offres, prets = {0: (257, 258, 0), 4: (1, 2, 1)}.get(cas, (0, 2, 2))
+            exiger(appel() == f"BAIL soldes generation={g} livres={lus} offres={offres} retenus_rx={prets}",
+                   "Solde RX non démontré")
             en_vol = {0: 0, 4: 1}.get(cas, 3)
             exiger(appel() == f"BAIL fin generation={g} tiers=refuse mort=revoquee "
                    f"rappel={str(cas == 0).lower()} retenus={retenus} en_vol={en_vol} issue=Exit({12 if cas == 1 else 0})",
