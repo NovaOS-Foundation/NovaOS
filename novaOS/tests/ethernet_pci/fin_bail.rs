@@ -2,6 +2,7 @@
 //! Banc RAM transversal. Aucune adresse matérielle, aucun producteur Live.
 //! Les barrières de plateforme sont simulées, l'automate, les accès du Port,
 //! la corroboration du profil et le compteur atomique sont ceux des composants.
+use crate::port_oem::acquits as qi;
 use crate::{
     port_oem::{Ordre, Port, retrait::*, transition_initiale},
     suivi_irq::Suivi as Irq,
@@ -58,6 +59,28 @@ enum Cas {
     Epuisement,
     Borne(usize),
     MauvaisLot,
+    Heritage,
+    PerimeAvant,
+    Generation,
+    Voisin,
+    Alias,
+    Double,
+    RetourCompteur,
+    Absent,
+    Delai(usize),
+    AutreUnite,
+    AutreFile,
+    AutreCommande,
+    SansIotlb,
+    AncienRecu,
+    StatutEtranger,
+    FauteFinale,
+    Tete,
+    Queue,
+    FinSequence,
+    SecondePurge,
+    PretExterne,
+    PretManquant,
     AnneauxAbsents,
     VidangeRequise,
     AnneauxVariables,
@@ -165,6 +188,8 @@ struct FileRx {
     annonce: Option<[u64; 2]>,
     depots: u64,
     retours: u64,
+    emprunteurs: std::collections::BTreeSet<u64>,
+    ouverts: std::collections::BTreeSet<u64>,
 }
 
 fn charger(tgp: bool, cas: Cas) -> FileRx {
@@ -184,6 +209,7 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
     pilote
         .lien(bail(), [0, 0x24], if tgp { 0x83 } else { 0xa800 })
         .unwrap();
+    let mut ouverts = std::collections::BTreeSet::new();
     let mut depots = 0u64;
     let mut retours = 0u64;
     // Un tour complet, puis huit prêts encore ouverts à la fermeture.
@@ -198,6 +224,7 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
         );
         let w = registres::producteur(profil, false, d.index);
         nic.ecrire(w.offset, w.bits, w.valeur);
+        assert!(ouverts.insert(d.serie));
         depots += 1;
         if i < 288 {
             let paquet = trame(false, 60, i);
@@ -208,6 +235,7 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
                 pilote.recevoir(bail(), d.index, d.serie, &statut, &lu),
                 Ok(Rx::Trame(lu.len()))
             );
+            assert!(ouverts.remove(&d.serie));
             retours += 1;
         }
     }
@@ -222,11 +250,21 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
         annonce: None,
         depots,
         retours,
+        emprunteurs: if cas == Cas::PretExterne {
+            assert!(ouverts.contains(&293));
+            [293].into_iter().collect()
+        } else {
+            Default::default()
+        },
+        ouverts,
     }
 }
 
 struct Gestion<'a> {
     file: FileRx,
+    etape: usize,
+    compteur: u32,
+    irte_fermee: bool,
     t: &'a Table,
     b: Bail,
     cas: Cas,
@@ -300,6 +338,163 @@ impl Garde for Gestion<'_> {
         self.t.isole.set(true)
     }
 }
+// Transport synthétique. Le modèle écrit le résultat d'une commande à
+// partir de son propre état. Le courtier consomme le même lecteur de WAIT
+// et la même séquence de retrait que le chemin privilégié.
+const SID: u16 = 0x38;
+const ALIAS: [u16; 2] = [SID, 0x401];
+struct Unite<'a, 'b>(&'a mut Gestion<'b>);
+impl Gestion<'_> {
+    fn identite(&self) -> qi::Cible {
+        qi::Cible {
+            boot: crate::support::bail().boot,
+            titulaire: self.b.ids[1],
+            incarnation: self.b.ids[3],
+            epoque: self.b.ids[4],
+            unite: 0x1000,
+            segment: 0,
+            sid: SID,
+            pci: (self.t.cfg.lire(0), self.t.cfg.lire(8)),
+            did: LOCAL.did,
+            index: 5,
+            vecteur: LOCAL.vecteur,
+            service: [0x10000, 0x11007, 0x12000, 0x13000],
+        }
+    }
+}
+impl qi::File for Unite<'_, '_> {
+    fn vue(&self) -> Option<qi::Vue<'_>> {
+        let g = &self.0;
+        let mut cible = g.identite();
+        let mut alias = &ALIAS[..];
+        let mut sequence = g.compteur;
+        match g.cas {
+            Cas::PerimeAvant => cible.incarnation -= 1,
+            Cas::Generation if g.etape >= 1 => cible.epoque += 1,
+            Cas::Voisin => cible.did = VOISIN.did,
+            Cas::Alias if g.etape >= 2 => alias = &ALIAS[..1],
+            Cas::Double => alias = &[SID, SID],
+            Cas::RetourCompteur if g.etape == 5 && g.t.ferme.get() => sequence -= 1,
+            Cas::Absent if g.etape >= 1 => return None,
+            _ => (),
+        }
+        Some(qi::Vue {
+            cible,
+            alias,
+            destination: (!g.irte_fermee).then_some(0),
+            present: g.t.dma.get(),
+            sequence,
+        })
+    }
+    fn enlever_route(&mut self) -> Option<()> {
+        let g = &mut self.0;
+        assert!(g.t.purge.get() && !g.t.route.get() && g.t.draine.get());
+        assert!(!g.irte_fermee);
+        g.t.noter("retrait IRQ");
+        g.irte_fermee = true;
+        Some(())
+    }
+    fn enlever_contextes(&mut self) -> Option<()> {
+        let g = &mut self.0;
+        assert_eq!(g.etape, 3);
+        assert!(g.t.dma.replace(false));
+        Some(())
+    }
+    fn soumettre(&mut self, commandes: &[u64]) -> Option<qi::Recu> {
+        let g = &mut self.0;
+        let i = g.etape;
+        assert!(g.irte_fermee && g.t.draine.get() && g.t.purge.get());
+        if i > 0 {
+            assert!(g.t.irq_invalidee.get());
+            assert_eq!(
+                g.t.journal
+                    .borrow()
+                    .iter()
+                    .filter(|x| **x == "purge")
+                    .count(),
+                2
+            );
+            if i == 1 {
+                g.t.noter("retrait DMA")
+            }
+        }
+        // Oracle de la fixture pour DID 7, IRTE 5, SID 0038 et 0401.
+        let attendu: &[u64] = match i {
+            0 => &[0x5_0000_0014],
+            1 | 3 => &[0x38_0007_0031],
+            2 | 4 => &[0x401_0007_0031, 0x7_00e2],
+            _ => panic!("commande après fin"),
+        };
+        assert_eq!(commandes, attendu);
+        assert_eq!(g.t.dma.get(), i < 3);
+        g.compteur = g.compteur.checked_add(1)?;
+        let mut source = (g.identite().unite, g.identite().service);
+        let mut cmd = commandes.to_vec();
+        let mut seq = g.compteur;
+        if i == 2 {
+            match g.cas {
+                Cas::AutreUnite => source.0 += 4096,
+                Cas::AutreFile => source.1[3] += 4096,
+                Cas::AutreCommande => cmd[0] ^= 1 << 32,
+                Cas::SansIotlb => {
+                    cmd.pop();
+                }
+                Cas::AncienRecu => seq -= 1,
+                _ => (),
+            }
+        }
+        let fin = 32;
+        let mut lecture = 0;
+        let recu = qi::achever(
+            source,
+            &cmd,
+            seq,
+            fin,
+            || {
+                lecture += 1;
+                let mut v = qi::Lecture {
+                    faute: 0,
+                    tete: fin,
+                    queue: fin,
+                    statut: seq,
+                };
+                // Le premier sondage nominal est en attente. Le succès exige
+                // ensuite la valeur écrite et la relecture distincte.
+                if lecture == 1 {
+                    v.statut = 0;
+                    v.tete = 0
+                }
+                match g.cas {
+                    Cas::Delai(n) if i == n => v.statut = 0,
+                    Cas::InvalidationIrq if i == 0 => v.statut = 0,
+                    Cas::Traduction if i == 4 => v.statut = 0,
+                    Cas::StatutEtranger if i == 1 && lecture == 1 => v.statut = seq - 1,
+                    Cas::FauteFinale if i == 4 && lecture >= 3 => v.faute = 1,
+                    Cas::Tete if i == 3 => v.tete = 16,
+                    Cas::Queue if i == 2 => v.queue = 48,
+                    _ => (),
+                }
+                v
+            },
+            |pret| (0..3).any(|_| pret()),
+        )?;
+        g.etape += 1;
+        if i == 0 {
+            g.t.irq_invalidee.set(true)
+        }
+        if i == 4 {
+            let seq = if g.cas == Cas::Epuisement {
+                u64::MAX - 1
+            } else {
+                g.t.seq.get()
+            };
+            g.t.seq.set(seq.checked_add(2)?);
+            g.t.invalide.set(true);
+        }
+        Some(recu)
+    }
+}
+
 impl Autorite<Bail> for Gestion<'_> {
     type Lot = Titre;
     fn garde(&self, b: &Bail, t: &Titre, pci: (u32, u32), bar: (u64, usize)) -> Option<()> {
@@ -387,7 +582,7 @@ impl Autorite<Bail> for Gestion<'_> {
     }
     fn purger_irq(&mut self, _: &Bail) -> Option<()> {
         self.t.noter("purge");
-        if self.cas == Cas::Purge {
+        if self.cas == Cas::Purge || (self.cas == Cas::SecondePurge && self.t.irq_invalidee.get()) {
             return None;
         }
         if self.cas == Cas::RetourIrq {
@@ -396,29 +591,48 @@ impl Autorite<Bail> for Gestion<'_> {
         self.t.purge.set(true);
         Some(())
     }
-    fn invalider_irq(&mut self, _: &Bail) -> Option<()> {
-        self.t.noter("retrait IRQ");
-        assert!(!self.t.route.get() && self.t.purge.get());
-        if self.cas == Cas::InvalidationIrq {
+    type Alias = [u16; 2];
+    fn alias(&self, _: &Bail, _: &Titre) -> Option<Self::Alias> {
+        Some(if self.cas == Cas::Double {
+            [SID, SID]
+        } else {
+            ALIAS
+        })
+    }
+    fn cible(&self, b: &Bail, t: &Titre) -> Option<qi::Cible> {
+        // Garde de l'ancien gestionnaire supposée sur RAM, jamais déduite du WAIT.
+        (*b == self.b && t.b == *b && self.cas != Cas::Heritage).then(|| self.identite())
+    }
+    fn unite(&mut self) -> impl qi::File + '_ {
+        Unite(self)
+    }
+    fn solder_prets(
+        &mut self,
+        b: &Bail,
+        avant: &FinMasquee,
+        _: &qi::Fin<Self::Alias>,
+    ) -> Option<()> {
+        self.t.noter("prêts");
+        let s = self.apres_revocation(*b)?;
+        if !self.t.ferme.get() || !avant.concorde(*b, self.t.seq.get(), s) {
             return None;
         }
-        self.t.irq_invalidee.set(true);
-        Some(())
-    }
-    fn invalider_dma(&mut self, _: &Bail) -> Option<()> {
-        assert!(self.t.irq_invalidee.get() && self.t.draine.get());
-        self.t.noter("retrait DMA");
-        self.t.dma.set(false);
-        if self.cas == Cas::Traduction {
+        // Retirer la dernière dépendance seulement après exclusion, scellement
+        // et invalidations. Les huit descripteurs sans trame ne sont pas des RX livrées.
+        if self.cas == Cas::PretManquant {
+            self.file.ouverts.remove(&293);
+        }
+        if !self
+            .file
+            .ouverts
+            .iter()
+            .copied()
+            .eq((s.consomme..s.produit).map(|i| i + 1))
+            || !self.file.emprunteurs.is_empty()
+        {
             return None;
-        } // retrait demandé, achèvement inconnu
-        let seq = if self.cas == Cas::Epuisement {
-            u64::MAX - 1
-        } else {
-            self.t.seq.get()
-        };
-        self.t.seq.set(seq.checked_add(2)?);
-        self.t.invalide.set(true);
+        }
+        self.file.ouverts.clear();
         Some(())
     }
     type Constat = FinMasquee;
@@ -533,6 +747,13 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             b,
             cas,
             file: charger(tgp, cas),
+            etape: 0,
+            compteur: if cas == Cas::FinSequence {
+                u32::MAX - 2
+            } else {
+                10
+            },
+            irte_fermee: false,
         },
         Titre {
             b,
@@ -564,7 +785,15 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
     assert!(t.cpu.get() && t.reserve() && t.journal.borrow().is_empty());
     assert_eq!(
         ecrire(&mut bail, &b, 7),
-        !matches!(cas, Cas::MauvaisLot | Cas::Borne(1))
+        !matches!(
+            cas,
+            Cas::MauvaisLot
+                | Cas::Heritage
+                | Cas::Borne(1)
+                | Cas::Double
+                | Cas::Voisin
+                | Cas::PerimeAvant
+        )
     );
     let initial = t.page.lire(0);
     if cas == Cas::IncidentInitial {
@@ -598,11 +827,13 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             "drainage",
             "purge",
             "retrait IRQ",
+            "purge",
             "retrait DMA",
             "profil",
             "sources",
             "scellé",
             "profil",
+            "prêts",
             "rendu",
         ]);
         assert_eq!(journal, attendu);
@@ -643,6 +874,26 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             Cas::AvantSceau => assert_eq!(dernier, Some("sources")),
             Cas::Mutation | Cas::Doute | Cas::ApresSceau => assert_eq!(dernier, Some("scellé")),
             Cas::ApresRetour | Cas::MutationFinale => assert_eq!(dernier, Some("rendu")),
+            Cas::Heritage => assert_eq!(dernier, None),
+            Cas::Double | Cas::Voisin | Cas::PerimeAvant => assert_eq!(dernier, None),
+            Cas::Generation | Cas::Absent | Cas::Delai(0) => {
+                assert_eq!(dernier, Some("retrait IRQ"))
+            }
+            Cas::SecondePurge => assert_eq!(dernier, Some("purge")),
+            Cas::Delai(_)
+            | Cas::AutreUnite
+            | Cas::AutreFile
+            | Cas::AutreCommande
+            | Cas::SansIotlb
+            | Cas::AncienRecu
+            | Cas::StatutEtranger
+            | Cas::FauteFinale
+            | Cas::Tete
+            | Cas::Queue
+            | Cas::FinSequence
+            | Cas::Alias => assert_eq!(dernier, Some("retrait DMA")),
+            Cas::RetourCompteur => assert_eq!(dernier, Some("profil")),
+            Cas::PretExterne | Cas::PretManquant => assert_eq!(dernier, Some("prêts")),
             Cas::IncidentInitial | Cas::MauvaisLot => assert_eq!(dernier, None),
             Cas::Cmd
             | Cas::Perte
@@ -731,6 +982,32 @@ fn commun(p: Variante) {
         Cas::Mutation,
         Cas::MutationFinale,
         Cas::MauvaisLot,
+        Cas::Heritage,
+        Cas::PerimeAvant,
+        Cas::Generation,
+        Cas::Voisin,
+        Cas::Alias,
+        Cas::Double,
+        Cas::RetourCompteur,
+        Cas::Absent,
+        Cas::Delai(0),
+        Cas::Delai(1),
+        Cas::Delai(2),
+        Cas::Delai(3),
+        Cas::Delai(4),
+        Cas::AutreUnite,
+        Cas::AutreFile,
+        Cas::AutreCommande,
+        Cas::SansIotlb,
+        Cas::AncienRecu,
+        Cas::StatutEtranger,
+        Cas::FauteFinale,
+        Cas::Tete,
+        Cas::Queue,
+        Cas::FinSequence,
+        Cas::SecondePurge,
+        Cas::PretExterne,
+        Cas::PretManquant,
     ];
     for c in communs {
         parcours(p, c);

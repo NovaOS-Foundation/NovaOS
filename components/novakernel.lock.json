@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "3a0cffd1e073dbeed7f86dd9f245c3fa5ce51503",
+  "commit": "fd043c839b93e6e72fb49a10debaedeb1570f267",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -918,25 +918,25 @@
       "sha256": "e03ffac2193cc2dd4265e778d2883ec565be6df390dfd4fabb367e10324b5e02"
     },
     "novaOS/kernel/src/hardware/physical_dma/natif.rs": {
-      "blob": "3ce24062a52b0535cd6bac6ccc32171c5f521fdc",
-      "bytes": 49127,
+      "blob": "7949fd991ece8d90444bbbdeee72033fa3cf28b0",
+      "bytes": 53861,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "18a31cdd6472a5e903e25c833f95ef12f71740d6e4b8011bcc392261858c441f"
+      "sha256": "fd827dd7fce84653ff62eac7f9bbff7e73636fc93f30295b85788f6d3c48f192"
     },
     "novaOS/kernel/src/hardware/physical_dma/port_82574.rs": {
-      "blob": "9838211d6e5e117d2e2a93ed4532cb40a4d87d61",
-      "bytes": 28810,
+      "blob": "a6bffd1aeee988e5d4437405dea38dbbfb8398a5",
+      "bytes": 29163,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "063424a1c82171ed9fb4bfbbbe8dd2ba6fe39678ce943b865a7e2b03d8e9cb2c"
+      "sha256": "7a8262f885f3af18708f1fb112e9cba9ec7ec8636336d7f75d8bcf3b91f6cd48"
     },
     "novaOS/kernel/src/hardware/physical_dma/port_oem.rs": {
-      "blob": "253a409c1122a49a691cb1cec6fb2bcaa6ba249b",
-      "bytes": 31115,
+      "blob": "9510ded90cfe45b10abad8bcf85f630e93f66f4e",
+      "bytes": 41007,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "b64769120daaffeb005cda3f04e569050e1a9b5c16a8e86ce3aa338d37ac8107"
+      "sha256": "4f75d818d8082abd67359c501dc8633abc3f6608cff42bda5dd87ad397349830"
     },
     "novaOS/kernel/src/hardware/physical_dma/suivi_irq.rs": {
       "blob": "816629b8894ce8d66a7f6b9f41a62fb3877f7157",
@@ -1891,7 +1891,34 @@
         }
       },
       "tree": "0ded90b1b1a9886c28ae04beff3f24b577518b2d"
+    },
+    {
+      "commit": "3a0cffd1e073dbeed7f86dd9f245c3fa5ce51503",
+      "previous": {
+        "novaOS/kernel/src/hardware/physical_dma/natif.rs": {
+          "blob": "3ce24062a52b0535cd6bac6ccc32171c5f521fdc",
+          "bytes": 49127,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "18a31cdd6472a5e903e25c833f95ef12f71740d6e4b8011bcc392261858c441f"
+        },
+        "novaOS/kernel/src/hardware/physical_dma/port_82574.rs": {
+          "blob": "9838211d6e5e117d2e2a93ed4532cb40a4d87d61",
+          "bytes": 28810,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "063424a1c82171ed9fb4bfbbbe8dd2ba6fe39678ce943b865a7e2b03d8e9cb2c"
+        },
+        "novaOS/kernel/src/hardware/physical_dma/port_oem.rs": {
+          "blob": "253a409c1122a49a691cb1cec6fb2bcaa6ba249b",
+          "bytes": 31115,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "b64769120daaffeb005cda3f04e569050e1a9b5c16a8e86ce3aa338d37ac8107"
+        }
+      },
+      "tree": "21023278b0aa04d3c6b780842daa99d5ff31d4ab"
     }
   ],
-  "tree": "21023278b0aa04d3c6b780842daa99d5ff31d4ab"
+  "tree": "56ef51089f2a761dfd9329c3d0643c89c5e248cf"
 }

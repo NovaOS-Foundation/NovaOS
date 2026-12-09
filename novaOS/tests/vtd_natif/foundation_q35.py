@@ -34,7 +34,10 @@ def espace():
                    check=True)
 
 
-def charger(preparer):
+BANC_QI = "b4d99003e37c8ccd79c2a25429af6990090ba2e7176fd7ba071f031372bb4f9d"
+
+
+def charger(preparer, *, qi=False):
     espace()
     if preparer:
         ADAPT.mkdir(mode=0o700)
@@ -52,9 +55,20 @@ def charger(preparer):
         (ADAPT / "banc.py").rename(ADAPT / "banc_courant.py")
     for nom, (_, apres) in FICHIERS.items():
         cible = ADAPT / ("banc_courant.py" if nom == "banc.py" else nom)
+        if qi and nom == "banc.py":
+            if preparer:
+                source = cible.read_bytes()
+                exiger(empreinte(source) == apres, "Raccord de base")
+                point = b'for evenement in ("vtd_ir_remap_msi"'
+                ajout = (b'for evenement in ("vtd_inv_desc","vtd_inv_desc_wait_sw",'
+                         b'"vtd_inv_desc_wait_write_fail","vtd_ir_remap_msi"')
+                exiger(source.count(point) == 1, "Activation des traces QI")
+                cible.write_bytes(source.replace(point, ajout))
+            apres = BANC_QI
         exiger(empreinte(cible.read_bytes()) == apres, "Écart du raccord courant")
     sys.path.insert(0, str(ADAPT))
     import banc_courant
+    exiger(Path(banc_courant.__file__) == ADAPT / "banc_courant.py", "Banc différent")
     import observateur
     exiger(Path(observateur.__file__) == ADAPT / "observateur.py", "Observateur différent")
     return banc_courant
