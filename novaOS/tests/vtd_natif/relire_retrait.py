@@ -189,7 +189,18 @@ def nominal(mode, o, vues, fichiers, mesure):
     return dict(cycles=tours)
 
 
-def panne(mode, o, vues):
+def hors_session(tables, trace):
+    # Profil simple de qualifier.py, sans voisin. La trace entière est
+    # disponible ici, sans préfixes permettant de dater un IRQ après retrait.
+    exiger((tables["sid"], tables["contexte"], tables["vecteur"], tables["routes"],
+            tables["eim"]) == (0x38, 0x38, 0x56, 1, False), "Route hors session")
+    nic = route(dict(index=5, destination=0, vecteur=0x56))
+    annonces, n = intervalle(trace, None, nic, initial=True)
+    exiger(n > 0 and annonces and all(x == "e1000e_irq_msi_notify MSI notify 0x4"
+                                      for x in annonces), "Origine LSC")
+
+
+def panne(mode, o, vues, fichiers):
     faute = mode == "multi-faute"
     exiger([e["etape"] for e in o["ordre"]] == ([1, 7, 8, 9] if faute else [1, 2, 3, 8, 9]),
            "Ordre de quarantaine")
@@ -199,6 +210,23 @@ def panne(mode, o, vues):
     exiger(retenus == (6 if faute else 8) and not o.get("reemplois")
            and all(x["tables"]["domaines"]["56"] == initial for x in j[1:])
            and all("56" not in x["tables"]["routes"] for x in j[-2:]), "Cadres ou route de quarantaine")
+    disque = route(j[0]["tables"]["routes"]["64"])
+    intervalle(vues[1]["qemu.log"], disque, initial=True)
+    debut = len(vues[1]["qemu.log"])
+    if not faute:
+        ir = j[1]["tables"]["routes"]["56"]
+        exiger(ir == j[2]["tables"]["routes"]["56"] and ir["vecteur"] == 0x56,
+               "Route du pilote perdu")
+        annonces, n = intervalle(vues[2]["qemu.log"][debut:], disque, route(ir))
+        exiger(n > 0 and annonces and all(
+            re.fullmatch(r"e1000e_irq_msi_notify MSI notify 0x[0-9a-f]+", x) for x in annonces),
+            "Origine du pilote perdu")
+        # Sans borne plus fine, tout événement NIC entre activité et constat
+        # de quarantaine empêche de conclure à son attribution dans ce profil.
+        debut = len(vues[2]["qemu.log"])
+    fin = len(vues[-1]["qemu.log"])
+    intervalle(fichiers["qemu.log"][debut:fin], disque)
+    intervalle(fichiers["qemu.log"][fin:], None)
     avant, apres = vues[-3]["serie.log"], vues[-2]["serie.log"]
     serie = apres[len(avant):].decode(errors="replace")
     if faute:
@@ -215,6 +243,8 @@ def scenario(run, mesure):
     exiger(run.name in CAS, "Profil inconnu")
     if run.name == "irqinattendue":
         r = relire(run)
+        hors_session(lire(run / "controle.json")["ovmf"]["tables_avant"],
+                     (run / "qemu.log").read_bytes())
         return dict(profil=run.name, terminal=r["terminal"], trames=r["trames"], sha256=r["sha256"])
     from multidomaines import verifier
     verifier(run)
@@ -224,7 +254,7 @@ def scenario(run, mesure):
     exiger(o["noyau"] == [x for x in serie if x.startswith(("VTDM", "PROC pid="))], "Série")
     vues = list(prefixes(o["ordre"], fichiers))
     resultat = (nominal(run.name, o, vues, fichiers, mesure) if run.name in NOMINAUX
-                else panne(run.name, o, vues))
+                else panne(run.name, o, vues, fichiers))
     return dict(profil=run.name, terminal=o["noyau"][-1], trames=len(o["pair"]),
                 lectures=[j["compteurs"]["donnees"]["rd_operations"] for j in o["jalons"]],
                 sha256={k: empreinte(v) for k, v in fichiers.items()}, **resultat)
