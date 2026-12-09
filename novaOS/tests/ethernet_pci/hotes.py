@@ -26,6 +26,7 @@ def compiler(out, media):
         ]
         libs = []
         for name, src in (
+            ("vtd", NOVA / "boot/diagnostic-5u/lib.rs"),
             ("ethernet_v1", NOVA / "tests/ethernet_v1/lib.rs"),
             ("ethernet_pci", SRC / "lib.rs"),
         ):
@@ -51,6 +52,7 @@ def compiler(out, media):
                 "-L",
                 dest,
                 *libs,
+                "--cfg", "partage",
                 "--test",
                 Path(__file__).with_name("validation.rs"),
                 "-o",
