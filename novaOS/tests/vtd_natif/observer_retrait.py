@@ -1,11 +1,20 @@
 # SPDX-License-Identifier: MIT
 """Points de lecture du seul pilote Q35 identifié. Aucun registre invité écrit."""
 from functools import cache
+import os
+import struct
 import subprocess
 
 from mesure_foundation import anneaux, empreinte, exiger
 
-PILOTE = "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51"
+# Sélection avant lecture, jamais de repli selon les octets rencontrés.
+PROFILS = {
+    "historique": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
+    "retrait-oem": "bbd5e54a7640bb6e228cfb0a23dd6e85eeb666dd8a03400430cbb21d6adde134",
+}
+PROFIL = os.environ.get("NOVA_PROFIL_RETRAIT_Q35", "historique")
+exiger(PROFIL in PROFILS, "Profil de lecture Q35 inconnu")
+PILOTE = PROFILS[PROFIL]
 # Deux instructions syscall et leurs retours dans natif::fermer, ELF EXEC fixe.
 POINTS = {0x100156c: "appel", 0x100156e: "retour",
           0x100159a: "rappel", 0x100159c: "refus"}
@@ -14,11 +23,33 @@ CAS = (*NOMINAUX, "multi-faute", "multi-piloteperdu", "irqinattendue")
 TRACES = ("serie.log", "qemu.log", "ethernet.pcap")
 
 
+def verifier_implantation(profil, image, noyau):
+    exiger(profil in PROFILS and empreinte(image) == PROFILS[profil] and noyau.count(image) == 1,
+           "Pilote ou implantation différente, revoir les points avant campagne")
+    # Les deux ELF ont été désassemblés séparément. Vérifier la plage
+    # exécutable commune depuis la préparation du message jusqu'au second verdict.
+    exiger(image[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<HH", image, 16) == (2, 62),
+           "ELF EXEC x86_64")
+    debut, fin = 0x1001555, 0x10015ad
+    table, = struct.unpack_from("<Q", image, 32)
+    taille, nombre = struct.unpack_from("<HH", image, 54)
+    exiger(taille == 56, "En-tête de segment")
+    plages = []
+    for i in range(nombre):
+        genre, droits, position, base, _, longueur = struct.unpack_from("<IIQQQQ", image, table+i*taille)
+        if genre == 1 and droits & 1 and base <= debut and fin <= base + longueur:
+            plages.append(image[position+debut-base:position+fin-base])
+    exiger(len(plages) == 1 and empreinte(plages[0]) ==
+           "70d60d2613a152ddc619527bd92f3bfa88882fe162687dcf706ee55f659f9c5b",
+           "Séquence de fermeture différente")
+    for pc in (0x100156c, 0x100159a):
+        exiger(plages[0][pc-debut:pc-debut+2] == b"\x0f\x05" and pc in POINTS and pc+2 in POINTS,
+               "Appel ou retour non identifié")
+
+
 def pilote(elf):
     fichier, = (elf.parent / "build").glob("novaos-*/out/82574-natif.elf")
-    image = fichier.read_bytes()
-    exiger(empreinte(image) == PILOTE and elf.read_bytes().count(image) == 1,
-           "Pilote ou implantation différente, revoir les points avant campagne")
+    verifier_implantation(PROFIL, fichier.read_bytes(), elf.read_bytes())
     return fichier
 
 
