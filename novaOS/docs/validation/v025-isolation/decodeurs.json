@@ -1,0 +1,281 @@
+{
+  "relecture": [
+    "PLACEMENT TGP 384 258",
+    "PLACEMENT TGP 4096 258",
+    "PLACEMENT TGP 16384 258",
+    "PLACEMENT TGP 32768 258",
+    "PLACEMENT TGP 65536 258",
+    "PLACEMENT TGP 131072 258",
+    "BAR TGP fonctions=21 plages=18 divergences=[00a8, 00aa, 00fd] confrontation=Err(Ambigu)",
+    "EXCLUSION SPI bus=refuse cpu=refuse titre=absent",
+    "PONT TGP 0038 Err(Portee) dernier=100 present=true",
+    "PONT TGP 0039 Err(Portee) dernier=100 present=true",
+    "PONT TGP 00e0 Err(Portee) dernier=220 present=true",
+    "PONT TGP 00e8 Err(Portee) dernier=220 present=true",
+    "PLACEMENT ALX 384 259",
+    "PLACEMENT ALX 4096 259",
+    "PLACEMENT ALX 16384 259",
+    "PLACEMENT ALX 32768 259",
+    "PLACEMENT ALX 65536 259",
+    "PLACEMENT ALX 131072 259",
+    "BAR ALX fonctions=16 plages=17 divergences=[] confrontation=Ok(())",
+    "PONT ALX 0008 Err(Portee) dernier=100 present=true",
+    "PONT ALX 00e0 Err(Portee) dernier=220 present=true",
+    "PONT ALX 00e3 Err(Portee) dernier=220 present=true"
+  ],
+  "releves": {
+    "ALX": {
+      "admission": false,
+      "bar": [
+        "0xdf100000",
+        "0xdf140000"
+      ],
+      "bme": 9,
+      "ecarts_bases": {},
+      "fonctions": 16,
+      "gsts": "0x0",
+      "hors_classes_partage": [
+        "0000:00:00.0",
+        "0000:00:02.0",
+        "0000:00:14.2",
+        "0000:00:16.0",
+        "0000:00:1f.0",
+        "0000:00:1f.2",
+        "0000:00:1f.3",
+        "0000:00:1f.4",
+        "0000:01:00.0",
+        "0000:02:00.0"
+      ],
+      "phmr": true,
+      "plmr": true,
+      "ponts": {
+        "0000:00:01.0": {
+          "entetes": {
+            "0x100": "0x14010002",
+            "0x140": "0xd9410005",
+            "0xd94": "0x10019"
+          },
+          "fenetres": [
+            [
+              "0xde000000",
+              "0xdf100000"
+            ],
+            [
+              "0xc0000000",
+              "0xd2000000"
+            ]
+          ],
+          "mem": true
+        },
+        "0000:00:1c.0": {
+          "cap": "0xf",
+          "ctl": "0x0",
+          "entetes": {
+            "0x100": "0x14010001",
+            "0x140": "0x2201000d",
+            "0x220": "0x10019"
+          },
+          "fenetres": [
+            [
+              "0xdf200000",
+              "0xdf300000"
+            ]
+          ],
+          "mem": true,
+          "suivant": "0x10019"
+        },
+        "0000:00:1c.3": {
+          "cap": "0xf",
+          "ctl": "0x0",
+          "entetes": {
+            "0x100": "0x14010001",
+            "0x140": "0x2201000d",
+            "0x220": "0x10019"
+          },
+          "fenetres": [
+            [
+              "0xdf100000",
+              "0xdf200000"
+            ]
+          ],
+          "mem": true,
+          "suivant": "0x10019"
+        }
+      },
+      "racines": [
+        [
+          "0xb0000000",
+          "0xd2000000"
+        ],
+        [
+          "0xdd000000",
+          "0xdf32f000"
+        ]
+      ],
+      "rapport": "3f7edcfead95ccf2adcff815226bb607e4474f0e4e259b36e0412f64733bf925",
+      "unite": 15
+    },
+    "TGP": {
+      "admission": false,
+      "bar": [
+        "0x84400000",
+        "0x84420000"
+      ],
+      "bme": 10,
+      "ecarts_bases": {
+        "0000:00:15.0": {
+          "bar0": [
+            "0x4",
+            "0x0"
+          ],
+          "bme": true,
+          "mse": false,
+          "pi": [
+            [
+              "0x603d16f000",
+              "0x603d170000"
+            ]
+          ]
+        },
+        "0000:00:15.2": {
+          "bar0": [
+            "0x4",
+            "0x0"
+          ],
+          "bme": true,
+          "mse": false,
+          "pi": [
+            [
+              "0x603d16e000",
+              "0x603d16f000"
+            ]
+          ]
+        },
+        "0000:00:1f.5": {
+          "bar0": [
+            "0xfe010000",
+            "0x0"
+          ],
+          "bme": false,
+          "mse": true,
+          "pi": []
+        }
+      },
+      "fonctions": 21,
+      "gsts": "0x40000000",
+      "hors_classes_partage": [
+        "0000:00:00.0",
+        "0000:00:02.0",
+        "0000:00:0d.2",
+        "0000:00:14.2",
+        "0000:00:14.3",
+        "0000:00:15.0",
+        "0000:00:15.2",
+        "0000:00:16.0",
+        "0000:00:1f.0",
+        "0000:00:1f.3",
+        "0000:00:1f.4",
+        "0000:00:1f.5",
+        "0000:57:00.0"
+      ],
+      "phmr": true,
+      "plmr": true,
+      "ponts": {
+        "0000:00:07.0": {
+          "entetes": {
+            "0x100": "0x22000000",
+            "0x220": "0xa001000d",
+            "0xa00": "0x1001d"
+          },
+          "fenetres": [
+            [
+              "0x78000000",
+              "0x84200000"
+            ],
+            [
+              "0x6020000000",
+              "0x603c000000"
+            ]
+          ],
+          "mem": true,
+          "mot_224": "0x1f",
+          "mot_228": null
+        },
+        "0000:00:07.1": {
+          "entetes": {
+            "0x100": "0x22000000",
+            "0x220": "0xa001000d",
+            "0xa00": "0x1001d"
+          },
+          "fenetres": [
+            [
+              "0x6a000000",
+              "0x76200000"
+            ],
+            [
+              "0x6000000000",
+              "0x601c000000"
+            ]
+          ],
+          "mem": true,
+          "mot_224": "0x1f",
+          "mot_228": null
+        },
+        "0000:00:1c.0": {
+          "entetes": {
+            "0x100": "0x22010001",
+            "0x150": "0x2001001f",
+            "0x200": "0xa301001e",
+            "0x220": "0x1501000d",
+            "0xa00": "0x1001d",
+            "0xa30": "0xa0010019"
+          },
+          "fenetres": [
+            [
+              "0x84300000",
+              "0x84400000"
+            ]
+          ],
+          "mem": true,
+          "mot_224": "0x1f",
+          "mot_228": null
+        },
+        "0000:00:1d.0": {
+          "entetes": {
+            "0x100": "0x22010001",
+            "0x150": "0x2001001f",
+            "0x200": "0xa301001e",
+            "0x220": "0x1501000d",
+            "0xa00": "0x1001d",
+            "0xa30": "0xa0010019"
+          },
+          "fenetres": [
+            [
+              "0x84200000",
+              "0x84300000"
+            ]
+          ],
+          "mem": true,
+          "mot_224": "0x1f",
+          "mot_228": null
+        }
+      },
+      "racines": [
+        [
+          "0x6a000000",
+          "0x84420000"
+        ],
+        [
+          "0x4000000000",
+          "0x603c000000"
+        ],
+        [
+          "0x603c000000",
+          "0x603d172000"
+        ]
+      ],
+      "rapport": "73e35283b168a5e75f555bc0070eade0e7d56d6a984c0dede63d3604a7c49e23",
+      "unite": 18
+    }
+  }
+}
