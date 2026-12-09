@@ -35,6 +35,7 @@ enum Phase {
     SansRoute,
     Retiree,
 }
+#[derive(Clone)]
 struct Memoire {
     etat: Phase,
     cible: u16,
@@ -308,10 +309,8 @@ pub(super) struct Poste {
     attendu: RefCell<Registre>,
     journal: RefCell<p::Chronique>,
     horloge: Cell<u64>,
-    liaison: remise::Liaison,
     garde: [u8; 32],
     generation: u64,
-    finale: [u8; 32],
     arret: Cell<bool>,
 }
 impl Poste {
@@ -326,10 +325,8 @@ impl Poste {
             }),
             journal: RefCell::new(p::Chronique::nouvelle(l, garde)),
             horloge: Cell::new(0),
-            liaison: l,
             garde,
             generation: l.generation,
-            finale: l.carte_finale,
             arret: Cell::new(false),
         }
     }
@@ -384,14 +381,14 @@ impl Poste {
                 ancienne: 9,
                 nouvelle: 13,
             },
-            self.finale,
+            [2; 32],
         )?;
-        self.ajouter(Sortie { cle: 13 }, self.finale)?;
-        self.ajouter(Relais, self.finale)?;
+        self.ajouter(Sortie { cle: 13 }, [2; 32])?;
+        self.ajouter(Relais, [2; 32])?;
         self.borne()
     }
     fn borne(&self) -> Option<()> {
-        self.ajouter(p::Evenement::Controle, self.finale)
+        self.ajouter(p::Evenement::Controle, [2; 32])
     }
     pub(super) fn correspond(
         &self,
@@ -400,7 +397,13 @@ impl Poste {
         lot: &[Mapping],
     ) -> bool {
         let r = self.attendu.borrow();
-        let conforme = patrimoine.vue.lien == self.liaison
+        let lien = patrimoine.vue.lien;
+        let observe = self
+            .journal
+            .borrow()
+            .lire(self.horloge.get())
+            .and_then(|v| v.last().map(|x| x.lien));
+        let conforme = observe == Some(lien)
             && patrimoine.garde == self.garde
             && patrimoine.routes == [(STOCK, 6, VOISIN.vecteur)]
             && patrimoine.voisins
@@ -410,18 +413,18 @@ impl Poste {
                     0x31000,
                     Droits::LectureEcriture,
                 )]
-            && self.liaison.cible == SID
-            && self.liaison.unite == UNITE
-            && self.liaison.segment == 0
-            && self.liaison.rtaddr == SERVICE[0]
-            && self.liaison.gsts == 0xc7000000
+            && lien.cible == SID
+            && lien.unite == UNITE
+            && lien.segment == 0
+            && lien.rtaddr == SERVICE[0]
+            && lien.gsts == 0xc7000000
             && b.source == adresse(SID)
             && b.service == SERVICE
             && b.did == LOCAL.did
             && b.index == 5
             && b.vecteur == LOCAL.vecteur
             && b.epoque == self.generation
-            && b.demarrage == self.liaison.boot[..16]
+            && b.demarrage == lien.boot[..16]
             && lot.len() == r.lot.len()
             && lot
                 .iter()
@@ -461,7 +464,45 @@ impl Poste {
         assert_eq!(self.mem.borrow().etat, Phase::Retiree);
         let n = self.horloge.get();
         assert_eq!(self.journal.borrow().lire(n).unwrap().len() as u64, n);
-        println!("remise intervalles={n} flux=4 reprises=2 voisin=preserve");
+        let j = self.journal.borrow();
+        let v = j.lire(n).unwrap();
+        use p::Passage::*;
+        assert_eq!(
+            v[..5].iter().map(|x| x.phase).collect::<Vec<_>>(),
+            [
+                PremierePage,
+                RepriseEfi,
+                RepriseEfi,
+                SortieEfi,
+                Recouvrement
+            ]
+        );
+        assert_eq!(
+            v[..5].iter().map(|x| x.carte).collect::<Vec<_>>(),
+            [[1; 32], [3; 32], [2; 32], [2; 32], [2; 32]]
+        );
+        assert!(v[5..].iter().all(|x| x.phase == Noyau));
+        let mut versions = [0u64; 4];
+        for (i, x) in v.iter().enumerate() {
+            assert_eq!((x.debut, x.fin), (i as u64, i as u64 + 1));
+            let version = u64::from_le_bytes(x.pieces[0][8..16].try_into().unwrap());
+            assert!(version > 0 && version <= 4);
+            let rang = version as usize - 1;
+            assert!(versions[rang + 1..].iter().all(|&n| n == 0));
+            versions[rang] += 1;
+            for (source, piece) in x.pieces.iter().enumerate() {
+                let mots: Vec<_> = piece
+                    .chunks_exact(8)
+                    .map(|b| u64::from_le_bytes(b.try_into().unwrap()))
+                    .collect();
+                assert_eq!(mots, [self.generation, version, x.fin, source as u64 + 1]);
+            }
+        }
+        assert!(versions.iter().all(|&n| n > 0));
+        println!(
+            "remise intervalles={n} flux=4 reprises=2 voisin=preserve phases={versions:?} tables_retenues={}",
+            self.mem.borrow().retirees.len()
+        );
     }
     pub(super) fn fournir(&self, lire: impl FnOnce(&[p::Intervalle], u64)) {
         if self.borne().is_none() {
@@ -775,7 +816,7 @@ fn rupture_transitoire_pendant_chaque_reprise() {
     use p::Evenement::*;
     let l = remise::Liaison {
         boot: [1; 32],
-        carte_finale: [2; 32],
+        carte_finale: [0; 32],
         generation: 3,
         titulaire: [3; 32],
         segment: 0,
@@ -816,7 +857,21 @@ fn rupture_transitoire_pendant_chaque_reprise() {
             for &(e, c) in &etapes[..n] {
                 poste.ajouter(e, [c; 32]).unwrap()
             }
-            poste.incident(incident);
+            if incident == Panne::Voisin {
+                let v = lire(&poste.mem.borrow().ir, 13);
+                poste.mutation(1, |m| ecrire(&mut m.ir, 13, 0));
+                poste.mutation(1, |m| ecrire(&mut m.ir, 13, v));
+            } else {
+                poste.incident(incident)
+            }
+            // Après réparation les quatre états sont à nouveau conformes.
+            // Seul le compteur persistant doit empêcher le raccord.
+            {
+                let mut m = poste.mem.borrow().clone();
+                let compte = core::mem::take(&mut m.incidents);
+                assert!(compte.iter().any(|&v| v > 0));
+                poste.attendu.borrow().lire(&m).unwrap();
+            }
             let (e, c) = etapes[n];
             assert!(poste.ajouter(e, [c; 32]).is_none());
             poste.fournir(|_, _| panic!("reprise après perte"));
