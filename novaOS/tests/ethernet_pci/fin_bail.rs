@@ -264,12 +264,16 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
 // possède un SID unique et conserve le même bus jusqu'au verdict terminal.
 trait Simulation {
     fn verifier(&self, c: qi::Cible) -> Option<()>;
-    fn ouvrir(&self, t: &Table) -> Option<()>;
+    fn ouvrir(&self, t: &Table, c: qi::Cible) -> Option<()>;
     fn echanger(&self, cible: qi::Cible, t: &Table, file: &mut FileRx) -> Option<()>;
     fn sceller(&self) -> Option<[u64; 2]>;
     fn fermer(&self, t: &Table) -> Option<()>;
     fn vide(&self) -> bool;
-    fn destination(&self, drain: bool) -> u32;
+    fn installation(&self) -> Option<(Option<u32>, bool)>;
+    fn retirer_route(&self) -> Option<()>;
+    fn retirer_dma(&self) -> Option<()>;
+    fn repos(&self, t: &Table) -> Option<ReposActif>;
+    fn effet(&self, t: &Table, drain: bool);
     fn isoler(&self, t: &Table);
 }
 struct Gestion<'a> {
@@ -312,6 +316,9 @@ impl Source for Gestion<'_> {
     }
     fn anneaux_pch(&self) -> Option<u16> {
         assert!(self.b.profil == Variante::Tgp);
+        if self.simulation.is_some() {
+            return Some(self.t.cfg.lire(0xe4) as u16);
+        }
         self.t.lectures.set(self.t.lectures.get() + 1);
         match self.cas {
             Cas::AnneauxAbsents => None,
@@ -395,12 +402,20 @@ impl qi::File for Unite<'_, '_> {
             Cas::Absent if g.etape >= 1 => return None,
             _ => (),
         }
+        let (destination, present) = if let Some(sim) = g.simulation {
+            let (d, v) = sim.installation()?;
+            if d.is_some() == g.irte_fermee || v != g.t.dma.get() {
+                return None;
+            }
+            (d, v)
+        } else {
+            ((!g.irte_fermee).then_some(0), g.t.dma.get())
+        };
         Some(qi::Vue {
             cible,
             alias,
-            destination: (!g.irte_fermee)
-                .then(|| g.simulation.map_or(0, |s| s.destination(g.t.draine.get()))),
-            present: g.t.dma.get(),
+            destination,
+            present,
             sequence,
         })
     }
@@ -409,12 +424,18 @@ impl qi::File for Unite<'_, '_> {
         assert!(g.t.purge.get() && !g.t.route.get() && g.t.draine.get());
         assert!(!g.irte_fermee);
         g.t.noter("retrait IRQ");
+        if let Some(sim) = g.simulation {
+            sim.retirer_route()?;
+        }
         g.irte_fermee = true;
         Some(())
     }
     fn enlever_contextes(&mut self) -> Option<()> {
         let g = &mut self.0;
         assert_eq!(g.etape, if g.simulation.is_some() { 2 } else { 3 });
+        if let Some(sim) = g.simulation {
+            sim.retirer_dma()?;
+        }
         assert!(g.t.dma.replace(false));
         Some(())
     }
@@ -582,6 +603,11 @@ impl Autorite<Bail> for Gestion<'_> {
                 m.poser(0x5820, 1)
             }
         }
+        if i == 2 {
+            if let Some(sim) = self.simulation {
+                sim.effet(self.t, false)
+            }
+        }
         if i == 2 && self.cas == Cas::Moteur {
             m.poser(0x400, 2)
         }
@@ -601,12 +627,19 @@ impl Autorite<Bail> for Gestion<'_> {
         }
         Some(())
     }
+    fn repos_actif(&self, b: &Bail) -> Option<ReposActif> {
+        (*b == self.b).then_some(())?;
+        self.simulation?.repos(self.t)
+    }
     fn drainer(&mut self, _: &Bail) -> Option<()> {
         self.t.noter("drainage");
         if self.cas == Cas::Transaction || self.simulation.is_some_and(|s| !s.vide()) {
             return None;
         }
         self.t.draine.set(true);
+        if let Some(sim) = self.simulation {
+            sim.effet(self.t, true)
+        }
         Some(())
     }
     fn purger_irq(&mut self, _: &Bail) -> Option<()> {

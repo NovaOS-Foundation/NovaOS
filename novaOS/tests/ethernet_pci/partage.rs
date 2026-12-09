@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
-//! Banc exclusivement en mémoire. La continuité et la garde PHY sont des
-//! hypothèses injectées. Aucun producteur Live, accès réseau ou accès NVM.
+//! Banc exclusivement en mémoire. Les capteurs couvrent seulement les événements
+//! du modèle. Aucun producteur Live, accès réseau ou accès NVM.
+#[path = "media.rs"]
+mod media;
+#[path = "production.rs"]
+mod production;
 use super::*;
 use crate::{
     modele::{Bus, Nic},
@@ -13,6 +17,8 @@ use ethernet_pci::{
     selection::Profil,
     silicium::{Lien, Rx},
 };
+use media::{Dialogue, Media};
+use production::Poste;
 use vtd::{
     Adresse, Domaine, Droits, Fonction, Inventaire, Mapping, Plage, Traduction,
     remise_plateforme::{self as remise, partage as p},
@@ -22,6 +28,17 @@ use vtd::{
 enum Panne {
     Aucune,
     Journal,
+    Feuille,
+    Racine,
+    Irte,
+    Exclusion,
+    MdioDelai,
+    MdioEcho,
+    MdioAncien,
+    Identite,
+    Drain,
+    DrainTardif,
+    SansIrq,
     Voisin,
     Commande,
     Phy,
@@ -82,13 +99,10 @@ struct Ancien<'a> {
     p: p::Patrimoine<'a>,
     b: p::Bail,
     lot: &'a [Mapping],
-    j: Vec<p::Intervalle>,
-    borne: Cell<usize>,
+    poste: &'a Poste,
     rang: usize,
     reserve: bool,
     ferme: bool,
-    incident: &'a Cell<bool>,
-    voisin: &'a Cell<bool>,
 }
 impl remise::Plateforme for Ancien<'_> {
     fn constater(&self) -> Option<remise::Vue<'_>> {
@@ -121,20 +135,19 @@ impl remise::Plateforme for Ancien<'_> {
     }
 }
 impl p::Surveillance for Ancien<'_> {
-    fn observer(&self) -> Option<p::Observation<'_>> {
-        let mut patrimoine = self.p;
-        if self.voisin.get() {
-            patrimoine.stockage = [9; 32]
+    fn consulter(&self, lire: impl FnOnce(p::Observation<'_>)) {
+        if !self.poste.correspond(self.p, self.b, self.lot) {
+            return;
         }
-        let n = self.borne.get();
-        self.borne.set(n + 1);
-        Some(p::Observation {
-            patrimoine,
-            bail: self.b,
-            lot: self.lot,
-            intervalles: self.j.get(..n)?,
-            maintenant: n as u64,
-            incident: self.incident.get().then_some(1),
+        self.poste.fournir(|intervalles, maintenant| {
+            lire(p::Observation {
+                patrimoine: self.p,
+                bail: self.b,
+                lot: self.lot,
+                intervalles,
+                maintenant,
+                incident: None,
+            })
         })
     }
     fn isoler(&mut self, l: remise::Liaison) {
@@ -145,7 +158,7 @@ impl p::Surveillance for Ancien<'_> {
 impl ActiviteModele<Bail> for Gestion<'_> {
     fn ouvrir_modele(&mut self, b: &Bail) -> Option<()> {
         (*b == self.b).then_some(())?;
-        self.simulation?.ouvrir(self.t)
+        self.simulation?.ouvrir(self.t, self.identite())
     }
     fn echanger_modele(&mut self, b: &Bail) -> Option<()> {
         (*b == self.b).then_some(())?;
@@ -158,11 +171,11 @@ impl ActiviteModele<Bail> for Gestion<'_> {
     }
 }
 struct Actif<'a> {
+    poste: &'a Poste,
+    media: RefCell<Media>,
     profil: Profil,
     panne: Panne,
     controle: &'a dyn Fn(qi::Cible) -> bool,
-    incident: &'a Cell<bool>,
-    voisin: &'a Cell<bool>,
     bus: RefCell<Bus>,
     nic: RefCell<Nic>,
     cycle: RefCell<Option<Cycle>>,
@@ -187,7 +200,7 @@ impl Simulation for Actif<'_> {
     fn verifier(&self, c: qi::Cible) -> Option<()> {
         (self.controle)(c).then_some(())
     }
-    fn ouvrir(&self, t: &Table) -> Option<()> {
+    fn ouvrir(&self, t: &Table, cible: qi::Cible) -> Option<()> {
         let b = bail();
         let p = self.profil;
         let intel = p == Profil::I219Tgp;
@@ -204,8 +217,19 @@ impl Simulation for Actif<'_> {
         }
         assert!(pilote.configuration_anneaux(b, 10).ok()?.is_none() && nic.bases_valides());
         let mut cycle = Cycle::prendre(pilote, b).ok()?;
+        if intel {
+            t.bar.poser(8, 0x83)
+        }
         let lien = cycle
-            .lien(b, [0, 0x24], if intel { 0x83 } else { 0xa800 })
+            .sonder(
+                b,
+                0x12345001,
+                &mut Dialogue {
+                    actif: self,
+                    t,
+                    cible,
+                },
+            )
             .ok()?;
         // Sondage. Aucun démasquage matériel de vecteur. Les trois champs
         // de moteurs portent sur les pages RAM que le vrai retrait relira.
@@ -270,36 +294,75 @@ impl Simulation for Actif<'_> {
             if i == 0 {
                 nic.cause |= if intel { 4 } else { 1 << 12 }
             }
+            if self.panne == Panne::SansIrq {
+                // Contrat de notification simulé uniquement. Une complétion existe
+                // dans le modèle mais aucune notification ne parvient au client.
+                assert!(!intel && i == 0 && nic.cause != 0);
+                c.attendre_alx(b, 10, 12).ok()?;
+                assert_eq!(c.reception_alx(b, 11, None).unwrap(), None);
+                assert!(c.reception_alx(b, 12, None).is_err());
+                assert_eq!(c.etat().tx, [0, 1]);
+                assert!(c.signaler(b, seq, nic.icr()).is_err());
+                return None;
+            }
             let irq = c.signaler(b, seq, nic.icr()).ok()?;
             assert!(irq.tx && irq.rx && irq.lien == (i == 0));
             assert_eq!(c.etat().tx, [seq - 1, seq]);
-            let fait = if intel {
-                Acquit::LectureIcr
+            let n = if self.panne == Panne::Ordre {
+                seq + 1
+            } else {
+                seq
+            };
+            if intel {
+                c.acquitter(b, n, Acquit::LectureIcr).ok()?;
             } else {
                 let mac = irq.acquitter?;
                 nic.ecrire(0x1600, 32, mac);
-                Acquit::Alx {
-                    mac: Some(mac),
-                    phy: irq.lien && self.panne != Panne::Phy,
-                }
-            };
-            c.acquitter(
-                b,
-                if self.panne == Panne::Ordre {
-                    seq + 1
+                if irq.lien {
+                    self.media.borrow_mut().transition();
+                    c.acquitter_lien_alx(
+                        b,
+                        n,
+                        mac,
+                        0x12345001,
+                        &mut Dialogue {
+                            actif: self,
+                            t,
+                            cible,
+                        },
+                    )
+                    .ok()?;
                 } else {
-                    seq
-                },
-                fait,
-            )
-            .ok()?;
+                    c.acquitter(
+                        b,
+                        n,
+                        Acquit::Alx {
+                            mac: Some(mac),
+                            phy: false,
+                        },
+                    )
+                    .ok()?
+                }
+            }
             assert_eq!(nic.cause, 0);
             if i == 0 {
                 assert_eq!(c.etat().lien, Lien::Negociation);
-                assert_eq!(c.lien(b, [4, 0], 0).ok()?, Lien::Coupe);
+                self.media.borrow_mut().couper(true);
+                let mut canal = Dialogue {
+                    actif: self,
+                    t,
+                    cible,
+                };
+                assert_eq!(c.sonder(b, 0x12345001, &mut canal).ok()?, Lien::Coupe);
                 assert!(c.emettre(b, 1, &tx, &mut tmp).is_err());
-                c.lien(b, [0, 0x24], if intel { 0x83 } else { 0xa800 })
-                    .ok()?;
+                self.media.borrow_mut().couper(false);
+                assert_eq!(
+                    c.sonder(b, 0x12345001, &mut canal).ok()?,
+                    Lien::Actif {
+                        mbits: 1000,
+                        duplex: true
+                    }
+                );
             }
             let dd;
             let preuve = if intel {
@@ -343,8 +406,12 @@ impl Simulation for Actif<'_> {
             assert!(file.ouverts.insert(file.depots));
         }
         match self.panne {
-            Panne::Journal => self.incident.set(true),
-            Panne::Voisin => self.voisin.set(true),
+            Panne::Journal
+            | Panne::Voisin
+            | Panne::Feuille
+            | Panne::Irte
+            | Panne::Racine
+            | Panne::Exclusion => self.poste.incident(self.panne),
             Panne::EnVol => bus.en_vol = 1,
             Panne::Pret => {
                 file.emprunteurs.insert(258);
@@ -364,8 +431,29 @@ impl Simulation for Actif<'_> {
         self.bus.borrow_mut().bme = false;
         Some(())
     }
-    fn destination(&self, drain: bool) -> u32 {
-        u32::from(drain && self.panne == Panne::Route)
+    fn installation(&self) -> Option<(Option<u32>, bool)> {
+        self.poste.vue()
+    }
+    fn retirer_route(&self) -> Option<()> {
+        self.poste.retirer_route()
+    }
+    fn retirer_dma(&self) -> Option<()> {
+        self.poste.retirer_dma()
+    }
+    fn repos(&self, t: &Table) -> Option<ReposActif> {
+        self.repos_lu(t)
+    }
+    fn effet(&self, t: &Table, drain: bool) {
+        if drain && self.panne == Panne::Route {
+            self.poste.incident(self.panne)
+        }
+        if self.panne == Panne::Drain && !drain || self.panne == Panne::DrainTardif && drain {
+            if self.profil == Profil::I219Tgp {
+                t.cfg.poser(0xe4, 0x100)
+            } else {
+                t.bar.poser(0x1410, 8)
+            }
+        }
     }
     fn vide(&self) -> bool {
         let b = self.bus.borrow();
@@ -464,6 +552,7 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             Droits::LectureEcriture,
         )],
         protegees: &[
+            production::RESERVE,
             Plage {
                 debut: SERVICE[0],
                 octets: 16384,
@@ -503,47 +592,28 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         .map(|(i, (a, s))| traduction(LOCAL.did, a, haut - (2 * i as u64 + 1) * 4096, traduit(s)))
         .collect();
     assert_eq!(pages.len(), if intel { 258 } else { 259 });
-    let bus = Bus::placer(intel, Some(haut)).unwrap();
+    let mut bus = Bus::placer(intel, Some(haut)).unwrap();
     let observe: Vec<_> = bus
         .placement()
         .map(|(a, r, d)| traduction(LOCAL.did, a, r, traduit(sens(d))))
         .collect();
     assert_eq!(observe, pages);
-    let incident = Cell::new(false);
-    let voisin = Cell::new(false);
-    use p::Passage::*;
-    // Horloge logique du modèle. Chaque observation scelle un préfixe
-    // de plus. L'épuisement de la fixture est un refus, même sans incident.
-    let j = [PremierePage, RepriseEfi, SortieEfi, Recouvrement, Noyau]
-        .into_iter()
-        .chain(std::iter::repeat_n(Noyau, 700))
-        .enumerate()
-        .map(|(n, phase)| p::Intervalle {
-            debut: n as u64,
-            fin: n as u64 + 1,
-            phase,
-            lien: l,
-            carte: l.carte_finale,
-            garde: patrimoine.garde,
-            pieces: [[(n % 250 + 1) as u8; 32]; 4],
-        })
-        .collect();
+    let poste = Poste::nouveau(l, patrimoine.garde, &pages);
+    poste.demarrer().unwrap();
     let mut ancien = Ancien {
         p: patrimoine,
         b: titre,
         lot: &observe,
-        j,
-        borne: Cell::new(5),
+        poste: &poste,
         rang: 0,
         reserve: false,
         ferme: false,
-        incident: &incident,
-        voisin: &voisin,
     };
     let garde = RefCell::new(
         inv.reprendre_protegee(&mut ancien, patrimoine, titre, &pages, &[], false)
             .unwrap(),
     );
+    poste.armer(&mut bus).unwrap();
     let controle = |c: qi::Cible| {
         let attendu = p::Bail {
             source: Adresse {
@@ -572,8 +642,8 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         profil,
         panne,
         controle: &controle,
-        incident: &incident,
-        voisin: &voisin,
+        poste: &poste,
+        media: RefCell::new(Media::neuf()),
         bus: RefCell::new(bus),
         nic: RefCell::new(Nic::nouveau(intel)),
         cycle: RefCell::new(None),
@@ -649,6 +719,7 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         garde.borrow_mut().verifier(titre, &pages).unwrap();
         assert!(bus.retirer(t.draine.get(), t.invalide.get() && t.irq_invalidee.get()));
         assert_eq!(bus.traductions().count(), 0);
+        poste.bilan();
         t.restituer(rendu, b);
         assert!(t.disponible(LOCAL));
         assert!(matches!(retenue.cycle_modele(&b), Err(Refus::DejaRendu)));
@@ -670,7 +741,20 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
             Panne::Attente => assert!(t.irq_invalidee.get() && !t.dma.get() && !t.invalide.get()),
             Panne::Generation => assert!(t.irq_invalidee.get() && t.dma.get()),
             Panne::Commande | Panne::Phy | Panne::Ordre => assert_eq!(actif.echanges.get(), 0),
-            Panne::Journal | Panne::Voisin => {
+            Panne::MdioDelai
+            | Panne::MdioEcho
+            | Panne::MdioAncien
+            | Panne::Identite
+            | Panne::SansIrq => assert_eq!(actif.echanges.get(), 0),
+            Panne::Drain | Panne::DrainTardif => {
+                assert!(!t.irq_invalidee.get() && !t.invalide.get())
+            }
+            Panne::Journal
+            | Panne::Voisin
+            | Panne::Feuille
+            | Panne::Irte
+            | Panne::Racine
+            | Panne::Exclusion => {
                 assert!(actif.echanges.get() == 257 && !journal.contains(&"CPU"))
             }
             Panne::Aucune => unreachable!(),
@@ -698,6 +782,16 @@ fn deux_profils_six_hauteurs_et_quarantaines() {
             parcours_actif(p, mio, Panne::Aucune)
         }
         for panne in [
+            Panne::Feuille,
+            Panne::Racine,
+            Panne::Irte,
+            Panne::Exclusion,
+            Panne::MdioDelai,
+            Panne::MdioEcho,
+            Panne::MdioAncien,
+            Panne::Identite,
+            Panne::Drain,
+            Panne::DrainTardif,
             Panne::Journal,
             Panne::Voisin,
             Panne::Commande,
@@ -713,6 +807,7 @@ fn deux_profils_six_hauteurs_et_quarantaines() {
             parcours_actif(p, 384, panne)
         }
     }
+    parcours_actif(Profil::AlxB0, 384, Panne::SansIrq);
     parcours_actif(Profil::AlxB0, 384, Panne::Phy)
 }
 #[test]
@@ -776,4 +871,62 @@ fn geometries_et_causes_incompletes() {
         assert!(c.completer(b, faux).is_err());
         assert!(c.sceller(b).is_none());
     }
+}
+
+#[test]
+fn notification_attendue_sans_repli() {
+    let b = bail();
+    let ouvrir = || Cycle::prendre(crate::support::port(Profil::AlxB0), b).unwrap();
+    for faute in 0..6 {
+        let mut c = ouvrir();
+        c.attendre_alx(b, 7, 10).unwrap();
+        assert_eq!(c.reception_alx(b, 8, None).unwrap(), None);
+        assert!(c.preter_rx(b).is_err());
+        let mut autre = b;
+        autre.epoch += 1;
+        assert!(c.reception_alx(autre, 8, Some((1, 1 << 15))).is_err());
+        match faute {
+            0 => assert!(c.reception_alx(b, 10, None).is_err()),
+            1 => assert!(c.reception_alx(b, 10, Some((1, 1 << 15))).is_err()),
+            2 => assert!(c.reception_alx(b, 7, None).is_err()),
+            3 => assert!(c.reception_alx(b, 9, Some((2, 1 << 15))).is_err()),
+            4 => assert!(c.reception_alx(b, 9, Some((1, 0))).is_err()),
+            _ => assert!(c.signaler(b, 1, 1 << 15).is_err()),
+        }
+        assert!(c.reception_alx(b, 9, Some((1, 1 << 15))).is_err());
+        assert!(c.sceller(b).is_none());
+    }
+    let mut c = ouvrir();
+    c.attendre_alx(b, 7, 10).unwrap();
+    assert!(
+        c.reception_alx(b, 9, Some((1, 1 << 15)))
+            .unwrap()
+            .unwrap()
+            .tx
+    );
+    assert_eq!(c.etat().tx, [0, 0]);
+    c.acquitter(
+        b,
+        1,
+        Acquit::Alx {
+            mac: Some(1 << 15),
+            phy: false,
+        },
+    )
+    .unwrap();
+    assert_eq!(c.sceller(b), Some([0, 0]));
+    let mut c = ouvrir();
+    c.signaler(b, 1, 1 << 12).unwrap();
+    assert!(
+        c.acquitter(
+            b,
+            1,
+            Acquit::Alx {
+                mac: Some(1 << 12),
+                phy: true
+            }
+        )
+        .is_err()
+    );
+    assert!(c.sceller(b).is_none());
 }
