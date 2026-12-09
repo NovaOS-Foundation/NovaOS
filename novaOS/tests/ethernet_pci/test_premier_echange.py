@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
 import hashlib
 import io
+import json
 import struct
 import unittest
-from premier_echange import verifier, corroborer
+from premier_echange import verifier, corroborer, lire_json
 from copy import deepcopy
 
 
@@ -17,6 +18,14 @@ class Capture(unittest.TestCase):
         pair = dict(station,tx=cap["rx"],rx=cap["tx"])
         bon = dict(version=1,defi=defi.hex(),station=station,pair=pair)
         self.assertTrue(corroborer(cap,defi,bon)["compteurs_corrobores"])
+        texte = json.dumps(bon)
+        self.assertEqual(corroborer(cap, defi, lire_json(texte)), corroborer(cap, defi, bon))
+        for cle, valeur in (("version", "2"), ("station", "{}"), ("avant", "{}"),
+                            ("pertes", "1"), ("erreurs", "1")):
+            champ = json.dumps(cle) + ":"
+            ambigu = texte.replace(champ, champ + valeur + "," + champ, 1)
+            with self.subTest(cle=cle), self.assertRaisesRegex(ValueError, "clé répétée"):
+                lire_json(ambigu)
         for cote in ("station","pair"):
             for etape,k,v in (("avant","tx",2**64-1),("avant","rx",True),
                               ("apres","bail",2),("apres","tx",39),("ferme","rx",53),

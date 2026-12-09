@@ -24,6 +24,13 @@ def verifier(f, station, pair, defi, tx, rx):
                                    for m in (station, pair)), "MAC")
     attendues = [trame(pair, station, defi, 1), trame(station, pair, defi, 2)]
     exiger([sha256(t).hexdigest() for t in attendues] == [tx, rx], "empreintes invité")
+    trames, temps, resolution = lire_paire(f)
+    exiger(trames == attendues, "sens ou contenu")
+    return dict(tx=tx, rx=rx, octets_par_sens=60, horodatages_pair=temps, resolution=resolution)
+
+
+def lire_paire(f):
+    """Deux trames Ethernet de 60 octets. Le protocole est vérifié par l'appelant."""
     magic = f.read(4)
     ordre = {bytes.fromhex(k): v for k, v in [
         ("d4c3b2a1", "<"), ("4d3cb2a1", "<"), ("a1b2c3d4", ">"), ("a1b23c4d", ">")
@@ -36,13 +43,27 @@ def verifier(f, station, pair, defi, tx, rx):
     major, minor, _, _, snap, link = struct.unpack(ordre+"HHIIII", lire(20))
     exiger((major,minor,link) == (2,4,1) and snap >= 60, "Ethernet sans FCS")
     temps = []
-    for attendu in attendues:
+    trames = []
+    for _ in range(2):
         s, sub, cap, taille = struct.unpack(ordre+"IIII", lire(16))
-        exiger(cap == taille == 60 and lire(cap) == attendu, "sens, taille ou contenu")
+        exiger(cap == taille == 60, "taille de trame")
+        trames.append(lire(cap))
         exiger(sub < (10**9 if magic in (bytes.fromhex("4d3cb2a1"),bytes.fromhex("a1b23c4d")) else 10**6), "horloge")
         temps.append((s,sub))
     exiger(temps[0] <= temps[1] and not f.read(1), "ordre ou trafic supplémentaire")
-    return dict(tx=tx, rx=rx, octets_par_sens=60, horodatages_pair=temps, resolution=magic.hex())
+    return trames, temps, magic.hex()
+
+
+def lire_json(data):
+    """Refuser aussi les doublons imbriqués avant toute interprétation du bilan."""
+    def unique(paires):
+        objet = {}
+        for cle, valeur in paires:
+            exiger(cle not in objet, "clé répétée : " + cle)
+            objet[cle] = valeur
+        return objet
+
+    return json.loads(data, object_pairs_hook=unique)
 
 
 def corroborer(capture, defi, bilan):
@@ -79,7 +100,7 @@ if __name__ == "__main__":
         resultat = verifier(f, bytes.fromhex(a.station), bytes.fromhex(a.pair),
                                   bytes.fromhex(a.defi), a.sha_tx, a.sha_rx)
     if a.bilan:
-        resultat = corroborer(resultat, bytes.fromhex(a.defi), json.loads(a.bilan.read_bytes()))
+        resultat = corroborer(resultat, bytes.fromhex(a.defi), lire_json(a.bilan.read_bytes()))
     else:
         resultat["compteurs_corrobores"] = False
     print(json.dumps(resultat))
