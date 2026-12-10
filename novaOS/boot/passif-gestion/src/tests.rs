@@ -6,19 +6,32 @@ fn profils() {
         (0xfe, 0x15fc8086, 0x02000020),
         (0x300, 0xe0a11969, 0x02000010),
     ] {
-        let a = [id, classe, 0x800000, 0x76541234];
-        assert_eq!(profil(rid, a, a).unwrap().1, "1234/7654");
+        let a = [
+            id,
+            classe,
+            0x800000,
+            if rid == 0xfe { 0x00013100 } else { 0x115a1462 },
+        ];
+        assert_eq!(
+            profil(rid, a, a).unwrap().1,
+            if rid == 0xfe {
+                "3100/0001"
+            } else {
+                "1462/115A"
+            }
+        );
         assert!(profil(1, a, a).is_err());
         for i in 0..4 {
             let mut b = a;
             b[i] ^= if i == 2 { 1 << 16 } else { 1 };
             assert!(profil(rid, a, b).is_err());
-            if i < 3 {
+            {
                 assert!(profil(rid, b, b).is_err())
             }
         }
         let x = [id, classe, 0, u32::MAX];
-        assert_eq!(profil(rid, x, x).unwrap().1, "INCONNU");
+        assert!(profil(rid, x, x).is_err());
+        assert!(selection::relever_cuivre(x, x).unwrap().1.is_none());
     }
 }
 #[test]

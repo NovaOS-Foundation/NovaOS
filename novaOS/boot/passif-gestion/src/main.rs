@@ -371,6 +371,7 @@ impl Sonde<'_> {
     unsafe fn relever(&self) -> R<Vec<String>> {
         let b = self.base()?;
         let x = self.cible(&b)?;
+        profil(x.1, x.2, x.2)?; // Filtre avant consultation des gestionnaires. La seconde lecture reste obligatoire.
         let v = self.vue(&b, x.0)?;
         stable(&b, &self.base()?)?;
         let y = self.cible(&b)?;

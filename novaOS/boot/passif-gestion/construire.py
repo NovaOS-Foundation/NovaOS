@@ -59,7 +59,7 @@ def construire():
     image.require(obs == bis, "PE différent")
     image.require(image.creer(OUT/"bis.raw", bis, legal) == result["commun"], "Image différente")
     env["OBS"] = str(cible/triple/"release/observation.efi")
-    for cas in "DMX":
+    for cas in "DMXY":
         env["CAS"] = cas
         pe = compiler("fixture")
         image.require(pe.count(obs) == 1, "Application livrée absente ou répétée")
