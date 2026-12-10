@@ -1428,6 +1428,76 @@ mod accord {
         }
     }
 
+    // Le premier BMSR peut mémoriser une coupure antérieure. Le dernier
+    // échantillon, pris après résolution, ne doit jamais être relu pour
+    // effacer une perte survenue pendant le dialogue.
+    #[test]
+    fn sondage_simple_encadre_la_resolution() {
+        struct Sonde {
+            p: Profil,
+            etats: std::collections::VecDeque<Option<u16>>,
+        }
+        impl Canal for Sonde {
+            fn lire(&mut self, r: u8, cmd: u32) -> Option<u32> {
+                let v = match r {
+                    1 => self.etats.pop_front()??,
+                    2 => 0x1234,
+                    3 => 0x5670,
+                    17 if self.p == Profil::AlxB0 => 0xa800,
+                    _ => panic!("lecture inattendue"),
+                };
+                let echo = if self.p == Profil::AlxB0 {
+                    cmd & !(1 << 23)
+                } else {
+                    cmd | (1 << 28)
+                };
+                Some(echo | u32::from(v))
+            }
+            fn statut_mac(&mut self) -> Option<u32> {
+                assert_eq!(self.p, Profil::I219Tgp);
+                Some(0x83)
+            }
+        }
+        let b = bail();
+        let mut acceptes = vec![];
+        for p in [Profil::I219Tgp, Profil::AlxB0] {
+            for (i, panne) in [
+                (0, Some(0x10)),
+                (1, Some(0x34)),
+                (2, Some(0x20)),
+                (2, Some(4)),
+                (2, Some(0x34)),
+                (2, Some(0xffff)),
+                (2, None),
+            ] {
+                let mut c = Cycle::prendre(crate::support::port(p), b).unwrap();
+                let mut s = Sonde {
+                    p,
+                    etats: [Some(0), Some(0x24), Some(0x24)].into(),
+                };
+                assert_eq!(
+                    c.sonder(b, 0x12345670, &mut s).unwrap(),
+                    Lien::Actif {
+                        mbits: 1000,
+                        duplex: true
+                    }
+                );
+                let mut etats = [Some(0), Some(0x24), Some(0x24), Some(0x24)];
+                etats[i] = panne;
+                s.etats = etats.into();
+                if let Ok(lien) = c.sonder(b, 0x12345670, &mut s) {
+                    acceptes.push((p, i, panne, lien));
+                    continue;
+                }
+                if i == 2 {
+                    assert_eq!(s.etats.len(), 1);
+                }
+                assert!(c.preter_rx(b).is_err());
+                assert!(c.sceller(b).is_none());
+            }
+        }
+        assert!(acceptes.is_empty(), "{acceptes:?}");
+    }
     #[test]
     fn accord_avant_mac_et_perte_pendant_la_lecture() {
         let b = bail();
