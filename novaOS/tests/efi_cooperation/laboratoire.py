@@ -3,6 +3,8 @@
 import hashlib
 import json
 import os
+import resource
+import shutil
 from pathlib import Path
 import subprocess as sp
 import sys
@@ -39,12 +41,12 @@ def ecrire(p, v):
         f.write("\n")
 
 
-def vm(d, image, fds, preuve, code):
+def vm(d, image, fds, preuve, code, mio):
     lecture, fd = fds
     exiger("," not in str(image) + str(d), "Chemin QEMU")
     args = ["qemu-system-x86_64", "-machine", "q35,accel=tcg,smm=on,sata=off",
             "-global", "driver=cfi.pflash01,property=secure,value=on", "-cpu", "max,-x2apic",
-            "-smp", "1", "-m", "384", "-nodefaults", "-nic", "none", "-display", "none",
+            "-smp", "1", "-m", str(mio), "-nodefaults", "-nic", "none", "-display", "none",
             "-monitor", "none", "-serial", "file:" + str(d/"serie.log"), "-no-reboot",
             "-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={code}",
             "-add-fd", f"fd={fd.fileno()},set=95,opaque=banque-privee",
@@ -62,7 +64,11 @@ def vm(d, image, fds, preuve, code):
     exiger(r.returncode == 33, "Sortie Q35 inattendue")
 
 
-def campagne(root, images):
+def campagne(root, images, memoires=None):
+    if memoires is None:
+        memoires = [384] * len(images)
+    exiger(len(images) == len(memoires) > 0 and
+           all(m in (384, 4096, 16384, 32768, 65536, 131072) for m in memoires), "Profils RAM")
     espace = (BASE/"OS-build").resolve(strict=True)
     exiger(root.parent == espace and not root.exists(), "Sortie privée neuve sous OS-build")
     for p, sha in images:
@@ -111,7 +117,13 @@ def campagne(root, images):
                               image=sha, essai=str(d))
                     with b.utilisation(banque, passage, attendu=precedent, inscriptible=True,
                                        verifier_politique=inspecter) as fds:
-                        vm(d, p, fds, passage, code)
+                        # TCG sans préallocation. Sur Darwin, ru_maxrss est exprimé
+                        # en octets. Suspendre la montée si la résidence devient forte.
+                        exiger(shutil.disk_usage(espace).free >= 34 << 30, "Réserve")
+                        exiger(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss < 6 << 30,
+                               "Pic des enfants du banc")
+                        vm(d, p, fds, passage, code, memoires[int(nom)])
+                        passage["pic_enfants_octets"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
                     precedent = passage["apres"]["fichier"]
                     exiger(digest(p) == sha, "Image modifiée")
                     passage["trace"] = digest(d/"trace")
