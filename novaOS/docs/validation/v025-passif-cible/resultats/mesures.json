@@ -1,0 +1,60 @@
+{
+  "candidat": {
+    "arm": {
+      ".novacoreutils.json": "3ee763ce6fd19ed411366a965bd3b687bbd7691a22f7bfdca182bfc449c025dc",
+      "acteur.elf": "167081ea2762c5e67118c08ee9042458f99c53e5d5417277e4fa21d852482c8e",
+      "novaos": "d034be79fe2491e8337f0a5ac4df913dd117f80b3289ffa1876355036857a56c"
+    },
+    "q35": {
+      ".novacoreutils.json": "3ee763ce6fd19ed411366a965bd3b687bbd7691a22f7bfdca182bfc449c025dc",
+      "acteur.elf": "165876f39ef9998340ec676ad0b3e52ba962cf282f2516b59b0049f78f40b8a4",
+      "novaos": "c61d1d96fe6e5c673962c4f0459009fc5a16beff310c110bdea33b6245d6c7e6"
+    }
+  },
+  "invites": {
+    "arm": {
+      "alterations_refusees": 30,
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7,
+      "serie_sha256": "b01c6644cb11701c1dea73559f3a08ed185b73ea1590bda338863309219dbcce"
+    },
+    "q35": {
+      "alterations_refusees": 30,
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7,
+      "serie_sha256": "03b82eed54440786cb697a0ecc615744c5e4e5c367825511e72a34173d4efecb"
+    }
+  },
+  "outils": {
+    "cargo": "6d576d8058f8ca643e8fce55b64ee3c614ba64c9da2e536bae843e6a2e1f3951",
+    "limine-10.8.5.tar.xz": "84e1e2789a0be980f791627da0e9b189b9ae95cf629acd1994992ba3dc275c5d",
+    "llvm-objcopy": "e251fc33d52f610336cf150376f2df6ba9f67ebdd4929975066f73926bb7442d",
+    "python": "ab825fde913c394f6fb8dc57da39108ad98e1827a5404119993de3d3bc6d8fb7",
+    "python3": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+    "qemu-system-aarch64": "bc1a2abefbf006430f8aac798aaaf66e64e1c4888e8778ccbcd817267a736522",
+    "qemu-system-x86_64": "b333f1df65c746ee63425d1fee34ec5d27bd5ef8478bfe5d354e0f67a4ba221b",
+    "rustc": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1",
+    "xorriso": "329c1bcdfa88d7933fe49b71d476419ded0424155aeb507b6fa328959e458fbd"
+  },
+  "revision": "b2f30dcf5c37de29fca37745488861fda865c1ee",
+  "temoins_compiles": {
+    "arm": {
+      ".novacoreutils.json": "50523ad0f0250a75eccd81a39c4bc77fd0252ad1079a99768ebe99cf5cb8480d",
+      "acteur.elf": "c5d7ff9532e07f2d25505ee81c1ffdf8336ff4b3cf9a305aec1c330cf9103e5f",
+      "novaos": "0f98d5e7556f3c59b3682ef9c3007f8f44cd07152d5e51ae43f4984bfe5f2a31"
+    },
+    "q35": {
+      ".novacoreutils.json": "50523ad0f0250a75eccd81a39c4bc77fd0252ad1079a99768ebe99cf5cb8480d",
+      "acteur.elf": "587bb804b2eac3fa55d9de8dddb7f25ee15c157abaec3bb77ae79208bac7c3ad",
+      "novaos": "5baac5444acc601c2472a5051ecd0804faf16b96424adbe57aa71c8488486c52"
+    }
+  },
+  "verrous": {
+    "novaDrivers": "1408699e00e16b3e4974fa5f82fd4a37ec1e0fe50feae809cf5f361088262f50",
+    "novaKernel": "2765df1a415a05d787413d8c852843ac665529be72af0a738c8837da2bc892f9"
+  }
+}
