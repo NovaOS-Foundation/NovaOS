@@ -90,12 +90,17 @@ unsafe extern "efiapi" fn start(
     )
 }
 unsafe extern "efiapi" fn stop(_: *mut Binding, h: Handle, n: usize, child: *mut Handle) -> Status {
+    let s = retirer(h, n, child);
+    let _ = writeln!(Trace, "STOP {n} {}", s.as_usize());
+    s
+}
+unsafe fn retirer(h: Handle, n: usize, child: *mut Handle) -> Status {
     let bs = &*BS;
     let a = B.driver_binding_handle;
     if I != 1 || PARC.is_null() || h != (*PARC).h[1] {
         return Status::DEVICE_ERROR;
     }
-    let _ = writeln!(Trace, "STOP {n}");
+
     if n == 1 && !child.is_null() && *child == (*PARC).h[2] {
         (*PARC).stops[0] += 1;
         if (bs.close_protocol)(h, &mut guid(1), a, *child) != Status::SUCCESS {

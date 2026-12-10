@@ -200,7 +200,14 @@ unsafe fn disques(bs: &BootServices) -> Option<Vec<(usize, Vec<Ligne>)>> {
     v.sort();
     Some(v)
 }
+// Témoin réellement alloué par EFI. Il ne contient aucun secret et ne sera
+// ni mappé pour DMA ni rendu au firmware. Le relire aussi en cas de refus.
+unsafe fn intact(page: u64) -> bool {
+    (0..4096).all(|i| core::ptr::read_volatile((page as *const u8).add(i)) == (i as u8 ^ 0x5a))
+}
 struct Transport<'a> {
+    page: u64,
+    st: *mut SystemTable,
     disques: Vec<(usize, Vec<Ligne>)>,
     bs: *mut BootServices,
     image: Handle,
@@ -327,7 +334,24 @@ impl Transport<'_> {
         {
             return None;
         }
-        self.brut = hash(core::slice::from_raw_parts(self.carte.as_ptr().cast(), n));
+        let raw = core::slice::from_raw_parts(self.carte.as_ptr().cast::<u8>(), n);
+        let mut couvert = 0;
+        for d in raw.chunks_exact(taille) {
+            let base = u64::from_le_bytes(d[8..16].try_into().ok()?);
+            let pages = u64::from_le_bytes(d[24..32].try_into().ok()?);
+            let fin = base.checked_add(pages.checked_mul(4096)?)?;
+            if base < self.page.checked_add(4096)? && self.page < fin {
+                if d[..4] != LOADER_DATA.to_le_bytes() || base > self.page || fin < self.page + 4096
+                {
+                    return None;
+                }
+                couvert += 1;
+            }
+        }
+        if couvert != 1 || !intact(self.page) {
+            return None;
+        }
+        self.brut = hash(raw);
         write!(Trace, "MAP {} {n} {taille} ", self.cle).ok()?;
         empreinte(self.brut);
         write!(Trace, "RAW ").ok()?;
@@ -359,7 +383,16 @@ impl Transport<'_> {
         if s == Status::SUCCESS {
             core::arch::asm!("cli");
             self.termine = true;
-            self.bs = null_mut()
+            self.bs = null_mut();
+            let cs: u16;
+            core::arch::asm!("mov {0:x}, cs",out(reg)cs,options(nomem,nostack,preserves_flags));
+            if cs & 3 != 0
+                || !core::ptr::read_volatile(&raw const (*self.st).boot_services).is_null()
+                || !intact(self.page)
+            {
+                return None;
+            }
+            log!("APRES CPL0 BS_NUL PAGE_INTACTE")
         }
         log!("EXIT {cle} {} {}", s.as_usize(), SORTIES.load(SeqCst));
         self.appels.push((cle, self.brut, self.termine));
@@ -462,8 +495,23 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
         &mut ev,
     ))
     .unwrap();
+    let mut page = 0;
+    ok((bs.allocate_pages)(
+        ALLOCATE_ANY_PAGES,
+        LOADER_DATA,
+        1,
+        &mut page,
+    ))
+    .unwrap();
+    assert!(page != 0 && page % 4096 == 0);
+    for i in 0..4096 {
+        core::ptr::write_volatile((page as *mut u8).add(i), i as u8 ^ 0x5a)
+    }
+    log!("RESERVE {page}");
     let mon = modele::Moniteur::new();
     let mut t = Transport {
+        page,
+        st,
         disques: disques(bs).unwrap(),
         bs: bs as *const _ as *mut _,
         image,
@@ -482,6 +530,8 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
         termine: false,
     };
     let accepte = modele::passer(&mut t, cas);
+    assert!(intact(page));
+    log!("RETENU {page}");
     assert_eq!(accepte, matches!(cas, 0 | 3));
     log!(
         "FIN {} RETENUE SANS_LIVE",
