@@ -130,7 +130,7 @@
   },
   "revision": "32afda90648d404a49f391f907aedb5053078fe0",
   "verrous": {
-    "novaDrivers": "a9b6eff53fdef924d6ca014e47788f8b967f0d67670d1a24ff36e629f525f084",
-    "novaKernel": "7efa3a1c8fa81c14c52c126f41ede945b13326b01967d0539cf9f98b226747d9"
+    "novaDrivers": "af9face437d33989acab8b08dbb8c27ae2a5bcc4031a401803ea6b5ace4f024f",
+    "novaKernel": "269203e86edf526798c8861659b7d90150c6b1504add1149c3517ee4d9e0b7e5"
   }
 }

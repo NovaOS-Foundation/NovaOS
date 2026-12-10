@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "f7f3c5a3d8025416e81a2cddb5d52ab0431217c2",
+  "commit": "ccd2d20b7d363c9298a47f24ea80fe9200d0226b",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -120,11 +120,11 @@
       "sha256": "c1910d05545bbce628c32128c595280cd5a17b28dfbbbba49a04a2c611c4d5bd"
     },
     "novaOS/boot/diagnostic-5u/remise_plateforme.rs": {
-      "blob": "e64bfbc2b869e3384030854169716d32b6d65db3",
-      "bytes": 66799,
+      "blob": "d79af5210659e1526d1edf1e4569da29a39dc415",
+      "bytes": 68236,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "385d31b974feb8ce23349e84ad6c9e8b99990dcd3149167274aa45012778a975"
+      "sha256": "384c997ac1c99a3ba3174ea666a9aa35077d4a8b7d131118a3d89bfeb5e5d144"
     },
     "novaOS/boot/diagnostic-5u/reprise_native.rs": {
       "blob": "a0d7334f1f3ac0ff2a13a722623e565576742d56",
@@ -2261,7 +2261,20 @@
         }
       },
       "tree": "5f174ef110565d3dd89ad97778af44dfe774392f"
+    },
+    {
+      "commit": "f7f3c5a3d8025416e81a2cddb5d52ab0431217c2",
+      "previous": {
+        "novaOS/boot/diagnostic-5u/remise_plateforme.rs": {
+          "blob": "e64bfbc2b869e3384030854169716d32b6d65db3",
+          "bytes": 66799,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "385d31b974feb8ce23349e84ad6c9e8b99990dcd3149167274aa45012778a975"
+        }
+      },
+      "tree": "aefc8c0c56017eca5a538e9a49fb5fb634310405"
     }
   ],
-  "tree": "aefc8c0c56017eca5a538e9a49fb5fb634310405"
+  "tree": "e0dcb9cdcade71aef89bfd01477006c921155702"
 }
