@@ -30,6 +30,8 @@ const STOP: Operation = Operation::Detacher {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Cas {
     Bon,
+    Direct,
+    Rupture(usize),
     Image,
     Declaration,
     Double,
@@ -85,8 +87,13 @@ impl Firmware<'_> {
         }
     }
     fn observer(&mut self, mut q: Point) -> Option<Constat> {
-        self.poste.inspecter()?;
         self.appels.push(q.operation);
+        if q.rang == 5 {
+            if let Rupture(i) = self.cas {
+                self.poste.rupture(i)
+            }
+        }
+        self.poste.inspecter()?;
         assert_eq!(q.rang, self.appels.len() as u64);
         if self.cas == Rejeu && q.tentative == 2 {
             q.tentative = 1
@@ -168,13 +175,17 @@ impl Producteur for Firmware<'_> {
                 };
                 Reponse::Carte {
                     cle,
-                    empreinte: [[1; 32], [3; 32], [2; 32]][self.sorties],
+                    empreinte: if self.cas == Direct {
+                        [2; 32]
+                    } else {
+                        [[1; 32], [3; 32], [2; 32]][self.sorties]
+                    },
                 }
             }
             Operation::Sortir { cle } => {
                 assert_eq!(cle, keys[self.sorties]);
                 self.sorties += 1;
-                if self.sorties == 3 {
+                if self.cas == Direct || self.sorties == 3 {
                     Reponse::Sortie
                 } else {
                     Reponse::CleRefusee
@@ -256,12 +267,14 @@ pub(super) fn relever<'a>(
         Double => f.lignes.push(f.lignes[1]),
         _ => (),
     }
+    let temoin = poste.temoin();
     let piece = produire(inv, &mut f, C, avant, b, lot, &[], false);
     assert!(poste.retenue.get());
     let n = match cas {
         Image | Declaration | Double | Incomplet | Dependance | NonBorne => 1,
         Erreur | EnfantSeul | Racine | Inconnu | Reste(_) | Repos | Dma | Irq | Droits => 2,
-        Rejeu | Cle => 5,
+        Rejeu | Cle | Rupture(_) => 5,
+        Direct => 6,
         Generation | Trou => 9,
         Perte(i) => i as usize,
         _ => 10,
@@ -275,13 +288,19 @@ pub(super) fn relever<'a>(
         piece.is_some(),
         matches!(
             cas,
-            Bon | Carte | Journal | Reservation | Voisin | GelAbsent | MauvaiseCible
+            Bon | Direct | Carte | Journal | Reservation | Voisin | GelAbsent | MauvaiseCible
         ),
         "{cas:?}"
     );
     assert!(produire(inv, &mut f, C, avant, b, lot, &[], false).is_none());
     assert_eq!(f.appels.len(), n);
-    poste.inspecter().unwrap();
+    let incident = if let Rupture(i) = cas { Some(i) } else { None };
+    temoin(incident, cas == Cle);
+    assert_eq!(
+        poste.inspecter().is_some(),
+        incident.is_none() && cas != Cle,
+        "{cas:?}"
+    );
     piece
 }
 pub(super) fn consommer<'a, P: Destinataire>(
@@ -302,7 +321,7 @@ pub(super) fn consommer<'a, P: Destinataire>(
         _ => (),
     }
     let r = inv.reprendre_cooperative_ram(preuve, cible, source, attendu, b, lot, &[], false);
-    if cas == Bon {
+    if matches!(cas, Bon | Direct) {
         return Some(r.unwrap());
     }
     assert!(matches!(r, Err(remise::Issue::Quarantaine)), "{cas:?}");
@@ -312,6 +331,7 @@ pub(super) fn consommer<'a, P: Destinataire>(
 #[test]
 fn deux_profils_relais_reprises_et_retrait() {
     for p in [Profil::I219Tgp, Profil::AlxB0] {
+        parcours(p, 384, Panne::Aucune, Some(Direct));
         for mio in [384, 4096, 16384, 32768, 65536, 131072] {
             parcours(p, mio, Panne::Aucune, Some(Bon))
         }
@@ -351,6 +371,7 @@ fn refus_avant_cession() {
             MauvaiseCible,
         ]
         .into_iter()
+        .chain((0..4).map(Rupture))
         .chain((0..5).map(Reste))
         .chain((1..=10).map(Perte))
         {
