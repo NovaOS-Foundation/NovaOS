@@ -118,7 +118,11 @@ struct Titre {
     b: Bail,
     lot: Lot,
 }
+type BilanFiles = crate::suivi_irq::files::Bilan;
 struct Table {
+    // Réservation externe, même si le pilote disparaît ou si une vérification
+    // postérieure au calcul du solde échoue. Seul restituer consomme le titre.
+    dettes: Cell<Option<BilanFiles>>,
     lignes: Cell<[Option<Lot>; 2]>,
     page: Page<1024>,
     temoin: Page<1024>,
@@ -142,6 +146,7 @@ struct Table {
 impl Table {
     fn neuve() -> Self {
         Self {
+            dettes: Cell::new(None),
             lignes: Cell::new([Some(LOCAL), Some(VOISIN)]),
             page: Page(UnsafeCell::new([0; 1024])),
             temoin: Page(UnsafeCell::new([0x195a; 1024])),
@@ -178,6 +183,7 @@ impl Table {
     }
     fn restituer(&self, t: Titre, b: Bail) {
         assert!(t.b == b && t.lot == LOCAL && self.reserve());
+        self.dettes.set(None);
         self.lignes.set([None, Some(VOISIN)])
     }
     fn reserve(&self) -> bool {
@@ -267,6 +273,8 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
 // Le chemin historique à deux SID reste le témoin. Le profil actif
 // possède un SID unique et conserve le même bus jusqu'au verdict terminal.
 trait Simulation {
+    fn bilan_files(&self, c: qi::Cible, s: Solde) -> Option<BilanFiles>;
+    fn dettes(&self) -> Option<BilanFiles>;
     fn verifier(&self, c: qi::Cible) -> Option<()>;
     fn ouvrir(&self, t: &Table, c: qi::Cible) -> Option<()>;
     fn echanger(&self, cible: qi::Cible, t: &Table, file: &mut FileRx) -> Option<()>;
@@ -545,6 +553,11 @@ impl qi::File for Unite<'_, '_> {
 }
 
 impl Autorite<Bail> for Gestion<'_> {
+    fn files(&self, b: &Bail, c: qi::Cible) -> Option<BilanFiles> {
+        let s = self.apres_revocation(*b)?;
+        let v = self.simulation?.bilan_files(c, s)?;
+        (self.t.dettes.get() == Some(v)).then_some(v)
+    }
     type Lot = Titre;
     fn garde(&self, b: &Bail, t: &Titre, pci: (u32, u32), bar: (u64, usize)) -> Option<()> {
         if *b != t.b
@@ -565,6 +578,7 @@ impl Autorite<Bail> for Gestion<'_> {
         self.t.noter("CPU");
         if let Some(s) = self.simulation {
             self.t.cpu.set(false);
+            self.t.dettes.set(s.dettes());
             self.file.annonce = s.sceller();
             return Some(());
         }
@@ -703,7 +717,11 @@ impl Autorite<Bail> for Gestion<'_> {
         {
             return None;
         }
-        self.file.ouverts.clear();
+        // Le solde est préparé. Pour le parcours actif garder les prêts
+        // jusqu'au retour du titre, y compris si le dernier contrôle échoue.
+        if self.simulation.is_none() {
+            self.file.ouverts.clear();
+        }
         Some(())
     }
     type Constat = FinMasquee;
@@ -757,6 +775,7 @@ impl Autorite<Bail> for Gestion<'_> {
     fn isoler(&mut self, b: &Bail) {
         self.t.noter("isolement");
         if let Some(s) = self.simulation {
+            self.t.dettes.set(s.dettes());
             s.isoler(self.t);
         }
         Garde::isoler(self, *b)

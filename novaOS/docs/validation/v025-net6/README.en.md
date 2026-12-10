@@ -13,7 +13,7 @@
 
 | SHA-256 | Objet / Object |
 |---|---|
-| `1951fc35eedb2277d48cfdd6b012cc23fa8a0dfeade1407a85015d557b6ba413` | novakernel.lock.json |
+| `88b92ea1471d79e8a08427a032f0fe4f1c50ef0cfe917b00d0553fac97f1b3e3` | novakernel.lock.json |
 | `2189e4dbbe60f33d53c533c0f36112c78a6f71b6dd5eb53e9454bbc6c5272fbe` | F/I Cargo ELF |
 | `6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e` | F/I 82574-natif.elf |
 | `51b5ee7def74cff14efd4f16f34336d282b2dc3ea31804b3eca1f2bd813f32df` | F/I NOVAOS.ELF |
