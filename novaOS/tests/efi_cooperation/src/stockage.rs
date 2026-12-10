@@ -96,31 +96,36 @@ pub unsafe fn preparer(bs: &BootServices) {
     log!("DISQUE PCI {id:x} {classe:x} {bar:x} {:x}", lire(SID, 4));
     assert_eq!(id, if NV { 0x00101b36 } else { 0x29228086 });
     assert_eq!(classe, if NV { 0x010802 } else { 0x010601 });
+    let haut = if NV { lire(SID, 20) } else { 0 };
+    let addr = (u64::from(haut) << 32) | u64::from(bar & !15);
+    log!("DISQUE BAR {addr:x}");
+    // Fenêtres propres au Q35 fermé. Ne jamais tronquer le BAR 64 bits.
     if NV {
-        assert_eq!(lire(SID, 20), 0)
+        assert_eq!(bar & 15, 4);
+        assert!(addr % 16384 == 0 && (0xc000000000..0xd000000000).contains(&addr));
+    } else {
+        assert_eq!(bar & 4095, 0);
+        assert!((0x80000000..0xfec00000).contains(&addr));
     }
-    let addr = bar & !15;
-    assert!((0x80000000..0xfec00000).contains(&addr));
-    assert_eq!(addr % if NV { 16384 } else { 4096 }, 0);
     MM.store(addr as usize, SeqCst);
     let h = fonction(bs);
     let g = pci_io::PROTOCOL_GUID;
     let avant = ouvertures(bs, h, 20, g).unwrap();
-    let mut agents = avant.iter().filter(|x| x.2 & 16 != 0);
-    let agent = agents.next().expect("gestionnaire du témoin").0;
-    assert!(agent != 0 && agents.next().is_none());
+    // Le banc fermé ne reprend aucun contrôleur déjà géré. Les seules
+    // ouvertures tolérées ici sont les consultations BY_HANDLE_PROTOCOL.
+    assert!(!avant.is_empty() && avant.iter().all(|x| x.2 == 1 && x.1 == 0 && x.3 > 0));
     commande_pci(0x402);
+    log!(
+        "DISQUE INITIAL {:x} {:x}",
+        get(if NV { 0x14 } else { 4 }),
+        get(if NV { 0x1c } else { 0x118 })
+    );
     arret();
-    let statut = (bs.disconnect_controller)(h, agent as Handle, null_mut());
-    log!("DISQUE DETACHE {}", statut.as_usize());
-    ok(statut).unwrap();
-    assert!(ouvertures(bs, h, 21, g)
-        .unwrap()
-        .iter()
-        .all(|x| x.2 & 0x38 == 0));
+    assert_eq!(ouvertures(bs, h, 21, g).unwrap(), avant);
     assert_eq!(lire(SID, if NV { 16 } else { 36 }), bar);
-    commande_pci(0x402);
-    arret();
+    if NV {
+        assert_eq!(lire(SID, 20), haut)
+    }
     rappel(bs, 2, Some(interruption));
     log!("DISQUE PREPARE {}", NV as u8);
 }
