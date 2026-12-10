@@ -3,7 +3,7 @@
     "metadata": {},
     "sha256": "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730"
   },
-  "commit": "37907fdeb4781d5cc3971580b7fd35d9f7acc920",
+  "commit": "57cb9e550a2b9efadfbc969928fd54fc7d04700a",
   "files": {
     "novaOS/libs/catalogue-pilotes/AUTORITE.md": {
       "blob": "acb90a2a78a624f08d9f0a696bd8d02f246d01cc",
@@ -881,11 +881,11 @@
       "sha256": "5033b9ae62988a49ba131db33cb914fafe1780b3eedfa3e1584bc7bd4e1a0bbc"
     },
     "novaOS/user/ethernet-pci/selection.rs": {
-      "blob": "e9da2ff109c45b65bb8831d086230eeacfa456cb",
-      "bytes": 1331,
+      "blob": "549f43f4b83014ecc5c9249eca95d97eeffaefb7",
+      "bytes": 2203,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "0ac6feef93c4e1ff38fb803ef7bd3d8cdd098dab76cb7f26a5a1bd584732c1b7"
+      "sha256": "6be8e34d0202f7d75873e33ad84d17391e5c626e5fd98d304f7603caac0eaa93"
     },
     "novaOS/user/ethernet-pci/silicium.rs": {
       "blob": "6dfa4905facfee59ef51b7a60b264ab1989e4991",
@@ -1442,7 +1442,20 @@
         }
       },
       "tree": "eff4b9dfa9eba838195ebaf7a6f2d75f8d533d81"
+    },
+    {
+      "commit": "37907fdeb4781d5cc3971580b7fd35d9f7acc920",
+      "previous": {
+        "novaOS/user/ethernet-pci/selection.rs": {
+          "blob": "e9da2ff109c45b65bb8831d086230eeacfa456cb",
+          "bytes": 1331,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "0ac6feef93c4e1ff38fb803ef7bd3d8cdd098dab76cb7f26a5a1bd584732c1b7"
+        }
+      },
+      "tree": "9e1f4c037dc26d5d5f129f6845ece7ba828ff25f"
     }
   ],
-  "tree": "9e1f4c037dc26d5d5f129f6845ece7ba828ff25f"
+  "tree": "cb75f1a377a8b2ebe8fed1645bc99bef87dce35e"
 }

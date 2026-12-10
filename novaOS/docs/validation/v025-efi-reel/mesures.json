@@ -239,7 +239,7 @@
   "ovmf": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
   "revision": "97c4006fab37ed66eff582da926129fb88190e3d",
   "verrous": {
-    "novaDrivers": "7794cd74861a5ed09fadeee1197271a168578a8f1fb0c1d799223f7d5af51dae",
+    "novaDrivers": "f39f54470afb2b2e27af708d68f440bbb4e71dac41aeed00b8267772afc6011e",
     "novaKernel": "3ef40ba4475161e5a5c6ffaeb7bcc6ff33375c49f7e80d248fe887ab8e229afe"
   }
 }
