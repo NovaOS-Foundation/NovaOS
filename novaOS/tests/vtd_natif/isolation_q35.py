@@ -16,7 +16,7 @@ from mesure_foundation import empreinte, exiger, original_inactif
 
 def relire(texte, niveau="Ring3"):
     exiger(niveau in ("Ring3", "EL0"), "Niveau inconnu")
-    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret ", "NET2 "))]
+    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret ", "NET2 ", "NET3 "))]
     def prendre():
         exiger(bool(lignes), "Trace incomplète")
         return lignes.pop(0)
@@ -81,7 +81,11 @@ def relire(texte, niveau="Ring3"):
     bilan = dict(cycles=g, processus=len(vus), restitues=g-retenus, retenus=retenus)
     if lignes and lignes[0].startswith("NET2 "):
         from lire_net2 import cycle
-        bilan["net2"] = [cycle(lignes, niveau, generation, vus) for generation in (10, 11)]
+        commun = any(x.startswith("NET3 ") for x in lignes)
+        generations = range(10,14) if commun else (10,11)
+        bilan["net3" if commun else "net2"] = [cycle(lignes,niveau,n,vus,commun) for n in generations]
+        if commun:
+            exiger(prendre()=="NET3 fin retenus=2 anciens=7","Rétention finale")
     exiger(lignes == ["SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
     return bilan
 
@@ -115,7 +119,9 @@ def image(b, dossier):
     return digest
 
 
-def demarrer(b, dossier, digest):
+def demarrer(b, dossier, digest, precedent=None):
+    if precedent is None:
+        precedent = b.OFF
     from confinement_local import restreindre
     journal, verrou = {}, {}
     try:
@@ -133,9 +139,9 @@ def demarrer(b, dossier, digest):
             support = dossier / "demarrage.img"
             exiger(support.resolve(strict=True) == support and empreinte(support.read_bytes()) == digest
                    and b.h(b.FW.read_bytes()) == b.FW_SHA, "Entrées du démarrage")
-            b.verifier_accord("initialisation-ovmf-a8", f.BANQUE, fichier=b.OFF,
+            b.verifier_accord("initialisation-ovmf-a8", f.BANQUE, fichier=precedent,
                               firmware=b.FW_SHA, image=digest, essai=str(dossier))
-            with b.utilisation(f.BANQUE, journal, attendu=b.OFF, inscriptible=True,
+            with b.utilisation(f.BANQUE, journal, attendu=precedent, inscriptible=True,
                                verifier_politique=inspecter) as (lecture, fd):
                 owner = f.PARTAGE / ".qualification-utilitaires-exclusive.lock/owner.json"
                 exiger(json.loads(owner.read_text())["pid"] == os.getpid(), "Verrou")

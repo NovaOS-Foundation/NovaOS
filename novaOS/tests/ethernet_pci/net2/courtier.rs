@@ -1,0 +1,295 @@
+// SPDX-License-Identifier: MIT
+//! Dialogue invité sous bail unique. Les canaux réveillent le pair.
+//! Les trames entre pilote et pair passent exclusivement par PORTAL.
+use super::*;
+use crate::relais::{ancien, donner, lire, ordre};
+
+fn incident() -> bool {
+    rt::config(8) == 1
+}
+fn actif(intel: bool) -> u32 {
+    if intel { 0x83 } else { 0xa800 }
+}
+fn tx_desc(intel: bool, s: u64, n: usize) -> [u8; 16] {
+    let mut d = [0; 16];
+    let a = (0x100000u64 + 2048 * ((s - 1) % 256)).to_le_bytes();
+    if intel {
+        d[..8].copy_from_slice(&a);
+        d[8..10].copy_from_slice(&(n as u16).to_le_bytes());
+        d[11] = 11
+    } else {
+        d[..2].copy_from_slice(&(n as u16).to_le_bytes());
+        d[7] = 128;
+        d[8..].copy_from_slice(&a)
+    }
+    d
+}
+fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
+    let mut serveur = pair::Serveur::neuf();
+    let mut f = [0; 1514];
+    let mut r = [0; 1514];
+    loop {
+        c.suivant();
+        let mut code = c.exact::<3>();
+        let s = j.compte[0] + 1;
+        if code == [0; 3] {
+            assert!(!incident());
+            serveur.verifier();
+            c.envoyer(&[]);
+            return;
+        }
+        if code == [1, 0, 0] {
+            assert!(!j.mesure);
+            j.mesure = true;
+            c.envoyer(&[1]);
+            continue;
+        }
+        if code == [2, 0, 0] {
+            ordre(30, s);
+            c.envoyer(&[0]);
+            assert_eq!(c.exact::<1>(), [1]);
+            ordre(31, s);
+            c.envoyer(&[1]);
+            code = c.exact();
+        }
+        let n = u16::from_le_bytes([code[1], code[2]]) as usize;
+        assert!((60..=1514).contains(&n));
+        let mut d = lire(22, s, n, &mut f[..n]);
+        assert_eq!(d, tx_desc(intel, s, n));
+        if code[0] == 4 {
+            assert!(incident() && s == 411 && f[..n].ends_with(&[0x5a; 256]));
+            serveur.verifier();
+            c.envoyer(&[4]);
+            return;
+        }
+        assert_eq!(code[0], 3);
+        j.noter(0, &f[..n]);
+        let m = serveur.repondre(&f[..n], &mut r);
+        if intel {
+            d[12] = 1
+        } else {
+            d = [0; 16];
+            d[0] = s as u8
+        }
+        donner(23, s, m, d, &[]).unwrap();
+        c.envoyer(&(m as u16).to_le_bytes());
+        if m > 0 {
+            assert_eq!(c.exact::<1>(), [5]);
+            let i = j.compte[1] % 256;
+            assert_eq!(
+                u128::from_le_bytes(lire(26, s, 0, &mut [])),
+                0x200000 + 2048 * u128::from(i)
+            );
+            let mut retour = [0; 16];
+            if intel {
+                retour[8] = 3;
+                retour[12..14].copy_from_slice(&(m as u16).to_le_bytes())
+            } else {
+                retour[2..4].copy_from_slice(&((i as u16) * 16 + 1).to_le_bytes());
+                retour[12..14].copy_from_slice(&(m as u16 + 4).to_le_bytes());
+                retour[15] = 128
+            }
+            j.noter(1, &r[..m]);
+            donner(27, s, m, retour, &r[..m]).unwrap();
+            c.envoyer(&[6]);
+        }
+    }
+}
+struct Poste<'a> {
+    station: Station<'a>,
+    dernier: Trame,
+    n: usize,
+}
+impl Lien for Poste<'_> {
+    fn aller_retour<'a>(&'a mut self, f: &[u8]) -> &'a [u8] {
+        let s = self.station.j.compte[0] + 1;
+        self.n = f.len();
+        self.dernier[..self.n].copy_from_slice(f);
+        if s == 1 {
+            assert_eq!(donner(34, s, 0, [0; 16], &[]), Err(rt::REFUSED));
+        }
+        donner(20, s, f.len(), [0; 16], f).unwrap();
+        let r = self.station.aller_retour(f);
+        donner(29, s, r.len(), [0; 16], r).unwrap();
+        r
+    }
+    fn mesure(&mut self, debut: bool) {
+        self.station.mesure(debut)
+    }
+}
+fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
+    let mut fil = Canal::neuf(5);
+    let b = Binding {
+        boot: *b"NET2-ISOLATION01",
+        port: 1,
+        owner: rt::config(9),
+        incarnation: c.g,
+        channel: rt::config(7),
+        epoch: c.g,
+    };
+    let mut p = ouvrir(b, intel);
+    assert_eq!(ancien(), Err(rt::REFUSED));
+    c.envoyer(&[7]);
+    let mut f = [0; 1514];
+    let mut t = [0; 1514];
+    let (mut credits, mut retours) = (0u64, 0u64);
+    loop {
+        c.suivant();
+        fil.suivant();
+        let mut n = c.lire(&mut f);
+        let s = credits + 1;
+        if n == 0 {
+            assert!(!incident());
+            fil.envoyer(&[0; 3]);
+            fil.exact::<0>();
+            assert_eq!(p.retirer(b), Ok(Etat::Retire));
+            ordre(34, s);
+            assert_eq!(ancien(), Err(rt::REVOKED));
+            c.envoyer(&[]);
+            break;
+        }
+        if n == 1 && f[0] == 1 {
+            assert!(!j.mesure);
+            fil.envoyer(&[1, 0, 0]);
+            assert_eq!(fil.exact::<1>(), [1]);
+            j.mesure = true;
+            c.envoyer(&[1]);
+            continue;
+        }
+        let interrompre = n == 1 && f[0] == 4;
+        if interrompre {
+            assert!(incident() && s == 411);
+            n = c.lire(&mut f)
+        }
+        if s == 27 {
+            fil.envoyer(&[2, 0, 0]);
+            assert_eq!(fil.exact::<1>(), [0]);
+            assert_eq!(p.lien(b, [0, 0], 0), Ok(EtatLien::Coupe));
+            assert_eq!(p.emettre(b, 0, &f[..n], &mut t), Err(Erreur::Etat));
+            assert_eq!(
+                donner(21, s, n, tx_desc(intel, s, n), &f[..n]),
+                Err(rt::REFUSED)
+            );
+            assert_eq!(p.en_vol_ram(), [0, 0]);
+            fil.envoyer(&[1]);
+            assert_eq!(fil.exact::<1>(), [1]);
+            assert!(matches!(
+                p.lien(b, [0, 0x24], actif(intel)),
+                Ok(EtatLien::Actif { .. })
+            ));
+        }
+        let d = p.emettre(b, 0, &f[..n], &mut t).unwrap();
+        assert_eq!(d.serie, s);
+        assert_eq!(p.emettre(b, 0, &f[..n], &mut t), Err(Erreur::Etat));
+        if s == 1 {
+            let mut faux = d.octets;
+            faux[0] ^= 1;
+            assert_eq!(donner(21, s, n, faux, &t[..n]), Err(rt::REFUSED));
+            t[0] ^= 1;
+            assert_eq!(donner(21, s, n, d.octets, &t[..n]), Err(rt::REFUSED));
+            t[0] ^= 1;
+        }
+        donner(21, s, n, d.octets, &t[..n]).unwrap();
+        if s == 1 {
+            assert_eq!(donner(34, s, 0, [0; 16], &[]), Err(rt::REFUSED));
+        }
+        let [lo, hi] = (n as u16).to_le_bytes();
+        if interrompre {
+            fil.envoyer(&[4, lo, hi]);
+            assert_eq!(fil.exact::<1>(), [4]);
+            let pret = p.preter_rx(b).unwrap();
+            assert_eq!(pret.serie, retours + 1);
+            donner(25, s, 0, pret.octets, &[]).unwrap();
+            assert!(matches!(rt::receive_for(fil.rx, 2), Err(rt::TIMED_OUT)));
+            assert_eq!(p.en_vol_ram(), [1, 1]);
+            // Quitter sans retirer le port. Le noyau doit conserver le cadre.
+            c.envoyer(&[4]);
+            break;
+        }
+        j.noter(0, &t[..n]);
+        fil.envoyer(&[3, lo, hi]);
+        let m = u16::from_le_bytes(fil.exact()) as usize;
+        let dd = lire(24, s, m, &mut []);
+        let credit = if intel {
+            p.dd_intel(b, d.index, d.serie, &dd)
+        } else {
+            assert_eq!(dd[1..], [0; 15]);
+            p.cons_alx(b, u16::from(dd[0]), d.serie)
+        };
+        assert_eq!(credit, Ok(1));
+        ordre(32, s);
+        if s == 1 {
+            assert_eq!(donner(32, s, 0, [0; 16], &[]), Err(rt::REFUSED));
+        }
+        credits += 1;
+        let cause = match (intel, m > 0) {
+            (true, true) => 0x81,
+            (true, false) => 1,
+            (false, true) => 0x18000,
+            (false, false) => 0x8000,
+        };
+        let irq = p.irq(b, cause).unwrap();
+        assert!(irq.tx && irq.rx == (m > 0));
+        if m > 0 {
+            let pret = p.preter_rx(b).unwrap();
+            assert_eq!(pret.serie, retours + 1);
+            donner(25, s, 0, pret.octets, &[]).unwrap();
+            fil.envoyer(&[5]);
+            assert_eq!(fil.exact::<1>(), [6]);
+            let retour = lire(28, s, m, &mut t[..m]);
+            assert_eq!(
+                p.recevoir(b, pret.index, pret.serie, &retour, &t[..m]),
+                Ok(Reception::Trame(m))
+            );
+            ordre(33, s);
+            retours += 1;
+            j.noter(1, &t[..m]);
+        }
+        assert_eq!(p.en_vol_ram(), [0, 0]);
+        c.envoyer(&t[..m]);
+    }
+    let perte = u64::from(incident());
+    for (i, x) in [credits, retours, perte, perte, perte, perte * rt::TIMED_OUT]
+        .into_iter()
+        .enumerate()
+    {
+        publier(24 + i, x)
+    }
+    terminer(j);
+    core::hint::black_box(&p);
+    rt::exit(perte * rt::TIMED_OUT)
+}
+pub(super) fn executer(mut c: Canal, j: &mut Journal, intel: bool) -> ! {
+    match rt::config(0) {
+        31 => {
+            assert_eq!(c.exact::<1>(), [7]);
+            let mut s = Poste {
+                station: Station { c, j, r: [0; 1514] },
+                dernier: [0; 1514],
+                n: 0,
+            };
+            pile::station(&mut s);
+            s.station.c.suivant();
+            if incident() {
+                let f = &s.dernier[..s.n];
+                donner(20, 411, f.len(), [0; 16], f).unwrap();
+                s.station.c.envoyer(&[4]);
+                s.station.c.envoyer(f);
+                assert_eq!(s.station.c.exact::<1>(), [4]);
+            } else {
+                s.station.c.envoyer(&[]);
+                s.station.c.exact::<0>();
+            }
+        }
+        32 => pilote(&mut c, j, intel),
+        33 => pair(&mut c, j, intel),
+        _ => panic!(),
+    }
+    terminer(j);
+    assert_eq!(ancien(), Err(rt::REVOKED));
+    publier(31, rt::REVOKED);
+    assert!(matches!(rt::receive_for(rt::config(4), 2), Err(rt::DENIED)));
+    publier(30, rt::DENIED);
+    signal(18, 2);
+    rt::exit(0)
+}
