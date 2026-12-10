@@ -53,14 +53,41 @@ def verifier(n,cas,mode,brut,extra):
         exige(extra[28672:]==attendu+bytes(3584),"secteur ou débordement")
     obs.verifier(n,cas,bytes(temoin))
 
+def topologie(bus):
+    racine, = bus
+    exige(racine["bus"] == 0, "segment du banc")
+    return sorted([[d["slot"], d["function"], d["id"]["vendor"], d["id"]["device"],
+                    sorted([[r["bar"], r["type"], r["address"], r["size"]] for r in d["regions"]])]
+                   for d in racine["devices"]])
+
+def compteurs(n,mode,etat):
+    k=max(0,min(5,n-2))
+    exige([etat[x] for x in ("rd_bytes","rd_operations","wr_bytes","wr_operations")]
+          ==[512*k,k,0,0],"E/S du témoin")
+    nv=mode=="nvme"
+    pci=etat["pci"]
+    exige(len({(d[0],d[1]) for d in pci})==len(pci),"fonction ambiguë")
+    disque,=[d for d in pci if d[:2]==[6,0]]
+    exige(disque[2:4]==([0x1b36,16] if nv else [0x8086,0x2922]),"identité")
+    cible,=[r for r in disque[4] if r[0]==(0 if nv else 5)]
+    _,type_,base,taille=cible
+    exige(type_=="memory" and taille==(16384 if nv else 4096) and base%taille==0
+          and (0xc000000000<=base<0xd000000000 if nv else 0x80000000<=base<0xfec00000),"BAR")
+    for d in pci:
+        for r in d[4]:
+            if r is not cible and r[1]=="memory" and r[2]>=0:
+                exige(r[2]+r[3]<=base or base+taille<=r[2],"recouvrement du BAR")
+    return base
+
 def observer(d,cmd,lire,n,cas,mode,brut):
     extra=lire(S,32768) if n else b""
     stats,=[x["stats"] for x in cmd("query-blockstats") if x.get("device")=="preuve"]
     etat={k:stats[k] for k in ("rd_bytes","rd_operations","wr_bytes","wr_operations")}
+    etat["pci"]=topologie(cmd("query-pci"))
     nom=obs.POINTS[n]
     (d/(nom+".voisin")).write_bytes(gzip.compress(extra,mtime=0))
     (d/(nom+".json")).write_text(json.dumps(etat,sort_keys=True)+"\n")
-    exige(etat["wr_bytes"]==etat["wr_operations"]==0,"écriture disque")
+    compteurs(n,mode,etat)
     verifier(n,cas,mode,brut,extra)
 
 if __name__=="__main__":

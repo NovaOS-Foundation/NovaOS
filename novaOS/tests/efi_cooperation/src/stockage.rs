@@ -120,7 +120,20 @@ pub unsafe fn preparer(bs: &BootServices) {
         get(if NV { 0x14 } else { 4 }),
         get(if NV { 0x1c } else { 0x118 })
     );
-    arret();
+    // Ne jamais arrêter une queue trouvée en activité pour rendre le profil admissible.
+    if NV {
+        assert_eq!(get(0x14) | get(0x1c), 0);
+        assert_eq!(lire(SID, cap(17)) & 0x80000000, 0);
+    } else {
+        assert_eq!(get(4), 1 << 31);
+        assert_eq!(get(12), 63);
+        assert_eq!(lire(SID, cap(5)) & 0x10000, 0);
+        for i in 0..6 {
+            let p = 256 + i * 128;
+            assert_eq!(get(p + 24) & 0xc011, 0);
+            assert_eq!(get(p + 20) | get(p + 52) | get(p + 56), 0);
+        }
+    }
     assert_eq!(ouvertures(bs, h, 21, g).unwrap(), avant);
     assert_eq!(lire(SID, if NV { 16 } else { 36 }), bar);
     if NV {
@@ -191,6 +204,7 @@ unsafe fn nv_cmd(admin: bool, idx: u32, op: u32, ns: u32, prp: u64, a: u32, b: u
     attendre_irq(avant);
     publier(cq, 4096);
     assert_eq!(rd(c + 12), cid | 65536);
+    core::sync::atomic::fence(SeqCst);
     assert_eq!(rd(c + 8), cid | (q as u32) << 16);
     set(0x1004 + 8 * q, cid);
     log!("DISQUE CQ {q} {cid} {}", avant + 1);
@@ -199,7 +213,7 @@ unsafe fn msix() -> u64 {
     let c = cap(17);
     let t = lire(SID, c + 4);
     assert_eq!(t & 7, 0);
-    assert!(t >= 0x2000 && t < 0x4000);
+    assert!(t >= 0x2000 && t <= 0x4000 - 32);
     base() + t as u64
 }
 pub unsafe fn ouvrir() {
@@ -264,6 +278,8 @@ pub unsafe fn lire_temoin(n: u32) {
     assert_eq!(avant, n + if NV { 2 } else { 0 });
     if NV {
         let m = msix();
+        assert_eq!(lire(SID, cap(17)) & 0xc0000000, 0x80000000);
+        assert_eq!(rd(m + 28) & 1, 1);
         assert_eq!((r(m), r(m + 8)), (MSG as u64, 0));
         nv_cmd(false, n, 2, 1, 0x5000, lba, 0);
     } else {
