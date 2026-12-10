@@ -800,7 +800,7 @@ fn parcours(profil: Profil, mio: u64, panne: Panne, cooperation: Option<cooperat
         garde.borrow_mut().verifier(titre, &pages).unwrap();
         assert!(bus.retirer(t.draine.get(), t.invalide.get() && t.irq_invalidee.get()));
         assert_eq!(bus.traductions().count(), 0);
-        poste.bilan();
+        poste.bilan(cooperation == Some(cooperation::Cas::Direct));
         t.restituer(rendu, b);
         assert!(t.disponible(LOCAL));
         assert!(matches!(retenue.cycle_modele(&b), Err(Refus::DejaRendu)));
@@ -1407,7 +1407,11 @@ mod accord {
                 if mauvais_bail {
                     cle.epoch += 1
                 } else {
-                    cuivre.mac = 0
+                    match p {
+                        Profil::I219Tgp => cuivre.mac = 0,
+                        Profil::AlxB0 => cuivre.modifier = Some((9, 0)), // registre PHY 17
+                        _ => unreachable!(),
+                    }
                 }
                 assert!(
                     cycle()

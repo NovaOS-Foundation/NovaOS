@@ -35,7 +35,7 @@ enum Phase {
     SansRoute,
     Retiree,
 }
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 struct Memoire {
     etat: Phase,
     cible: u16,
@@ -460,6 +460,31 @@ impl Poste {
         }
         conforme
     }
+    // Vérification indépendante du journal, y compris si celui-ci est scellé en échec.
+    pub(super) fn temoin(&self) -> impl FnOnce(Option<usize>, bool) + '_ {
+        let mut avant = self.mem.borrow().clone();
+        move |incident, arret| {
+            if let Some(i) = incident {
+                // Deux mutations observées, y compris le rétablissement sous perte latente.
+                avant.incidents[i] = 2;
+            }
+            assert!(avant == *self.mem.borrow());
+            assert_eq!(self.arret.get(), arret);
+        }
+    }
+    pub(super) fn rupture(&self, i: usize) {
+        match i {
+            0 => self.incident(Panne::Racine),
+            1 => {
+                let x = lire(&self.mem.borrow().ir, 13);
+                self.mutation(1, |m| ecrire(&mut m.ir, 13, 0));
+                self.mutation(1, |m| ecrire(&mut m.ir, 13, x));
+            }
+            2 => self.incident(Panne::Journal),
+            3 => self.incident(Panne::Exclusion),
+            _ => unreachable!(),
+        }
+    }
     pub(super) fn verifier_parc(&self) {
         let m = self.mem.borrow();
         assert_eq!(
@@ -482,7 +507,7 @@ impl Poste {
         let v = lire(&m.ir, i);
         (v & 1 != 0).then_some(((v >> 40) as u8, (v >> 16) as u8))
     }
-    pub(super) fn bilan(&self) {
+    pub(super) fn bilan(&self, direct: bool) {
         assert_eq!(self.vue(), Some((None, false)));
         assert_eq!(self.mem.borrow().etat, Phase::Retiree);
         let n = self.horloge.get();
@@ -490,21 +515,22 @@ impl Poste {
         let j = self.journal.borrow();
         let v = j.lire(n).unwrap();
         use p::Passage::*;
-        assert_eq!(
-            v[..5].iter().map(|x| x.phase).collect::<Vec<_>>(),
-            [
-                PremierePage,
-                RepriseEfi,
-                RepriseEfi,
-                SortieEfi,
-                Recouvrement
+        let reprises = if direct { 0 } else { 2 };
+        let prefixe = if direct {
+            vec![(PremierePage, 2), (SortieEfi, 2), (Recouvrement, 2)]
+        } else {
+            vec![
+                (PremierePage, 1),
+                (RepriseEfi, 3),
+                (RepriseEfi, 2),
+                (SortieEfi, 2),
+                (Recouvrement, 2),
             ]
-        );
-        assert_eq!(
-            v[..5].iter().map(|x| x.carte).collect::<Vec<_>>(),
-            [[1; 32], [3; 32], [2; 32], [2; 32], [2; 32]]
-        );
-        assert!(v[5..].iter().all(|x| x.phase == Noyau));
+        };
+        for (x, (phase, id)) in v[..prefixe.len()].iter().zip(&prefixe) {
+            assert_eq!((x.phase, x.carte), (*phase, [*id; 32]));
+        }
+        assert!(v[prefixe.len()..].iter().all(|x| x.phase == Noyau));
         let mut versions = [0u64; 4];
         for (i, x) in v.iter().enumerate() {
             assert_eq!((x.debut, x.fin), (i as u64, i as u64 + 1));
@@ -523,7 +549,7 @@ impl Poste {
         }
         assert!(versions.iter().all(|&n| n > 0));
         println!(
-            "remise intervalles={n} flux=4 reprises=2 voisin=preserve phases={versions:?} tables_retenues={}",
+            "remise intervalles={n} flux=4 reprises={reprises} voisin=preserve phases={versions:?} tables_retenues={}",
             self.mem.borrow().retirees.len()
         );
     }
