@@ -379,3 +379,43 @@ fn refus_avant_cession() {
         }
     }
 }
+
+#[test]
+fn echo_prive_avant_acquittement() {
+    use ethernet_pci::port::remise_ram::echo_avant_irq;
+    let tx = [9; 16];
+    let trame = [7; 60];
+    for p in [Profil::I219Tgp, Profil::AlxB0] {
+        for n in [1u64, 255, 256, 257] {
+            let mut w = [0; 128];
+            w[0] = 2;
+            w[8] = 3;
+            w[48..108].copy_from_slice(&trame);
+            w[112..120].copy_from_slice(&n.to_le_bytes());
+            if p == Profil::I219Tgp {
+                w[16..32].copy_from_slice(&tx);
+                w[28] = 1;
+                w[40] = 3;
+                w[44] = 60;
+                w[108] = 0x81;
+            } else {
+                w[16] = n as u8;
+                let index = (n - 1) as u8;
+                w[34] = (index << 4) | 1;
+                w[35] = index >> 4;
+                w[44] = 64;
+                w[47] = 128;
+                w[109] = 128;
+                w[110] = 1;
+            }
+            assert!(echo_avant_irq(p, 3, n, &tx, &trame, &w));
+            assert!(!echo_avant_irq(p, 2, n, &tx, &trame, &w));
+            assert!(!echo_avant_irq(p, 3, n + 256, &tx, &trame, &w));
+            for i in 0..128 {
+                let mut faux = w;
+                faux[i] ^= 1;
+                assert!(!echo_avant_irq(p, 3, n, &tx, &trame, &faux));
+            }
+        }
+    }
+}
