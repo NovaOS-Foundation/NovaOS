@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Q35 sans NIC. Un profil de laboratoire, une copie inactive et un seul démarrage."""
+"""Q35 sans NIC. Une copie inactive par campagne, une vérification par démarrage."""
 import hashlib
 import json
 import os
@@ -119,7 +119,7 @@ def image(b, dossier):
     return digest
 
 
-def demarrer(b, dossier, digest, precedent=None):
+def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False):
     if precedent is None:
         precedent = b.OFF
     from confinement_local import restreindre
@@ -156,6 +156,8 @@ def demarrer(b, dossier, digest, precedent=None):
                         "-drive", "if=pflash,unit=1,format=raw,file.driver=file,file.filename=/dev/fdset/95,file.locking=off",
                         "-drive", f"if=none,id=bootdisk,format=raw,snapshot=on,file={support}",
                         "-device", "virtio-blk-pci,addr=05.0,drive=bootdisk,disable-modern=on,romfile=,bootindex=1"]
+                if compter:
+                    args.extend(["-icount","shift=1,align=off,sleep=off"])
                 journal["commande"] = args
                 with (dossier / "qemu.log").open("xb") as log, sp.Popen(
                         args, cwd=dossier, stdin=sp.DEVNULL, stdout=log, stderr=log,
@@ -176,7 +178,10 @@ def demarrer(b, dossier, digest, precedent=None):
                             vm.kill()
                             vm.wait()
                             raise
-                journal["resultat"] = relire(serie.read_text(errors="replace"))
+            # Le lecteur propre à chaque révision intervient après le contrôle
+            # de sortie du magasin, y compris si le dialogue est incomplet.
+            journal["resultat"] = (relire(serie.read_text(errors="replace")) if lecteur is None else
+                json.loads(sp.check_output([sys.executable,"-B",lecteur,"relire",serie])))
     finally:
         (dossier / "controle.json").write_text(json.dumps(dict(ovmf=journal,
             verrou_libere="liberation" in verrou), indent=2) + "\n")
