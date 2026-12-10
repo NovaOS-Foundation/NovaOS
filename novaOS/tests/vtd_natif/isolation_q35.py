@@ -16,7 +16,7 @@ from mesure_foundation import empreinte, exiger, original_inactif
 
 def relire(texte, niveau="Ring3"):
     exiger(niveau in ("Ring3", "EL0"), "Niveau inconnu")
-    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret "))]
+    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret ", "NET2 "))]
     def prendre():
         exiger(bool(lignes), "Trace incomplète")
         return lignes.pop(0)
@@ -77,9 +77,13 @@ def relire(texte, niveau="Ring3"):
                    f"rappel={str(cas == 0).lower()} retenus={retenus} en_vol={en_vol} issue=Exit({12 if cas == 1 else 0})",
                    "Sortie ou quarantaine")
             exiger(not sorties, "Processus sans sortie")
-    exiger(lignes == ["BAIL termine cycles=9 retenus=7",
-                      "SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
-    return dict(cycles=g, processus=len(vus), restitues=g-retenus, retenus=retenus)
+    exiger(prendre() == "BAIL termine cycles=9 retenus=7", "Fin BAIL")
+    bilan = dict(cycles=g, processus=len(vus), restitues=g-retenus, retenus=retenus)
+    if lignes and lignes[0].startswith("NET2 "):
+        from lire_net2 import cycle
+        bilan["net2"] = [cycle(lignes, niveau, generation, vus) for generation in (10, 11)]
+    exiger(lignes == ["SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
+    return bilan
 
 
 def image(b, dossier):

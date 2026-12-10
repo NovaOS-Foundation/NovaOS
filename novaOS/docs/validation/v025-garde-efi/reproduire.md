@@ -14,7 +14,7 @@ La livraison suivante ajoute uniquement ce dossier, ses lecteurs hors ligne et l
 
 ```text
 8a473e1d2a14a74be06a43e2e451a3ec170e6b714341aad599b40c280768b7ce  components/novakernel.lock.json
-f369d394092667719858db73f9e85dd0e954fbd4ee0788915985bd09b0c92273  components/novadrivers.lock.json
+0874ef391378740acca70a77b52e2d675ce8f0a6d624b82aa7c7b25533ca7a56  components/novadrivers.lock.json
 ```
 
 ## Exécutions distinctes / Separate runs

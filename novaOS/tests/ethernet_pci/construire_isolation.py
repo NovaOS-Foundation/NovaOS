@@ -19,6 +19,9 @@ def commande(*args, env):
 
 
 def main():
+    if sys.argv[1:] not in ([], ["--net2"]):
+        raise SystemExit("usage: construire_isolation.py [--net2]")
+    net2 = bool(sys.argv[1:])
     sys.path.insert(0, str(ROOT / "components"))
     import novacoreutils as nc
     nc.verify(ROOT / "components")
@@ -38,6 +41,8 @@ def main():
         flags = [rust, "--edition=2024", "--target", target, "-Cpanic=abort",
                  "-Copt-level=s", "-Coverflow-checks=yes", "-Crelocation-model=static",
                  "--remap-path-prefix", f"{ROOT}=/nova"]
+        if net2:
+            flags.extend(("--cfg", "net2_ram"))
         if target.startswith("x86"):
             flags.append("-Cno-redzone=yes")
         for lib, src in (("ethernet_v1", "tests/ethernet_v1/lib.rs"),
@@ -50,7 +55,7 @@ def main():
                  "-Clink-arg=-Tuser/gestionnaire-4d/acteur.ld", "-L", out,
                  "user/ethernet-pci/acteur.rs", "-o", actor, env=env)
         commande("cargo", "build", "--release", "--locked", "--offline", "--target", target,
-                 "-p", "novaos", "--features", "ethernet-bail-ram",
+                 "-p", "novaos", "--features", "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
                  env=dict(env, NOVA_THREAD_PROBE_ELF=str(actor)))
         kernel = out / "novaos"
         shutil.copyfile(BASE / "iso-cargo" / target / "release/novaos", kernel)
