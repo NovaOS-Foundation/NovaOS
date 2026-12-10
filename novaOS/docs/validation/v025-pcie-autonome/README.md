@@ -15,7 +15,7 @@
 | NovaDrivers | `b45d81074acc65425c54c52d57370d24b0d0ab0e` | identique |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | identique |
 
-Seul le [verrou Kernel](../../../../components/novakernel.lock.json) avance, par trois enfants directs et sept chemins remplacés au total. SHA-256 du verrou `98bd41f7c1d0aa0fa2a2236b6c309fdd7d1c0df7059383554f8671227b788ef6`. Aucun import supplémentaire. Les pièces de revue sont ajoutées ensuite. Les mesures restent attribuées à leur révision.
+Seul le [verrou Kernel](../../../../components/novakernel.lock.json) avance, par trois enfants directs et sept chemins remplacés au total. SHA-256 du verrou `07a394404655e2f2f60bfa82c9aeb84760681fdaa113480a79d5f88c530bc763`. Aucun import supplémentaire. Les pièces de revue sont ajoutées ensuite. Les mesures restent attribuées à leur révision.
 
 Dans NovaKernel, sous `novaOS/kernel/src`, `main.rs` conditionne le relais à la clôture du prêt RAM, à la sortie EFI, au scellement et aux tables attendues. `memory/firmware.rs` limite les nouvelles fenêtres superviseur aux pages NVS des files et données admises. `arch/x86_64/interrupts.rs` installe la porte 227 du seul profil. `hardware/mod.rs` vérifie fonction, BAR, capacités, repos, route, notification et réponse par transport. `hardware/driver_resources.rs` partage une série synchrone qui se bloque avant chaque tentative et ne se rouvre que sur validation. La clôture consomme la série. Elle ne délivre aucun droit de libération. Compteur u64 vérifié, refus avant transport en cas d’épuisement.
 

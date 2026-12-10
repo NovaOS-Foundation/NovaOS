@@ -15,7 +15,7 @@
 | NovaDrivers | `b45d81074acc65425c54c52d57370d24b0d0ab0e` | unchanged |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | unchanged |
 
-Only the [Kernel lock](../../../../components/novakernel.lock.json) advances through three direct children and seven replaced paths in total. Lock SHA-256 `98bd41f7c1d0aa0fa2a2236b6c309fdd7d1c0df7059383554f8671227b788ef6`. No additional imports. Review material follows the measured revision.
+Only the [Kernel lock](../../../../components/novakernel.lock.json) advances through three direct children and seven replaced paths in total. Lock SHA-256 `07a394404655e2f2f60bfa82c9aeb84760681fdaa113480a79d5f88c530bc763`. No additional imports. Review material follows the measured revision.
 
 Under NovaKernel `novaOS/kernel/src`, `main.rs` requires closure of the RAM loan, EFI exit, sealing and the expected tables. `memory/firmware.rs` restricts new supervisor views of NVS to admitted queue and data pages. `arch/x86_64/interrupts.rs` installs gate 227 only for this profile. `hardware/mod.rs` checks the function, BAR, capabilities, idle state, route, notification and transport response. In `hardware/driver_resources.rs` a shared synchronous series blocks before each attempt and reopens only on validation. Closure consumes the series and grants no release authority. Checked u64 exhaustion stops before transport.
 
