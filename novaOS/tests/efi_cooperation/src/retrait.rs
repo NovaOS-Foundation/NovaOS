@@ -125,7 +125,7 @@ fn protocol(
     bs: &efi::BootServices,
     handle: Option<efi::Handle>,
     mut guid: efi::Guid,
-) -> Result<*mut c_void, efi::Status> {
+) -> Result<*mut core::ffi::c_void, efi::Status> {
     let mut ptr = ptr::null_mut();
     let status = unsafe {
         if let Some(h) = handle {
@@ -400,7 +400,7 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
     assert_ne!(s.agents[1], pilote);
     for i in 0..2 {
         identifier(bs, image, pilote, s.agents[i]);
-        assert_eq!(lignes(bs, s.h[i], i).unwrap(), attendu(s, i));
+        assert_eq!(lignes(bs, s.h[i], i as u32).unwrap(), attendu(s, i));
     }
     let [c, n, e, x] = s.h.map(|p| p as u64);
     log!("GRAPHE {c} {n} {e} {x}");
