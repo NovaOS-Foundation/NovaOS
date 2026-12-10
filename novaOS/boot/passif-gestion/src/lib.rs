@@ -600,3 +600,6 @@ pub fn borner(xs: &mut Vec<String>) -> bool {
 }
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "complement")]
+pub mod complement;

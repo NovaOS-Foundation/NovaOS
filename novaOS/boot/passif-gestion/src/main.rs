@@ -22,6 +22,21 @@ use sha2::{Digest, Sha256};
 mod ecran;
 use ecran::Ecran;
 
+const VERSION: &str = if cfg!(feature = "complement") {
+    "P25-2B"
+} else {
+    "P25-2"
+};
+const HAUTEUR: usize = {
+    #[cfg(feature = "complement")]
+    {
+        complement::HAUTEUR
+    }
+    #[cfg(not(feature = "complement"))]
+    {
+        LIGNES
+    }
+};
 static ST: AtomicPtr<SystemTable> = AtomicPtr::new(null_mut());
 fn arret() -> ! {
     let st = ST.load(SeqCst);
@@ -372,6 +387,8 @@ impl Sonde<'_> {
         let b = self.base()?;
         let x = self.cible(&b)?;
         profil(x.1, x.2, x.2)?; // Filtre avant consultation des gestionnaires. La seconde lecture reste obligatoire.
+        #[cfg(feature = "complement")]
+        complement::cibler(x.1)?;
         let v = self.vue(&b, x.0)?;
         stable(&b, &self.base()?)?;
         let y = self.cible(&b)?;
@@ -379,6 +396,8 @@ impl Sonde<'_> {
         let (pc, carte) = profil(x.1, x.2, y.2)?;
         stable(&v, &self.vue(&b, y.0)?)?;
         stable(&b, &self.base()?)?;
+        #[cfg(feature = "complement")]
+        use complement::rapport;
         let mut lignes = rapport(&b, x.0, &v, pc, &carte)?;
         lignes.insert(
             1,
@@ -423,16 +442,22 @@ unsafe fn montrer(st: *mut SystemTable, image: Handle) -> R<()> {
     )?;
     check(cols >= 80 && rows >= 25, "CONSOLE PETITE")?;
     let mut w = Ecran(con);
-    writeln!(w, "NOVAOS P25-2 / OBSERVATION / A8 FERME").map_err(|_| "AFFICHAGE")?;
+    writeln!(w, "NOVAOS {VERSION} / OBSERVATION / A8 FERME").map_err(|_| "AFFICHAGE")?;
     let mut lignes = essai(bs, image).unwrap_or_else(|e| vec![format!("STOP {e}")]);
+    #[cfg(feature = "complement")]
+    let tronque = {
+        complement::cadrer(&mut lignes);
+        false
+    };
+    #[cfg(not(feature = "complement"))]
     let tronque = borner(&mut lignes);
     let digest = hex(&Sha256::digest(lignes.join("\n").as_bytes()));
-    let total = lignes.len().div_ceil(LIGNES);
-    for (i, page) in lignes.chunks(LIGNES).enumerate() {
+    let total = lignes.len().div_ceil(HAUTEUR);
+    for (i, page) in lignes.chunks(HAUTEUR).enumerate() {
         ok(((*con).clear_screen)(con), "ECRAN")?;
         writeln!(
             w,
-            "P25-2  PAGE {}/{}  ID {}  A8 FERME  PHOTO / 18 S {}",
+            "{VERSION}  PAGE {}/{}  ID {}  A8 FERME  PHOTO / 18 S {}",
             i + 1,
             total,
             &digest[..12],
@@ -444,7 +469,8 @@ unsafe fn montrer(st: *mut SystemTable, image: Handle) -> R<()> {
         }
         if i + 1 == total {
             writeln!(w, "SHA256 {digest}").map_err(|_| "SOMME")?;
-            writeln!(w, "FIN P25-2 / EXTINCTION DEMANDEE APRES CET ECRAN").map_err(|_| "FIN")?;
+            writeln!(w, "FIN {VERSION} / EXTINCTION DEMANDEE APRES CET ECRAN")
+                .map_err(|_| "FIN")?;
         }
         writeln!(w, "PHOTO {}/{} PRETE", i + 1, total).map_err(|_| "PHOTO")?;
         for _ in 0..18 {
@@ -459,7 +485,7 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
     if let Err(e) = montrer(st, image) {
         let con = (*st).con_out;
         if valide(con) {
-            let _ = writeln!(Ecran(con), "STOP P25-2 {e}");
+            let _ = writeln!(Ecran(con), "STOP {VERSION} {e}");
         }
         let _ = ((*(*st).boot_services).stall)(8_000_000);
     }
