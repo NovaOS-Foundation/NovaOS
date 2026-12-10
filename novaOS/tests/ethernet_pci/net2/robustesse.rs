@@ -73,7 +73,15 @@ pub(super) fn fin_pair(c: &mut Canal, j: &Journal, intel: bool, arp: &[u8; 60], 
 // au courtier, aucune commande de carte. L'unique bail actif reste intact.
 pub(super) fn pression(mut b: Binding, intel: bool, tx: &[u8], rx_bytes: &[u8]) {
     assert_eq!((tx.len(), rx_bytes.len()), (60, 60));
-    b.boot = *b"NET4-LOCAL-ONLY!";
+    // Régression cdabc402. Le profil RAM exige le démarrage du banc.
+    // L'instance locale est distinguée par son port, sans capacité en plus.
+    let mut hors = b;
+    hors.boot = *b"NET4-LOCAL-ONLY!";
+    assert_eq!(
+        port_brut(hors, intel).reseau_ram(hors, autorise),
+        Err(Erreur::Liaison)
+    );
+    b.port = 2;
     let mut p = preparer_port(b, intel);
     p.soumettre_anneaux(b, |_| true).unwrap();
     p.lien(b, [0x24; 2], actif(intel)).unwrap();

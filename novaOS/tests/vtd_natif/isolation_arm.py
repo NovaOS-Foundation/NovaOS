@@ -95,9 +95,9 @@ def inspecter(p):
                 variables=sorted(n for n, _ in etat))
 
 
-def executer(iso, fd, preuve):
+def executer(iso, fd, preuve, grand=False):
     args = ["qemu-system-aarch64", "-machine", "virt,gic-version=2", "-accel", "tcg",
-            "-cpu", "cortex-a72", "-m", "384", "-smp", "1", "-display", "none",
+            "-cpu", "cortex-a72", "-m", "4096" if grand else "384", "-smp", "1", "-display", "none",
             "-nodefaults", "-nic", "none", "-device", "ramfb", "-device", "virtio-scsi-pci",
             "-drive", f"if=none,id=cd,file={iso},format=raw,readonly=on,media=cdrom",
             "-device", "scsi-cd,drive=cd,bootindex=1", "-serial", "file:serie.log",
@@ -129,7 +129,7 @@ def executer(iso, fd, preuve):
     preuve["resultat"] = relire(serie.read_text(errors="replace"), "EL0")
 
 
-def campagne(archive):
+def campagne(archive, grand=False):
     import shutil
     exiger(NOVA.parent == BASE/"system" and BASE.parents[1].name == "OS-build"
            and BASE.parent.name == "NovaOS" and PARTAGE.resolve(strict=True) == PARTAGE
@@ -153,7 +153,7 @@ def campagne(archive):
                     copie.chmod(0o400)
                     with utilisation(copie, suivi, attendu=ATTENDUS[1], inscriptible=True,
                                      verifier_politique=inspecter) as fd:
-                        executer(iso, fd, preuve)
+                        executer(iso, fd, preuve, grand)
                 finally:
                     sortie.close()
                     copie.unlink()
@@ -168,9 +168,9 @@ def campagne(archive):
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if len(sys.argv) == 3 and sys.argv[1] == "campagne":
-        campagne(Path(sys.argv[2]).resolve(strict=True))
+    if len(sys.argv) == 3 and sys.argv[1] in ("campagne","campagne4g"):
+        campagne(Path(sys.argv[2]).resolve(strict=True), sys.argv[1]=="campagne4g")
     elif len(sys.argv) == 3 and sys.argv[1] == "relire":
         print(json.dumps(relire(Path(sys.argv[2]).read_text(errors="replace"), "EL0")))
     else:
-        raise SystemExit("campagne archive-limine | relire serie.log")
+        raise SystemExit("campagne ou campagne4g archive-limine | relire serie.log")

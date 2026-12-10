@@ -211,7 +211,7 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
     }
 }
 
-fn preparer_port(b: Binding, intel: bool) -> Port {
+fn port_brut(b: Binding, intel: bool) -> Port {
     let profil = if intel {
         Profil::I219Tgp
     } else {
@@ -226,12 +226,15 @@ fn preparer_port(b: Binding, intel: bool) -> Port {
         donnees_tx: region(0x100000, 128, Lire),
         donnees_rx: region(0x200000, 128, Ecrire),
     };
-    let mut p = Port::ouvrir(profil, b, carte, A, B, 0x0800).unwrap();
+    Port::ouvrir(profil, b, carte, A, B, 0x0800).unwrap()
+}
+fn preparer_port(b: Binding, intel: bool) -> Port {
+    let mut p = port_brut(b, intel);
     p.reseau_ram(b, autorise).unwrap();
     p
 }
 fn ouvrir(b: Binding, intel: bool) -> Port {
-    let mut p=preparer_port(b,intel);
+    let mut p = preparer_port(b, intel);
     // Accusé simulé du plan d'anneaux. Aucune programmation de BAR.
     #[cfg(net3_ram)]
     p.soumettre_anneaux(b, crate::relais::plan).unwrap();
