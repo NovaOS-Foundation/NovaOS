@@ -1,0 +1,20 @@
+{
+  "q35": {
+    "cycles": 9,
+    "processus": 18,
+    "restitues": 2,
+    "retenus": 7,
+    "alterations_refusees": 30,
+    "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "serie_sha256": "b052ec5dba3348cba474f7a10768feb08e19062e93580da59e8fefa89d16d247"
+  },
+  "arm": {
+    "cycles": 9,
+    "processus": 18,
+    "restitues": 2,
+    "retenus": 7,
+    "alterations_refusees": 30,
+    "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "serie_sha256": "fc0088beb1b07b0426c9711091a8077377094a95f79f4affc4cd656227661690"
+  }
+}

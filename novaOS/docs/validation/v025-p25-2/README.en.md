@@ -1,0 +1,29 @@
+# Ethernet v0.25.0 · P25-2 · EFI manager identification
+
+[Français](README.md) · [Exact file digests](identite.json) · [Lab observations](mesures.json) · [Replay](reproduire.md) · [French operator sheet](operateur.md)
+
+**For review only. No physical boot authorized.** The common x64 image is unsigned. Both systems reportedly returned to Secure Boot after P25-1. Defer unless the exact binary already has an approved boot path. Leave all settings unchanged. A8 remains closed and v0.25.0 remains open.
+
+Measured NovaOS `f21839d5db7aeabb408db93c433eec0e4dd889a7` pins NovaDrivers `57cb9e550a2b9efadfbc969928fd54fc7d04700a`. Only the passive copper identification helper and its lock changed on the provider side. NovaKernel remains `ccd2d20b7d363c9298a47f24ea80fe9200d0226b`. Nine providers are assembled offline. Two separate builds reproduced the executable and disk bytes. The entire gzip stream was read back. The only deliverable is P25-2.img.gz. All fixture images are disposable laboratory inputs.
+
+### Decisions and limits
+
+* Dynabook, segment zero, 00:1f.6, 8086:15FC revision 20, subsystem 3100/0001. Determine which binding manages the adapter, who created the child and where the image came from. The previous inactive LGMR sample leaves BAR exclusivity, other decoders, early DMA protection, persistent agents and drainage unresolved.
+* MSI, segment zero, 03:00.0, 1969:E0A1 revision 10, subsystem 1462/115A. Check for shared bindings, children and storage dependencies. The previous MSI-X geometry leaves peer isolation unresolved. Keep ACS/P2P refusals and the GM107 veto.
+* Identifiers distinguish these two inventoried configurations. Confirm chassis and firmware independently. Neither physical manager is known yet. A simple graph permits review of a future targeted proposal only. Resolve handles again on that boot. No parent bus disconnect. Continuous protection, exclusive authority, retirement of old transactions and preservation of neighbours remain separate prerequisites.
+
+### Evidence
+
+Three handle database snapshots bracket two readings. The observer temporarily opens metadata interfaces using GET and checks its own entry before closing it. It compares driver binding handles, declared images, callback address ranges, child edges, other opens by the NIC driver and related bindings, and local boot or storage markers. File and volume GUIDs and path hashes identify declared origins. They cannot authenticate resident code. Missing edges, private accesses and changes between reads remain possible. No driver start, stop, disconnect, variable write, disk write or network request by the application. Allocation, handle bookkeeping, console output, timers, firmware boot policy and shutdown notifications may have side effects. See [scope and sources](references.md).
+
+Five new Q35/OVMF TCG boots at 384 MiB used real EFI services. The delivered disk alone rejected an absent target. Four lab launchers ran its exact executable with synthetic PCI identities. D showed one child. M exposed two children, a shared image and a synthetic auxiliary edge to real virtual storage. Both reported reservations including an unknown boot device when loaded from memory. The actual bus driver's FV file identifier matched EDK II PciBusDxe. X rejected a duplicate location and Y a different subsystem. All five requested shutdown and QMP confirmed it. Ten VGA screens were inspected and compared to serial output. Two complete transcriptions passed and ten altered copies failed. No physical photo, real Secure Boot refusal, stalled call or failed power-off was tested.
+
+Nine diagnostic tests passed on each Darwin target, native ARM64 and x86_64 under Rosetta. Each also passed 44 host tests and eight P25-1 checks, with two private inputs handled separately at the intermediate revision. Nine ABI and five documentation checks passed, preserving all 48 selectors. Rebuilt isolation binaries differed from the previous campaign. Fresh Q35 Ring 3 and ArmVirt/GICv2 EL0 runs at 384 MiB each exercised nine cycles with modelled devices, two returns, seven retained cases and 18 processes. Each trace reader rejected 30 altered copies. The 1,771 lease lines per architecture match the previous run. No UTM, larger memory points, physical tests or new 82574L results. No system allocator, translation, menu or public ABI change.
+
+### Conditional operator procedure
+
+Only the owner handles media using instructions supplied separately by project management. Record exact file hashes, size, medium verification scope or omission, PC, firmware, start conditions and time independently. Require the exact 512-byte sector geometry and an approved fallback and recovery plan. Review D before M. Only after separate authorization, start powered off with Ethernet unplugged, stable power and the approved one-time UEFI entry. Cancel on doubt or signature refusal. Never change policy or enrol keys. Firmware fallback may boot a writable internal system.
+
+Photograph each complete page at PHOTO, including sequence, ID and final digest. No input required. Pages last about 18 seconds each. STOP, missing or mixed pages invalidate the result. RESERVE requires review. FIN precedes the shutdown request. Log actual power state separately. The digest covers ASCII data lines joined by LF without a trailing LF. It checks transcription only.
+
+Escalate after 60 seconds without initial progress or 35 seconds on one page. These are reporting thresholds only. Firmware calls may stall or reset. Keep power and media connected under supervision if uncertain. No forced shutdown. Check Dynabook Power separately from battery power, or MSI Power/GPU separately from charging and storage activity. Sleep or a blank screen is insufficient. Only after confirmed sustained shutdown may the owner remove the medium. Leave the PC off and submit the record before another attempt.
