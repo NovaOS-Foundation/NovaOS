@@ -1,0 +1,844 @@
+{
+  ".github": {
+    "commit": "97684125d0235c01857623e117b6c6d430869ec8",
+    "paths": {},
+    "sample": 0,
+    "tree": "c017f99f267c219d1281850e9a417507c278e432"
+  },
+  "NovaAuth": {
+    "commit": "f435bae92ba42df60faebb8021a97232b0546ce2",
+    "paths": {
+      "novaOS/user/novaauth/service/src/sessions.rs": {
+        "lines": {
+          "1": "//! Table volatile, possédée exclusivement par la boucle d'admission."
+        },
+        "sha256": "b81d3e30e1941aea5e424fd4f6b20cabd367138f3d48d0eeca21360c1da67657"
+      },
+      "novaOS/user/novaauth/src/paquet_elf.rs": {
+        "lines": {
+          "1": "use super::{Hash, Id};"
+        },
+        "sha256": "d296168426d55fb39ba3d7666d7c1dbe536f25b4fba1af32e3bd1003759b1f1d"
+      },
+      "novaOS/user/novaauth/src/policy.rs": {
+        "lines": {
+          "1": "//! Contrat privé du profil de qualification. Les identités d'installation et règles"
+        },
+        "sha256": "918273e69d836e17154edd0c023814fb8f62aa35fa0c22b46c0c93459a4c6383"
+      },
+      "novaOS/user/novaauth/src/recuperation.rs": {
+        "lines": {
+          "1": "//! Cœur P9 du profil de récupération. Le détenteur de l'écrivain NovaFS"
+        },
+        "sha256": "029784dc01ba1374ad78834beb0fdee9145ecfa0f24971cf3a6bc2a21f0e0aa1"
+      }
+    },
+    "sample": 82,
+    "tree": "24724e5879030c895b648abd086d4fb8cbd72861"
+  },
+  "NovaCoreUtils": {
+    "commit": "543aeb997dc2edca011e4ed5123c615a3c9eeb27",
+    "paths": {
+      "components/coreutils/cp.rs": {
+        "lines": {
+          "1": "#![no_std]"
+        },
+        "sha256": "e717b309425af9ca942012057837763909251ca39060ed9872afeeae5c00a85e"
+      }
+    },
+    "sample": 27,
+    "tree": "b34853650a7708484af38718376ba4cc92973dfc"
+  },
+  "NovaDrivers": {
+    "commit": "e947bc16119084809d6d51dbcbb82fbca7d7943e",
+    "paths": {
+      "novaOS/user/device_lifecycle.rs": {
+        "lines": {
+          "1": "//! Cycle de supervision côté gestionnaire. Le superviseur privilégié garde les"
+        },
+        "sha256": "063cfc8d528025443f5e70c575a22e96873304116267bbe6da0981014184387d"
+      },
+      "novaOS/user/ethernet-pci/phy.rs": {
+        "lines": {
+          "28": "pub fn lire_annonce(p: Profil) -> LectureAnnonce {"
+        },
+        "sha256": "d81865a58255f9d756113ac5b353687f9e3832363679e2c047ac2475703d3812"
+      },
+      "novaOS/user/ethernet-pci/port.rs": {
+        "lines": {
+          "237": "    pub fn emettre(",
+          "498": "    pub fn attendre_alx(&mut self, b: Binding, maintenant: u64, limite: u64) -> Result<(), Erreur> {"
+        },
+        "sha256": "372c24c01c07dc739ab5fc224c4468cd03f66a171077be1c4877c48bf395f30b"
+      },
+      "novaOS/user/ethernet-pci/silicium.rs": {
+        "lines": {
+          "107": "pub fn interruption(profil: Profil, cause: u32) -> Result<Irq, Erreur> {"
+        },
+        "sha256": "3ae775d14b954d67afacf6c9af279394a93eba69226c04766ca2acc596f885b3"
+      },
+      "novaOS/user/ethernet-pci/variante.rs": {
+        "lines": {
+          "121": "pub fn confirmer_repos("
+        },
+        "sha256": "df0c346f50afbdeeae2dc99297b2ad9e7731c8f87205ba99a7f15fa1acd6d6c8"
+      },
+      "novaOS/user/input/hid.rs": {
+        "lines": {
+          "1": "//! USB HID Boot Keyboard, HID 1.11 appendix B. Device state belongs to one lease."
+        },
+        "sha256": "e99468ff15a6e8f2fc5730e571c6b8d1a284cbb78af55dff010e758d800e03a6"
+      },
+      "novaOS/user/nvme_driver.rs": {
+        "lines": {
+          "1": "//! Pilote NVMe Q35 en Ring 3. La machine d’états ne manipule aucune adresse DMA."
+        },
+        "sha256": "5947700c01895e8e33e35e30ea081dc1217bd1514161c3f53bb2956589994176"
+      }
+    },
+    "sample": 107,
+    "tree": "60e5f4f0a611fcf1e1d6094c389d176bc3197816"
+  },
+  "NovaFS": {
+    "commit": "f38b6404a2b0a7b14dabf732706744b76b408ebc",
+    "paths": {
+      "docs/vfs-architecture.md": {
+        "lines": {
+          "1": "# VFS de NovaOS — proposition v0.9.0"
+        },
+        "sha256": "c72284d93813ffddfe040113eba87d7b9edc9e52dd74a3fbd17899e7f5988eeb"
+      },
+      "src/engine.rs": {
+        "lines": {
+          "1": "//! Publication et vérification des deux générations. Aucun Drop n'effectue d'E/S."
+        },
+        "sha256": "acf89e94bf791fb094681531e4d4968c2244c0679b4a5613c1d31b8b69a81024"
+      },
+      "src/engine/admission.rs": {
+        "lines": {
+          "1": "//! Politique du propriétaire du LV, hors format disque P0. Les adresses du"
+        },
+        "sha256": "088271406bae7ac737e73c004e67580816f7be4b5b8a9f0e1109481e6e484a12"
+      },
+      "src/secure_export.rs": {
+        "lines": {
+          "1": "//! Sauvegarde autonome P7 de pages logiques. Les fichiers de travail ne contiennent"
+        },
+        "sha256": "70da6ab9493fa1c93c43ce4d65e561a7450fbd81f5c1692adf631dd629b0e753"
+      }
+    },
+    "sample": 149,
+    "tree": "0abbc21df1c355a1b0fc1c17198bd59eab0a7587"
+  },
+  "NovaGPU": {
+    "commit": "8b336f02cadd2e4265cbd114059dfc2d3d886e68",
+    "paths": {
+      "README.md": {
+        "lines": {
+          "1": "# NovaGPU · sortie logicielle privée"
+        },
+        "sha256": "37957b8c07338479fae96e2c1b990382bebc1aacf0903783ae5002d06a67b1c8"
+      },
+      "src/lib.rs": {
+        "lines": {
+          "95": "pub struct Submission {"
+        },
+        "sha256": "0eb1b7e159bf3ce41b9ab8aa73cbbd042e58de69bd919a8e73e61c0646b3dd50"
+      }
+    },
+    "sample": 8,
+    "tree": "90f9ade37e58a3f9e82ac7603a077e0dfa4b4048"
+  },
+  "NovaKernel": {
+    "commit": "2c0514f9728c33ad496d31cd902027ce5a7c259c",
+    "paths": {
+      "novaOS/kernel/build.rs": {
+        "lines": {
+          "27": "    println!(\"cargo::rustc-link-arg-bin=novaos=-T{}\", script.display());"
+        },
+        "sha256": "490fa7402bb09cfd2644fa2b17fb0938ee1646d686d3cde1b94d5c68bf2fe161"
+      },
+      "novaOS/kernel/src/arch/aarch64/exceptions.rs": {
+        "lines": {
+          "1": "use core::arch::{asm, global_asm};"
+        },
+        "sha256": "644f0c8f8408174818adb12df8f637711f29482cb12c942ddd3617f6928e15dd"
+      },
+      "novaOS/kernel/src/arch/aarch64/fpu.rs": {
+        "lines": {
+          "3": "pub const SIZE: usize = 528;"
+        },
+        "sha256": "264e9cf7190433ff0327fa8df6857e324a0937361b387fea17ebbc84d16736e4"
+      },
+      "novaOS/kernel/src/arch/aarch64/gicv2.rs": {
+        "lines": {
+          "1": "//! Interface mémoire GICv2 de la machine virt historique."
+        },
+        "sha256": "c71b6c84ba189c916753ba9fb1b67123dc73003fe165c7a62d40f44da045b1a2"
+      },
+      "novaOS/kernel/src/arch/aarch64/gicv3.rs": {
+        "lines": {
+          "1": "//! GICv3 du banc virt-10.0, sans ITS. Les quatre INTx PCI sont les SPI 3 à 6."
+        },
+        "sha256": "8486b2add61b9d5a0cec45757bc6de3b5f350a8662d9e1e6252923378402e5f9"
+      },
+      "novaOS/kernel/src/arch/aarch64/rtc.rs": {
+        "lines": {
+          "11": "pub(crate) fn seconds() -> Option<u64> {"
+        },
+        "sha256": "2f2fc68f87d751cbbf62c8e59fddf146bc69eab58d6e4d8d08ce158b2485e921"
+      },
+      "novaOS/kernel/src/arch/x86_64/fpu.rs": {
+        "lines": {
+          "86": "pub unsafe fn exchange(old: Option<*mut u8>, new: Option<*const u8>) {"
+        },
+        "sha256": "3c94ac4484cc6ef94e9645e83c16e427709d9a68ac7a12eef4f03e07db55abbb"
+      },
+      "novaOS/kernel/src/arch/x86_64/rtc.rs": {
+        "lines": {
+          "32": "pub(crate) fn seconds() -> Option<u64> {"
+        },
+        "sha256": "c3c061627b8c649e0f2a3948de646e4c6017ab9bc7d65e5ff45977ab7d3ced49"
+      },
+      "novaOS/kernel/src/boot_id.rs": {
+        "lines": {
+          "88": "    use core::arch::x86_64::{__cpuid, _rdrand64_step};"
+        },
+        "sha256": "9f8d5f7e01e317d390d9a7734add3890c3e183d8b5082fc740a6d8ddc33dcd19"
+      },
+      "novaOS/kernel/src/boot_id/efi.rs": {
+        "lines": {
+          "120": "pub(super) fn read() -> Option<[u64; 2]> {"
+        },
+        "sha256": "ddddc4749af91f717a1202c305fe428409d2de143c918ef1b863995fce429a33"
+      },
+      "novaOS/kernel/src/hardware/acpi/tables.rs": {
+        "lines": {
+          "26": "        b\"SRAT\" => {",
+          "32": "        b\"SLIT\" => {"
+        },
+        "sha256": "e92229a8af112fbd6aa1bc6d3d163390bc81f9e42ca3165424d9859dc29da89b"
+      },
+      "novaOS/kernel/src/hardware/driver_resources.rs": {
+        "lines": {
+          "186": "pub(crate) struct Broker<B, const N: usize> {"
+        },
+        "sha256": "4d30af4b35e015c9f5b507897a646d340b087728bc18800e63316361b59cc2fc"
+      },
+      "novaOS/kernel/src/hardware/net_q35.rs": {
+        "lines": {
+          "136": "fn soumettre_invalidation(reg: Region, frames: &[Frame], index: u64, cookie: u32, line: usize) -> Result<RecuQi, &'static str> {",
+          "157": "fn invalider(reg: Region, frames: &[Frame], index: u64, cookie: u32, line: usize) -> Result<(), &'static str> {"
+        },
+        "sha256": "3ec2ee6058ba94cb0e54634ad4777426ad9f1ec7ba4436ccaeda2a8a770d2755"
+      },
+      "novaOS/kernel/src/hardware/nvme_domain.rs": {
+        "lines": {
+          "190": "pub(crate) fn discover() -> Option<Admission> {"
+        },
+        "sha256": "7f9d337e47e10e314f0e9f2ec8a1031a07fefa2cb8c3132031674fca3680bd99"
+      },
+      "novaOS/kernel/src/hardware/pci_inventory.rs": {
+        "lines": {
+          "100": "fn read_bars<C: ConfigRead>("
+        },
+        "sha256": "eefc9d1f0b8d84339f9a086ba6d4dd5824e4825deccedfb3acfa2c614462549e"
+      },
+      "novaOS/kernel/src/hardware/pci_inventory/lab_resources.rs": {
+        "lines": {
+          "103": "/// Ce contrat concerne les instances QEMU créées par le banc, sans hotplug, option"
+        },
+        "sha256": "f6038c4b10125b2fd41f91c7db99eba7dd34ced00a9394fb91f6595cdaf1cb62"
+      },
+      "novaOS/kernel/src/hardware/physical_dma.rs": {
+        "lines": {
+          "114": "pub(crate) fn verifier_preparation_vtd("
+        },
+        "sha256": "8b11ff9673481a8df7638ca94ad9ae666524ea8f25c07664ddd8dff092b0cabf"
+      },
+      "novaOS/kernel/src/hardware/physical_dma/tables.rs": {
+        "lines": {
+          "285": "pub(crate) fn verifier_voisins("
+        },
+        "sha256": "2e5e7b4cf4d5e65f86e9ebc930296fe8d2873d705e9b5adc38123c0e10fe742e"
+      },
+      "novaOS/kernel/src/hardware/virt_dtb.rs": {
+        "lines": {
+          "195": "pub fn ecam(blob: &[u8]) -> Result<Window> {"
+        },
+        "sha256": "36328b1660a253be481920cbbf4995fae47abe9054ede0607b7ff6648a4c847a"
+      },
+      "novaOS/kernel/src/heap/probes.rs": {
+        "lines": {
+          "236": "pub(crate) fn shortage() {"
+        },
+        "sha256": "a5dcefb3f6c3c4761a4e15ba7a54967466e73bd027e1f6bfcc6de996aad37d54"
+      },
+      "novaOS/kernel/src/live_usb.rs": {
+        "lines": {
+          "1": "//! Courtier du banc QEMU. Sans reçu frais, seul le journal RAM est disponible."
+        },
+        "sha256": "9369f7fca11aa081cdf45351dc8c872c53360f5553af0acfd8816d28e21ca7af"
+      },
+      "novaOS/kernel/src/memory/mod.rs": {
+        "lines": {
+          "427": "pub(crate) unsafe fn reclaim_loader(video: Option<(usize, usize)>) -> Result<()> {",
+          "488": "pub(crate) fn pin_dma() -> Result<(u64, usize)> {"
+        },
+        "sha256": "ade537efeda1a1f7d7031b177aa9758641fe09ff83dea009e40b6266ffd0d653"
+      },
+      "novaOS/kernel/src/sched/equite.rs": {
+        "lines": {
+          "1": "//! Observations de l'invité, par génération du TCB, sous la garde de Core."
+        },
+        "sha256": "2da70194592201a5978dc45fe2fc0a0c2c64f1ec560b25fbc73d499f99805ea3"
+      },
+      "novaOS/kernel/src/sched/mod.rs": {
+        "lines": {
+          "22": "pub const HZ: u32 = 250;"
+        },
+        "sha256": "acf0eaa1d82ca51a55a05f142001e40728b2fa3dc4d5d0e2221b71d5e979f331"
+      },
+      "novaOS/kernel/src/sched/process/ipc/exec_snapshot_lab.rs": {
+        "lines": {
+          "1": "//! Admission conjointe. NovaAuth autorise le titulaire et la session, le service"
+        },
+        "sha256": "2ffe5bcabb34c276bc1e0912a4efd9c411a04cf5f576cd4beb590fe85e5f6f60"
+      },
+      "novaOS/kernel/src/sched/process/ipc/mod.rs": {
+        "lines": {
+          "402": "    fn create(&mut self, p: Pid) -> Res<u64> {"
+        },
+        "sha256": "15cf2aaf8d0003807c1a25ece87bf4bcc73437d0c787842132a3f5269bfedbd8"
+      },
+      "novaOS/kernel/src/sched/process/ipc/pipe.rs": {
+        "lines": {
+          "1": "//! Flux borné sur les dépôts IPC v1. L'autorité de contrôle ne transporte"
+        },
+        "sha256": "9db4ee0eb785d6b6d21de9ef88a259cd1493d1ef4131018c813c12cdef066a7a"
+      },
+      "novaOS/kernel/src/sched/process/ipc/thread_probe.rs": {
+        "lines": {
+          "942": "    fn reseau(intel: bool, g: u64) {"
+        },
+        "sha256": "012b9fb69fc614d1c912b9b6f87d515c70dc63d9e74f64101fbd21ce87f83e60"
+      },
+      "novaOS/kernel/src/sched/process/supervision.rs": {
+        "lines": {
+          "28": "                assert_eq!(p.watch, Watch::Offered);"
+        },
+        "sha256": "eddc576b1817fa093bc72ed173081fb46a317709d64fe755019c436a050f0713"
+      },
+      "novaOS/kernel/src/sched/process/threads.rs": {
+        "lines": {
+          "1": "//! Le PID possède les droits de collecte. Le TCB possède le contexte vivant."
+        },
+        "sha256": "18cff80bfdc321c9a5d161db5ebc8a45ab16fbe6b12d85ba1838a587388cedf4"
+      },
+      "novaOS/kernel/src/smp.rs": {
+        "lines": {
+          "149": "pub(crate) fn shutdown(reason: &str, details: core::fmt::Arguments<'_>) -> ! {",
+          "5": "pub const MAX_CPUS: usize = 16;"
+        },
+        "sha256": "b98ffd78ac6a3b8d0f1f4f7af696e0e9821f4585c9a9dd0452b05a34fc3581c8"
+      }
+    },
+    "sample": 239,
+    "tree": "6b3ebd646d7ab04aaf6fc0746fbfbe8aa55fafc4"
+  },
+  "NovaKeyStore": {
+    "commit": "435c7db3051354460eed9dd3ee752c371e109763",
+    "paths": {
+      "novaOS/docs/novakeystore/contrat.en.md": {
+        "lines": {
+          "1": "# NovaKeyStore · pre-stable architecture contract"
+        },
+        "sha256": "3e6ab71c941425c9c8eb8cf59bb34bfdb131d433517ba06698b1c50143388ce6"
+      },
+      "novaOS/docs/novakeystore/contrat.fr.md": {
+        "lines": {
+          "1": "# NovaKeyStore · contrat architectural pré-stable"
+        },
+        "sha256": "d9f7a71eb38462661744b9a4c461302ff8d45aa2db28f59b4f14ea30932392dd"
+      }
+    },
+    "sample": 0,
+    "tree": "5fe55ffd65ec60af9c00a02c9ca407acb63f53f1"
+  },
+  "NovaNet": {
+    "commit": "2ec802c3eac30bafda509eaa32a383b2714567de",
+    "paths": {
+      "novaOS/user/ethernet/config_filter.rs": {
+        "lines": {
+          "1": "//! Validation sur la copie Ethernet et de nouveau sur la copie destinée au NIC."
+        },
+        "sha256": "842b32dcdd2e2ce47378911398bcc8e027c9ce621b896b060ab7bfca0c1d4d37"
+      },
+      "novaOS/user/ethernet/config_hub.rs": {
+        "lines": {
+          "1": "//! Multiplexage des canaux applicatifs du service IP. Le lanceur fournit les droits de chaque canal."
+        },
+        "sha256": "8f7d143772e3bf14cf8bb8228577f55c0f24a0e7c0f5ac18668d5eb25fa939c6"
+      },
+      "novaOS/user/ethernet/net_stack.rs": {
+        "lines": {
+          "133": "        let resolution = self.resolve(addr, now, out);"
+        },
+        "sha256": "e6681efdd1650376725805926de946529872ae67b550fd3fd62352b99d146280"
+      },
+      "novaOS/user/ethernet/routing.rs": {
+        "lines": {
+          "1": "//! Table de routage appartenant au service IP. Les voisins sont indexés par prochain saut."
+        },
+        "sha256": "92e7775f81c2b246d5795101af02f7069dcb1d98631b7ee6df0cb7a6597d4eb4"
+      },
+      "novaOS/user/ethernet/tcp_stream.rs": {
+        "lines": {
+          "400": "    pub fn poll(&mut self, now: u64) -> Option<Segment<'_>> {"
+        },
+        "sha256": "7e940b5b6e0b717921898324502fb36b005a8b804681c901d46cc0d67099fb59"
+      },
+      "novaOS/user/ethernet/udp_session.rs": {
+        "lines": {
+          "191": "    pub fn operation("
+        },
+        "sha256": "eb7d8741068299770d828a89c53f3408fed13be4408d7df27b26d45b4f8c7f37"
+      }
+    },
+    "sample": 57,
+    "tree": "b50fde6dbc3b2ba56b02c0bf73bcccf9ba1f10e1"
+  },
+  "NovaOS": {
+    "commit": "70d6012cc9c5affa91d93de408161cbc834d8d83",
+    "paths": {
+      "components/check_sdk_registry.py": {
+        "lines": {
+          "1": "#!/usr/bin/env python3"
+        },
+        "sha256": "dc55be11ec63257574d3aff4c10555e641c221332d67f679034c7f30dd48798d"
+      },
+      "components/consolidation/README.md": {
+        "lines": {
+          "1": "# Consolidation de l’intégrateur NovaOS"
+        },
+        "sha256": "bcd00feb8656603244998a33f21027197966371984a52adc36e9259d80fc0bf0"
+      },
+      "components/libraries/lib.rs": {
+        "lines": {
+          "1": "#![no_std]"
+        },
+        "sha256": "0cc09db0e30fa7c199a8b0d9cf0b3a98ebf2d899deef1b6261739aa8398ce13f"
+      },
+      "components/novacoreutils.py": {
+        "lines": {
+          "54": "            f\"Missing or unsafe {root}. Run components/novacoreutils.py assemble --help\")"
+        },
+        "sha256": "bceb3433b09d010f38f565d35544fd84e49bbc1d2e8dcc16dde9714791fb968f"
+      },
+      "components/successor_lock.py": {
+        "lines": {
+          "1": "#!/usr/bin/env python3"
+        },
+        "sha256": "c3ac49a0487cb680dad23cb55e0cfcfb255fdc6df76d054dd96d3ededc961052"
+      },
+      "novaOS/boot/diagnostic-5w/entree.rs": {
+        "lines": {
+          "81": "    if unsafe { (bs.set_watchdog_timer)(0, 0, 0, ptr::null_mut()) } != efi::Status::SUCCESS {"
+        },
+        "sha256": "0c8224f0f8ca9a1043e025b8a5755f69a94f3249ef94131161d720460e0bcec2"
+      },
+      "novaOS/boot/preparation-a8/extensions.rs": {
+        "lines": {
+          "90": "                return Err(\"AER | journal Flit non borne\");"
+        },
+        "sha256": "5862311626e0709b0db8d9eccb5d20af5f470b571ca24d44b11af852172f4021"
+      },
+      "novaOS/docs/api-publiques/contrat.fr.md": {
+        "lines": {
+          "1": "# Contrat public transversal · français"
+        },
+        "sha256": "0966ab260e822e03f64dc79a8fab4a7172f1cbab0a1b15e2b47a52f78ea1c6e0"
+      },
+      "novaOS/docs/api-publiques/registre.csv": {
+        "lines": {
+          "209": "compat.posix,POSIX requis par le serveur et le développement,POSIX required by server and development tools,compat,NovaCompatPOSIX,OCN,POSIX;Linux UAPI,proposal:compat.posix,userspace-source,caller-delegated,proposed,design,design,not-run,x86_64+aarch64,sdk.c;native services,pre-v0.30.0,design,none,retain,compat-server,novaOS/docs/api-publiques/catalogue/README.md,-",
+          "210": "compat.darwin,Portage source des API macOS,macOS API source portability,compat,NovaCompatDarwin,OCN,Darwin;Apple frameworks,proposal:compat.darwin,userspace-source,caller-delegated,proposed,design,design,not-run,x86_64+aarch64,sdk.c;native services;NovaGPU/NovaWM/NovaUI for graphics,post-v0.30.0-by-provider,design,none,defer,compat-platform,novaOS/docs/api-publiques/catalogue/README.md,-",
+          "211": "compat.win32,Portage source des API Windows,Windows API source portability,compat,NovaCompatWin32,OCN,Win32;Windows SDK,proposal:compat.win32,userspace-source,caller-delegated,proposed,design,design,not-run,x86_64+aarch64,sdk.c;native services;NovaGPU/NovaWM/NovaUI for graphics,post-v0.30.0-by-provider,design,none,defer,compat-platform,novaOS/docs/api-publiques/catalogue/README.md,-"
+        },
+        "sha256": "d5354c27091d8ba93922c940b170966e57beddd28d2826636deb1c2fa0f0ded0"
+      },
+      "novaOS/docs/bootid-phase1-v0.21.0.md": {
+        "lines": {
+          "1": "# BootID et identité durable · qualification de v0.21.0"
+        },
+        "sha256": "c2a5a9772a26e50666bfd8a5074daeabf31dfbbb242d3279e2845a6cf8a02e76"
+      },
+      "novaOS/docs/cloture-rust-v0.20.0.md": {
+        "lines": {
+          "1": "# NovaOS v0.20.0 · clôture officielle du jalon Rust"
+        },
+        "sha256": "d01d14d30641c913ca1bd6150f7166df3108d9ac74008d2544fbd2b628e37e92"
+      },
+      "novaOS/docs/cloture-v0.22.0.md": {
+        "lines": {
+          "1": "# NovaOS v0.22.0 — Audit des sources intégrées"
+        },
+        "sha256": "335ea9501bf452c837e1e0bfc763eed4b44f5e8cae0330ae2cdbc1f9ce33bb83"
+      },
+      "novaOS/docs/cloture-v0.23.0.md": {
+        "lines": {
+          "1": "# NovaOS v0.23.0 — Clôture des sources"
+        },
+        "sha256": "45d223f49ec128cbd7981a4b1c73872ab68714728a70888102b31134489edb3b"
+      },
+      "novaOS/docs/contrat-tmp-prive-v0.21.0.md": {
+        "lines": {
+          "1": "# Temporaire privé par instance · NovaOS v0.21.0, phase 2"
+        },
+        "sha256": "9ba4d8cd19b1026a90e3fb305994da85ed62f48d3508849cf453e24226a62991"
+      },
+      "novaOS/docs/fusion-smp-v0.17.0.md": {
+        "lines": {
+          "1": "# NovaOS v0.17.0 — Fusion SMP et qualification du stockage"
+        },
+        "sha256": "21debe4cc3202431f2253fa444b184716f6faf7d4ea329d2bb9de66aacd41a3e"
+      },
+      "novaOS/docs/installer-v0.15.0.md": {
+        "lines": {
+          "1": "# Installation AArch64 dans UTM — NovaOS v0.15.0"
+        },
+        "sha256": "248f16494dad91b3439582b01d916e953aef86c09e869b133405116f4d5813ec"
+      },
+      "novaOS/docs/journalisation-v0.22.0.md": {
+        "lines": {
+          "1": "# Journalisation persistante des services — NovaOS v0.22.0, phase 2"
+        },
+        "sha256": "46278bce9335dc001133a49dd273b9e732950df33505af2455595f9bed394a79"
+      },
+      "novaOS/docs/lancement-generique-courtier-qemu.md": {
+        "lines": {
+          "1": "# Installation signée et courtier de session en invité QEMU"
+        },
+        "sha256": "29b5f5baf1c2b1c4eecdd8d9f1a61d4f4134ad88f5c6875517894b09410df303"
+      },
+      "novaOS/docs/novaauth-horloge-signataire-v0.24.0.md": {
+        "lines": {
+          "1": "# NovaAuth v0.24.0 — Horloge du signataire QEMU"
+        },
+        "sha256": "7ba75fdbec2ec89573142fa6fba6fbd5e04afcf0e3728164d95e0a9472539081"
+      },
+      "novaOS/docs/novaauth-qualification-globale-v0.24.0.md": {
+        "lines": {
+          "1": "# NovaAuth v0.24.0 — Qualification globale du candidat aa489ca"
+        },
+        "sha256": "95cdca409072f7a3e64573eac535b4cfa15d9b407885347456719a2cc8de791c"
+      },
+      "novaOS/docs/principes-extensibilite.md": {
+        "lines": {
+          "1": "# Extensibilité de NovaOS et NovaFS"
+        },
+        "sha256": "d8f2f62e7a5b4f1cddfe6840e1a36ea7149acd07030f931977d2881a85bfced9"
+      },
+      "novaOS/docs/reconciliation-v0300/acceptation-serveur.md": {
+        "lines": {
+          "1": "# Acceptation du serveur de la première pré-stable autonome",
+          "122": "| C++ | Compiler le source C++ en objet avec le compilateur C++, lier l’objet avec les bibliothèques nécessaires, puis exécuter le programme produit. | Non exécuté | Non exécuté |",
+          "146": "| VLAN 802.1Q | Interface d’hôte émettrice et réceptrice | Vérifier le marquage sur le lien, l’échange dans le VLAN admis et l’absence de livraison vers le VLAN voisin. |",
+          "32": "| S06 · Configurer le pare-feu | Installer des règles persistantes à états, entrantes et sortantes, pour les deux familles. Autoriser le service depuis le client admis et bloquer l’autre origine et une destination sortante témoin. | Une réponse sur un flux admis passe. Un nouveau flux hors règle, y compris après expiration de l’état, est bloqué. Corréler résultats vus de chaque machine, compteurs et règles après redémarrage. | Non exécuté | Non exécuté |",
+          "35": "| S09 · Administrer à distance | Depuis le pair, joindre le serveur SSH NovaOS, vérifier les clés, relancer le service avec le rôle autorisé puis retirer le rôle. Depuis NovaOS, utiliser le client SSH pour joindre un serveur témoin. Transférer par SFTP un fichier autorisé dans les deux sens et demander un fichier hors racine. | Relance constatée sans console locale, identité du pair vérifiée et empreintes des transferts identiques. Refus d’une clé d’hôte inattendue, d’une opération après révocation et d’un transfert hors racine ou portant sur l’original surprotégé. | Non exécuté | Non exécuté |",
+          "42": "| S16 · Vérifier les permissions restaurées | Redémarrer sur la cible restaurée. Rejouer les accès d’Alice, Boris, du rôle administratif, du service, de `nsh` et de l’enfant. Réessayer le handle expiré et l’octroi révoqué après S11. | Le propriétaire légitime retrouve l’original par autorisation de session. L’original et ses descendants restent protégés, la copie garde sa classification, les droits retirés restent inactifs. Comparer avec la politique attendue, puis arrêter et rouvrir la session avant le verdict final. | Non exécuté | Non exécuté |"
+        },
+        "sha256": "aa5a804cd78254e50fe740bf77cb3372f0f4968d9cc3eb9a053c7a4dac11350a"
+      },
+      "novaOS/docs/reconciliation-v0300/applications.md": {
+        "lines": {
+          "1": "# Applications, réseau, interfaces et développement"
+        },
+        "sha256": "e6518c920c4b9ae31bf582920a0ad643e8a23c0446d5fb1a6521a59b6848d65d"
+      },
+      "novaOS/docs/reconciliation-v0300/connectivite.md": {
+        "lines": {
+          "1": "# Connectivité obligatoire avant v0.30.0"
+        },
+        "sha256": "4acffabdb0cfa3c9f775d9c9e1b028aa21983688eec8a685bb1fe505722e66f2"
+      },
+      "novaOS/docs/reconciliation-v0300/contrat-autorisations.md": {
+        "lines": {
+          "1": "# Autorisations du serveur et contrat des données surprotégées"
+        },
+        "sha256": "5a86823927c37dcb1429c9fd7f6e2cfc7e9ce9b45a55e361a8bb16eb05a1ad03"
+      },
+      "novaOS/docs/reconciliation-v0300/contrat-plateforme.md": {
+        "lines": {
+          "1": "# Plateformes de la pré-stable autonome v0.30.0"
+        },
+        "sha256": "3c09696cca054d2c5deadd795639e1041305afdf1e736728cb8bd532784c7423"
+      },
+      "novaOS/docs/reconciliation-v0300/contrat-rust-threads.md": {
+        "lines": {
+          "1": "# Bibliothèque système Rust et threads utilisateur, phase 1 de v0.20.0"
+        },
+        "sha256": "27d54681ef5eb9e92b22e6224e27719559b92cd487489b48f57f3010fb541234"
+      },
+      "novaOS/docs/reconciliation-v0300/cpu-prestable.md": {
+        "lines": {
+          "1": "# Architecture CPU avant la pré-stable v0.30.0"
+        },
+        "sha256": "dc5d2428a87ae8ea3968fa47b8f40d20dbbc7e0183adf73aaee4fc1e4118ce02"
+      },
+      "novaOS/docs/reconciliation-v0300/cryptographie/README.md": {
+        "lines": {
+          "1": "# Cryptographie avant v0.30.0 · audit du 4 décembre 2026"
+        },
+        "sha256": "ae42c61d24ac0cf691dcd907d09eb771dae2d81430089ef4d451ed476b18e571"
+      },
+      "novaOS/docs/reconciliation-v0300/cryptographie/mesures.md": {
+        "lines": {
+          "1": "# Tailles, mémoire et coûts · Size, memory and cost"
+        },
+        "sha256": "260e471fbe7af9703ad5ec6c1206bb743a7eaa2ba949177625f60aacecd2537e"
+      },
+      "novaOS/docs/reconciliation-v0300/dependances-p9.md": {
+        "lines": {
+          "1": "# Conséquences du modèle d’autorisations sur NovaFS P9",
+          "11": "| Vue, copie et montage | Les identifiants FS/LV et le numéro d’objet s’interprètent dans une histoire donnée. Les branches CoW et la restauration peuvent conserver des identités de contenu. Dans le pool, le numéro de vue a une portée locale au pool et une restauration peut créer une nouvelle vue. Les handles de NovaOS ont une durée liée au canal et au service. [Archives et migration P9](https://github.com/NaviStorm/NovaOS/blob/5216a8008ffb96a18d2df03f228acb9d10bd2bce/novaFS/docs/novafs-p9-timestamps.md) · [Contrat de session](../namespace-v0.12.0.md) |"
+        },
+        "sha256": "34032adf15a0cf9de2d2be4005dcdf28d6ae769180c15933d58f2bbf296958ec"
+      },
+      "novaOS/docs/reconciliation-v0300/exigences-serveur.md": {
+        "lines": {
+          "33": "| Compilation native Rust, C et C++ (ARC-022, mandat de qualification finale §15 · L01–L04, L07) | À réaliser. En v0.20.0, Cargo construit le témoin Rust hors du dépôt sur macOS. Seul l’exécutable produit est admis et lancé dans NovaOS. | Livrer les trois compilateurs exécutables sous NovaOS, l’éditeur de liens natif, les bibliothèques nécessaires et les outils de construction, dont Cargo. Depuis `nsh`, compiler, lier puis exécuter un programme par langage dans chacun des deux invités. [Témoin de phase 1](../rust-threads-v0.20.0.md#reproduire-le-témoin-externe) · [Épreuves de la pré-stable](acceptation-serveur.md#compilation-native-depuis-nsh) |",
+          "37": "| Tâches planifiées, horloge et configuration persistante (§13 · A12, E08, I04–I06) | Crontab privée par utilisateur à réaliser avant v0.30.0. L’horloge RTC et les mécanismes de délai existent. ARC-024 précise le titulaire et ses droits. | Enregistrer tâche, principal, déclenchement et délégations minimales. Définir périodicité, fuseau annoncé, doublon, échéance manquée après arrêt, horloge reculée, budget et désactivation. À l’échéance, vérifier les droits courants. Journaliser l’issue. Une tâche de fond n’hérite jamais de l’accès surprotégé d’une ancienne session. [Contrat de crontab](#crontab-par-utilisateur) |",
+          "5": "Le serveur doit afficher le mode Secure Boot et l’assurance correspondante. En mode actif, le premier EFI doit satisfaire la politique UEFI locale, révocations comprises. En mode inactif, déclarer la chaîne initiale non authentifiée. Dans les deux modes, vérifier cryptographiquement configuration signée de distribution, catalogue, manifestes et paquets selon leur contrat, y compris les versions et révocations. La sécurité de la RAM héritée et des domaines de stockage/réseau exige une preuve indépendante du mode. [Décision 5H](decisions.md#decision-5h)",
+          "55": "Les 26 noms du §11 du mandat serveur ont été confrontés au catalogue d’ELF, au manifeste et aux fonctions de `nsh`. **14 sont présents**, dont le shell lui-même, l’éditeur et deux commandes internes d’observation. **12 restent à réaliser**. Les équivalents natifs pour `chmod` et `chown` restent recevables. Le mandat de fusion précise que l’administration distante doit inclure le serveur SSH, le client SSH de l’invité et SFTP. [Manifeste](../../../components/Cargo.toml) · [Catalogue](../../../components/libraries/command.rs) · [Commandes de la session](../../../components/shell/builtins.rs) · [Sélection des capacités](../../../components/shell/capabilities.rs)",
+          "67": "| `kill` | À réaliser. | Permission distincte d’arrêter un processus ou un travail détenu. Vérifier la cible et son incarnation, refuser un ancien PID et solder les opérations engagées. Aucun signal POSIX noyau n’est requis. |"
+        },
+        "sha256": "38205f5478acd59fe08e4240545304bef708448e753d1ca522473faedaa30161"
+      },
+      "novaOS/docs/reconciliation-v0300/inventaire-commandes.md": {
+        "lines": {
+          "1": "# Inventaire des commandes et couverture documentaire"
+        },
+        "sha256": "fb3770749999b969d07e84dbace44c11d20731fe856bcb7a99b1941e2aa10ae0"
+      },
+      "novaOS/docs/reconciliation-v0300/jalon-prestable.md": {
+        "lines": {
+          "1": "# v0.30.0 · première pré-stable autonome",
+          "16": "| 2a. Installation et secours | En parallèle de l’outillage, qualifier les pilotes et la distribution sur les deux références QEMU. Sous autorisation physique distincte, identifier le matériel admis et la cible dédiée, installer, retirer le média d’installation, redémarrer de la cible seule, relire les données et exercer le secours. Consigner les protections des autres supports et les limites du profil. Une installation native physique est une porte de livraison. Les observations antérieures depuis un Live couvrent uniquement leur scénario. |",
+          "18": "| 3. Auto-compilation | Depuis l’environnement installé, partir d’une révision source identifiée de NovaOS et d’une chaîne d’amorçage outillée et identifiée. Construire le noyau, ses composants nécessaires et le support amorçable avec les outils s’exécutant sous NovaOS. Énumérer les entrées externes et binaires d’amorçage, conserver les journaux et empreintes. Redémarrer l’image reconstruite et vérifier révision, mémoire, ordonnanceur et lancement d’un client natif. Répéter sur les profils architecturaux annoncés. Une construction croisée sur le Mac reste une preuve distincte. |"
+        },
+        "sha256": "55a148ee04f9b6f50de4ca70c3c4905d2db99e50074a3976b055c602918bdeea"
+      },
+      "novaOS/docs/reconciliation-v0300/proposition.md": {
+        "lines": {
+          "62": "| v0.27.1 | Installation et cycle de vie des applications. | Lier paquet, éditeur, ABI, droits, données et superviseur. Installer, mettre à jour, refuser une élévation de droits, puis retirer une application en traitant explicitement ses données. Avant cette tranche, qualifier l’autorité de signature des paquets, la révocation de ses clés et le refus d’un paquet révoqué. La signature du système et la sélection atomique de l’image amorçable ont leur propre preuve en v0.28.0. |"
+        },
+        "sha256": "fdf092912351accbce617897b6c2968739f9306edce364c3a07d0131a516aad1"
+      },
+      "novaOS/docs/secure-boot-5g/README.md": {
+        "lines": {
+          "1": "# NovaOS v0.25.0 — Secure Boot de distribution, phase 5G"
+        },
+        "sha256": "04dcecb21cfd0274d0dea9ce2b7fc07424f4c4b431728d6158f1579ec157b7bb"
+      },
+      "novaOS/docs/validation/v025-bar-inactives/README.md": {
+        "lines": {
+          "1": "# NovaOS v0.25.0 · BAR sans base, lecture passive VT-d et Spleen 8 × 16"
+        },
+        "sha256": "03588ca9ac3c937df9075e08ebceb5c2aa413804f27b9f0e5919c242303820c1"
+      },
+      "novaOS/docs/validation/v025-courtier-ethernet/qualification.md": {
+        "lines": {
+          "1": "# Qualification · v0.25.0"
+        },
+        "sha256": "76162692b2f5035cc13351708cd53e3562aead42060b9745661f17360198c971"
+      },
+      "novaOS/docs/validation/v025-garde-efi/README.md": {
+        "lines": {
+          "1": "# Protection du premier prêt et retrait EFI sous VT-d"
+        },
+        "sha256": "573996d280ae9cf1d116946f7cf7f4060c8b9eb8e57a12b98a2124fe192b1a64"
+      },
+      "novaOS/docs/validation/v025-p25-2/resultats/README.md": {
+        "lines": {
+          "1": "# P25-2 · Observations physiques du 10 décembre 2026"
+        },
+        "sha256": "c716fb66fe76ba46b20dbe66b035c251a19811707b991bf8faceeaa9834d7f9d"
+      },
+      "novaOS/docs/validation/v025-p25-2b/resultats/README.md": {
+        "lines": {
+          "1": "# Dynabook P25-2B · les neuf pages sont complètes"
+        },
+        "sha256": "0063071c4af3c2d7909959dd728c5b898372d3314a5a2010b31b7f1fb4e51aa8"
+      },
+      "novaOS/docs/validation/v025-pcie-voisins/README.md": {
+        "lines": {
+          "1": "# PCIe v0.25.0 · maintien du stockage pendant un retrait ciblé"
+        },
+        "sha256": "3d414143e2f3d0fe042c4280b193932cbe530a73edfa83f2e4e9f2413aa79efe"
+      },
+      "novaOS/docs/validation/v025-pcie-voisins/roadmap.md": {
+        "lines": {
+          "1": "# PCIe et Ethernet · trajectoire proposée"
+        },
+        "sha256": "0b571f573359c1c8c13ac24fdffbf48fa33d22983266bf34e5391b60ede44ad9"
+      },
+      "novaOS/docs/validation/v025-pcie-voisins/valider.py": {
+        "lines": {
+          "1": "# SPDX-License-Identifier: MIT"
+        },
+        "sha256": "4b9a5be237e665c1ff885a6c46ec2a5583fdcba54a3bd55ebf75547051dda9dd"
+      },
+      "novaOS/docs/validation/v025-retrait-efi/README.md": {
+        "lines": {
+          "1": "# Retrait coopératif UEFI et conservation des tampons"
+        },
+        "sha256": "1faeeff708b3bd13e691bcc32347afaf52c5dfa78db121aad19e9daba6d01917"
+      },
+      "novaOS/docs/validation/v025-trajets/README.md": {
+        "lines": {
+          "1": "# Ethernet v0.25.0 · Ce que les trajets PCIe permettent de prouver"
+        },
+        "sha256": "c53128a8e997152ae2a37aca3a0c461f11756e0cb0960f9d213d52901b6b3b35"
+      },
+      "novaOS/scripts/esp_installation.py": {
+        "lines": {
+          "1": "\"\"\"Construire les secteurs FAT32 du chargeur, sans ouvrir de disque cible.\"\"\""
+        },
+        "sha256": "57b81f66ebb1faf45c611d0dc633405319a2452e17045555d6e6cfa52dac038c"
+      },
+      "novaOS/scripts/paquet_installation.py": {
+        "lines": {
+          "1": "\"\"\"Préparer une nouvelle VM UTM ou sélectionner son disque système après installation.\"\"\""
+        },
+        "sha256": "a1db09db4646161fcff2711e831bfa9e37ad1907d3440841b1c67948d9cc4642"
+      },
+      "novaOS/tests/ethernet_pci/net2/pile.rs": {
+        "lines": {
+          "217": "pub fn station(l: &mut impl Lien) {"
+        },
+        "sha256": "41a6503bd9c97ec2b956d5505789c053a803235d07572d9080cb8582df6aa3e2"
+      },
+      "novaOS/user/novafs/files/journal_store.rs": {
+        "lines": {
+          "1": "//! Un objet P9 privé. Sa publication CoW porte ensemble la table des segments,"
+        },
+        "sha256": "58c4dc746c8e0e6cade4119b7a0da0bbf7289b8fd4e22688d6b3faa7e4baff97"
+      },
+      "novaOS/user/novafs/files/namespace.rs": {
+        "lines": {
+          "1": "//! Les identifiants persistants restent attachés au montage. Seul le canal"
+        },
+        "sha256": "00f78783818c5499153fd0e8e75826c0d5cfd9e584ca7457e067d6edee9adab0"
+      },
+      "novaOS/user/novafs/files/package_lab.rs": {
+        "lines": {
+          "1": "//! Provisionneur QEMU. Seule la voie privée du vérificateur atteint ces opérations."
+        },
+        "sha256": "7c5d3d19013e080b887c590bfa236475a190c370f7325d50bbc542d2c9c0bb0f"
+      },
+      "novaOS/user/novafs/files/policy_directory.rs": {
+        "lines": {
+          "1": "use novaos_identity::{"
+        },
+        "sha256": "a2f588fcddb6e93a2df181a0337159937eb232a617a7cd0f73bed61612604f11"
+      },
+      "novaOS/user/novafs/files/tmp_store.rs": {
+        "lines": {
+          "1": "//! Objets P9 réservés au service de temporaires. Le volume provient du montage"
+        },
+        "sha256": "7ba78b03978e15f9b9703e91b41d4e9bda3e1b38206d1428ff377b85d2c21924"
+      },
+      "novaOS/user/novafs/files/transactions.rs": {
+        "lines": {
+          "1": "// SPDX-License-Identifier: MIT"
+        },
+        "sha256": "7744bf311d012ceabe4ac4e45bedf97a5673c6e753236353d483a3c1f510e2eb"
+      },
+      "novaOS/user/service_manager.rs": {
+        "lines": {
+          "1": "//! Gestionnaire natif lancé après admission P9. La politique de services est"
+        },
+        "sha256": "c59aa97dd1cb132536c57189bb396d006d4b2534d758069dc8dab3ef190f3430"
+      },
+      "novaOS/user/services/configuration.rs": {
+        "lines": {
+          "1": "//! État attesté sur le disque. Les déclarations actives appartiennent à Policy jusqu'au reboot."
+        },
+        "sha256": "db4272ed0f751ba9c5c37d5f0aed7dea4ba2c89d86b20647afb4ec0ba893e108"
+      },
+      "novaOS/user/services/journal.rs": {
+        "lines": {
+          "1": "//! Décisions du journal, partagées entre le service invité et les essais de protocole."
+        },
+        "sha256": "c2dd6b02843a009b98354ae986ae285826a6e2b2fdb8212f53fd7b45880f5b12"
+      }
+    },
+    "sample": 339,
+    "tree": "ab5fed830c14921b8c5087a99521608ebd30cc46"
+  },
+  "NovaSDK": {
+    "commit": "df8e59aafca7ca75aa57413f09644721fd7a99ec",
+    "paths": {
+      "novaOS/abi/native.rs": {
+        "lines": {
+          "1": "//! Contrat binaire commun aux images utilisateur et au noyau, little-endian."
+        },
+        "sha256": "f12506b581f88eca89dea068dab0083e827171afb534ab76bc831cd2933350a7"
+      },
+      "novaOS/libs/nova-system/src/lib.rs": {
+        "lines": {
+          "1": "//! Bibliothèque utilisateur pour l’ABI native NovaOS v1."
+        },
+        "sha256": "25203e80f1ed9309ebc14c9949ad96b8ab82f6813d51e7cb3af1340d7ecc574c"
+      }
+    },
+    "sample": 65,
+    "tree": "4c387c5f54ef47f8c1abaf9bffacda7998599914"
+  },
+  "NovaShell": {
+    "commit": "b9e283e801f67ebc536d7ae235f768375cd03da3",
+    "paths": {
+      "components/shell/executor.rs": {
+        "lines": {
+          "1": "use super::{capabilities::Grant, paths};"
+        },
+        "sha256": "8f092851ac0bda9d0e19d49c1aafbfe35d811cefc735eff090b713a20d4656e6"
+      }
+    },
+    "sample": 40,
+    "tree": "ae36b0aa131427fbfd558661911c1f63c4b4f397"
+  },
+  "NovaUI": {
+    "commit": "303e22692eb9739357115225773755124c454f42",
+    "paths": {
+      "src/widgets.rs": {
+        "lines": {
+          "139": "pub fn button("
+        },
+        "sha256": "c5c6e72f130746e02f27cac8773ebe0f756450654edb12c16da02fc5ac972873"
+      }
+    },
+    "sample": 20,
+    "tree": "9a7b56ccc6af347abc89c0de22a417cbec5c658a"
+  },
+  "NovaWM": {
+    "commit": "cf27aeb40243bbb492da9d947131c32a517f6f98",
+    "paths": {
+      "NovaUI.rev": {
+        "lines": {
+          "1": "303e22692eb9739357115225773755124c454f42"
+        },
+        "sha256": "5a4579fc7af46647308785eb1a6bd932905d17ec2a80b55bcad2993aacec197d"
+      },
+      "src/lib.rs": {
+        "lines": {
+          "63": "struct Window {"
+        },
+        "sha256": "5701f8d984d99f1b71b29f14da29b1ad473e782d50c2ea7bb0d8ff8ef7eea708"
+      }
+    },
+    "sample": 32,
+    "tree": "3e0614740f4a13cc1eedd3edbb823ad3e8bdb27b"
+  }
+}
