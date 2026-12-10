@@ -13,7 +13,7 @@
 La livraison suivante ajoute uniquement ce dossier, ses lecteurs hors ligne et le rejeu. Les démarrages sont attribués à la mesure. Only the two successor locks changed. All other provider pins and the public ABI stand.
 
 ```text
-b4f64d1854994e77b8b33a98d29b65a96d455d9158c97ca921af093047da8de8  components/novakernel.lock.json
+8a473e1d2a14a74be06a43e2e451a3ec170e6b714341aad599b40c280768b7ce  components/novakernel.lock.json
 f369d394092667719858db73f9e85dd0e954fbd4ee0788915985bd09b0c92273  components/novadrivers.lock.json
 ```
 
