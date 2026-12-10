@@ -31,6 +31,15 @@ def adapter(s):
 def observer(d, elf, q, run, journal, etape, tables, pair=None):
     from observateur import lecture
     if etape == 2:
+        # Activer uniquement les traces du processus QEMU, pendant l'arrêt TCG
+        # antérieur au premier dépôt. Aucun registre invité n'est modifié.
+        etats = []
+        for nom in ("e1000e_core_write", "e1000e_tx_disabled", "e1000e_tx_descr", "e1000e_rx_descr"):
+            q.call("trace-event-set-state", name=nom, enable=True)
+            etat, = q.call("trace-event-get-state", name=nom)
+            exiger(etat["name"] == nom and etat["state"] == "enabled", "Trace indisponible")
+            etats.append(etat)
+        journal["traces_controleur"] = etats
         journal["pages_initiales"] = tables["domaines"]["56"]["cadres"]
     observer_bail.observer(d, elf, q, run, journal, etape, tables, journal["pages_initiales"])
     x = journal["baux"][-1]
