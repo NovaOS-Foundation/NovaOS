@@ -62,7 +62,13 @@ static TAS: Tas = Tas(AtomicUsize::new(0));
 unsafe fn present(bs: &BootServices, i: u32, h: Handle) -> Option<bool> {
     let mut trouve = null_mut();
     let mut n = core::mem::size_of::<Handle>();
-    match (bs.locate_handle)(BY_PROTOCOL, &mut guid(i), null_mut(), &mut n, &mut trouve) {
+    match (bs.locate_handle)(
+        BY_PROTOCOL,
+        &mut id(i as usize),
+        null_mut(),
+        &mut n,
+        &mut trouve,
+    ) {
         Status::NOT_FOUND => Some(false),
         Status::SUCCESS if trouve == h && !h.is_null() => Some(true),
         _ => None,
@@ -70,7 +76,7 @@ unsafe fn present(bs: &BootServices, i: u32, h: Handle) -> Option<bool> {
 }
 type Ligne = (usize, usize, u32, u32);
 unsafe fn lignes(bs: &BootServices, h: Handle, i: u32) -> Option<Vec<Ligne>> {
-    ouvertures(bs, h, i, guid(i))
+    ouvertures(bs, h, i, id(i as usize))
 }
 unsafe fn ouvertures(bs: &BootServices, h: Handle, i: u32, mut g: Guid) -> Option<Vec<Ligne>> {
     let mut ptr = null_mut();
@@ -288,6 +294,12 @@ unsafe extern "efiapi" fn point(i: u32) {
         g.surveiller();
         g.voisin = VOISIN;
         log!("PERTE ROUTE_RAM RESTAUREE");
+    }
+    if (*g.site).cas == 12 && i == 2 {
+        g.dma = Some((LOT - 1, PAGE));
+        g.surveiller();
+        g.dma = Some((LOT, PAGE));
+        log!("PERTE DMA_RAM RESTAUREE");
     }
     g.borne(i)
 }

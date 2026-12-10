@@ -13,7 +13,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 NOVA = HERE.parents[1]
 OUT = NOVA.parents[1] / "OS-build"
-CAS = range(11)
+CAS = range(13)
 
 
 def require(ok, message):
