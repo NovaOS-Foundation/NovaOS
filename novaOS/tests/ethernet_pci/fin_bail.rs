@@ -295,7 +295,13 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
 
 // Le chemin historique à deux SID reste le témoin. Le profil actif
 // possède un SID unique et conserve le même bus jusqu'au verdict terminal.
-trait Simulation {
+trait Simulation: CanalAnneaux {
+    fn proposer(
+        &self,
+        titre: Bail,
+        cible: qi::Cible,
+        envoyer: &mut dyn FnMut(qi::Cible, PlanAnneaux) -> bool,
+    ) -> Option<()>;
     fn bilan_files(&self, c: qi::Cible, s: Solde) -> Option<ConstatFiles>;
     fn dettes(&self) -> Option<BilanFiles>;
     fn verifier(&self, c: qi::Cible) -> Option<()>;
