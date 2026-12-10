@@ -66,8 +66,8 @@ def relire(serie, nom):
             break
     h = hashlib.sha256("\n".join(donnees).encode()).hexdigest().upper()
     exiger(not lignes and somme == "SHA256 "+h and ident == h[:12], "Somme ou fin")
-    if nom in ("commun", "X"):
-        exiger(donnees == ["STOP "+dict(commun="PROFIL PCI ABSENT", X="POSITION DOUBLE")[nom]], "Refus")
+    if nom in ("commun", "X", "Y"):
+        exiger(donnees == ["STOP "+dict(commun="PROFIL PCI ABSENT", X="POSITION DOUBLE", Y="SOUS-SYSTEME HORS CIBLE")[nom]], "Refus")
     else:
         exiger(nom in ("D","M") and donnees[0].startswith("PROFIL PCI "+nom+" ")
                and donnees[-1].startswith("DEUX LECTURES CONCORDANTES"), "Identité")
@@ -188,7 +188,7 @@ def campagne(root, images, video):
                 f.write(original)
             try:
                 banque.chmod(0o400)
-                for nom, (p, sha) in zip(("commun", "D", "M", "X"), images, strict=True):
+                for nom, (p, sha) in zip(("commun", "D", "M", "X", "Y"), images, strict=True):
                     d = root/nom
                     d.mkdir(mode=0o700)
                     passage = dict(profil=nom, image=sha)
@@ -222,4 +222,4 @@ if __name__ == "__main__":
     a = cli.parse_args()
     base = BASE/"OS-build"
     jeux = json.loads((base/"images.json").read_text())
-    campagne(a.sortie, [(base/(n+".raw"), jeux[n]["image"]) for n in ("commun","D","M","X")], True)
+    campagne(a.sortie, [(base/(n+".raw"), jeux[n]["image"]) for n in ("commun","D","M","X","Y")], True)

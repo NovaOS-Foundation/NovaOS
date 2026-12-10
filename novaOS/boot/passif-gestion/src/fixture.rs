@@ -74,7 +74,9 @@ unsafe extern "efiapi" fn lire(_: P, w: p::Width, o: u32, n: usize, v: V) -> Sta
         8 if m => 0x02000010,
         8 => 0x02000020,
         12 => 0,
-        44 => 0x0001ffee,
+        44 if CAS == b'Y' => 0x0001ffee,
+        44 if m => 0x115a1462,
+        44 => 0x00013100,
         _ => return Status::UNSUPPORTED,
     });
     Status::SUCCESS

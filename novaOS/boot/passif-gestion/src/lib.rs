@@ -64,12 +64,14 @@ pub fn profil(rid: u16, a: [u32; 4], b: [u32; 4]) -> R<(&'static str, String)> {
         (0x300, 0xe0a11969, Profil::AlxB0) => "M GE62 ALX 03:00.0",
         _ => return Err("PROFIL PCI HORS CIBLE"),
     };
-    Ok((
-        nom,
-        carte
-            .map(|(v, d)| format!("{v:04X}/{d:04X}"))
-            .unwrap_or_else(|| "INCONNU".into()),
-    ))
+    // inventaire.json, champ SUBSYS Windows (produit haut, fabricant bas).
+    let attendu = if rid == 0xfe {
+        (0x3100, 1)
+    } else {
+        (0x1462, 0x115a)
+    };
+    check(carte == Some(attendu), "SOUS-SYSTEME HORS CIBLE")?;
+    Ok((nom, format!("{:04X}/{:04X}", attendu.0, attendu.1)))
 }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub struct Ligne {
