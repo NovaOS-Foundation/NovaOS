@@ -220,7 +220,7 @@ impl Simulation for Actif<'_> {
     fn dettes(&self) -> Option<BilanFiles> {
         Some(self.observations.borrow().as_ref()?.etat())
     }
-    fn bilan_files(&self, c: qi::Cible, s: Solde) -> Option<BilanFiles> {
+    fn bilan_files(&self, c: qi::Cible, s: Solde) -> Option<ConstatFiles> {
         let mut obs = self.observations.borrow_mut();
         let obs = obs.as_mut()?;
         if obs.lectures == 0 {
@@ -1024,6 +1024,7 @@ fn sequence(
                     (257, 256, 256, 256)
                 );
                 assert_eq!(actif.nic.borrow().observer().unwrap().0, [257, 256]);
+                assert_eq!(t.prets.borrow().as_ref().unwrap().1, [257]);
             }
             Panne::TardApresRetour => {
                 assert!(journal.contains(&"rendu"));
@@ -1061,6 +1062,15 @@ fn sequence(
         t.reserve(),
         t.dettes.get().is_some()
     );
+    let prets = t.prets.borrow();
+    assert_eq!(prets.is_some(), panne != Panne::Aucune);
+    if let Some((cle, ouverts, autres)) = prets.as_ref() {
+        assert!(*cle == b);
+        println!(
+            "FILES7 conservation prets={ouverts:?} autres={autres:?} pages={} admission=refusee",
+            bus.quarantaine
+        );
+    }
     poste.verifier_parc();
     drop(bus);
     drop(retenue);

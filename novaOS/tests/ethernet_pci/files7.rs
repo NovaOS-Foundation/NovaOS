@@ -187,7 +187,13 @@ impl Observation {
         self.livraison = self.livraison.checked_add(1)?;
         Some(())
     }
-    pub(super) fn bilan(&mut self, k: qi::Cible, b: &Bus, nic: &Nic, s: Solde) -> Option<Bilan> {
+    pub(super) fn bilan(
+        &mut self,
+        k: qi::Cible,
+        b: &Bus,
+        nic: &Nic,
+        s: Solde,
+    ) -> Option<ConstatFiles> {
         self.lectures += 1;
         let (fins, tetes, queues) = nic.observer()?;
         let [tx, rx] = fins;
