@@ -14,7 +14,7 @@ Seul le lancement des cinq tailles supplémentaires utilise `959fd1660f55b8968d4
 
 ```text
 19d89b54af7ec4d007a3356cd5877698dce8e128767f99bd172b064f3292c3b5  components/novakernel.lock.json
-7703d2f2c08e4ed2fddfbc3d0d89ee25814d4efe66a00e6cfed62d2d3e50c049  components/novadrivers.lock.json
+1166dd68933c1ec20bdfe29f50ebce1d7b3efaff6a99706dedcae79495ba270a  components/novadrivers.lock.json
 ```
 
 ## Exécutions distinctes / separate runs
