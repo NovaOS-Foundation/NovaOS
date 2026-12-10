@@ -3,7 +3,7 @@
 import time
 
 from mesure_foundation import empreinte, exiger, page
-from observer_retrait import empreintes
+from observer_retrait import adresse_irq, empreintes
 
 
 def adapter(source):
@@ -15,25 +15,35 @@ def adapter(source):
 
     unique("    fin=Event()", """    import observer_bail as bail
     perte=symbols["nova_vtd_perte_observable"]
-    if mode=="multi-piloteperdu":points[perte]="perte"
+    if mode=="multi-piloteperdu":
+        points[perte]="perte"
+        points[symbols["nova_vtd_coupure_observable"]]="coupe"
+    suivi_mode="multi-msi" if mode=="multi-neuf" else mode
     fin=Event()""")
+    unique("suivi.reprendre(d,q,run,journal,mode)", "suivi.reprendre(d,q,run,journal,suivi_mode)")
     unique("while not fin.wait(.001):pair.avancer()", """if run.name!="retard":
                 while not fin.wait(.001):pair.avancer()""")
-    unique('                if nom=="nova_start":', '''                if nom=="perte":
+    unique('                if nom=="nova_start":', '''                if nom in ("perte","coupe"):
                     vue=tables(q,run,mode,3)
-                    bail.observer(q,run,journal,"perte",vue)
-                    if run.name=="retard":bail.repondre(pair)
+                    bail.observer(d,elf,q,run,journal,nom,vue)
+                    if nom=="perte" and run.name=="retard":bail.repondre(pair)
                     d.remove(pc)
                     continue
                 if nom=="nova_start":''')
     unique("                    suivi.jalon(d,run,journal,mode,n,elf)",
-           """                    suivi.jalon(d,run,journal,mode,n,elf)
+           """                    suivi.jalon(d,run,journal,suivi_mode,n,elf)
                     if mode!="multi-faute" and n in (2,3,4,8,9):
-                        bail.observer(q,run,journal,n,fermes[-1]["tables"])""")
+                        bail.observer(d,elf,q,run,journal,n,fermes[-1]["tables"])
+                    if mode=="multi-neuf" and n==5 and len(journal["reemplois"])==2:
+                        bail.temoin(q,run,journal)""")
     return source
 
 
-def observer(q, run, journal, etape, tables):
+def temoin(q, run, journal):
+    journal["marques_cpu"] = [empreinte(page(q, run, p)) for p in journal["reemplois"][0]["cadres"]]
+
+
+def observer(d, elf, q, run, journal, etape, tables):
     from observateur import lecture
     from multidomaines import compteurs
     nic = tables["domaines"]["56"]
@@ -42,8 +52,10 @@ def observer(q, run, journal, etape, tables):
     # Ne pas lire ICR (acquittement). Les têtes et queues ne sont pas destructives.
     indices = [lecture(q, base + i, 4) for i in (0x3810, 0x3818, 0x2810, 0x2818)]
     pages = [page(q, run, p) for p in nic["cadres"]]
+    brut = bytes.fromhex(d.command(f"m{adresse_irq(elf):x},8"))
+    exiger(len(brut) == 8, "Suivi IRQ incomplet")
     journal.setdefault("baux", []).append(dict(
-        etape=etape, traces=empreintes(run), tables=tables, indices=indices,
+        etape=etape, irq=int.from_bytes(brut, "little"), traces=empreintes(run), tables=tables, indices=indices,
         commande=lecture(q, 0xe0038004, 4) & 65535, compteurs=compteurs(q),
         pages=[empreinte(p) for p in pages],
         anneaux={k: p[:n].hex() for k, p, n in zip(
