@@ -1,0 +1,282 @@
+{
+  "q35": {
+    "serial": "e354b45b4494c77f6641c85397b0447bf7dee65625c8c7e7a5d0d7a98198edc2",
+    "reader": "0c25f05e419fcef700a672bfa9b8201b26c4fc329e93fc00ed9f462cf26c2a44",
+    "cycles": [
+      {
+        "profil": "TGP",
+        "niveau": "Ring3",
+        "processus": [
+          "19",
+          "20",
+          "21"
+        ],
+        "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+        "tx": 410,
+        "rx": 404,
+        "octets_tx": 71434,
+        "octets_rx": 71066,
+        "concordance_charge": "e284698f63254f24",
+        "mesures": [
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          }
+        ],
+        "pages": [
+          74536,
+          74311,
+          74536
+        ]
+      },
+      {
+        "profil": "ALX",
+        "niveau": "Ring3",
+        "processus": [
+          "22",
+          "23",
+          "24"
+        ],
+        "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+        "tx": 410,
+        "rx": 404,
+        "octets_tx": 71434,
+        "octets_rx": 71066,
+        "concordance_charge": "e284698f63254f24",
+        "mesures": [
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 16,
+            "ticks": 5,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 312.5,
+            "utile_par_sens_octets_s": 51200.0
+          },
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 74311,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          }
+        ],
+        "pages": [
+          74536,
+          74311,
+          74536
+        ]
+      }
+    ]
+  },
+  "arm": {
+    "serial": "ffc3e7065b4cc488ccb4449cd43b8243b6104c0e076c854d85064c080dfcbbbf",
+    "reader": "73589891d4f07fb9d82b1f91e0cac8a0ce7a8831e26d452282c7b9649fc3b4ca",
+    "cycles": [
+      {
+        "profil": "TGP",
+        "niveau": "EL0",
+        "processus": [
+          "19",
+          "20",
+          "21"
+        ],
+        "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+        "tx": 410,
+        "rx": 404,
+        "octets_tx": 71434,
+        "octets_rx": 71066,
+        "concordance_charge": "e284698f63254f24",
+        "mesures": [
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          }
+        ],
+        "pages": [
+          94431,
+          94194,
+          94431
+        ]
+      },
+      {
+        "profil": "ALX",
+        "niveau": "EL0",
+        "processus": [
+          "22",
+          "23",
+          "24"
+        ],
+        "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+        "tx": 410,
+        "rx": 404,
+        "octets_tx": 71434,
+        "octets_rx": 71066,
+        "concordance_charge": "e284698f63254f24",
+        "mesures": [
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 16,
+            "ticks": 6,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 375.0,
+            "utile_par_sens_octets_s": 42666.666666666664
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          },
+          {
+            "utile": 256,
+            "ticks": 11,
+            "pages_libres": 94194,
+            "aller_retour_moyen_us": 687.5,
+            "utile_par_sens_octets_s": 372363.63636363635
+          }
+        ],
+        "pages": [
+          94431,
+          94194,
+          94431
+        ]
+      }
+    ]
+  },
+  "versions": {
+    "novaos": "3005b1de7f591e296d3d3dd8a0a52cebeb5cbab2b68f00ba015f42e2ce0424fa",
+    "acteur.elf": "ac9f08026831dd58ff8ad1bea1c0595c72f1def096adaa3b7a22884947f40f79",
+    "NOVAOS.ELF": "51117efabfec677b5b8ba11097bf0a7077a965d108fa73e99b0c1da4243ea8b8",
+    "BOOTX64.EFI": "c0368d229571b791d0fd600617c315ab412c0b5cb31ed6eb543a9b72ffd74cdd",
+    ".novacoreutils.json": "67087ebabe25442ffc1b7e71265f32dfd609250dd5b08edecf2e5214f16711d9",
+    "image": "28dcb7061526da43b1630a64950a666e03ccc1b04d32a086f8b29d1d1e5cc001",
+    "revision": "7cc8486bdf154082b4d52b957ef48a25220454aa"
+  },
+  "arm_image": "66c3159e259541513020eec6bbe89d18e9a70831f2a4af87c06b0c1e429c327b",
+  "arm_actor": "23f37e3d79169709cb21ee31e4e3f39b193f004bfd5a954c3b04477c83d4c977",
+  "arm_kernel": "7e636a00e6999d32a6ad416da1ec5f25388c77a9e97631af73db85b0aa51ac91"
+}
