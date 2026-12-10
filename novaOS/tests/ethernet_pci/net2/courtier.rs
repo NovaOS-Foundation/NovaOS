@@ -31,6 +31,8 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
     #[cfg(net4_ram)]
     let mut arp = [0u8; 60];
     #[cfg(net4_ram)]
+    let mut derniere = None;
+    #[cfg(net4_ram)]
     {
         // Envoi croisé sans réception possible pendant le délai court du pilote.
         c.envoyer(&[9]);
@@ -79,6 +81,8 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
         assert_eq!(d, tx_desc(intel, s, n));
         if code[0] == 4 {
             assert!(incident() && s == 411 && f[..n].ends_with(&[0x5a; 256]));
+            #[cfg(net4_ram)]
+            assert_eq!(derniere.as_ref().map(|x: &[u8; 298]| &x[..]), Some(&f[..n]));
             serveur.verifier();
             c.envoyer(&[4]);
             #[cfg(net4_ram)]
@@ -87,6 +91,10 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
             return;
         }
         assert_eq!(code[0], 3);
+        #[cfg(net4_ram)]
+        if s == 410 && incident() {
+            derniere = Some(f[..n].try_into().unwrap());
+        }
         j.noter(0, &f[..n]);
         let m = serveur.repondre(&f[..n], &mut r);
         if intel {
@@ -139,6 +147,12 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
             }
             donner(27, s, m, retour, &r[..m]).unwrap();
             c.envoyer(&[6]);
+            #[cfg(net4_ram)]
+            if s == 4 {
+                // Le témoin doit répondre avant le premier rendu du port saturé.
+                assert_eq!(c.exact::<1>(), [0x51]);
+                c.envoyer(&[0x52]);
+            }
         }
     }
 }
@@ -328,7 +342,7 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
             ordre(33, s);
             #[cfg(net4_ram)]
             if s == 4 {
-                robuste::pression(b, intel, &f[..n], &t[..m]);
+                robuste::pression(b, intel, &f[..n], &t[..m], &fil);
                 publier(10, 1);
             }
             retours += 1;
