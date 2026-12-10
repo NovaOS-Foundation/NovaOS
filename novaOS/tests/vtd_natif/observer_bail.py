@@ -47,15 +47,16 @@ def temoin(q, run, journal):
     journal["marques_cpu"] = [empreinte(page(q, run, p)) for p in journal["reemplois"][0]["cadres"]]
 
 
-def observer(d, elf, q, run, journal, etape, tables):
+def observer(d, elf, q, run, journal, etape, tables, cadres=None):
     from observateur import lecture
     from multidomaines import compteurs
-    nic = tables["domaines"]["56"]
+    if cadres is None:
+        cadres = tables["domaines"]["56"]["cadres"]
     io, base, taille = journal["bars"]["38/0"]
     exiger(io == 0 and base and taille == 0x20000, "BAR du 82574")
     # Ne pas lire ICR (acquittement). Les têtes et queues ne sont pas destructives.
     indices = [lecture(q, base + i, 4) for i in (0x3810, 0x3818, 0x2810, 0x2818)]
-    pages = [page(q, run, p) for p in nic["cadres"]]
+    pages = [page(q, run, p) for p in cadres]
     brut = bytes.fromhex(d.command(f"m{adresse_irq(elf):x},8"))
     exiger(len(brut) == 8, "Suivi IRQ incomplet")
     journal.setdefault("baux", []).append(dict(

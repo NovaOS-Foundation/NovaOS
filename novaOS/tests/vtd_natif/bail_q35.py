@@ -48,9 +48,9 @@ def disponible():
            and shutil.disk_usage(f.BASE).free >= 42 << 30, "Banc indisponible")
 
 
-def lancer(noms):
+def lancer(noms, *, preparer=charger, script=__file__):
     disponible()
-    banc = charger(True)
+    banc = preparer(True)
     elf = f.R / "cargo/x86_64-unknown-none/release/novaos"
     pilote(elf)
     images = {}
@@ -73,7 +73,7 @@ def lancer(noms):
             run = f.R / nom
             accord(f.R, "initialisation-ovmf-a8", fichier=precedent, firmware=banc.FW_SHA,
                    image=images[nom], essai=str(run))
-            subprocess.run([sys.executable, "-B", __file__, "demarrer", nom], check=True,
+            subprocess.run([sys.executable, "-B", script, "demarrer", nom], check=True,
                            env=dict(os.environ, NOVA_CONFINER_BANC="1"))
             precedent = lire(run / "controle.json")["ovmf"]["apres"]["fichier"]
             print(nom, "terminé", flush=True)

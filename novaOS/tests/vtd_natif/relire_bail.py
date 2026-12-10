@@ -253,10 +253,13 @@ def multi(run):
     return dict(profil=nom, lectures=lectures, **r)
 
 
-def campagne(root, matrice=False):
+def campagne(root, matrice=False, *, supplement=None):
     p = lire(root / "provenance.json")
     r = lire(root / "retrait.json")
     noms = tuple(ram.CAS) if matrice else banc.COMPLET
+    if supplement is not None:
+        exiger(not matrice, "Profils incompatibles")
+        noms, verifier = supplement
     exiger(PILOTE == PROFILS["bail5"] == p["pilote"] and tuple(p["profils"]) == noms
            and set(p["images"]) == set(noms), "Pilote ou campagne")
     exiger(r["copie_supprimee"] and r["verrou_libere"] and not r["avant_ouverture"]
@@ -288,7 +291,9 @@ def campagne(root, matrice=False):
                "Chaîne firmware")
         precedent = c["apres"]
         noyaux.add(d["noyau"])
-        if mode in NOM or nom in ("multi-piloteperdu", "retard", "multi-faute"):
+        if supplement is not None:
+            resultat = verifier(run)
+        elif mode in NOM or nom in ("multi-piloteperdu", "retard", "multi-faute"):
             resultat = multi(run)
         elif nom == "irqinattendue":
             resultat = rr.scenario(run, True)
