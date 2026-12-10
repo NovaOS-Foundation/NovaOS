@@ -160,6 +160,7 @@ struct FileNode<const N: usize> {
 }
 
 fn limine(h: efi::Handle, bs: &efi::BootServices) -> Result<efi::Status, efi::Status> {
+    #[cfg(not(feature = "garde"))]
     let image = protocol(bs, Some(h), loaded_image::PROTOCOL_GUID)?;
     #[cfg(not(feature = "garde"))]
     let disk = unsafe { (*image.cast::<loaded_image::Protocol>()).device_handle };
