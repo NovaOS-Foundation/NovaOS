@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Un seul enfant terminal. Les identifiants, mesures et transitions EFI
 //! sont fictifs. L'observateur du Poste relit les tables installées en RAM.
-use super::*;
+use super::{Ancien, Inventaire, Mapping, Panne, Poste, Profil, p, parcours, remise};
 use Ouverture::*;
 use p::cooperation::*;
 
@@ -58,7 +58,7 @@ pub(super) enum Cas {
     GelAbsent,
     MauvaiseCible,
 }
-use Cas::*;
+use self::Cas::*;
 
 // La retenue du Poste survit à la disparition de cet adaptateur.
 // La déconnexion du dernier enfant doit aussi retirer la gestion de la NIC.
