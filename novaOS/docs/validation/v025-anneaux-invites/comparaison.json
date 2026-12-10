@@ -1,0 +1,95 @@
+{
+  "produits": {
+    "OS-build/passif/live-admission-a8": {
+      "base": "576e55196e9644e5802aad7762dceb2f53de67b1467e2d885e67592bf5a34af2",
+      "mesure": "d8964d1360c91e31f9d750e0ef7acbf2d33e58da62ccd0d83ed1bf4283706ee5",
+      "positions_deplacees": 58,
+      "sans_symboles": [
+        "e43143906e655af78ce98929bf0db19242c000d087b54c75e6475d46a6c7ae6c",
+        "87d72fddeacfb4f0946ae0e65e82a881d9138fd2cbcfb10cd882017a28d2d1d1"
+      ],
+      "segments_executables_identiques": true,
+      "segments_identiques": false
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "base": "91e5b80e285620f385b1c8de7cc0bd3e272e074363b7fc23023113d82dfe7977",
+      "mesure": "68bb6b44ac4c60a2beef7672638c5a9dbf89aade1ea1cbab52f569b32a77a459",
+      "positions_deplacees": 58,
+      "sans_symboles": [
+        "07306bf57edb7eecbb26af2e64a7735172863c79206b4144d890e33898372db9",
+        "336d7ff40059b2a7d9ecad1a55ffbfb289a554b64a75f93366cb8ddf6b660788"
+      ],
+      "segments_executables_identiques": true,
+      "segments_identiques": false
+    },
+    "products/arm": {
+      "base": "fa6d7d4c7a4cae83b5981f0a4e2a2eb7f2c3e85ecac5b68cce2b28bd4da09dbb",
+      "mesure": "9da2d117edc74245d52af989578fc034fdb1c716026d4457821984924adfa622",
+      "positions_deplacees": 57,
+      "sans_symboles": [
+        "e3845988c28630fbbb0a60161c01731aea3dc18fd8a346d279eae064d67031d3",
+        "e389f20e344ff2ec16c40b7d6c966f397673ee8b60c993131e8fce97a3226fbd"
+      ],
+      "segments_executables_identiques": true,
+      "segments_identiques": false
+    },
+    "products/modele.elf": {
+      "base": "06a6721eb65c6f9421e4a9fdd6620147e1dda10d940865dedba8be4f05a92ee7",
+      "mesure": "06a6721eb65c6f9421e4a9fdd6620147e1dda10d940865dedba8be4f05a92ee7",
+      "positions_deplacees": 0,
+      "sans_symboles": [
+        "06a6721eb65c6f9421e4a9fdd6620147e1dda10d940865dedba8be4f05a92ee7",
+        "06a6721eb65c6f9421e4a9fdd6620147e1dda10d940865dedba8be4f05a92ee7"
+      ],
+      "segments_executables_identiques": true,
+      "segments_identiques": true
+    },
+    "products/q35": {
+      "base": "4e16854d900ce34e6912b3e547e8bbffbe27581e86d0e0c62ad218776f727ee0",
+      "mesure": "e4e9539bf5f2840c5f8411609ad792ca5efcb0476beccf3031aa4cc3f8b9f1f4",
+      "positions_deplacees": 59,
+      "sans_symboles": [
+        "02917d4af9805b529681d6e2ce8cad33dc1efc6009c1d1f7658af70403e00f42",
+        "c0d55f93d479476d0d1ef88069357c72b5ae05be1f44bcd5838340c4837d809d"
+      ],
+      "segments_executables_identiques": true,
+      "segments_identiques": false
+    },
+    "products/x86": {
+      "base": "957d49885e920246fbaee1e8a4ab7f14b1298f19654f0fe1faf6cac51883a8dd",
+      "mesure": "81ebf17a917fa26b971f285c966ad6e6278f1197eacc5c9aedb157de02791132",
+      "positions_deplacees": 58,
+      "sans_symboles": [
+        "689b2a82e8fecefedf21b21b0a7bc988389466d65848f12ee07c701007d6197a",
+        "79801c8ad279e524075206286a7222c0852999dce2c29772aaa2a168bc7feb90"
+      ],
+      "segments_executables_identiques": true,
+      "segments_identiques": false
+    }
+  },
+  "voisins": {
+    "ahci": [
+      "273b49a71bea1b99c6521e883f902b8ed7669335b20f49b4b7ada7f72a2feb69",
+      "ddf733fcbd434dc43c67318a297348244531422157b3f3f6a53e94cb94fe665a"
+    ],
+    "ahci_executables_identiques": true,
+    "elf": [
+      "273fce20768e9b76ca4e006361e3d1569c00f24430f1219be7b085c76688f2c6",
+      "5249debf7ebc0360b56d2f45b35a15f304c2eb8001c504a9fc83946d6614f947"
+    ],
+    "nvme": [
+      "6385e4a98289da416088e3ec0e197dce534ee69c15df211bb1a88a33b8b15af3",
+      "ce0060327bff5687d48399dd952fe4d65bbc8c11ddcc4ce9b4e5d0db0303c611"
+    ],
+    "nvme_executables_identiques": true,
+    "pilote_82574": [
+      "6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e",
+      "6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e"
+    ],
+    "sans_symboles": [
+      "5a043b3afcf03520dc7a6cee68f053d65959bb53c2aaddfca7b7d902f21ec7c9",
+      "f2d774d9a19f64c7159ace53e619ce2d140fb7baedc2119a368b772e1fbd2198"
+    ],
+    "sans_symboles_executables_identiques": true
+  }
+}
