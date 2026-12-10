@@ -1567,3 +1567,57 @@ mod accord {
         }
     }
 }
+
+// Deux échantillons déjà fournis par le courtier. Le premier peut avoir
+// mémorisé une faute distante même si le second annonce à nouveau le lien.
+#[test]
+fn faute_distante_sur_etat_fourni() {
+    use ethernet_pci::{
+        port::Etat,
+        silicium::{self, Erreur},
+    };
+    let b = bail();
+    let mut ecarts = Vec::new();
+    for (p, statut) in [(Profil::I219Tgp, 0x83), (Profil::AlxB0, 0xa800)] {
+        for mots in [[0x10, 0x24], [0, 0x34], [0x34, 0x34], [0x10, 0], [0, 0x14]] {
+            let mut c = Cycle::prendre(crate::support::port(p), b).unwrap();
+            assert!(matches!(
+                c.lien(b, [0, 0x24], statut),
+                Ok(Lien::Actif { .. })
+            ));
+            c.preter_rx(b).unwrap();
+            let avant = c.etat();
+            let mut autre = b;
+            autre.incarnation += 1;
+            assert_eq!(c.lien(autre, mots, statut), Err(Erreur::Liaison));
+            assert_eq!(c.etat(), avant);
+            let verdict = c.lien(b, mots, statut);
+            let mut tampon = [0x55; 128];
+            let tx = c.emettre(b, 0, &trame(true, 60, 1), &mut tampon);
+            if verdict != Err(Erreur::Quarantaine) {
+                ecarts.push((p, mots, verdict, tx.is_ok()));
+                continue;
+            }
+            assert_eq!(silicium::lien(p, mots, statut), Err(Erreur::Quarantaine));
+            assert!(tx.is_err());
+            assert_eq!(tampon, [0x55; 128]);
+            assert!(c.lien(b, [0, 0x24], statut).is_err());
+            assert!(c.preter_rx(b).is_err());
+            let apres = c.etat();
+            assert_eq!(apres.phase, Etat::Quarantaine);
+            assert_eq!(apres.lien, Lien::Coupe);
+            assert_eq!(apres.tx, avant.tx);
+            assert_eq!(apres.rx, [0, 1]);
+            assert!(c.sceller(b).is_none());
+        }
+        let mut c = Cycle::prendre(crate::support::port(p), b).unwrap();
+        assert_eq!(c.lien(b, [0, 0], statut), Ok(Lien::Coupe));
+        assert_eq!(c.lien(b, [0, 4], statut), Ok(Lien::Negociation));
+        c.lien(b, [0, 0x24], statut).unwrap();
+        c.emettre(b, 0, &trame(true, 60, 1), &mut [0; 128]).unwrap();
+    }
+    assert!(
+        ecarts.is_empty(),
+        "profil, BMSR, verdict, TX accepté : {ecarts:?}"
+    );
+}
