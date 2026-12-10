@@ -55,6 +55,48 @@ CAS = {
 }
 
 
+# Même longueur et préfixes recalculés. Ces refus doivent porter sur
+# le sens de la trace, même quand les contrôles de transport passent.
+SERIE = {
+    "multi-reprise": [
+        ("BAIL5 collecte refusee pid=1 incarnation=1 epoque=2",
+         "BAIL5 collecte refusee pid=1 incarnation=2 epoque=4", "Ancien titre non refusé"),
+        ("BAIL5 reserve pid=2 demande=5 refus=Exhausted",
+         "BAIL5 reserve pid=2 demande=4 refus=Exhausted", "Pression non attribuée"),
+    ],
+    "retard": [
+        ("admission=Quarantined", "admission=Unavailable", "Quarantaine ou refus manquant"),
+        ("collecte=Denied", "collecte=Accord", "Quarantaine ou refus manquant"),
+    ],
+}
+
+
+def falsifier_serie(dossier, original):
+    journal = dossier / "serie.log"
+    source = journal.read_bytes()
+    for avant, apres, motif in SERIE.get(dossier.name, []):
+        assert len(avant) == len(apres) and source.count(avant.encode()) == 1
+        data = source.replace(avant.encode(), apres.encode())
+        document = copy.deepcopy(original)
+        o = document["ovmf"]
+        points = o["ordre"] + o["baux"]
+        if "borne_cpu" in o:
+            points.append(o["borne_cpu"])
+        for point in points:
+            longueur = point["traces"]["serie.log"][0]
+            point["traces"]["serie.log"][1] = lecteur.empreinte(data[:longueur])
+        journal.write_bytes(data)
+        (dossier / "controle.json").write_text(json.dumps(document))
+        try:
+            lecteur.multi(dossier)
+        except ValueError as exc:
+            if str(exc) != motif:
+                raise
+            print(dossier.name, avant, "refus", motif)
+        else:
+            raise AssertionError(f"Trace acceptée après substitution de {avant}")
+
+
 def verifier(source, dossier):
     dossier.mkdir()
     for nom in lecteur.TRACES:
@@ -75,6 +117,7 @@ def verifier(source, dossier):
             print(dossier.name, cas[0], "refus", exc)
         else:
             echecs.append((dossier.name, cas[0]))
+    falsifier_serie(dossier, original)
     return echecs
 
 
@@ -88,4 +131,4 @@ if __name__ == "__main__":
             echecs.extend(verifier(racine / nom, Path(tmp) / nom))
     if echecs:
         raise SystemExit(f"Altérations acceptées {echecs}")
-    print(sum(map(len, CAS.values())), "altérations refusées")
+    print(sum(map(len, CAS.values())) + sum(map(len, SERIE.values())), "altérations refusées")
