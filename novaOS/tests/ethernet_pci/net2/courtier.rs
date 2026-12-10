@@ -7,6 +7,9 @@ use crate::relais::{ancien, donner, lire, ordre};
 fn incident() -> bool {
     rt::config(8) == 1
 }
+#[cfg(net4_ram)]
+#[path = "robustesse.rs"]
+mod robuste;
 fn actif(intel: bool) -> u32 {
     if intel { 0x83 } else { 0xa800 }
 }
@@ -25,6 +28,14 @@ fn tx_desc(intel: bool, s: u64, n: usize) -> [u8; 16] {
     d
 }
 fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
+    #[cfg(net4_ram)]
+    let mut arp = [0u8; 60];
+    #[cfg(net4_ram)]
+    {
+        // Envoi croisé sans réception possible pendant le délai court du pilote.
+        c.envoyer(&[9]);
+        assert_eq!(c.exact::<1>(), [10]);
+    }
     let mut serveur = pair::Serveur::neuf();
     let mut f = [0; 1514];
     let mut r = [0; 1514];
@@ -60,6 +71,9 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
             assert!(incident() && s == 411 && f[..n].ends_with(&[0x5a; 256]));
             serveur.verifier();
             c.envoyer(&[4]);
+            #[cfg(net4_ram)]
+            robuste::fin_pair(c, j, intel, &arp, n);
+            #[cfg(not(net4_ram))]
             return;
         }
         assert_eq!(code[0], 3);
@@ -70,6 +84,19 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
         } else {
             d = [0; 16];
             d[0] = s as u8
+        }
+        #[cfg(net4_ram)]
+        if s == 4 {
+            arp.copy_from_slice(&r[..m]);
+            if robuste::reprise(c.g) {
+                robuste::ancienne(c.g, intel, &arp);
+                assert_eq!(
+                    crate::relais::tardif(c.g - 2, 23, s, m, d, &[]),
+                    Err(rt::REFUSED)
+                );
+                // Le pilote attend sans recevoir de complétion, puis réautorise le pair.
+                assert_eq!(c.exact::<1>(), [11]);
+            }
         }
         donner(23, s, m, d, &[]).unwrap();
         c.envoyer(&(m as u16).to_le_bytes());
@@ -90,6 +117,16 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
                 retour[15] = 128
             }
             j.noter(1, &r[..m]);
+            #[cfg(net4_ram)]
+            if s == 4 {
+                if robuste::reprise(c.g) {
+                    assert_eq!(
+                        crate::relais::tardif(c.g - 2, 27, s, m, retour, &r[..m]),
+                        Err(rt::REFUSED)
+                    );
+                }
+                publier(10, if robuste::reprise(c.g) { 2 } else { 1 });
+            }
             donner(27, s, m, retour, &r[..m]).unwrap();
             c.envoyer(&[6]);
         }
@@ -127,6 +164,12 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
         channel: rt::config(7),
         epoch: c.g,
     };
+    #[cfg(net4_ram)]
+    {
+        assert_eq!(rt::send_for(fil.tx, fil.g, &[0xff], 2), Err(rt::TIMED_OUT));
+        assert_eq!(fil.exact::<1>(), [9]);
+        fil.envoyer(&[10]);
+    }
     let mut p = ouvrir(b, intel);
     assert_eq!(ancien(), Err(rt::REFUSED));
     c.envoyer(&[7]);
@@ -200,14 +243,34 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
             let pret = p.preter_rx(b).unwrap();
             assert_eq!(pret.serie, retours + 1);
             donner(25, s, 0, pret.octets, &[]).unwrap();
+            #[cfg(net4_ram)]
+            {
+                assert_eq!(donner(25, s, 0, pret.octets, &[]), Err(rt::REFUSED));
+                assert_eq!(donner(21, s, n, d.octets, &t[..n]), Err(rt::REFUSED));
+                assert_eq!(donner(34, s, 0, [0; 16], &[]), Err(rt::REFUSED));
+                fil.envoyer(&[12]);
+                assert_eq!(fil.exact::<1>(), [13]);
+                if c.g < 14 {
+                    assert_eq!(p.lien(b, [0, 0], 0), Ok(EtatLien::Coupe));
+                    assert_eq!(p.emettre(b, 1, &f[..n], &mut t), Err(Erreur::Etat));
+                    assert_eq!(donner(32, s, 0, [0; 16], &[]), Err(rt::REVOKED));
+                }
+            }
+            #[cfg(not(net4_ram))]
             assert!(matches!(rt::receive_for(fil.rx, 2), Err(rt::TIMED_OUT)));
             assert_eq!(p.en_vol_ram(), [1, 1]);
-            // Quitter sans retirer le port. Le noyau doit conserver le cadre.
+            // Aucun retrait. Le profil net4 impose la disparition à la barrière.
             c.envoyer(&[4]);
             break;
         }
         j.noter(0, &t[..n]);
         fil.envoyer(&[3, lo, hi]);
+        #[cfg(net4_ram)]
+        if s == 4 && robuste::reprise(c.g) {
+            assert!(matches!(rt::receive_for(fil.rx, 2), Err(rt::TIMED_OUT)));
+            assert_eq!(p.en_vol_ram(), [1, 0]);
+            fil.envoyer(&[11]);
+        }
         let m = u16::from_le_bytes(fil.exact()) as usize;
         let dd = lire(24, s, m, &mut []);
         let credit = if intel {
@@ -242,6 +305,11 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
                 Ok(Reception::Trame(m))
             );
             ordre(33, s);
+            #[cfg(net4_ram)]
+            if s == 4 {
+                robuste::pression(b, intel, &f[..n], &t[..m]);
+                publier(10, 1);
+            }
             retours += 1;
             j.noter(1, &t[..m]);
         }
@@ -249,13 +317,29 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
         c.envoyer(&t[..m]);
     }
     let perte = u64::from(incident());
-    for (i, x) in [credits, retours, perte, perte, perte, perte * rt::TIMED_OUT]
-        .into_iter()
-        .enumerate()
+    for (i, x) in [
+        credits,
+        retours,
+        perte,
+        perte,
+        perte,
+        if cfg!(net4_ram) {
+            0
+        } else {
+            perte * rt::TIMED_OUT
+        },
+    ]
+    .into_iter()
+    .enumerate()
     {
         publier(24 + i, x)
     }
     terminer(j);
+    #[cfg(net4_ram)]
+    assert!(
+        !incident(),
+        "le pilote interrompu ne doit jamais quitter volontairement"
+    );
     core::hint::black_box(&p);
     rt::exit(perte * rt::TIMED_OUT)
 }
@@ -285,7 +369,25 @@ pub(super) fn executer(mut c: Canal, j: &mut Journal, intel: bool) -> ! {
         33 => pair(&mut c, j, intel),
         _ => panic!(),
     }
+    #[cfg(net4_ram)]
+    if incident() && rt::config(0) == 31 {
+        for (i, v) in j.compte.into_iter().enumerate() {
+            publier(19 + i, v)
+        }
+        publier(18, 1);
+        while mot(12).load(Ordering::Acquire) != rt::config(2) {
+            rt::call(rt::THREAD_YIELD, 0, 0, 0);
+        }
+        publier(13, rt::config(2));
+        while mot(18).load(Ordering::Acquire) != 0 {
+            rt::call(rt::THREAD_YIELD, 0, 0, 0);
+        }
+        apres()
+    }
     terminer(j);
+    apres()
+}
+fn apres() -> ! {
     assert_eq!(ancien(), Err(rt::REVOKED));
     publier(31, rt::REVOKED);
     assert!(matches!(rt::receive_for(rt::config(4), 2), Err(rt::DENIED)));

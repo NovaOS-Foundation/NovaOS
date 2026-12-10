@@ -13,12 +13,18 @@ def exiger(ok, cause):
         raise ValueError(cause)
 
 
-def cycle(lignes, niveau, g, vus, commun=False):
+def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
     def prendre(patron):
         m = re.fullmatch(patron, lignes.pop(0)) if lignes else None
         exiger(m, f"NET2 {g} attendait {patron}")
         return m.groups()
 
+    perte = int(g in (12,13,16,17))
+    force = robuste and bool(perte)
+    reprise = robuste and g>=14 and not force
+    retenus = sum(i<g for i in (12,13,16,17))
+    if robuste:
+        prendre(f"NET4 admission g={g} retenus={retenus} plein={int(retenus==4)} cadre=distinct ancien=refuse")
     ids = prendre(rf"NET2 debut g={g} intel={1-g%2} pid=([1-9]\d*),([1-9]\d*),([1-9]\d*) racines=3")
     exiger(len(set(ids)-vus) == 3, "réemploi de processus")
     vus.update(ids)
@@ -26,7 +32,14 @@ def cycle(lignes, niveau, g, vus, commun=False):
     ordre = []
     for sens, f in attendu:
         ordre.extend((p, sens, f) for p in (ids if sens == 0 else ids[::-1]))
-    for p, sens, f in ordre:
+    for index,(p, sens, f) in enumerate(ordre):
+        # Après lecture TX 4 par le pair, puis après son journal RX et
+        # avant toute remise au pilote. Aucune réorganisation de la trace.
+        if reprise and index==21:
+            for op,serie in ((23,411),(27,411),(23,4)):
+                prendre(f"NET4 ancien g={g} origine={g-2} op={op} serie={serie} tx=1 rx=0")
+        if reprise and index==22:
+            prendre(f"NET4 ancien g={g} origine={g-2} op=27 serie=4 tx=0 rx=1")
         h, = prendre(rf"NET2 trame g={g} pid={p} sens={sens} ([0-9a-f]+)")
         exiger(h == f.hex(), f"octets différents pid={p} sens={sens}")
     empreinte = hashlib.sha256(b"".join(bytes([d])+len(f).to_bytes(2,"little")+f for d,f in attendu))
@@ -47,8 +60,9 @@ def cycle(lignes, niveau, g, vus, commun=False):
         for octet in bytes([d])+len(f).to_bytes(2,"little")+f:
             h = ((h ^ octet)*0x100000001b3) & ((1<<64)-1)
     tx,rx,ot,orr = compte
-    perte = int(g >= 12)
-    sortie = 8*perte if commun else 8
+    if force and g<14:
+        prendre(f"NET4 rupture g={g} tx=1 rx=1 scelle=1")
+    sortie = 0 if robuste else 8*perte if commun else 8
     solde = perte if commun else 8
     rx_du = perte if commun else 1
     prendre(f"NET2 pilote g={g} credits={tx} rendus_rx={rx} plein={solde} retenus_tx={solde} retenus_rx={rx_du} delai={sortie}")
@@ -56,16 +70,32 @@ def cycle(lignes, niveau, g, vus, commun=False):
         prendre(f"NET2 bilan g={g} pid={p} tx={tx} rx={rx} octets_tx={ot} octets_rx={orr} empreinte={h:016x}")
     if commun:
         prendre(f"NET3 courtier g={g} tx={tx} rx={rx} empreinte={h:016x} ancienne=refusee lien=coupe_refus_reprise en_vol={perte},{perte}")
-    prendre(rf"PROC pid={ids[1]} niveau={niveau} pc=0x[0-9a-f]+ sortie={sortie}")
+    if robuste:
+        prendre(f"NET4 pression g={g} tx=8 rx=255 retour=0 ipc=delai_repris")
+        if reprise:
+            prendre(f"NET4 reprise g={g} ancienne={g-2} tx_rx=refuses valides=livres delai=repris")
+    if force:
+        avant="scelle" if g<14 else "ouvert"
+        prendre(f"NET4 arret g={g} pid={ids[1]} impose=125 avant={avant} apres=incertain station=active")
+    else:
+        prendre(rf"PROC pid={ids[1]} niveau={niveau} pc=0x[0-9a-f]+ sortie={sortie}")
     for p in (ids[0],ids[2]):
+        if force and p==ids[2]:
+            prendre(f"NET4 tardif g={g} apres_mort=refus_tx_rx")
         prendre(f"NET2 apres_sortie g={g} pid={p} reception=5")
         prendre(rf"PROC pid={p} niveau={niveau} pc=0x[0-9a-f]+ sortie=0")
+    if robuste:
+        retenus+=perte
+        prendre(f"NET4 solde g={g} retenus={retenus} tx={retenus} rx={retenus} place={retenus} octets=intacts")
     if commun:
         cadre="retenu" if perte else "rendu"
         prendre(f"NET3 retrait g={g} portails=revoques cadre={cadre}")
     avant,charge,apres = map(int,prendre(rf"NET2 fin g={g} libres_avant=(\d+) libres_charge=(\d+) libres_apres=(\d+)"))
     exiger(0<charge<avant and apres>charge, "libération à examiner")
     extra = dict(generation=g,cadre=cadre,tx_du=perte,rx_du=perte) if commun else {}
+    if robuste:
+        exiger(apres<avant if force else apres==avant, "solde de pages à examiner")
+        extra.update(retenus_total=retenus,sortie_imposee=force,reprise_de=g-2 if reprise else None)
     return dict(**extra,profil="TGP" if g%2==0 else "ALX", niveau=niveau, processus=ids,
                 dialogue_sha256=empreinte.hexdigest(), tx=tx, rx=rx, octets_tx=ot, octets_rx=orr,
                 concordance_charge=f"{h:016x}", mesures=mesures, pages=[avant,charge,apres])

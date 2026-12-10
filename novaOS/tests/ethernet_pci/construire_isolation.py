@@ -19,9 +19,10 @@ def commande(*args, env):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--net2"], ["--net3"]):
-        raise SystemExit("usage: construire_isolation.py [--net2|--net3]")
-    net3 = sys.argv[1:] == ["--net3"]
+    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"]):
+        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4]")
+    net4 = sys.argv[1:] == ["--net4"]
+    net3 = net4 or sys.argv[1:] == ["--net3"]
     net2 = bool(sys.argv[1:])
     sys.path.insert(0, str(ROOT / "components"))
     import novacoreutils as nc
@@ -46,6 +47,8 @@ def main():
             flags.extend(("--cfg", "net2_ram"))
         if net3:
             flags.extend(("--cfg", "net3_ram"))
+        if net4:
+            flags.extend(("--cfg", "net4_ram"))
         if target.startswith("x86"):
             flags.append("-Cno-redzone=yes")
         for lib, src in (("ethernet_v1", "tests/ethernet_v1/lib.rs"),
@@ -58,7 +61,7 @@ def main():
                  "-Clink-arg=-Tuser/gestionnaire-4d/acteur.ld", "-L", out,
                  "user/ethernet-pci/acteur.rs", "-o", actor, env=env)
         commande("cargo", "build", "--release", "--locked", "--offline", "--target", target,
-                 "-p", "novaos", "--features", "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
+                 "-p", "novaos", "--features", "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
                  env=dict(env, NOVA_THREAD_PROBE_ELF=str(actor)))
         kernel = out / "novaos"
         shutil.copyfile(BASE / "iso-cargo" / target / "release/novaos", kernel)
