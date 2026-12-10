@@ -1640,3 +1640,38 @@ fn faute_distante_sur_etat_fourni() {
         "profil, BMSR, verdict, TX accepté : {ecarts:?}"
     );
 }
+
+#[test]
+fn arret_series_conserve_les_prets_incoherents() {
+    use ethernet_pci::port::Port;
+    for p in [Profil::I219Tgp, Profil::AlxB0] {
+        let mut b = bail();
+        b.epoch = b.incarnation;
+        let ouvrir = || {
+            let mut port = Port::ouvrir(
+                p, b, carte(p), crate::support::LOCAL, crate::support::PAIR, 0x88b5,
+            ).unwrap();
+            port.soumettre_anneaux(b, |_| true).unwrap();
+            let mut c = Cycle::prendre(port, b).unwrap();
+            c.preter_rx(b).unwrap();
+            c
+        };
+        // Un écho exact de Stop peut rendre le solde générique [0,1].
+        // Il ne prouve aucune série complète du profil isolé.
+        assert_eq!(ouvrir().arreter_et_sceller_ram(b, |x| Ok::<_, ()>((x, 128))), Ok(Some([0,1])));
+        for n in [0, 1, 257, u64::MAX] {
+            let mut appels = 0;
+            let r = ouvrir().arreter_series_ram(b, n, |x| {
+                appels += 1;
+                Ok::<_, ()>((x, 128))
+            });
+            assert_eq!(appels, 1);
+            assert_eq!(r, Ok(None));
+        }
+        let mut autre = b;
+        autre.incarnation += 1;
+        autre.epoch = autre.incarnation;
+        assert_eq!(ouvrir().arreter_series_ram::<()>(autre, 1, |_| panic!()), Ok(None));
+        assert_eq!(ouvrir().arreter_series_ram(b, 1, |_| Err(17)), Err(17));
+    }
+}

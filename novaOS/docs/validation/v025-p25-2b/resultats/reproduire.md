@@ -13,7 +13,7 @@
 | NovaKernel inchangé / unchanged | `ccd2d20b7d363c9298a47f24ea80fe9200d0226b` |
 | NovaOS mesuré / executed | `69fa3c357a5f4a412f1f8dc8d82f0d86245e6a2f` |
 
-La revue suivante ajoute uniquement ce dossier. Le seul verrou modifié est NovaDrivers, SHA-256 `1aa679b6952cceb36a5d19bf924e3bf1498bf047cb3670e66eb1cf961c9bfd78`. Un enfant direct remplace phy.rs, silicium.rs et port.rs. Aucun changement de droit, d’ABI, de producteur privilégié ou de diagnostic EFI livré.
+La revue suivante ajoute uniquement ce dossier. Le seul verrou modifié est NovaDrivers, SHA-256 `93a8f6f0db1a45ddfbdb611e2962c9da2f863af042c6fcc55c0c9503599ba596`. Un enfant direct remplace phy.rs, silicium.rs et port.rs. Aucun changement de droit, d’ABI, de producteur privilégié ou de diagnostic EFI livré.
 
 The following review adds this folder only. The sole changed lock is NovaDrivers (digest above). One direct child replaces the three named files. No permission, ABI, privileged producer or delivered EFI diagnostic change.
 

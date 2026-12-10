@@ -105,7 +105,11 @@ unsafe extern "efiapi" fn stop(p: *mut Binding, h: Handle, n: usize, child: *mut
             assert_eq!(rendre(PAGE, LOT), Status::NOT_READY)
         }
         // L'enfant reste installé sous son autre parent.
-        close(h, &mut id(0), a, *child)
+        if cas == 11 {
+            Status::SUCCESS
+        } else {
+            close(h, &mut id(0), a, *child)
+        }
     } else if n == 0 {
         point(2);
         if cas != 3 {
@@ -119,7 +123,7 @@ unsafe extern "efiapi" fn stop(p: *mut Binding, h: Handle, n: usize, child: *mut
         }
         if cas == 1 {
             Status::DEVICE_ERROR
-        } else if cas == 2 {
+        } else if cas == 2 || cas == 11 {
             Status::SUCCESS
         } else {
             let x = (*SITE).h[3];
