@@ -65,6 +65,10 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
                             "-device","isa-serial,iobase=0x5e0,irq=3,chardev=borne"]
     else:
         args += ["-device","virtio-blk-pci,drive=esp,bootindex=1"]
+    voisin = image.stem.split("-")[0] if vtd else None
+    if voisin in ("nvme","ahci"):
+        import voisins
+        args += voisins.disque(d,voisin,preuve)
     preuve["commande"] = args
     args += [
              "-device","isa-debug-exit,iobase=0xf4,iosize=4",
@@ -76,6 +80,8 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
         else:
             r = sp.run(args, cwd=d, stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=err,
                        pass_fds=(lecture.fileno(),fd.fileno()), timeout=150)
+    if voisin in ("nvme","ahci"):
+        exiger(digest(d/"temoin.raw")==preuve["temoin"], "Image témoin modifiée")
     preuve["sortie"] = r.returncode
     exiger(r.returncode == 33, "Sortie Q35 inattendue")
 

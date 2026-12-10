@@ -48,7 +48,7 @@ def support(path, pe, kernel, limine, conf, legal):
         return sha(data)
 
 
-def construire(garde=None):
+def construire(garde=None, voisin=None):
     sys.path.insert(0, str(NOVA.parent / "components"))
     import novacoreutils
     novacoreutils.verify(NOVA.parent / "components")
@@ -59,6 +59,12 @@ def construire(garde=None):
     import candidat
     work = OUT / ("construction-garde" if garde else "retrait")
     profil = "garde-efi-vtd" if garde else "retrait-efi-ram"
+    prefixe = "garde"
+    if voisin is not None:
+        require(garde and voisin in ("nvme","ahci"), "Profil de stockage")
+        profil = "voisin-"+voisin
+        prefixe = voisin
+        work = OUT/("construction-"+voisin)
     work.mkdir(mode=0o700)
     chargeur = OUT / "vtd-remise-materielle/limine"
     env = dict(os.environ, CARGO_TARGET_DIR=str(work / "cargo"), CARGO_INCREMENTAL="0")
@@ -72,7 +78,7 @@ def construire(garde=None):
     conf = ("timeout: 0\neditor_enabled: no\nremember_last_entry: no\nserial: yes\n"
             "hash_mismatch_panic: yes\n/Retrait EFI RAM\n    protocol: limine\n"
             "    path: boot():/NOVAOS.ELF#" + hashlib.blake2b(kernel).hexdigest()
-            + "\n    cmdline: "+profil+"\n").encode()
+            + "\n    cmdline: "+("garde-efi-vtd" if voisin else profil)+"\n").encode()
     boot = work/"LIMINE.EFI"
     shutil.copyfile(chargeur/"bin/BOOTX64.EFI", boot)
     sp.run([chargeur/"bin/limine", "enroll-config", boot, hashlib.blake2b(conf).hexdigest()], check=True)
@@ -101,11 +107,11 @@ def construire(garde=None):
         env["BLOCS"] = str(blocs)
         for i in cas:
             env["CAS"] = str(i)
-            pe = compiler("retrait", "--features", "garde")
+            pe = compiler("retrait", "--features", voisin or "garde")
             require(pe.count(double) >= 1, "Pilote embarqué")
-            (OUT/f"garde-{i}.efi").write_bytes(pe)
+            (OUT/f"{prefixe}-{i}.efi").write_bytes(pe)
             result["images"][str(i)] = dict(pe=sha(pe))
-        (OUT/"garde.json").write_text(json.dumps(result, indent=2)+"\n")
+        (OUT/(prefixe+".json")).write_text(json.dumps(result, indent=2)+"\n")
         return
     for i in CAS:
         env["CAS"] = str(i)

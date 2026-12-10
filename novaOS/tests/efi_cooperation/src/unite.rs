@@ -5,6 +5,9 @@
 //! La configuration initiale d'une machine inconnue ne peut être adoptée ici.
 use super::*;
 use core::sync::atomic::{fence, AtomicU32};
+#[cfg(feature = "voisin")]
+#[path = "stockage.rs"]
+mod stockage;
 const V: u64 = 0xfed90000;
 const T: u64 = BASE + 0x20000;
 const IR: u64 = T + 8 * 4096;
@@ -313,10 +316,12 @@ pub unsafe fn debut(bs: &BootServices) {
         let id = lire(slot * 8, 0);
         if id != u32::MAX {
             log!("PCI {slot} {id:x}");
-            assert!(matches!(slot, 0 | 4 | 5 | 31))
+            assert!(matches!(slot, 0 | 4 | 5 | 31) || (cfg!(feature = "voisin") && slot == 6))
         }
     }
     assert_eq!(rd(0xfee00020), 0);
+    #[cfg(feature = "voisin")]
+    stockage::preparer(bs);
     for i in 0..2 {
         let s = RID[i];
         assert_eq!(lire(s, 0), 0x11e81234);
@@ -362,17 +367,23 @@ pub unsafe fn debut(bs: &BootServices) {
     log!("AVANT_ALLOCATION {}", rd(V + 0x1c));
     borne_externe(0);
     reserver(bs, BASE, 3);
+    #[cfg(feature = "voisin")]
+    stockage::reserver_pages(bs);
 }
 pub unsafe fn pret() {
     borne_externe(1);
     installer(0);
     installer(1);
+    #[cfg(feature = "voisin")]
+    stockage::installer();
     invalider(2, false);
     etat(0);
     borne_externe(2);
     for i in 0..2 {
         ouvrir(i)
     }
+    #[cfg(feature = "voisin")]
+    stockage::ouvrir();
     log!("PRET {LOT}");
 }
 pub unsafe fn borne(n: u32) {
@@ -382,6 +393,8 @@ pub unsafe fn borne(n: u32) {
         fermer(0)
     }
     exercice(1, n);
+    #[cfg(feature = "voisin")]
+    stockage::lire_temoin(n);
     etat(n);
     borne_externe(3 + n as u8);
 }
@@ -397,6 +410,8 @@ pub unsafe fn retrait(bs: &BootServices, cas: u32) {
     borne(4);
     // Fin de l'observation du voisin, qui garde sa table et sa route.
     fermer(1);
+    #[cfg(feature = "voisin")]
+    stockage::fermer(bs);
     for i in 0..2 {
         rappel(bs, i, None)
     }
