@@ -1,0 +1,293 @@
+{
+  "revision": "3be0fee92b2f6a52209990fd5d3e8cd22782ae6c",
+  "profile": "direct",
+  "receipt": "ab224cfc349a2b8661e618137ba7643e8fe984c9a9202ea7af479c074b8097f0",
+  "q35": {
+    "kernel": "819e1f8b9fcef77f7fcfb758ed72249f1ede04ebda017556cef4f5d0d9b47893",
+    "actor": "ff67b6155c749fdf6cb0671cca9236917c91dc7be241b01eda70227b170cba7d",
+    "image": "eca0a0c29f4f5aa256c409259970490f3e495440281ce29998a8e5a81805bb56",
+    "serial": "6cd09096a40a440915eff7b651cc07d6fc1f1ef6aeeb4bc08f73575e301f084b",
+    "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "protected_unchanged": true,
+    "verdict": {
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7,
+      "net2": [
+        {
+          "profil": "TGP",
+          "niveau": "Ring3",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "tx": 410,
+          "rx": 404,
+          "octets_tx": 71434,
+          "octets_rx": 71066,
+          "concordance_charge": "e284698f63254f24",
+          "mesures": [
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 256,
+              "ticks": 11,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 687.5,
+              "utile_par_sens_octets_s": 372363.63636363635
+            },
+            {
+              "utile": 256,
+              "ticks": 11,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 687.5,
+              "utile_par_sens_octets_s": 372363.63636363635
+            },
+            {
+              "utile": 256,
+              "ticks": 11,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 687.5,
+              "utile_par_sens_octets_s": 372363.63636363635
+            }
+          ],
+          "pages": [
+            74542,
+            74332,
+            74542
+          ]
+        },
+        {
+          "profil": "ALX",
+          "niveau": "Ring3",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "tx": 410,
+          "rx": 404,
+          "octets_tx": 71434,
+          "octets_rx": 71066,
+          "concordance_charge": "e284698f63254f24",
+          "mesures": [
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 256,
+              "ticks": 11,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 687.5,
+              "utile_par_sens_octets_s": 372363.63636363635
+            },
+            {
+              "utile": 256,
+              "ticks": 11,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 687.5,
+              "utile_par_sens_octets_s": 372363.63636363635
+            },
+            {
+              "utile": 256,
+              "ticks": 11,
+              "pages_libres": 74332,
+              "aller_retour_moyen_us": 687.5,
+              "utile_par_sens_octets_s": 372363.63636363635
+            }
+          ],
+          "pages": [
+            74542,
+            74332,
+            74542
+          ]
+        }
+      ]
+    }
+  },
+  "arm": {
+    "kernel": "d9c1cb9e0ea90ddfd94521820bb6b86fb0a9daeb8cf28fcccc0d1d86415463b2",
+    "actor": "74d61e250584adaf237a03730c4bd0aa0a3de520d1787b6287dc9f7d83615855",
+    "image": "f81ae7ad3069597a2d4ac347a8a8bc3537fb36517f4d38e7646f9feee496f7bf",
+    "serial": "795b0f70a54849286364e64336907e5885cb05a5136a79747975430015d3e5d3",
+    "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "protected_unchanged": true,
+    "verdict": {
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7,
+      "net2": [
+        {
+          "profil": "TGP",
+          "niveau": "EL0",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "tx": 410,
+          "rx": 404,
+          "octets_tx": 71434,
+          "octets_rx": 71066,
+          "concordance_charge": "e284698f63254f24",
+          "mesures": [
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 256,
+              "ticks": 11,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 687.5,
+              "utile_par_sens_octets_s": 372363.63636363635
+            },
+            {
+              "utile": 256,
+              "ticks": 12,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 750.0,
+              "utile_par_sens_octets_s": 341333.3333333333
+            },
+            {
+              "utile": 256,
+              "ticks": 12,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 750.0,
+              "utile_par_sens_octets_s": 341333.3333333333
+            }
+          ],
+          "pages": [
+            94439,
+            94220,
+            94438
+          ]
+        },
+        {
+          "profil": "ALX",
+          "niveau": "EL0",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "tx": 410,
+          "rx": 404,
+          "octets_tx": 71434,
+          "octets_rx": 71066,
+          "concordance_charge": "e284698f63254f24",
+          "mesures": [
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 16,
+              "ticks": 6,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 375.0,
+              "utile_par_sens_octets_s": 42666.666666666664
+            },
+            {
+              "utile": 256,
+              "ticks": 12,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 750.0,
+              "utile_par_sens_octets_s": 341333.3333333333
+            },
+            {
+              "utile": 256,
+              "ticks": 12,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 750.0,
+              "utile_par_sens_octets_s": 341333.3333333333
+            },
+            {
+              "utile": 256,
+              "ticks": 12,
+              "pages_libres": 94219,
+              "aller_retour_moyen_us": 750.0,
+              "utile_par_sens_octets_s": 341333.3333333333
+            }
+          ],
+          "pages": [
+            94438,
+            94219,
+            94438
+          ]
+        }
+      ]
+    }
+  }
+}
