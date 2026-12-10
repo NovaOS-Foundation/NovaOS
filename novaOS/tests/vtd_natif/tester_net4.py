@@ -45,6 +45,10 @@ def tester(s, niveau):
             for sens in (0,1):
                 prefix = f"NET2 trame g={g} pid={p} sens={sens} "
                 refus(s.replace(prefix,prefix+"ff",1))
+        for champ in ("pages","blocs","octets","libres"):
+            m = re.search(rf"(?m)^NET4 tas g={g} .*?{champ}=(\d+),(\d+)",s)
+            for k in (1,2):
+                refus(s[:m.start(k)] + str(int(m[k])+1) + s[m.end(k):])
         for genre in ("pilote","bilan","courtier","retrait","apres_sortie","fin"):
             refus(re.sub(rf"(?m)^NET[23] {genre} g={g} .+\n","",s,count=1))
         if g in (14,15,18,19):

@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "b25bbb1328509581726159d9c54bee411c5da91a",
+  "commit": "09686ab5b18ef7a87a27026804b0ef59746c0cab",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -995,11 +995,11 @@
       "sha256": "40452dd2ccd83c9e778958ae416e1fe8bb25e6c4c62050b01653838a5a5edd1e"
     },
     "novaOS/kernel/src/heap/mod.rs": {
-      "blob": "2c634f4f39a4790218e38a3266c1edcd438c3e8d",
-      "bytes": 11937,
+      "blob": "bc86bb73e40404ccd578046428d60d685f092c1c",
+      "bytes": 12454,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "a19df044922b6236b7f1e2134ff1b691241ab40ac8a395886dbcdfb000bdf69a"
+      "sha256": "7a3abf88e222e002371cae501d2202a35ab18f78774809582111718d9d5d3f95"
     },
     "novaOS/kernel/src/heap/probes.rs": {
       "blob": "58e1efd0f34ca0957165442e71c388883eacde2a",
@@ -1590,11 +1590,11 @@
       "sha256": "a3751849c7ff3728962a6e2b9a01846a4d2e7896b48fb494300015419cd961e7"
     },
     "novaOS/kernel/src/sched/process/ipc/thread_probe.rs": {
-      "blob": "3900a5a1b4960ba369a5cc091dacb0858aa820f5",
-      "bytes": 75679,
+      "blob": "d6c3bfbf767f6f992f2a66d7dfa08c5a21c6cb4a",
+      "bytes": 76685,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "1951f389119528a1d5d50d5d51a704bbda91ecb83388ecf1e1c122faa28a9b04"
+      "sha256": "a78f324b8577d6aa9d5ebe079a6c86a414ff3c6a82d86cfbef2f8e147478fc39"
     },
     "novaOS/kernel/src/sched/process/ipc/ticket_pipe_lab.rs": {
       "blob": "18c093e053ec212805f66d93f22c5dfbaeaa10d9",
@@ -2554,7 +2554,27 @@
         }
       },
       "tree": "e767856916a2609dac564037643cdd04c0fe78c7"
+    },
+    {
+      "commit": "b25bbb1328509581726159d9c54bee411c5da91a",
+      "previous": {
+        "novaOS/kernel/src/heap/mod.rs": {
+          "blob": "2c634f4f39a4790218e38a3266c1edcd438c3e8d",
+          "bytes": 11937,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "a19df044922b6236b7f1e2134ff1b691241ab40ac8a395886dbcdfb000bdf69a"
+        },
+        "novaOS/kernel/src/sched/process/ipc/thread_probe.rs": {
+          "blob": "3900a5a1b4960ba369a5cc091dacb0858aa820f5",
+          "bytes": 75679,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "1951f389119528a1d5d50d5d51a704bbda91ecb83388ecf1e1c122faa28a9b04"
+        }
+      },
+      "tree": "2473a14f55b403e353f1a23a7586061648aa2377"
     }
   ],
-  "tree": "2473a14f55b403e353f1a23a7586061648aa2377"
+  "tree": "8f4e74289a3dc1f5ba9ea96159d5d713a8ebb1ac"
 }
