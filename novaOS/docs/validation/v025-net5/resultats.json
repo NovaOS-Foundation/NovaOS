@@ -1,0 +1,5259 @@
+{
+  "complet": {
+    "cas": [
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "81960d1b3f27836344d20dbbaf3d7f154b95e71ab55976c58c17ec9b5b1dffb3",
+              "092f372d72684c17d52e94ddd78ac356d6440beae122142c60aa5b0a47129c97"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1",
+              "e1000e_irq_msi_notify MSI notify 0x80"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 2,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "81960d1b3f27836344d20dbbaf3d7f154b95e71ab55976c58c17ec9b5b1dffb3",
+              "092f372d72684c17d52e94ddd78ac356d6440beae122142c60aa5b0a47129c97"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 138,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 267,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 269,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 271,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 271,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 267,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 269,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          135,
+          138,
+          138,
+          267,
+          269,
+          271,
+          271,
+          271
+        ],
+        "mio": 384,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "609a570687e240a7d53c85cc711b8e088cb8a93f371d1ec0857ad32769a0d8e7",
+          "entrees.json": "66c2d291084308d0650435b76c93ce40d19c6e86be5a6c7eae4698ec4514314a",
+          "ethernet.pcap": "687a11aecae1803749c3a8f3e9fa85580a9d6fad12d44e76e1ea3fe03c1c50c2",
+          "qemu.log": "356b4d0af2c91ccc19b7a97e8e6566f1a7a79935e02c8bba834a7a89ee65b942",
+          "serie.log": "d4e19ba29ca9160176d60689346daa665cb8e1b74a76711e77b3ce85921f3d01"
+        }
+      },
+      {
+        "annonces_remappages": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "bilan": "TX soumis sans collecte, RX offert sans livraison, aucune nouvelle admission",
+        "compteurs": [
+          0,
+          2,
+          2,
+          3,
+          3,
+          3
+        ],
+        "conserves": 8,
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 133,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 8,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 9,
+            "lectures": 135,
+            "route": false,
+            "voisin": false,
+            "wait": 11
+          }
+        ],
+        "epoque": 2,
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              0,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 133,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": true,
+            "did": 1,
+            "etape": "perte",
+            "indices": [
+              1,
+              1,
+              0,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 133,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": "coupe",
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 3,
+            "lectures": 133,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 8,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 3,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 9,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 3,
+            "lectures": 135,
+            "route": false,
+            "voisin": false,
+            "wait": 11
+          }
+        ],
+        "incarnation": 1,
+        "indices": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          135,
+          135,
+          135
+        ],
+        "mio": 384,
+        "pid": 1,
+        "profil": "retard",
+        "rendus": 0,
+        "sources": {
+          "controle.json": "b908729b1a8492afc87070457338eaf77f672c1ebaa294649d5362c9858282b9",
+          "entrees.json": "942d3d7850f2a09bc64939a1ee72bfbbc63dfce64b48da434fb2d7ced1e68398",
+          "ethernet.pcap": "50b5596c64f1fd20273479477b006e983da84659b71885c345a5688b62c9de64",
+          "qemu.log": "f2f8b1774a78d615035b272da125731adb6f4e05ac44e8b44ff4336714285565",
+          "serie.log": "a39df1c006cabb3be2be09bc4d7cd7ff7133a62dde4c0835bfcdf2967f2a6cd6"
+        },
+        "wait_iec": 8
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1",
+              "e1000e_irq_msi_notify MSI notify 0x80"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "168de414c9bec30bcd392b25e4b98bd0776c6195c847f31be5c532ee119ff5c9",
+              "ac393bc05385e5fe7f4e84c0579a2999a065ab142debf740c09b89390777a9f3"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1",
+              "e1000e_irq_msi_notify MSI notify 0x80"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 8,
+              "avant": 4,
+              "gel": 8,
+              "sortie": 8
+            },
+            "trames": [
+              "168de414c9bec30bcd392b25e4b98bd0776c6195c847f31be5c532ee119ff5c9",
+              "ac393bc05385e5fe7f4e84c0579a2999a065ab142debf740c09b89390777a9f3"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 137,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 137,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 265,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 267,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 269,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 269,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 137,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 8,
+            "lectures": 265,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 8,
+            "lectures": 267,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          134,
+          137,
+          137,
+          265,
+          267,
+          269,
+          269,
+          269
+        ],
+        "mio": 384,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "3e6b3c42cdafa613fa9f17f91ea0a6a265db0ba3266d563dedfb1d810cef5bb9",
+          "entrees.json": "4bc6833f2a5408e6289202f6ac474a1229db76eed7058b8e6ab1da21ae19bda8",
+          "ethernet.pcap": "706aef1704d6bc12eb48a0853a5364c22629f2810b31430e802aface1b31d416",
+          "qemu.log": "6c0cec4ba7290a74325cfa65f3df3ffbd0e303dd5f146171f6f37f825e982fe3",
+          "serie.log": "97b93a42f605d1bea5b2816a0c6686285b3bfedb6974e976aa3fdb8c5c29fd9a"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1",
+              "e1000e_irq_msi_notify MSI notify 0x80"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "36333973488850ae9cdb70b8283edbb2204edc07d0a8ad6d6d91eb2b54a4a135",
+              "a28358b0d19ee12125feb358b610707e88a2015f140243b42a412fd108bf4205"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "36333973488850ae9cdb70b8283edbb2204edc07d0a8ad6d6d91eb2b54a4a135",
+              "a28358b0d19ee12125feb358b610707e88a2015f140243b42a412fd108bf4205"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 129,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 131,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 133,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 133,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 262,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 264,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 266,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 266,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 129,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 131,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 133,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 262,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 264,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          129,
+          131,
+          133,
+          133,
+          262,
+          264,
+          266,
+          266,
+          266
+        ],
+        "mio": 384,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-msi",
+        "sources": {
+          "controle.json": "f8a0cc99fb329645f1fa58b1377006eeae672ae207f3812645dd3abd7092468e",
+          "entrees.json": "098076571e0e9b324d3fb6023ef6afd72c9880852320ebfc06d000a651323854",
+          "ethernet.pcap": "faaa5a42c4e006034ed7484a7ccc066a2505ebf612d5f25dca6834464f85bb71",
+          "qemu.log": "5eaa14e876918712616f70c0e28f84624b99dfcfa2af658d6c636a52cefc4e5a",
+          "serie.log": "e64afe41ac88c632bfd1f79af79f8240ddf54571fcdaaebc1c1cdd10280cb488"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0",
+              "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "060f8fbe2485635b3377e6f6bb8a1f90d68074e9345f93e3a5463928b3de6a38",
+              "db1af493b013a9079bf5c7d03574082f73b5c038e42a667090cd24ed15bf2a80"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0",
+              "e1000e_irq_msix_notify_vec MSI-X notify vector 0x0"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 8,
+              "sortie": 8
+            },
+            "trames": [
+              "060f8fbe2485635b3377e6f6bb8a1f90d68074e9345f93e3a5463928b3de6a38",
+              "db1af493b013a9079bf5c7d03574082f73b5c038e42a667090cd24ed15bf2a80"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 131,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 137,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 137,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 265,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 270,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 270,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 131,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 137,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 265,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 8,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          131,
+          134,
+          137,
+          137,
+          265,
+          268,
+          270,
+          270,
+          270
+        ],
+        "mio": 384,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-msix",
+        "sources": {
+          "controle.json": "75242757ba4f3519ec3d5628eb41236b9da1fd1965851fbfa45c90133e0ad0d7",
+          "entrees.json": "4af441e21235234f576f03195385dddc58ad3ccacc58be815363b2d08a177e8a",
+          "ethernet.pcap": "12cff242dc879a33578f766f452ada3d0c5f827fd91c0da83b35dfdfc96e057c",
+          "qemu.log": "e8d264aa27d3e1fb72257207928c0aa44a6077705f25a583f81a17d8739d5f4c",
+          "serie.log": "6c598a4fd462563ab29aa1f755620ecc7a43fb3175f77bc6623dbe7f79a8b98d"
+        }
+      },
+      {
+        "acquits": {
+          "annonces_wait": 7,
+          "profil": "multi-faute",
+          "rapprochement_page": true,
+          "retraits": []
+        },
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 6,
+            "did": 1,
+            "etape": 7,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 4
+          },
+          {
+            "cadres": 6,
+            "did": 1,
+            "etape": 8,
+            "lectures": 5,
+            "route": false,
+            "voisin": true,
+            "wait": 4
+          },
+          {
+            "cadres": 6,
+            "did": 1,
+            "etape": 9,
+            "lectures": 5,
+            "route": false,
+            "voisin": false,
+            "wait": 7
+          }
+        ],
+        "faute": {
+          "did": 1,
+          "lectures": [
+            2,
+            2,
+            5,
+            5
+          ],
+          "profil": "multi-faute",
+          "retenus": 6,
+          "sha256": {
+            "controle.json": "a3996d8a17a5f5dcdc9b270c6ab8a96428ee5fbd9eac4d69d5563dba26d5f171",
+            "entrees.json": "de57abfdcf86b7489af742fb4d6bf5e9dc1bd873d7547921cc85818fc78316f2",
+            "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+            "qemu.log": "c043b2b019af0aff4516b0b2bb88dce507affe4f504870a24b8831db1d4dfb40",
+            "serie.log": "4dac53a606bfc19e3afb14c3e36c2e3c6dc67ebcd4db16edecc9ac6ecf530a5c"
+          },
+          "terminal": "VTDM terminal Ok(())",
+          "trames": 0
+        },
+        "files": [],
+        "lectures": [
+          0,
+          2,
+          2,
+          5,
+          5,
+          5
+        ],
+        "mio": 384,
+        "profil": "multi-faute",
+        "sources": {
+          "controle.json": "a3996d8a17a5f5dcdc9b270c6ab8a96428ee5fbd9eac4d69d5563dba26d5f171",
+          "entrees.json": "de57abfdcf86b7489af742fb4d6bf5e9dc1bd873d7547921cc85818fc78316f2",
+          "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+          "qemu.log": "c043b2b019af0aff4516b0b2bb88dce507affe4f504870a24b8831db1d4dfb40",
+          "serie.log": "4dac53a606bfc19e3afb14c3e36c2e3c6dc67ebcd4db16edecc9ac6ecf530a5c"
+        }
+      },
+      {
+        "annonces_remappages": [
+          [
+            2,
+            4
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "bilan": "TX soumis sans collecte, RX offert sans livraison, aucune nouvelle admission",
+        "compteurs": [
+          0,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "conserves": 8,
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 8,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 9,
+            "lectures": 134,
+            "route": false,
+            "voisin": false,
+            "wait": 11
+          }
+        ],
+        "epoque": 2,
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": "perte",
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": "coupe",
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 8,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 9,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": false,
+            "wait": 11
+          }
+        ],
+        "incarnation": 1,
+        "indices": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          134,
+          134,
+          134
+        ],
+        "mio": 384,
+        "pid": 1,
+        "profil": "multi-piloteperdu",
+        "rendus": 0,
+        "sources": {
+          "controle.json": "17a937b97b892e17334da94b80f429f575129daf526ac02c7e5212a7199bc302",
+          "entrees.json": "942d3d7850f2a09bc64939a1ee72bfbbc63dfce64b48da434fb2d7ced1e68398",
+          "ethernet.pcap": "c50153aa96dba67dd46ae0dd3d228331be09bc0adc89e6f9aaa8fa90723dc4e2",
+          "qemu.log": "f82cf1c864e2493603d327ef9717989afc63e693e1d435583f5aaf789619aed9",
+          "serie.log": "3a1c950cfee58b11bd2e6e11349bef3b5893f0b230bdac40ac3ad66826528d1f"
+        },
+        "wait_iec": 8
+      },
+      {
+        "mio": 384,
+        "profil": "irqinattendue",
+        "sha256": {
+          "controle.json": "b9b8c430ecd475fb816f7099382fa3a46b875bd4d32c0c4e0a3f826d34d0249a",
+          "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+          "qemu.log": "af2b55cdca6dfd8a794e253ec72a57fa5e6b2496ab3b52aa67d8a5b88382bf9a",
+          "serie.log": "590d8c26b5e4a3eb04af11dc81a8ae098f93369bc8d01b655f96b6eeb8f31475"
+        },
+        "sources": {
+          "controle.json": "b9b8c430ecd475fb816f7099382fa3a46b875bd4d32c0c4e0a3f826d34d0249a",
+          "entrees.json": "900afe685a8e210900d3de7f777d68629d3497e3f227d85956811c6b4157e343",
+          "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+          "qemu.log": "af2b55cdca6dfd8a794e253ec72a57fa5e6b2496ab3b52aa67d8a5b88382bf9a",
+          "serie.log": "590d8c26b5e4a3eb04af11dc81a8ae098f93369bc8d01b655f96b6eeb8f31475"
+        },
+        "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+        "trames": 0
+      },
+      {
+        "disque": {
+          "flush_operations": 0,
+          "rd_bytes": 0,
+          "rd_operations": 0,
+          "wr_bytes": 0,
+          "wr_operations": 0
+        },
+        "feuilles": [],
+        "mio": 384,
+        "profil": "icmp",
+        "reemploi_cpu": 8,
+        "remappages": 2,
+        "routes": 0,
+        "sha256": {
+          "controle.json": "9a60c170dffec435cb14b49bd3d72bebc7e49a07a4d2056f09019db96db16c37",
+          "ethernet.pcap": "253aaa385bc1bd42a566a1086b3cf92e460523f0d90c54427c260063573a86cd",
+          "qemu.log": "ac10984d3a91594219c6e2b66b1fd9caec958004bd1224dbade2cf9caf19bcec",
+          "serie.log": "e1566ff26e1c9ac4d185c77c46cb6b40bded7835729a612a04c29ae81081e1c2"
+        },
+        "silence_ns": 2005021584,
+        "sources": {
+          "controle.json": "9a60c170dffec435cb14b49bd3d72bebc7e49a07a4d2056f09019db96db16c37",
+          "entrees.json": "409f04e8782e50aa158b71fd0340867c517e17ad56c2abd3335e8065363be30a",
+          "ethernet.pcap": "253aaa385bc1bd42a566a1086b3cf92e460523f0d90c54427c260063573a86cd",
+          "qemu.log": "ac10984d3a91594219c6e2b66b1fd9caec958004bd1224dbade2cf9caf19bcec",
+          "serie.log": "e1566ff26e1c9ac4d185c77c46cb6b40bded7835729a612a04c29ae81081e1c2"
+        },
+        "terminal": "VTDM terminal Ok(())",
+        "trames": 2,
+        "wait": 8
+      },
+      {
+        "disque": {
+          "flush_operations": 0,
+          "rd_bytes": 0,
+          "rd_operations": 0,
+          "wr_bytes": 0,
+          "wr_operations": 0
+        },
+        "feuilles": [],
+        "mio": 384,
+        "profil": "udp4",
+        "reemploi_cpu": 8,
+        "remappages": 2,
+        "routes": 0,
+        "sha256": {
+          "controle.json": "15fc8648e3e0b2396599e53081e23536b6baf084816c8647a46cdef057ba9bd2",
+          "ethernet.pcap": "01362c20ce8bd6a47b3d1260754a4b390c742e525b335177891fefa8a5933420",
+          "qemu.log": "05633883336253262f60a26cb83327dca9e3f3d80389e5d725e5a06c931c9750",
+          "serie.log": "f3fe5ecea4f5922e593211f13d2837528daf6b2697e28aa2ad60090001beb025"
+        },
+        "silence_ns": 2001398792,
+        "sources": {
+          "controle.json": "15fc8648e3e0b2396599e53081e23536b6baf084816c8647a46cdef057ba9bd2",
+          "entrees.json": "6a7aa2f22b1c81228fd3cff0af0be3af8df7fb169e336817bd776062edc2d73c",
+          "ethernet.pcap": "01362c20ce8bd6a47b3d1260754a4b390c742e525b335177891fefa8a5933420",
+          "qemu.log": "05633883336253262f60a26cb83327dca9e3f3d80389e5d725e5a06c931c9750",
+          "serie.log": "f3fe5ecea4f5922e593211f13d2837528daf6b2697e28aa2ad60090001beb025"
+        },
+        "terminal": "VTDM terminal Ok(())",
+        "trames": 2,
+        "wait": 8
+      },
+      {
+        "disque": {
+          "flush_operations": 0,
+          "rd_bytes": 0,
+          "rd_operations": 0,
+          "wr_bytes": 0,
+          "wr_operations": 0
+        },
+        "feuilles": [],
+        "liaison": {
+          "livres_sha256": "db26bd903748e61db6f0c74e9ba303d31e5701a9ecc31fe5e98fb35957436c18",
+          "pendant_perte": true,
+          "pertes_tx_base_un": [
+            7,
+            8,
+            25
+          ],
+          "tours": [
+            96,
+            96,
+            96
+          ],
+          "tx": 614
+        },
+        "livrees": 611,
+        "mio": 384,
+        "pertes": [
+          {
+            "credit": "VTDM 82574 DD TX octets=342 IRQ=19 cause=1 index=6",
+            "rang_tx": 7,
+            "trame": "24a94bc08c3f9747fc3654aa11d68c8ad13ffb3e8e3e87ab86a8030d06ff9e02"
+          },
+          {
+            "credit": "VTDM 82574 DD TX octets=201 IRQ=21 cause=1 index=7",
+            "rang_tx": 8,
+            "trame": "9d69cd47e7114753f01266ea3228d949ce5d59ab7175aa4939fa11ec845f2466"
+          },
+          {
+            "credit": "VTDM 82574 DD TX octets=102 IRQ=64 cause=1 index=0",
+            "rang_tx": 25,
+            "trame": "1555dc34c2dab56bfe8ccc45c5709c0ec729925217459c12ea8f784c6e0fcdca"
+          }
+        ],
+        "profil": "suite",
+        "reemploi_cpu": 8,
+        "remappages": 1161,
+        "routes": 0,
+        "sha256": {
+          "controle.json": "f42e6c251bd37d310455129274e50e7dda79e9c9d83299316ed3ff4520045759",
+          "ethernet.pcap": "db52c3a5e3343dcbc1b51ee3a5b388ddce1bc1eeb5c8ad49e9ba1dd150bbf29c",
+          "livraison.pcap": "ae38244bac1ffc6ca340d606060f805ee9f859593b9b950a6e5bff9995bbd1c0",
+          "qemu.log": "561089bf0d3f25f39957761858c1b565f0d458f1888a05b6b43574c2fbf54891",
+          "serie.log": "c6dda1fd57dafa0bdede5c92c83cafc31d1e76ec3f93a33958934723a3a74e7f"
+        },
+        "silence_ns": 2004937958,
+        "sources": {
+          "controle.json": "f42e6c251bd37d310455129274e50e7dda79e9c9d83299316ed3ff4520045759",
+          "entrees.json": "01cdfe4b2945c675529d5d9338dd20068aad1d271f309598eeac8209dab24d54",
+          "ethernet.pcap": "db52c3a5e3343dcbc1b51ee3a5b388ddce1bc1eeb5c8ad49e9ba1dd150bbf29c",
+          "livraison.pcap": "ae38244bac1ffc6ca340d606060f805ee9f859593b9b950a6e5bff9995bbd1c0",
+          "qemu.log": "561089bf0d3f25f39957761858c1b565f0d458f1888a05b6b43574c2fbf54891",
+          "serie.log": "c6dda1fd57dafa0bdede5c92c83cafc31d1e76ec3f93a33958934723a3a74e7f"
+        },
+        "terminal": "VTDM terminal Ok(())",
+        "trames": 933,
+        "wait": 8
+      },
+      {
+        "defi": "93182eecb034897951d909af391e4fe0",
+        "disque": {
+          "flush_operations": 0,
+          "rd_bytes": 0,
+          "rd_operations": 0,
+          "wr_bytes": 0,
+          "wr_operations": 0
+        },
+        "feuilles": [
+          3,
+          3,
+          1,
+          2
+        ],
+        "mio": 384,
+        "profil": "delai",
+        "reemploi_cpu": 0,
+        "remappages": 2,
+        "routes": 0,
+        "rx_dd": false,
+        "sha256": {
+          "controle.json": "81e05f365762a79b2b4df5eff1748af19b573085228ed0fc17c35b8ecabba494",
+          "ethernet.pcap": "7270e170c4e9bec11aaa2896448aecc5619f72ed45ff6ff376e6d2b0af6094f5",
+          "qemu.log": "5e9f296c5d4e3f94b4a59905baa047116a93fe20b529db58742aeb99fa4d85e7",
+          "serie.log": "ee8e483bcf87ef7018ffaeaa52bb78aedea6ada4e794867a4e3022f7e071b8ce"
+        },
+        "silence_ns": 2010019209,
+        "sources": {
+          "controle.json": "81e05f365762a79b2b4df5eff1748af19b573085228ed0fc17c35b8ecabba494",
+          "entrees.json": "b865c684c2903c2b5c6da8413e7f13a102e1d1ee41168964f8cb8e0aa6efbd9b",
+          "ethernet.pcap": "7270e170c4e9bec11aaa2896448aecc5619f72ed45ff6ff376e6d2b0af6094f5",
+          "qemu.log": "5e9f296c5d4e3f94b4a59905baa047116a93fe20b529db58742aeb99fa4d85e7",
+          "serie.log": "ee8e483bcf87ef7018ffaeaa52bb78aedea6ada4e794867a4e3022f7e071b8ce"
+        },
+        "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
+        "trames": 1,
+        "tx_dd": true,
+        "wait": 6
+      }
+    ],
+    "noyau": "bc348bff3daa8e94b68917b86dd1270e29ff292b419a99221fb243839a693b2b",
+    "provenance": {
+      "elf": "7418504a3e1d7593e7a8e653faa41c756613183080d3320ba9319513f311319a",
+      "images": {
+        "delai": "a0cc6109ad557a167c1d3aa8ce2aea3fdd93bd230e329e09639968217572ca4d",
+        "icmp": "29af8fd04e05d7421b7580fcefe1f95f4495eb59437e2c2a7c826102f8dbd3f0",
+        "irqinattendue": "cdbc8fd11ef1f19724f035ec28ede5cd47ea3a0031958d607d3c8f43413c23c1",
+        "multi-faute": "bff68436b2d6b71f25d20de5dd76e8b2b72844936beb57540eaf784fa1a8795d",
+        "multi-msi": "2261102deaf97402921bac47a6b0abd6e094ebb458e670d72da1050dfae8ec53",
+        "multi-msix": "3b40733e8986bd106bea24e01b47c194e8cd2f9a4f8d2fb530860d62f13ba4b5",
+        "multi-neuf": "e11e686b9455a6bf4d1d2880d8b573b1a1f44f5b428a9b8e7e0aa037c5e6edaf",
+        "multi-piloteperdu": "27b8df450d116b0c4297d9536708f95338ba1205ba7d49e3cbb9245e655c119b",
+        "multi-reprise": "e761bd3c0bcb11b567d380ff747205802d778802f42d8c9a2187632aea2d51b7",
+        "retard": "27b8df450d116b0c4297d9536708f95338ba1205ba7d49e3cbb9245e655c119b",
+        "suite": "2558de4ad14aeceac35b1b130e4f867a1ec54d50b766647e8a83a73823e51fea",
+        "udp4": "23b6f5234237aeb69f66461b9c96c6af862f268c12e494f9ded26f7b15564f68"
+      },
+      "pilote": "6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e",
+      "profils": [
+        "multi-reprise",
+        "retard",
+        "multi-neuf",
+        "multi-msi",
+        "multi-msix",
+        "multi-faute",
+        "multi-piloteperdu",
+        "irqinattendue",
+        "icmp",
+        "udp4",
+        "suite",
+        "delai"
+      ],
+      "recu": "0403f39bbf4b20ac770e1aeddafef01fc23c1c777d2e120e015e8500dcc7d8f9",
+      "revision": "b39113fa1681856cbb2a96434941ac2aa20699eb"
+    }
+  },
+  "matrice": {
+    "cas": [
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "5d5d669b79845fa39d945f35b9ffc7b3fbd285fa891f3dec403bf268404a1bd1",
+              "25037dd81f9dd83d239f16795bea64850af12c3b0640e396f333f2cb6236e302"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "5d5d669b79845fa39d945f35b9ffc7b3fbd285fa891f3dec403bf268404a1bd1",
+              "25037dd81f9dd83d239f16795bea64850af12c3b0640e396f333f2cb6236e302"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 138,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 267,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 270,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 272,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 272,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 267,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 270,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          135,
+          138,
+          138,
+          267,
+          270,
+          272,
+          272,
+          272
+        ],
+        "mio": 4096,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "f3f078aada67f62f05e25792191694f49c11d3d9d76d75e9ea8c13a6c1981f34",
+          "entrees.json": "66c2d291084308d0650435b76c93ce40d19c6e86be5a6c7eae4698ec4514314a",
+          "ethernet.pcap": "9065e9bf2fa1df791ba13320cc86a4843afcddac97e9f651412252309972e561",
+          "qemu.log": "4c49643b3bb873b9538935e5300f9ad292568763e6c94ebd101f4da8e3118d3b",
+          "serie.log": "8fc5df23557972da367dd3ed65196051752aa47ac22b96da5699d9471450f857"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "d1d6ba942f063aa0969fc58b694f3dee2e22ce46ebf7a4016e1b88baaeb16706",
+              "39e02ca1190a8f6ab39720068579b4429e77e6e366b89dd3d3efabbb03afdc0c"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "d1d6ba942f063aa0969fc58b694f3dee2e22ce46ebf7a4016e1b88baaeb16706",
+              "39e02ca1190a8f6ab39720068579b4429e77e6e366b89dd3d3efabbb03afdc0c"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 3,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 138,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 267,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 269,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 271,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 271,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 3,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 267,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 269,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          3,
+          132,
+          135,
+          138,
+          138,
+          267,
+          269,
+          271,
+          271,
+          271
+        ],
+        "mio": 4096,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "da8cc3244d10d866817421c108fec6167e22701ac9ff2c981aef70c3b7d1bce8",
+          "entrees.json": "4bc6833f2a5408e6289202f6ac474a1229db76eed7058b8e6ab1da21ae19bda8",
+          "ethernet.pcap": "ab2966d9fc9d1a289717df29f9f9190b5cbcc9135369349467cb097758c15059",
+          "qemu.log": "eca371ecdb1494f3776e5f0cb2c2aed3851ad180bb888ebc54c4059dd471bfef",
+          "serie.log": "9a25b5951fce09d0611910faec3ddd3d9f4b44f1cfae346366fecd12982ad31a"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "7d4d2e8dfa04dea6eb2dfb0da56c194f349e2c54701f3534064a6f51c5a60b5d",
+              "40916f868c213043295aac6c05c12042a09d9fcf19d752ccad88b20dd24aa67c"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "7d4d2e8dfa04dea6eb2dfb0da56c194f349e2c54701f3534064a6f51c5a60b5d",
+              "40916f868c213043295aac6c05c12042a09d9fcf19d752ccad88b20dd24aa67c"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 130,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 132,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 135,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 263,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 265,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 268,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 130,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 132,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 135,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 263,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 265,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          130,
+          132,
+          135,
+          135,
+          263,
+          265,
+          268,
+          268,
+          268
+        ],
+        "mio": 16384,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "0ed5c96cf8cdc558be00d506cefc6b2c85caa2638eb39dd51c820b871d437928",
+          "entrees.json": "66c2d291084308d0650435b76c93ce40d19c6e86be5a6c7eae4698ec4514314a",
+          "ethernet.pcap": "02ffea9feef37d0345feb2f69d78f3e06d2ed666549cc829adc82d38fa999bbf",
+          "qemu.log": "924defb5efa6a19ffe28d3c99d5eaa93346190b70d58c7d036a7995be35a0633",
+          "serie.log": "50288d253eedf586e0cda43601e042b21bdcbfa42126d76ebde2133f5bae9877"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "7592fc234c98a17751735571fa61c04956ecdfce2328cabe44374561b25d532a",
+              "123b719518850a166e04d4eff17e833df2f993c7bf7cefd25f7cd3cf354a6552"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "7592fc234c98a17751735571fa61c04956ecdfce2328cabe44374561b25d532a",
+              "123b719518850a166e04d4eff17e833df2f993c7bf7cefd25f7cd3cf354a6552"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 130,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 133,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 136,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 136,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 265,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 267,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 269,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 269,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 130,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 133,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 136,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 265,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 267,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          130,
+          133,
+          136,
+          136,
+          265,
+          267,
+          269,
+          269,
+          269
+        ],
+        "mio": 16384,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "5029ef80aa4127c89a53bb06972dc725cb2eb3220c5c17bfa0395c7cba25b606",
+          "entrees.json": "4bc6833f2a5408e6289202f6ac474a1229db76eed7058b8e6ab1da21ae19bda8",
+          "ethernet.pcap": "d5fbdd6695872ed0841dedea2d297110a37f4e1f02b1d44fda2b479adaf60119",
+          "qemu.log": "63e3e928176740a913ac6808354ca21bc843146beccee9b097016192ed8ae79c",
+          "serie.log": "6d097d8e2c006c23273942ab826442ebb1b6fb7d3d590e374fcc8b97ac68b32a"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "53f9d4bd521a42e1f9e8bf9d57d14db89959cca6dc6adf9ee4b252cd1144a30e",
+              "25a65acf78f145b2c8296ce10a382ff5481e7c4641ad5f4ef2da54b20da35420"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "53f9d4bd521a42e1f9e8bf9d57d14db89959cca6dc6adf9ee4b252cd1144a30e",
+              "25a65acf78f145b2c8296ce10a382ff5481e7c4641ad5f4ef2da54b20da35420"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 131,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 133,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 136,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 137,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 265,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 267,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 269,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 269,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 131,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 133,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 137,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 265,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 267,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          131,
+          133,
+          136,
+          137,
+          265,
+          267,
+          269,
+          269,
+          269
+        ],
+        "mio": 32768,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "e5b1edb1b74148d25c9d9de95713b79359c01dcc52b157c3e47db9c3a2ac449b",
+          "entrees.json": "66c2d291084308d0650435b76c93ce40d19c6e86be5a6c7eae4698ec4514314a",
+          "ethernet.pcap": "e12c916fcda8d42d22903c46ded065d585a66d40144809ab9d55b462e6ae173d",
+          "qemu.log": "25bea0b1d1f7f7b7216d5a4137cb55f9797bd1bc374399899e4dfd156f420c08",
+          "serie.log": "a4fa24f1908218c29d1ab6418934f92eebafcd85a2e5d4c2ea77e066229f81f5"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1",
+              "e1000e_irq_msi_notify MSI notify 0x80"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "488acfae884c8713ad0044717d13f98ca2daf30d6110777ca4e011ca60bb06be",
+              "00c7b7472f171f85a88181f76c82f56d7a60b9431c403cf9d919114c802484eb"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "488acfae884c8713ad0044717d13f98ca2daf30d6110777ca4e011ca60bb06be",
+              "00c7b7472f171f85a88181f76c82f56d7a60b9431c403cf9d919114c802484eb"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 136,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 136,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 264,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 266,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 268,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 136,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 264,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 266,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          134,
+          136,
+          136,
+          264,
+          266,
+          268,
+          268,
+          268
+        ],
+        "mio": 32768,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "a8f7f9f7a725446556f8f24f41ee855bf11d6f7f9ad01e353680daa9930c3e69",
+          "entrees.json": "4bc6833f2a5408e6289202f6ac474a1229db76eed7058b8e6ab1da21ae19bda8",
+          "ethernet.pcap": "9f7c53e5c76844c57e3f174eeb991274a59726f1ec64af7ba1b612c53d1607de",
+          "qemu.log": "78c16ba9634cb20395810230560aa8dfd54ac785a44098869689cdb899810f76",
+          "serie.log": "d7b54c37616701f91042c3bff4abcfc6ed6a8a86ee148aa2264b083ef1485256"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1",
+              "e1000e_irq_msi_notify MSI notify 0x80"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "b619fccbb34b96098edeec5103941976b8747a0a7edb17fdf07663de7b637270",
+              "0ea69c723fa20c6f956c05b7292db38a838e8762950663958df517b41c423c78"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "b619fccbb34b96098edeec5103941976b8747a0a7edb17fdf07663de7b637270",
+              "0ea69c723fa20c6f956c05b7292db38a838e8762950663958df517b41c423c78"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 3,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 133,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 138,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 268,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 270,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 272,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 272,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 3,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 133,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 268,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 270,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          3,
+          133,
+          135,
+          138,
+          138,
+          268,
+          270,
+          272,
+          272,
+          272
+        ],
+        "mio": 65536,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "d8b77a4669405c033f2ab6b5d7c4c306402b0676ac8863da7f391b29b3826f5a",
+          "entrees.json": "66c2d291084308d0650435b76c93ce40d19c6e86be5a6c7eae4698ec4514314a",
+          "ethernet.pcap": "f75930035f2e87b6ed905381e2c6af9c69cea2e5decc574bdd0b275058ca1f73",
+          "qemu.log": "fbf897d6413c36f863fa229ab6de4124be287b4bfc63b37c5faadbb4bc3cae2c",
+          "serie.log": "db253c5c005fa3d7996454b38eb92e7662314ba106d2e49b0b1966331357bbe1"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "3abebdfa9e8ebf3e2b692ed82ea95acd1986c747f94e4936ef58ead7414b6d1a",
+              "a5efad871403232d98f25ad957ffe5d93e45cf6edb47f6c4deb606ac835bcd55"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1",
+              "e1000e_irq_msi_notify MSI notify 0x80"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 2,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "3abebdfa9e8ebf3e2b692ed82ea95acd1986c747f94e4936ef58ead7414b6d1a",
+              "a5efad871403232d98f25ad957ffe5d93e45cf6edb47f6c4deb606ac835bcd55"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 130,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 132,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 135,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 264,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 266,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 268,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 130,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 132,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 135,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 264,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 6,
+            "lectures": 266,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          130,
+          132,
+          135,
+          135,
+          264,
+          266,
+          268,
+          268,
+          268
+        ],
+        "mio": 65536,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "ba47b7a4d3151abf4b9f80a851c0580fccd5863bd359c67490a0270b0df777fd",
+          "entrees.json": "4bc6833f2a5408e6289202f6ac474a1229db76eed7058b8e6ab1da21ae19bda8",
+          "ethernet.pcap": "47f61e2b9a9a057f4cfdd90fb7b4f3c0e8a326f60bd84f3a47bbb97cab623762",
+          "qemu.log": "278e376ef72e577e7f4ae753ed3a6551c3a73f39d45016f4b885d2a6211203f2",
+          "serie.log": "f5349ed567b782b9daf4d0270a82726ef9b9d4a48811992bbe48c5e39d5e9715"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "eed967669f1fc6327ce09d5cc939d0e2a8da70b1a270c70b637b50a53c123355",
+              "b466b1129924815578f31e1782d0b82f8f8f39593ed13aebd1d23e0fddabae90"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "eed967669f1fc6327ce09d5cc939d0e2a8da70b1a270c70b637b50a53c123355",
+              "b466b1129924815578f31e1782d0b82f8f8f39593ed13aebd1d23e0fddabae90"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 137,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 266,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 270,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 270,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 134,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 266,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          134,
+          137,
+          138,
+          266,
+          268,
+          270,
+          270,
+          270
+        ],
+        "mio": 131072,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "cbfc4e039b20b7440520dd534c9dd2c72b7e1ebf62057587c590789adc9872f1",
+          "entrees.json": "66c2d291084308d0650435b76c93ce40d19c6e86be5a6c7eae4698ec4514314a",
+          "ethernet.pcap": "5abae7ad3385494572c4df604d3a26cf80a81f7c2ed6f3ade501d2ccfecfdbf0",
+          "qemu.log": "b2809687129e8fb09c37b86a636cc6c6d159b2eb60fa13a1f522ab0f40729f71",
+          "serie.log": "930ab5d052bdbb3e382431d14c182f257e114d9b4d256c5d017ed5ec9194b39e"
+        }
+      },
+      {
+        "bilan": "deux retraits de huit cadres, aucun pr\u00eat restant",
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "28f751d8cfb6a5ee3c7da475d0c14532118099d5bd9397f3cc78f8bc187f8da6",
+              "833c8fe2f79073becdb965fd0db0ffafec76831efd22af77801685505593d4ee"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "annonces": [
+              "e1000e_irq_msi_notify MSI notify 0x1"
+            ],
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "28f751d8cfb6a5ee3c7da475d0c14532118099d5bd9397f3cc78f8bc187f8da6",
+              "833c8fe2f79073becdb965fd0db0ffafec76831efd22af77801685505593d4ee"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "domaines": [
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 1,
+            "lectures": 2,
+            "route": false,
+            "voisin": true,
+            "wait": 3
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 2,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 3,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "cadres": 8,
+            "did": 1,
+            "etape": 4,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 138,
+            "route": false,
+            "voisin": true,
+            "wait": 10
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 3,
+            "lectures": 266,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "cadres": 8,
+            "did": 3,
+            "etape": 4,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 5,
+            "lectures": 270,
+            "route": false,
+            "voisin": true,
+            "wait": 17
+          },
+          {
+            "cadres": 0,
+            "did": null,
+            "etape": 6,
+            "lectures": 270,
+            "route": false,
+            "voisin": false,
+            "wait": 20
+          }
+        ],
+        "files": [
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 1,
+            "etape": 2,
+            "indices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "irq_cumulees": 0,
+            "lectures": 2,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 132,
+            "route": true,
+            "voisin": true,
+            "wait": 7
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 1,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 135,
+            "route": false,
+            "voisin": true,
+            "wait": 8
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": false,
+            "dd_tx": false,
+            "did": 3,
+            "etape": 2,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 2,
+            "lectures": 138,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": true,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 3,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 266,
+            "route": true,
+            "voisin": true,
+            "wait": 14
+          },
+          {
+            "bme": false,
+            "cadres": 8,
+            "dd_rx": true,
+            "dd_tx": true,
+            "did": 3,
+            "etape": 4,
+            "indices": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "irq_cumulees": 4,
+            "lectures": 268,
+            "route": false,
+            "voisin": true,
+            "wait": 15
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          135,
+          138,
+          138,
+          266,
+          268,
+          270,
+          270,
+          270
+        ],
+        "mio": 131072,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "ef0817cb125abbe9a920e8f961f13cfa3e85a1058bfdc16d2aaac1e6d46bec7e",
+          "entrees.json": "4bc6833f2a5408e6289202f6ac474a1229db76eed7058b8e6ab1da21ae19bda8",
+          "ethernet.pcap": "f433503e2046ac3a93aada237530fe8ef1097262a28e6e5fa76a3677b1266759",
+          "qemu.log": "be11c795e3a083b933aef09100641703c9622fd9b72cb91c466bb0ce6257c1fc",
+          "serie.log": "6a236b66fb9ff17ac5ef206860849206179fc3fe074fe6e3c874df9823e515cc"
+        }
+      }
+    ],
+    "noyau": "bc348bff3daa8e94b68917b86dd1270e29ff292b419a99221fb243839a693b2b",
+    "provenance": {
+      "elf": "7418504a3e1d7593e7a8e653faa41c756613183080d3320ba9319513f311319a",
+      "images": {
+        "multi-neuf-131072": "e11e686b9455a6bf4d1d2880d8b573b1a1f44f5b428a9b8e7e0aa037c5e6edaf",
+        "multi-neuf-16384": "e11e686b9455a6bf4d1d2880d8b573b1a1f44f5b428a9b8e7e0aa037c5e6edaf",
+        "multi-neuf-32768": "e11e686b9455a6bf4d1d2880d8b573b1a1f44f5b428a9b8e7e0aa037c5e6edaf",
+        "multi-neuf-4096": "e11e686b9455a6bf4d1d2880d8b573b1a1f44f5b428a9b8e7e0aa037c5e6edaf",
+        "multi-neuf-65536": "e11e686b9455a6bf4d1d2880d8b573b1a1f44f5b428a9b8e7e0aa037c5e6edaf",
+        "multi-reprise-131072": "e761bd3c0bcb11b567d380ff747205802d778802f42d8c9a2187632aea2d51b7",
+        "multi-reprise-16384": "e761bd3c0bcb11b567d380ff747205802d778802f42d8c9a2187632aea2d51b7",
+        "multi-reprise-32768": "e761bd3c0bcb11b567d380ff747205802d778802f42d8c9a2187632aea2d51b7",
+        "multi-reprise-4096": "e761bd3c0bcb11b567d380ff747205802d778802f42d8c9a2187632aea2d51b7",
+        "multi-reprise-65536": "e761bd3c0bcb11b567d380ff747205802d778802f42d8c9a2187632aea2d51b7"
+      },
+      "pilote": "6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e",
+      "profils": [
+        "multi-reprise-4096",
+        "multi-neuf-4096",
+        "multi-reprise-16384",
+        "multi-neuf-16384",
+        "multi-reprise-32768",
+        "multi-neuf-32768",
+        "multi-reprise-65536",
+        "multi-neuf-65536",
+        "multi-reprise-131072",
+        "multi-neuf-131072"
+      ],
+      "recu": "0403f39bbf4b20ac770e1aeddafef01fc23c1c777d2e120e015e8500dcc7d8f9",
+      "revision": "b39113fa1681856cbb2a96434941ac2aa20699eb"
+    }
+  }
+}
