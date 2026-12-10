@@ -50,6 +50,17 @@ fn patienter(mut ok: impl FnMut() -> bool) {
         core::hint::spin_loop()
     }
 }
+// ECAP.C=0 sur le Q35 mesuré. Ne jamais supposer la cohérence des
+// structures. Publier les lignes entières alignées, y compris QI et WAIT.
+// TCG ne reproduit pas un cache physique non cohérent.
+unsafe fn publier(pa: u64, octets: u64) {
+    assert_eq!(pa % 64, 0);
+    fence(SeqCst);
+    for a in (pa..pa.checked_add(octets).unwrap()).step_by(64) {
+        core::arch::x86_64::_mm_clflush(a as *const u8)
+    }
+    core::arch::x86_64::_mm_mfence();
+}
 unsafe fn commande(cmd: u32, bit: u32) {
     fence(SeqCst);
     wr(V + 0x18, cmd);
@@ -93,8 +104,12 @@ unsafe fn invalider(n: u64, sans_attente: bool) {
     }
     let fin = off + if sans_attente { 48 } else { 64 };
     fence(SeqCst);
+    publier(T, 11 * 4096);
     w(V + 0x88, fin);
-    patienter(|| r(V + 0x80) == fin && (sans_attente || r(dst) == id));
+    patienter(|| {
+        publier(W, 64);
+        r(V + 0x80) == fin && (sans_attente || r(dst) == id)
+    });
     fence(SeqCst);
     assert_eq!(r(V + 0x88), fin);
     assert_eq!(rd(V + 0x34), 0);
@@ -243,6 +258,7 @@ unsafe fn exercice(i: usize, n: u32) {
         w(p + 256, 0)
     }
     repos(i);
+    publier(p, 4096);
     for (src, dst, cmd) in [(0x1000, 0x40000, 1), (0x40000, 0x1100, 3)] {
         if i == 0 && cmd == 3 {
             break;
@@ -255,6 +271,7 @@ unsafe fn exercice(i: usize, n: u32) {
         patienter(|| r(b + 0x98) & 1 == 0);
         fence(SeqCst);
     }
+    publier(p, 4096);
     assert_eq!(r(p + 256), marque);
     let avant = IRQ[i].load(SeqCst);
     assert_eq!(avant, n);
@@ -299,9 +316,13 @@ pub unsafe fn debut(bs: &BootServices) {
     assert_eq!(rd(V + 0x1c), 0);
     assert_eq!(rd(V + 0x34), 0);
     assert_eq!(r(V + 8) & (1 << 9), 1 << 9);
-    assert_eq!(r(V + 16) & 11, 11);
+    assert_eq!(r(V + 16), 0xf00f4a);
+    assert_eq!(r(V + 8), 0x80d2008c222f0606);
+    let cpu = core::arch::x86_64::__cpuid(1);
+    assert!(cpu.edx & (1 << 19) != 0 && (cpu.ebx >> 8) & 255 == 8);
     reserver(bs, T, 11);
     w(T, T + 4097);
+    publier(T, 11 * 4096);
     w(V + 0x20, T);
     commande(1 << 30, 1 << 30);
     w(V + 0x90, Q);
