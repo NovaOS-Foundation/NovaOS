@@ -1,0 +1,48 @@
+{
+  "nvme": [
+    {
+      "cas": 3,
+      "decision": "FERME_RAM",
+      "lectures": 5
+    },
+    {
+      "cas": 11,
+      "decision": "QUARANTAINE",
+      "lectures": 5
+    },
+    {
+      "cas": 15,
+      "decision": "QUARANTAINE",
+      "lectures": 5
+    }
+  ],
+  "ahci": [
+    {
+      "cas": 3,
+      "decision": "FERME_RAM",
+      "lectures": 5
+    },
+    {
+      "cas": 11,
+      "decision": "QUARANTAINE",
+      "lectures": 5
+    },
+    {
+      "cas": 15,
+      "decision": "QUARANTAINE",
+      "lectures": 5
+    }
+  ],
+  "q35": {
+    "cycles": 10,
+    "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "alterations_net4": 783,
+    "alterations_isolation": 30
+  },
+  "arm": {
+    "cycles": 10,
+    "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "alterations_net4": 783,
+    "alterations_isolation": 30
+  }
+}
