@@ -281,6 +281,25 @@ unsafe fn exercice(i: usize, n: u32) {
     repos(i);
     log!("EDU {i} {n} {marque} {}", n + 1);
 }
+// COM2 ne transporte aucun titre. Le lecteur extérieur suspend le BSP,
+// lit les tables et les registres via QMP et rend la main. Le profil
+// ne réemploie rien, même après un signal de reprise valide.
+unsafe fn borne_externe(n: u8) {
+    unsafe fn entree(p: u16) -> u8 {
+        let x;
+        core::arch::asm!("in al,dx",in("dx")p,out("al")x);
+        x
+    }
+    if n == 0 {
+        core::arch::asm!("out dx,al",in("dx")0x2fbu16,in("al")3u8);
+        core::arch::asm!("out dx,al",in("dx")0x2f9u16,in("al")0u8);
+    }
+    log!("BORNE_VTD {n}");
+    patienter(|| entree(0x2fd) & 32 != 0);
+    core::arch::asm!("out dx,al",in("dx")0x2f8u16,in("al")65+n);
+    patienter(|| entree(0x2fd) & 1 != 0);
+    assert_eq!(entree(0x2f8), 97 + n);
+}
 pub unsafe fn debut(bs: &BootServices) {
     assert_eq!(lire(0, 0), 0x29c08086);
     for slot in 0..32 {
@@ -334,12 +353,16 @@ pub unsafe fn debut(bs: &BootServices) {
     assert_eq!(rd(V + 0x1c) & 0x87800000, G);
     // La page du bail n'est allouée qu'après installation du refus par défaut.
     log!("AVANT_ALLOCATION {}", rd(V + 0x1c));
+    borne_externe(0);
     reserver(bs, BASE, 3);
 }
 pub unsafe fn pret() {
+    borne_externe(1);
     installer(0);
     installer(1);
     invalider(2, false);
+    etat(0);
+    borne_externe(2);
     for i in 0..2 {
         ouvrir(i)
     }
@@ -353,6 +376,7 @@ pub unsafe fn borne(n: u32) {
     }
     exercice(1, n);
     etat(n);
+    borne_externe(3 + n as u8);
 }
 pub unsafe fn retrait(bs: &BootServices, cas: u32) {
     repos(0);
@@ -362,7 +386,7 @@ pub unsafe fn retrait(bs: &BootServices, cas: u32) {
     w(table(0) + 8192 + 8, 0);
     w(route(0), 0);
     w(route(0) + 8, 0);
-    invalider(3, cas == 4);
+    invalider(3, cas == 15);
     borne(4);
     // Fin de l'observation du voisin, qui garde sa table et sa route.
     fermer(1);
@@ -372,5 +396,6 @@ pub unsafe fn retrait(bs: &BootServices, cas: u32) {
 }
 pub unsafe fn sortie() {
     etat(5);
-    w(W + 32, r(W + 32) + 1)
+    w(W + 32, r(W + 32) + 1);
+    borne_externe(8)
 }

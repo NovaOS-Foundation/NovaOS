@@ -6,7 +6,7 @@ import struct
 import sys
 import retrait
 
-CAS = (3, 0, 1, 11, 4, 13)
+CAS = (3, 0, 1, 11, 4, 13, 15)
 
 
 def compacter(image, sortie):

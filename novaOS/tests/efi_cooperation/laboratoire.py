@@ -59,7 +59,9 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
         assert args[-2] == "-drive" and "id=esp," in args[-1]
         args = args[:-2] + ["-kernel", str(image), "-device", "intel-iommu,intremap=on,eim=off",
                             "-device","edu,addr=04.0","-device","edu,addr=05.0",
-                            "-trace","enable=vtd_*","-D",str(d/"unite.log")]
+                            "-trace","enable=vtd_*","-D",str(d/"unite.log"),
+                            "-S","-qmp","unix:controle.sock,server=on,wait=off",
+                            "-serial","unix:borne.sock,server=on,wait=off"]
     else:
         args += ["-device","virtio-blk-pci,drive=esp,bootindex=1"]
     preuve["commande"] = args
@@ -67,8 +69,12 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
              "-device","isa-debug-exit,iobase=0xf4,iosize=4",
              "-debugcon","file:"+str(d/"trace")]
     with (d/"qemu.log").open("xb") as err:
-        r = sp.run(args, cwd=d, stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=err,
-                   pass_fds=(lecture.fileno(),fd.fileno()), timeout=150)
+        if vtd:
+            import observation
+            r = observation.demarrer(args,d,image,err,(lecture.fileno(),fd.fileno()))
+        else:
+            r = sp.run(args, cwd=d, stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=err,
+                       pass_fds=(lecture.fileno(),fd.fileno()), timeout=150)
     preuve["sortie"] = r.returncode
     exiger(r.returncode == 33, "Sortie Q35 inattendue")
 
