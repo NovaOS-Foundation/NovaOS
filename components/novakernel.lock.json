@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "7c7e24fa7bc205639983237e80c21d8302a36471",
+  "commit": "739c0626ac0a460a6fca7bc4f890880123ab5aaf",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -771,11 +771,11 @@
       "sha256": "28e1ad23be986c42c186d2e8ded1b276e63ec98e6f0491dd54cb06a655ae7283"
     },
     "novaOS/kernel/src/hardware/mod.rs": {
-      "blob": "22a9b3682b6bd19ac763515a26778b3055fdd4b0",
-      "bytes": 16824,
+      "blob": "18d70f4e20c193bbb1d2fd94e4aa3bd7fe048333",
+      "bytes": 18521,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "4f8a00248ab3323116de000e214be3440392749bc3ee0d0b97351b9ccd06540e"
+      "sha256": "5ed3efe479374a21002ba4fd82299bf10f8d1d6ac066f7f4b55557978a7b27e8"
     },
     "novaOS/kernel/src/hardware/net_q35.rs": {
       "blob": "7e45b9c6dc88784d07417937867175a6828b447a",
@@ -2628,7 +2628,20 @@
         }
       },
       "tree": "07605c1dec1eaa0b69e35826bba1f558ce4406f0"
+    },
+    {
+      "commit": "7c7e24fa7bc205639983237e80c21d8302a36471",
+      "previous": {
+        "novaOS/kernel/src/hardware/mod.rs": {
+          "blob": "22a9b3682b6bd19ac763515a26778b3055fdd4b0",
+          "bytes": 16824,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "4f8a00248ab3323116de000e214be3440392749bc3ee0d0b97351b9ccd06540e"
+        }
+      },
+      "tree": "5f7d06d6c8eb2d48bfe3aee9945f042f4bd752f8"
     }
   ],
-  "tree": "5f7d06d6c8eb2d48bfe3aee9945f042f4bd752f8"
+  "tree": "df1780d5e787d211b7665ce98922c7fa80ac1864"
 }
