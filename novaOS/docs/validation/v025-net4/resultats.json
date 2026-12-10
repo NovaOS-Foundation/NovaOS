@@ -1,0 +1,1633 @@
+{
+  "revision": "199cbd43cd7ff8dd911dd3fbd2a86d2a7c7fda44",
+  "receipt": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688",
+  "runs": [
+    {
+      "profile": "net4",
+      "machine": "q35",
+      "MiB": 384,
+      "build": {
+        "acteur.elf": "af65ecddd38202b2cad0c718bb2bb8b2655af67f1bf6d18dc0d9969d74569ab6",
+        "novaos": "93e6446c1aa7b6102253f9338a078b9f05ede18a2269519ce7f707462a633843",
+        ".novacoreutils.json": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688"
+      },
+      "image": "70061bcfd2264d8184fbfb00598e3bf5ab8bf6e807e9746593fbbf266ca33866",
+      "serial": "6ccf8fed3b42002b41650e55977007a6eed7b1772862f15145dcfafb304f8221",
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": [
+        {
+          "profil": "TGP",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "pages": [
+            74507,
+            74261,
+            74505
+          ],
+          "generation": 10,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            5,
+            7,
+            4,
+            4,
+            13376,
+            13376,
+            8704,
+            74507,
+            74505
+          ],
+          "retenus_total": 0,
+          "sortie_imposee": false,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "pages": [
+            74505,
+            74261,
+            74505
+          ],
+          "generation": 11,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            7,
+            7,
+            4,
+            4,
+            13376,
+            13376,
+            8704,
+            74505,
+            74505
+          ],
+          "retenus_total": 0,
+          "sortie_imposee": false,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "25",
+            "26",
+            "27"
+          ],
+          "pages": [
+            74505,
+            74261,
+            74504
+          ],
+          "generation": 12,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            7,
+            7,
+            4,
+            6,
+            13376,
+            22080,
+            8704,
+            74505,
+            74504
+          ],
+          "retenus_total": 1,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "28",
+            "29",
+            "30"
+          ],
+          "pages": [
+            74504,
+            74258,
+            74501
+          ],
+          "generation": 13,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            7,
+            9,
+            6,
+            8,
+            22080,
+            30784,
+            8704,
+            74504,
+            74501
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "31",
+            "32",
+            "33"
+          ],
+          "pages": [
+            74501,
+            74255,
+            74499
+          ],
+          "generation": 14,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            9,
+            11,
+            8,
+            8,
+            30784,
+            30784,
+            8704,
+            74501,
+            74499
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": false,
+          "reprise_de": 12
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "34",
+            "35",
+            "36"
+          ],
+          "pages": [
+            74499,
+            74255,
+            74499
+          ],
+          "generation": 15,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            11,
+            11,
+            8,
+            8,
+            30784,
+            30784,
+            8704,
+            74499,
+            74499
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": false,
+          "reprise_de": 13
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "37",
+            "38",
+            "39"
+          ],
+          "pages": [
+            74499,
+            74255,
+            74498
+          ],
+          "generation": 16,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            11,
+            11,
+            8,
+            10,
+            30784,
+            39488,
+            8704,
+            74499,
+            74498
+          ],
+          "retenus_total": 3,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "40",
+            "41",
+            "42"
+          ],
+          "pages": [
+            74498,
+            74252,
+            74495
+          ],
+          "generation": 17,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            11,
+            13,
+            10,
+            12,
+            39488,
+            48192,
+            8704,
+            74498,
+            74495
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "43",
+            "44",
+            "45"
+          ],
+          "pages": [
+            74495,
+            74249,
+            74493
+          ],
+          "generation": 18,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            13,
+            15,
+            12,
+            12,
+            48192,
+            48192,
+            8704,
+            74495,
+            74493
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": false,
+          "reprise_de": 16
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "46",
+            "47",
+            "48"
+          ],
+          "pages": [
+            74493,
+            74249,
+            74493
+          ],
+          "generation": 19,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            15,
+            15,
+            12,
+            12,
+            48192,
+            48192,
+            8704,
+            74493,
+            74493
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": false,
+          "reprise_de": 17
+        }
+      ],
+      "contre": 783,
+      "negatifs": 30,
+      "ALX_256": {
+        "ticks": [
+          10,
+          9,
+          9,
+          10,
+          10,
+          10,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "median": 9,
+        "mad": 0
+      }
+    },
+    {
+      "profile": "net4",
+      "machine": "arm",
+      "MiB": 384,
+      "build": {
+        "acteur.elf": "fe4a43fd104d41391f87fe729adc9e653b113287cfe76ef67d2d50f0686e3ec8",
+        "novaos": "276247f4257e1307984d2ac8e9d934bf968a121f135a48ff3d6feb6bd81b40d1",
+        ".novacoreutils.json": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688"
+      },
+      "image": "0ff3b83d5c2fdb48baea65c09d23fe1ac98f8365496537bf2061866e2e979ea6",
+      "serial": "64a9a67b52e9c1db56645b558946b38366062d1a8d924b67734bd83f1fc5fe5a",
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": [
+        {
+          "profil": "TGP",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "pages": [
+            94412,
+            94157,
+            94410
+          ],
+          "generation": 10,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            5,
+            7,
+            4,
+            4,
+            14400,
+            14400,
+            8704,
+            94412,
+            94410
+          ],
+          "retenus_total": 0,
+          "sortie_imposee": false,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "pages": [
+            94410,
+            94157,
+            94410
+          ],
+          "generation": 11,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            7,
+            7,
+            4,
+            4,
+            14400,
+            14400,
+            8704,
+            94410,
+            94410
+          ],
+          "retenus_total": 0,
+          "sortie_imposee": false,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "25",
+            "26",
+            "27"
+          ],
+          "pages": [
+            94410,
+            94157,
+            94409
+          ],
+          "generation": 12,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            7,
+            7,
+            4,
+            6,
+            14400,
+            23104,
+            8704,
+            94410,
+            94409
+          ],
+          "retenus_total": 1,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "28",
+            "29",
+            "30"
+          ],
+          "pages": [
+            94409,
+            94154,
+            94406
+          ],
+          "generation": 13,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            7,
+            9,
+            6,
+            8,
+            23104,
+            31808,
+            8704,
+            94409,
+            94406
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "31",
+            "32",
+            "33"
+          ],
+          "pages": [
+            94406,
+            94151,
+            94404
+          ],
+          "generation": 14,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            9,
+            11,
+            8,
+            8,
+            31808,
+            31808,
+            8704,
+            94406,
+            94404
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": false,
+          "reprise_de": 12
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "34",
+            "35",
+            "36"
+          ],
+          "pages": [
+            94404,
+            94151,
+            94404
+          ],
+          "generation": 15,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            11,
+            11,
+            8,
+            8,
+            31808,
+            31808,
+            8704,
+            94404,
+            94404
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": false,
+          "reprise_de": 13
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "37",
+            "38",
+            "39"
+          ],
+          "pages": [
+            94404,
+            94151,
+            94403
+          ],
+          "generation": 16,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            11,
+            11,
+            8,
+            10,
+            31808,
+            40512,
+            8704,
+            94404,
+            94403
+          ],
+          "retenus_total": 3,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "40",
+            "41",
+            "42"
+          ],
+          "pages": [
+            94403,
+            94148,
+            94399
+          ],
+          "generation": 17,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            11,
+            14,
+            10,
+            12,
+            40512,
+            49216,
+            8704,
+            94403,
+            94399
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "43",
+            "44",
+            "45"
+          ],
+          "pages": [
+            94399,
+            94143,
+            94396
+          ],
+          "generation": 18,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            14,
+            17,
+            12,
+            12,
+            49216,
+            49216,
+            8704,
+            94399,
+            94396
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": false,
+          "reprise_de": 16
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "46",
+            "47",
+            "48"
+          ],
+          "pages": [
+            94396,
+            94143,
+            94396
+          ],
+          "generation": 19,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            17,
+            17,
+            12,
+            12,
+            49216,
+            49216,
+            8704,
+            94396,
+            94396
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": false,
+          "reprise_de": 17
+        }
+      ],
+      "contre": 783,
+      "negatifs": 30
+    },
+    {
+      "profile": "net4",
+      "machine": "q35",
+      "MiB": 4096,
+      "build": {
+        "acteur.elf": "af65ecddd38202b2cad0c718bb2bb8b2655af67f1bf6d18dc0d9969d74569ab6",
+        "novaos": "93e6446c1aa7b6102253f9338a078b9f05ede18a2269519ce7f707462a633843",
+        ".novacoreutils.json": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688"
+      },
+      "image": "70061bcfd2264d8184fbfb00598e3bf5ab8bf6e807e9746593fbbf266ca33866",
+      "serial": "27b2f47c095c704d766d33d65ae4fec281fd24b7080459acb836c14921cec8f4",
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": [
+        {
+          "profil": "TGP",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "pages": [
+            1022920,
+            1022674,
+            1022918
+          ],
+          "generation": 10,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            5,
+            7,
+            4,
+            4,
+            13376,
+            13376,
+            8704,
+            1022920,
+            1022918
+          ],
+          "retenus_total": 0,
+          "sortie_imposee": false,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "pages": [
+            1022918,
+            1022674,
+            1022918
+          ],
+          "generation": 11,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            7,
+            7,
+            4,
+            4,
+            13376,
+            13376,
+            8704,
+            1022918,
+            1022918
+          ],
+          "retenus_total": 0,
+          "sortie_imposee": false,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "25",
+            "26",
+            "27"
+          ],
+          "pages": [
+            1022918,
+            1022674,
+            1022917
+          ],
+          "generation": 12,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            7,
+            7,
+            4,
+            6,
+            13376,
+            22080,
+            8704,
+            1022918,
+            1022917
+          ],
+          "retenus_total": 1,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "28",
+            "29",
+            "30"
+          ],
+          "pages": [
+            1022917,
+            1022671,
+            1022914
+          ],
+          "generation": 13,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            7,
+            9,
+            6,
+            8,
+            22080,
+            30784,
+            8704,
+            1022917,
+            1022914
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "31",
+            "32",
+            "33"
+          ],
+          "pages": [
+            1022914,
+            1022668,
+            1022912
+          ],
+          "generation": 14,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            9,
+            11,
+            8,
+            8,
+            30784,
+            30784,
+            8704,
+            1022914,
+            1022912
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": false,
+          "reprise_de": 12
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "34",
+            "35",
+            "36"
+          ],
+          "pages": [
+            1022912,
+            1022668,
+            1022912
+          ],
+          "generation": 15,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            11,
+            11,
+            8,
+            8,
+            30784,
+            30784,
+            8704,
+            1022912,
+            1022912
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": false,
+          "reprise_de": 13
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "37",
+            "38",
+            "39"
+          ],
+          "pages": [
+            1022912,
+            1022668,
+            1022911
+          ],
+          "generation": 16,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            11,
+            11,
+            8,
+            10,
+            30784,
+            39488,
+            8704,
+            1022912,
+            1022911
+          ],
+          "retenus_total": 3,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "40",
+            "41",
+            "42"
+          ],
+          "pages": [
+            1022911,
+            1022665,
+            1022908
+          ],
+          "generation": 17,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            11,
+            13,
+            10,
+            12,
+            39488,
+            48192,
+            8704,
+            1022911,
+            1022908
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "43",
+            "44",
+            "45"
+          ],
+          "pages": [
+            1022908,
+            1022662,
+            1022906
+          ],
+          "generation": 18,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            13,
+            15,
+            12,
+            12,
+            48192,
+            48192,
+            8704,
+            1022908,
+            1022906
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": false,
+          "reprise_de": 16
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "46",
+            "47",
+            "48"
+          ],
+          "pages": [
+            1022906,
+            1022662,
+            1022906
+          ],
+          "generation": 19,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            15,
+            15,
+            12,
+            12,
+            48192,
+            48192,
+            8704,
+            1022906,
+            1022906
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": false,
+          "reprise_de": 17
+        }
+      ],
+      "contre": 783,
+      "negatifs": 30,
+      "ALX_256": {
+        "ticks": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "median": 9,
+        "mad": 0
+      }
+    },
+    {
+      "profile": "net4",
+      "machine": "arm",
+      "MiB": 4096,
+      "build": {
+        "acteur.elf": "fe4a43fd104d41391f87fe729adc9e653b113287cfe76ef67d2d50f0686e3ec8",
+        "novaos": "276247f4257e1307984d2ac8e9d934bf968a121f135a48ff3d6feb6bd81b40d1",
+        ".novacoreutils.json": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688"
+      },
+      "image": "2367ad40954a639b615fbf7b266292b05c942b6d19656cd322fa88dace32c4d9",
+      "serial": "3e65d55ca4b21903b18654cff8a650d00e8d9105d5b4d9afbab56e2f06025ba9",
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": [
+        {
+          "profil": "TGP",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "pages": [
+            1042825,
+            1042570,
+            1042823
+          ],
+          "generation": 10,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            5,
+            7,
+            4,
+            4,
+            14400,
+            14400,
+            8704,
+            1042825,
+            1042823
+          ],
+          "retenus_total": 0,
+          "sortie_imposee": false,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "pages": [
+            1042823,
+            1042570,
+            1042823
+          ],
+          "generation": 11,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            7,
+            7,
+            4,
+            4,
+            14400,
+            14400,
+            8704,
+            1042823,
+            1042823
+          ],
+          "retenus_total": 0,
+          "sortie_imposee": false,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "25",
+            "26",
+            "27"
+          ],
+          "pages": [
+            1042823,
+            1042570,
+            1042822
+          ],
+          "generation": 12,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            7,
+            7,
+            4,
+            6,
+            14400,
+            23104,
+            8704,
+            1042823,
+            1042822
+          ],
+          "retenus_total": 1,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "28",
+            "29",
+            "30"
+          ],
+          "pages": [
+            1042822,
+            1042567,
+            1042819
+          ],
+          "generation": 13,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            7,
+            9,
+            6,
+            8,
+            23104,
+            31808,
+            8704,
+            1042822,
+            1042819
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "31",
+            "32",
+            "33"
+          ],
+          "pages": [
+            1042819,
+            1042564,
+            1042817
+          ],
+          "generation": 14,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            9,
+            11,
+            8,
+            8,
+            31808,
+            31808,
+            8704,
+            1042819,
+            1042817
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": false,
+          "reprise_de": 12
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "34",
+            "35",
+            "36"
+          ],
+          "pages": [
+            1042817,
+            1042564,
+            1042817
+          ],
+          "generation": 15,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            11,
+            11,
+            8,
+            8,
+            31808,
+            31808,
+            8704,
+            1042817,
+            1042817
+          ],
+          "retenus_total": 2,
+          "sortie_imposee": false,
+          "reprise_de": 13
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "37",
+            "38",
+            "39"
+          ],
+          "pages": [
+            1042817,
+            1042564,
+            1042816
+          ],
+          "generation": 16,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            11,
+            11,
+            8,
+            10,
+            31808,
+            40512,
+            8704,
+            1042817,
+            1042816
+          ],
+          "retenus_total": 3,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "40",
+            "41",
+            "42"
+          ],
+          "pages": [
+            1042816,
+            1042561,
+            1042812
+          ],
+          "generation": 17,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1,
+          "tas": [
+            11,
+            14,
+            10,
+            12,
+            40512,
+            49216,
+            8704,
+            1042816,
+            1042812
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": true,
+          "reprise_de": null
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "43",
+            "44",
+            "45"
+          ],
+          "pages": [
+            1042812,
+            1042556,
+            1042809
+          ],
+          "generation": 18,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            14,
+            17,
+            12,
+            12,
+            49216,
+            49216,
+            8704,
+            1042812,
+            1042809
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": false,
+          "reprise_de": 16
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "46",
+            "47",
+            "48"
+          ],
+          "pages": [
+            1042809,
+            1042556,
+            1042809
+          ],
+          "generation": 19,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0,
+          "tas": [
+            17,
+            17,
+            12,
+            12,
+            49216,
+            49216,
+            8704,
+            1042809,
+            1042809
+          ],
+          "retenus_total": 4,
+          "sortie_imposee": false,
+          "reprise_de": 17
+        }
+      ],
+      "contre": 783,
+      "negatifs": 30
+    },
+    {
+      "profile": "net3",
+      "machine": "q35",
+      "MiB": 384,
+      "build": {
+        "acteur.elf": "286759adcfb2862134f8cefc4b67f94b30f4cd42859b8b26cb8970a51c797c67",
+        "novaos": "42c311d78027896c7108c605b28311056738d71776aa7a396076e6d6286d8dc6",
+        ".novacoreutils.json": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688"
+      },
+      "image": "1b59988a274d49ddd3cd8678e48e18e8bb6cc7c7b32325355419f6901fed2395",
+      "serial": "4f8a92dae536886633d6bf29083da926ede93e199a3c60d4b47efbdb63357d6c",
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": [
+        {
+          "profil": "TGP",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "pages": [
+            74511,
+            74276,
+            74511
+          ],
+          "generation": 10,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "pages": [
+            74511,
+            74276,
+            74511
+          ],
+          "generation": 11,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "25",
+            "26",
+            "27"
+          ],
+          "pages": [
+            74511,
+            74276,
+            74508
+          ],
+          "generation": 12,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "28",
+            "29",
+            "30"
+          ],
+          "pages": [
+            74508,
+            74273,
+            74505
+          ],
+          "generation": 13,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1
+        }
+      ],
+      "contre": 166,
+      "negatifs": 30,
+      "ALX_256": {
+        "ticks": [
+          9,
+          9,
+          9,
+          10,
+          10,
+          10
+        ],
+        "median": 9.5,
+        "mad": 0.5
+      }
+    },
+    {
+      "profile": "net3",
+      "machine": "arm",
+      "MiB": 384,
+      "build": {
+        "acteur.elf": "ab9aa63c9b00680a57411692bfe4d85a11322ac2751f5ef26152139b4c15df40",
+        "novaos": "60476050645470660f81972aed0006ff6033eb861a86032210ff1336c8c0b3da",
+        ".novacoreutils.json": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688"
+      },
+      "image": "1920693bcedbca0577bb639e85094a02742235fbafb320a55ad3c494697e0aab",
+      "serial": "df7abaea1fdd09b9c610b7f40267c4237ac33a4a10d730d06d65b8c37cd7c152",
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": [
+        {
+          "profil": "TGP",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "pages": [
+            94407,
+            94160,
+            94407
+          ],
+          "generation": 10,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "pages": [
+            94407,
+            94160,
+            94407
+          ],
+          "generation": 11,
+          "cadre": "rendu",
+          "tx_du": 0,
+          "rx_du": 0
+        },
+        {
+          "profil": "TGP",
+          "processus": [
+            "25",
+            "26",
+            "27"
+          ],
+          "pages": [
+            94407,
+            94160,
+            94404
+          ],
+          "generation": 12,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "28",
+            "29",
+            "30"
+          ],
+          "pages": [
+            94404,
+            94157,
+            94401
+          ],
+          "generation": 13,
+          "cadre": "retenu",
+          "tx_du": 1,
+          "rx_du": 1
+        }
+      ],
+      "contre": 166,
+      "negatifs": 30
+    },
+    {
+      "profile": "net2",
+      "machine": "q35",
+      "MiB": 384,
+      "build": {
+        "acteur.elf": "cfd05488b4b7483476b80c6caf4f1abdb956ede8ae2fa9b52434e687fbf2ae24",
+        "novaos": "d087a5ac87e7ae6afa7b4359750c8c5a8505a9ce284d658fb7b5fe28ff31c31c",
+        ".novacoreutils.json": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688"
+      },
+      "image": "d291720f01259a61489396e2cee603cfb447c6392d73ae2e7a05698d9b5d24d2",
+      "serial": "9f2b2d5a6b3fe8ba5913b3caf37e0681d09cf576b020cdf6e2073369c0d3e62e",
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": [
+        {
+          "profil": "TGP",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "pages": [
+            74536,
+            74311,
+            74536
+          ]
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "pages": [
+            74536,
+            74311,
+            74536
+          ]
+        }
+      ],
+      "contre": 71,
+      "negatifs": 30,
+      "ALX_256": {
+        "ticks": [
+          11,
+          10,
+          10
+        ],
+        "median": 10,
+        "mad": 0
+      }
+    },
+    {
+      "profile": "net2",
+      "machine": "arm",
+      "MiB": 384,
+      "build": {
+        "acteur.elf": "57d7f7dfa3b2fc219309fde3bb161dfbc63ddd9637ac68df15386bca249667f5",
+        "novaos": "2e99560f2c2d0617bef3cff4152e2765336ac09a5fcbb985f2b2aa2868a9b736",
+        ".novacoreutils.json": "73b4f0ded7e4a2aeb97cb1ad743f9b08933bc960e5c8027d82920592a2ae7688"
+      },
+      "image": "6f21a74b15244b47dbdc7a73cdb02113067fe0d8374f765fc68ac666b9c903ec",
+      "serial": "0353a0a07a83fb24dc799ee4adc43f957cbc927c05ac6c02c9522fe7bacc4cb4",
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": [
+        {
+          "profil": "TGP",
+          "processus": [
+            "19",
+            "20",
+            "21"
+          ],
+          "pages": [
+            94431,
+            94194,
+            94431
+          ]
+        },
+        {
+          "profil": "ALX",
+          "processus": [
+            "22",
+            "23",
+            "24"
+          ],
+          "pages": [
+            94431,
+            94194,
+            94431
+          ]
+        }
+      ],
+      "contre": 71,
+      "negatifs": 30
+    }
+  ]
+}
