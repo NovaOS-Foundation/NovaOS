@@ -50,8 +50,10 @@ def cycle(lignes, niveau, g, vus):
     prendre(f"NET2 pilote g={g} credits={tx} rendus_rx={rx} plein=8 retenus_tx=8 retenus_rx=1 delai=8")
     for p in ids:
         prendre(f"NET2 bilan g={g} pid={p} tx={tx} rx={rx} octets_tx={ot} octets_rx={orr} empreinte={h:016x}")
-    sorties = [prendre(rf"PROC pid=(\d+) niveau={niveau} pc=0x[0-9a-f]+ sortie=0")[0] for _ in ids]
-    exiger(set(sorties)==set(ids), "sorties")
+    prendre(rf"PROC pid={ids[1]} niveau={niveau} pc=0x[0-9a-f]+ sortie=8")
+    for p in (ids[0],ids[2]):
+        prendre(f"NET2 apres_sortie g={g} pid={p} reception=5")
+        prendre(rf"PROC pid={p} niveau={niveau} pc=0x[0-9a-f]+ sortie=0")
     avant,charge,apres = map(int,prendre(rf"NET2 fin g={g} libres_avant=(\d+) libres_charge=(\d+) libres_apres=(\d+)"))
     exiger(0<charge<avant and apres>charge, "libération à examiner")
     return dict(profil="TGP" if g==10 else "ALX", niveau=niveau, processus=ids,

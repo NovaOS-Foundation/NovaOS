@@ -242,7 +242,7 @@ fn ouvrir(b: Binding, intel: bool) -> Port {
 // Autre instance de modèle après la fermeture normale. Aucun acquittement
 // ne revient du pair qui a déjà terminé. Vérifier la rétention jusqu'à la
 // destruction du modèle. La conservation de cadres réels relève du courtier.
-fn saturation(c: &Canal, b: Binding, intel: bool) {
+fn saturation(c: &Canal, b: Binding, intel: bool, j: &Journal) -> ! {
     let mut p = ouvrir(b, intel);
     let mut f = [0; 1514];
     let mut copies = [[0; 1514]; LIMIT];
@@ -262,6 +262,10 @@ fn saturation(c: &Canal, b: Binding, intel: bool) {
     publier(27, tx);
     publier(28, rx);
     publier(29, rt::TIMED_OUT);
+    terminer(j);
+    // Garder les copies et le registre de prêts vivants jusqu’au refus de sortie.
+    core::hint::black_box((&p, &copies));
+    rt::exit(rt::TIMED_OUT)
 }
 
 fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) {
@@ -356,6 +360,7 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) {
     assert!(p.preter_rx(b).is_err());
     publier(24, credits);
     publier(25, rendus);
+    c.envoyer(&[]);
     saturation(
         &fil,
         Binding {
@@ -364,8 +369,8 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) {
             ..b
         },
         intel,
-    );
-    c.envoyer(&[]);
+        j,
+    )
 }
 pub fn run() -> ! {
     let mut j = Journal {
@@ -390,9 +395,17 @@ pub fn run() -> ! {
         33 => pair(&mut c, &mut j, intel),
         _ => panic!(),
     }
+    terminer(&j);
+    // Le noyau libère ces deux acteurs seulement après la mort du pilote.
+    let e = rt::receive_for(rt::config(4), 2).err().unwrap();
+    assert_eq!(e, rt::DENIED);
+    publier(30, e);
+    signal(18, 2);
+    rt::exit(0)
+}
+fn terminer(j: &Journal) {
     for (i, v) in j.compte.into_iter().enumerate() {
         publier(19 + i, v)
     }
     signal(18, 1);
-    rt::exit(0)
 }

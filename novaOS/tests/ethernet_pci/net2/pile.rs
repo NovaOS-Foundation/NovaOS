@@ -114,67 +114,148 @@ fn tcp(l: &mut impl Lien, c: &Interface, v: bool) {
     }
     panic!()
 }
-fn udp(l: &mut impl Lien, c: &Interface, v: bool, d: &[u8], perdre: bool) {
-    let mut f = [0; 1514];
-    let n = udp_wire::encode(c, peer(v), B, 42001, 43000, d, &mut f).unwrap();
-    let r = l.aller_retour(&f[..n]);
-    if perdre {
-        assert!(r.is_empty());
-        return;
-    }
-    let p = udp_wire::decode(c, r, Rx).unwrap();
-    assert!(
-        p.mac == B
-            && p.remote == peer(v)
-            && p.local_port == 42001
-            && p.remote_port == 43000
-            && p.bytes == d
-    );
+// Le titulaire unique du banc traverse la session de socket NovaNet.
+// L'appel application -> session est local. Le transport session -> pilote est IPC.
+struct Socket {
+    s: udp_session::Session<1>,
+    h: u64,
+    v: bool,
 }
+impl Socket {
+    fn ouvrir(v: bool) -> Self {
+        use udp_ipc as w;
+        let droits = w::TX | w::RX;
+        let mut s = Self {
+            s: udp_session::Session::new(udp_session::Grant {
+                principal: 0,
+                port: 42001,
+                rights: droits,
+            }),
+            h: 0,
+            v,
+        };
+        let mut m = w::Message::new(w::CREATE, 0);
+        m.value = droits;
+        s.h = s.op(m).handle;
+        let mut m = w::Message::new(w::BIND, s.h);
+        m.endpoint = Some(w::Endpoint {
+            ip: udp_session::ip(local(v)),
+            port: 42001,
+        });
+        s.op(m);
+        s
+    }
+    fn op(&mut self, m: udp_ipc::Message) -> udp_ipc::Message {
+        self.s.operation(&m, |_, _, _| panic!()).unwrap()
+    }
+    fn fermer(mut self) {
+        self.op(udp_ipc::Message::new(udp_ipc::CLOSE, self.h));
+        assert!(!self.s.has_socket())
+    }
+    fn udp(&mut self, l: &mut impl Lien, c: &Interface, d: &[u8], perdre: bool) {
+        use udp_ipc as w;
+        let dest = w::Endpoint {
+            ip: udp_session::ip(peer(self.v)),
+            port: 43000,
+        };
+        let mut m = w::Message::new(w::START_TX, self.h);
+        m.value = d.len() as u16;
+        m.endpoint = Some(dest);
+        self.op(m);
+        for (i, p) in d.chunks(w::CHUNK).enumerate() {
+            let mut m = w::Message::new(w::APPEND, self.h);
+            m.offset = (i * w::CHUNK) as u16;
+            m.len = p.len();
+            m.data[..p.len()].copy_from_slice(p);
+            self.op(m);
+        }
+        let mut f = [0; 1514];
+        let mut n = None;
+        self.s
+            .operation(&w::Message::new(w::TRANSMIT, self.h), |vers, port, data| {
+                assert!(vers == dest && port == 42001 && data == d && n.is_none());
+                n = udp_wire::encode(
+                    c,
+                    udp_session::address(vers.ip),
+                    B,
+                    port,
+                    vers.port,
+                    data,
+                    &mut f,
+                );
+                Ok(())
+            })
+            .unwrap();
+        let r = l.aller_retour(&f[..n.unwrap()]);
+        let lire = w::Message::new(w::READ, self.h);
+        if perdre {
+            assert!(r.is_empty());
+            assert!(matches!(
+                self.s.operation(&lire, |_, _, _| panic!()),
+                Err(runtime::WOULD_BLOCK)
+            ));
+            return;
+        }
+        let p = udp_wire::decode(c, r, Rx).unwrap();
+        assert!(p.mac == B && self.s.push(&p));
+        // Contre-épreuve sur la file de profondeur un, hors chronométrage.
+        if d == b"reprise" {
+            assert!(!self.s.push(&p));
+        }
+        let lu = self.op(lire);
+        assert!(lu.endpoint == Some(dest) && lu.value as usize == d.len());
+        for (i, p) in d.chunks(w::CHUNK).enumerate() {
+            let mut m = w::Message::new(w::SLICE, self.h);
+            m.offset = (i * w::CHUNK) as u16;
+            let r = self.op(m);
+            assert_eq!(&r.data[..r.len], p)
+        }
+        self.op(w::Message::new(w::CONSUME, self.h));
+    }
+}
+
 pub fn station(l: &mut impl Lien) {
+    use net_stack::{Action, Slot, Stack};
     for v in [false, true] {
         let c = configuration(l, v);
         let mut f = [0; 1514];
-        let n = net_wire::neighbor(&c, peer(v), None, &mut f).unwrap();
-        let voisin = net_wire::decode(&c, l.aller_retour(&f[..n]), Rx).unwrap();
-        assert!(
-            voisin.remote == peer(v)
-                && voisin.mac == B
-                && matches!(voisin.packet, net_wire::Packet::Advert)
-        );
-        let m = ipv4::Message {
-            kind: ipv4::Kind::Request,
-            id: 42,
-            seq: 1,
-            data: b"nova-icmp",
-        };
-        let n = net_wire::echo(&c, peer(v), voisin.mac, &m, &mut f).unwrap();
-        let r = net_wire::decode(&c, l.aller_retour(&f[..n]), Rx).unwrap();
-        let net_wire::Packet::Echo(msg) = r.packet else {
+        let mut slots = [Slot::Empty];
+        let mut requetes = [None];
+        let mut pile = Stack::open(c, &mut slots, &mut requetes).unwrap();
+        let Action::Send(n) = pile.resolve(peer(v), 0, &mut f) else {
             panic!()
         };
         assert_eq!(
-            msg,
-            ipv4::Message {
-                kind: ipv4::Kind::Reply,
-                ..m
-            }
+            pile.receive(l.aller_retour(&f[..n]), 1, &mut f),
+            Action::Resolved(peer(v))
         );
-        udp(l, &c, v, b"perte", true);
-        udp(l, &c, v, b"reprise", false);
+        assert!(pile.verified_neighbor(peer(v), B, 1));
+        let Action::Send(n) = pile.request(peer(v), 42, 1, b"nova-icmp", 1, &mut f) else {
+            panic!()
+        };
+        let r = l.aller_retour(&f[..n]);
+        assert_eq!(pile.receive(r, 2, &mut f), Action::Matched(peer(v), 42, 1));
+        assert_eq!(pile.receive(r, 2, &mut f), Action::Unmatched);
+        let mut s = Socket::ouvrir(v);
+        s.udp(l, &c, b"perte", true);
+        s.udp(l, &c, b"reprise", false);
+        s.fermer();
         tcp(l, &c, v);
+        pile.close();
+        assert_eq!(pile.resolve(peer(v), 3, &mut f), Action::Closed);
     }
-    // Une paire de référence photographiée pour chaque taille avant chronométrage.
+    let mut s = Socket::ouvrir(false);
     for n in [16, 256] {
-        udp(l, &LAB, false, &[0x5a; 256][..n], false);
+        s.udp(l, &LAB, &[0x5a; 256][..n], false);
     }
     for n in [16, 256] {
         for _ in 0..3 {
             l.mesure(true);
             for _ in 0..CHARGE {
-                udp(l, &LAB, false, &[0x5a; 256][..n], false);
+                s.udp(l, &LAB, &[0x5a; 256][..n], false);
             }
             l.mesure(false);
         }
     }
+    s.fermer();
 }
