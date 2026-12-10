@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import struct
 
 
 def exiger(ok, motif):
@@ -57,6 +58,8 @@ def parcours(texte, cas, images):
     r, n, e, x = map(int, ligne("CIBLE").split())
     b, d = bus[0], nic[0]
     exiger(len({r, n, e, x, b, d, 0}) == 7, "handles distincts")
+    page = int(ligne("RESERVE"))
+    exiger(page > 0 and page % 4096 == 0, "page réservée")
     nombre = sum(s.startswith("BLOCK ") for s in texte.splitlines())
     exiger(nombre > 0 and nombre % 3 == 0, "inventaire Block IO")
 
@@ -68,10 +71,10 @@ def parcours(texte, cas, images):
     voisin = disque()
     for avant in [True, False]:
         if not avant:
-            egal("STOP", "1")
-            egal("STOP", "0")
+            egal("STOP", "1 0")
+            egal("STOP", f"0 {2**63+7 if cas == 1 else 0}")
             statut = int(ligne("DISCONNECT"))
-            exiger(statut == 0 or (cas == 1 and statut == 2**63+7), "statut déconnexion")
+            exiger(statut == (2**63+14 if cas == 1 else 0), "statut déconnexion")
         exiger(disque() == voisin and bind() == bus and bind() == nic, "conservation")
         exiger(opens(0) == sorted([(b, r, 16, 1), (b, n, 8, 1)]), "racine")
         gestion = [(d, n, 16, 1)] if avant or cas == 1 else []
@@ -88,9 +91,18 @@ def parcours(texte, cas, images):
         raw = bytes.fromhex(ligne("RAW"))
         exiger(len(raw) == int(n) > 0 and int(taille) >= 40 and len(raw) % int(taille) == 0
                and sha(raw) == digest, "carte brute")
+        plages = []
+        for off in range(0, len(raw), int(taille)):
+            genre, base, pages = struct.unpack_from("<I4xQ8xQ", raw, off)
+            fin = base + pages*4096
+            if base < page+4096 and page < fin:
+                plages.append(genre == 2 and base <= page and page+4096 <= fin)
+        exiger(plages == [True], "EfiLoaderData")
         refus = cas >= 3 and i == 0
         if refus:
             egal("INVALIDATION", "")
+        else:
+            egal("APRES", "CPL0 BS_NUL PAGE_INTACTE")
         egal("EXIT", f"{k} {2**63+2 if refus else 0} {int(not refus)}")
         essais.append((int(k), digest))
     if len(essais) == 2:
@@ -107,6 +119,7 @@ def parcours(texte, cas, images):
         etat = ligne("KERNEL").split()
         exiger(etat[:2] == ["garde=fermee", "etapes=11"] and len(etat) == 3 and
                etat[2].startswith("intervalles=") and int(etat[2].split("=")[1]) >= 5, "garde")
+    egal("RETENU", str(page))
     egal("FIN", ("FERME" if accepte else "REFUS")+" RETENUE SANS_LIVE")
     exiger(next(it, None) is None, "suite imprévue")
     return dict(cas=cas, statut=statut, cartes=len(essais), voisins=len(voisin), ferme=accepte)
@@ -114,6 +127,7 @@ def parcours(texte, cas, images):
 
 def verifier(root, images):
     c = lire(root/"controle.json")
+    exiger(c["verrou"]["liberation"], "verrou")
     exiger(c["retrait_sous_verrou"] and c["original"] == c["original_final"], "magasin")
     precedent = c["original"]
     bases = c["final"]["bases"]
@@ -126,6 +140,9 @@ def verifier(root, images):
                and p["image"] == images[str(i)]["image"], "entrées")
         exiger(p["avant"]["fichier"] == precedent and
                p["avant"]["bases"] == p["apres"]["bases"] == bases, "chaîne")
+        init = {"certdb":"04000000", "VendorKeysNv":"01"}
+        exiger(p["avant"]["exceptions"] == (init if i else {}) and
+               p["apres"]["exceptions"] == init, "variables autorisées")
         precedent = p["apres"]["fichier"]
         texte = brut.decode("ascii")
         resultat = parcours(texte, i, images)
@@ -137,6 +154,15 @@ def verifier(root, images):
             except ValueError:
                 continue
             raise ValueError(f"omission admise {i}/{j}")
+        if i == 1:
+            for faux in (0, 2**63+7):
+                modifie = texte.replace(f"DISCONNECT {2**63+14}", f"DISCONNECT {faux}")
+                try:
+                    parcours(modifie, i, images)
+                except ValueError as exc:
+                    exiger(str(exc) == "statut déconnexion", "autre cause")
+                else:
+                    raise ValueError("confusion entre Stop et DisconnectController")
         resultat.update(trace=sha(brut), omissions=len(lignes))
         bilan.append(resultat)
     exiger(precedent == c["final"]["fichier"], "dernière copie")

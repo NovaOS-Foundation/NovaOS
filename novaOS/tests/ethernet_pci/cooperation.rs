@@ -301,7 +301,18 @@ pub(super) fn relever<'a>(
         incident.is_none() && cas != Cle,
         "{cas:?}"
     );
-    piece
+    piece.map(|piece| {
+        let sorties = [
+            (41, [1; 32], false),
+            (9, [3; 32], false),
+            (13, [2; 32], true),
+        ];
+        let directe = [(41, [2; 32], true)];
+        let attendu: &[_] = if cas == Direct { &directe } else { &sorties };
+        piece
+            .recouper_sorties(attendu, 1)
+            .expect("cartes successives")
+    })
 }
 pub(super) fn consommer<'a, P: Destinataire>(
     cas: Cas,
@@ -384,13 +395,21 @@ fn refus_avant_cession() {
 fn echo_prive_avant_acquittement() {
     use ethernet_pci::port::remise_ram::echo_avant_irq;
     let tx = [9; 16];
-    let trame = [7; 60];
+    let mut trame = [7; 60];
+    trame[..14].copy_from_slice(&[2, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 1, 0x88, 0xb5]);
+    trame[14..22].copy_from_slice(&3u64.to_le_bytes());
     for p in [Profil::I219Tgp, Profil::AlxB0] {
         for n in [1u64, 255, 256, 257] {
             let mut w = [0; 128];
             w[0] = 2;
             w[8] = 3;
+            trame[22..30].copy_from_slice(&n.to_le_bytes());
             w[48..108].copy_from_slice(&trame);
+            w[53] = 1;
+            w[59] = 2;
+            for x in &mut w[70..108] {
+                *x ^= 0xa5;
+            }
             w[112..120].copy_from_slice(&n.to_le_bytes());
             if p == Profil::I219Tgp {
                 w[16..32].copy_from_slice(&tx);
@@ -409,6 +428,9 @@ fn echo_prive_avant_acquittement() {
                 w[110] = 1;
             }
             assert!(echo_avant_irq(p, 3, n, &tx, &trame, &w));
+            let mut brut = w;
+            brut[48..108].copy_from_slice(&trame);
+            assert!(!echo_avant_irq(p, 3, n, &tx, &trame, &brut));
             assert!(!echo_avant_irq(p, 2, n, &tx, &trame, &w));
             assert!(!echo_avant_irq(p, 3, n + 256, &tx, &trame, &w));
             for i in 0..128 {

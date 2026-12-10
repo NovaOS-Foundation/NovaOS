@@ -129,10 +129,15 @@ def campagne(root, images):
         ecrire(root/"controle.json", rapport)
 
 
+def lecteur():
+    import runpy
+    return runpy.run_path(str(Path(__file__).with_name("relire.py")))["verifier"]
+
+
 if __name__ == "__main__":
-    import relire as verifier
+    verifier = lecteur()
     espace = BASE/"OS-build"
     entree = json.loads((espace/"images.json").read_text())
     root = espace/"efi"
     campagne(root, [(espace/f"efi-{i}.raw", entree[str(i)]["image"]) for i in range(6)])
-    verifier.verifier(root, entree)
+    verifier(root, entree)
