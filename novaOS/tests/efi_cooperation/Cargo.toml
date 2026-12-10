@@ -23,3 +23,11 @@ panic="abort"
 opt-level="s"
 overflow-checks=true
 strip="symbols"
+
+[[bin]]
+name="double"
+path="src/double.rs"
+
+[[bin]]
+name="retrait"
+path="src/retrait.rs"

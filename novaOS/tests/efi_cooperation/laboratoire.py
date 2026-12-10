@@ -101,7 +101,7 @@ def campagne(root, images):
                 f.write(original)
             try:
                 banque.chmod(0o400)
-                for nom, (p, sha) in zip(map(str, range(6)), images, strict=True):
+                for nom, (p, sha) in zip(map(str, range(len(images))), images, strict=True):
                     d = root/nom
                     d.mkdir(mode=0o700)
                     passage = dict(profil=nom, image=sha)
