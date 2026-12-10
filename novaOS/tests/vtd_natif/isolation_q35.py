@@ -92,6 +92,16 @@ def relire(texte, niveau="Ring3"):
                 exiger((a[3],a[5],a[6])==(b[2],b[4],b[6]),"Continuité des allocations vivantes")
                 exiger(a[8]+a[1]==b[7]+b[0],"Continuité des cadres entre baux")
             exiger(commun and prendre()=="NET4 fin retenus=4 anciens=7 libres=1","Rétention finale NET4")
+            # Le témoin historique se termine ici. Pour le parcours étendu,
+            # vérifier aussi les trois sorties réelles de chaque refus terminal.
+            if "ANX " in texte:
+                annonces = re.findall(r"^ANX refus g=(\d+) faute=(\d+) pid=(\d+),(\d+),(\d+) prive=1$", texte.replace("\r",""),re.M)
+                exiger(len(annonces)==15 and texte.count("ANX terminal reserves=15 voisins=4 plein=refuse")==1,"fin des injections")
+                for g,(numero,faute,st,pil,pair) in enumerate(annonces,20):
+                    exiger(int(numero)==g and int(faute)==1+(g-20)//2,"ordre des injections")
+                    for pid in (pil,st,pair):
+                        exiger(pid not in vus and re.fullmatch(rf"PROC pid={pid} niveau={niveau} pc=0x[0-9a-f]+ sortie=0",prendre()),"sortie du témoin terminal")
+                        vus.add(pid)
         elif commun:
             exiger(prendre()=="NET3 fin retenus=2 anciens=7","Rétention finale")
     exiger(lignes == ["SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")

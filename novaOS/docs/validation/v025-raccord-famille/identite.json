@@ -34,7 +34,7 @@
       [
         "0o100644",
         61236,
-        "9f3106a8e26c641bf90b4bacb17ecb78050af58f87cd78c3b0e1d42a8ab5e700"
+        "2b0517e4389fe926d668ba9ab8a181b465e4537e41277613b3d6b9efc4460506"
       ]
     ],
     "components/novakernel.lock.json": [
@@ -46,7 +46,7 @@
       [
         "0o100644",
         109965,
-        "c6fa0f39e500d253c4bec37ecd9eb66df02d0d8a065f2a56ddae1fa3ff239a6d"
+        "4114db40573c925dc0cc9e4dcad7b6b8aed9830bdae881aa52dc8b2cf32b7d3d"
       ]
     ],
     "novaOS/kernel/src/hardware/physical_dma/port_oem.rs": [
