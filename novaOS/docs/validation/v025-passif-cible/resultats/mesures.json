@@ -54,7 +54,7 @@
     }
   },
   "verrous": {
-    "novaDrivers": "1408699e00e16b3e4974fa5f82fd4a37ec1e0fe50feae809cf5f361088262f50",
+    "novaDrivers": "d8a15c64c080be6f11b504b077f4710a2b4787fd83702dcac75127f5f8d300b8",
     "novaKernel": "2765df1a415a05d787413d8c852843ac665529be72af0a738c8837da2bc892f9"
   }
 }
