@@ -21,6 +21,10 @@ use r_efi::{
 };
 use sha2::{Digest, Sha256};
 macro_rules! log {($($x:tt)*)=>{writeln!(Trace,$($x)*).unwrap()}}
+#[cfg(feature = "garde")]
+mod support;
+#[cfg(feature = "garde")]
+mod unite;
 fn ok(s: Status) -> Option<()> {
     (s == Status::SUCCESS).then_some(())
 }
@@ -157,7 +161,10 @@ struct FileNode<const N: usize> {
 
 fn limine(h: efi::Handle, bs: &efi::BootServices) -> Result<efi::Status, efi::Status> {
     let image = protocol(bs, Some(h), loaded_image::PROTOCOL_GUID)?;
+    #[cfg(not(feature = "garde"))]
     let disk = unsafe { (*image.cast::<loaded_image::Protocol>()).device_handle };
+    #[cfg(feature = "garde")]
+    let disk = unsafe { support::partition() };
     let base = protocol(bs, Some(disk), device_path::PROTOCOL_GUID)?;
     let utilities = protocol(bs, None, device_path_utilities::PROTOCOL_GUID)?;
     let file = (*b"\\LIMINE.EFI\0").map(u16::from);
@@ -201,6 +208,8 @@ unsafe fn intact() -> bool {
     (0..4096).all(|i| ptr::read_volatile((PAGE as *const u8).add(i)) == (i as u8 ^ 0xa5))
 }
 unsafe extern "efiapi" fn sortie(_: Event, _: *mut core::ffi::c_void) {
+    #[cfg(feature = "garde")]
+    unite::sortie();
     // Aucun service EFI pendant la notification finale. Écriture unique attendue.
     let n = (BASE + 288) as *mut u64;
     ptr::write_volatile(n, ptr::read_volatile(n).saturating_add(1));
@@ -335,6 +344,8 @@ unsafe extern "efiapi" fn point(i: u32) {
         g.dma = Some((LOT, PAGE));
         log!("PERTE DMA_RAM RESTAUREE");
     }
+    #[cfg(feature = "garde")]
+    unite::borne(i);
     g.borne(i)
 }
 unsafe extern "efiapi" fn rendre(pa: u64, generation: u64) -> Status {
@@ -383,15 +394,23 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
     let cas: u32 = env!("CAS").parse().unwrap();
     log!("DOUBLE {cas}");
     let bs = &*(*st).boot_services;
-    let mut pa = BASE;
-    ok((bs.allocate_pages)(
-        ALLOCATE_ADDRESS,
-        ACPI_MEMORY_NVS,
-        2,
-        &mut pa,
-    ))
-    .unwrap();
-    assert_eq!(pa, BASE);
+    #[cfg(feature = "garde")]
+    {
+        support::monter(bs);
+        unite::debut(bs);
+    }
+    #[cfg(not(feature = "garde"))]
+    {
+        let mut pa = BASE;
+        ok((bs.allocate_pages)(
+            ALLOCATE_ADDRESS,
+            ACPI_MEMORY_NVS,
+            2,
+            &mut pa,
+        ))
+        .unwrap();
+        assert_eq!(pa, BASE);
+    }
     ptr::write_bytes(BASE as *mut u8, 0, 4096);
     for i in 0..4096 {
         ptr::write_volatile((PAGE as *mut u8).add(i), i as u8 ^ 0xa5)
@@ -422,6 +441,8 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
         ))
         .unwrap()
     }
+    #[cfg(feature = "garde")]
+    unite::pret();
     let mut pe = include_bytes!(env!("DOUBLE")).to_vec();
     write!(Trace, "IMAGE ").unwrap();
     hex(&Sha256::digest(&pe));
@@ -503,6 +524,8 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
     let cible = lignes(bs, s.h[0], 0).unwrap();
     let annexe = lignes(bs, s.h[3], 3).unwrap();
     g.r[12] = cible.len() as u64 + annexe.len() as u64;
+    #[cfg(feature = "garde")]
+    unite::retrait(bs, cas);
     // Ne solder que si la déconnexion et les observations concordent.
     let retire = statut == Status::SUCCESS
         && g.r[12] == 0

@@ -13,7 +13,7 @@
 Seul le lancement des cinq tailles supplémentaires utilise `959fd1660f55b8968d4a38bd6e3012bdfb36b6c3`. Delta limité à laboratoire.py et memoire.py. L’image du cas 3 provient de la mesure initiale. La livraison suivante ajoute ce dossier et ses lecteurs. Les neuf provenances sont contrôlées à l’assemblage. Seuls deux verrous changent. Only the extra memory runs use the later launcher and the original case 3 image. The report adds offline checks. The two updated lock hashes follow.
 
 ```text
-f80125b4bc1e3285d990450c9b23f377000a094384bf85d63f3b65f69caba253  components/novakernel.lock.json
+19d89b54af7ec4d007a3356cd5877698dce8e128767f99bd172b064f3292c3b5  components/novakernel.lock.json
 7703d2f2c08e4ed2fddfbc3d0d89ee25814d4efe66a00e6cfed62d2d3e50c049  components/novadrivers.lock.json
 ```
 
