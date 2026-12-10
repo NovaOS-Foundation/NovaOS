@@ -704,3 +704,6 @@ extern "C" fn run() -> ! {
     }
     exit(res.err().unwrap_or(OK))
 }
+
+// Dépendance de registres::implantation dans cette racine autonome.
+#[path="../../user/ethernet-pci/phy.rs"] mod phy;
