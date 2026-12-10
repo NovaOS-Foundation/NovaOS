@@ -1007,7 +1007,9 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             assert!(!t.dma.get() && !t.invalide.get())
         }
         if cas != Cas::Cmd {
-            assert_eq!(t.cfg.lire(4), 0x80100402)
+            // La lecture du statut ne doit jamais effacer le bit injecté.
+            let pendant = u32::from(cas == Cas::IntxPendant) << 19;
+            assert_eq!(t.cfg.lire(4), 0x80100402 | pendant)
         }
     }
     assert_eq!(*t.journal.borrow(), journal);
