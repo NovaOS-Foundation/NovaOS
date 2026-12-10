@@ -1,0 +1,33 @@
+{
+  "revision": "70d6012cc9c5affa91d93de408161cbc834d8d83",
+  "profile": "legacy",
+  "receipt": "b6dbac69f1b20941fbb9b2ed9505099521536261234cdf6f8ba2e80a22c57182",
+  "q35": {
+    "kernel": "d4e14d7e00ebe7a38b788a90dfc89242d92932848c3a4ff849f33f97a200140e",
+    "actor": "549187352c150e4ea8546b9c186c78a162c0d06a5f7fea5e0cc29c39c66917f6",
+    "image": "cf9c1e9dd188fd4b2bcf4eb55e4ab732d22f7dc77b122aa624fae38fab3180c0",
+    "serial": "5e4593486d78c7ce06f414595aaffa7800f15831769a3ee6de3e946540181343",
+    "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "protected_unchanged": true,
+    "verdict": {
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7
+    }
+  },
+  "arm": {
+    "kernel": "ad0d5a8ab141048f8b8abe70a6c87db8532accc91100da6f4e89df2731f2b3a3",
+    "actor": "7231159904619fdcd478e0ce9b894adfed71439f0fc53de402d97b75971d9fe6",
+    "image": "fb5d6a2b53684398e96fd1d14e0470e3a6aa57020e0d4542a6adb2d957d138b9",
+    "serial": "96005cd63ec2f23a7f439ce39f6f31d78286051dfcdc48328c7fcd971bf071d6",
+    "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "protected_unchanged": true,
+    "verdict": {
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7
+    }
+  }
+}
