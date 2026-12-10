@@ -235,7 +235,7 @@ fn preparer_port(b: Binding, intel: bool) -> Port {
 }
 fn ouvrir(b: Binding, intel: bool) -> Port {
     let mut p = preparer_port(b, intel);
-    // Accusé simulé du plan d'anneaux. Aucune programmation de BAR.
+    // NET3/4 attendent le courtier invité. Aucun BAR physique.
     #[cfg(net3_ram)]
     p.soumettre_anneaux(b, crate::relais::plan).unwrap();
     #[cfg(not(net3_ram))]
@@ -385,7 +385,41 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) {
 #[cfg(net3_ram)]
 #[path = "courtier.rs"]
 mod courtier;
+#[cfg(net4_ram)]
+fn refus_anneaux() -> ! {
+    let role = rt::config(0);
+    if role == 33 {
+        signal(18, 1);
+        rt::exit(0)
+    }
+    let g = rt::config(2);
+    let b = Binding {
+        boot: *b"NET2-ISOLATION01",
+        port: 1,
+        owner: rt::config(9),
+        incarnation: g,
+        channel: rt::config(7),
+        epoch: g,
+    };
+    let mut p = preparer_port(b, rt::config(1) == 1);
+    if role == 32 {
+        signal(18, 1)
+    }
+    assert!(p.soumettre_anneaux(b, crate::relais::plan).is_err());
+    assert!(p.soumettre_anneaux(b, |_| panic!("second dépôt")).is_err());
+    if role == 31 {
+        signal(18, 1)
+    } else {
+        assert_eq!(crate::relais::ancien(), Err(rt::REVOKED));
+        assert_eq!(crate::relais::ancien(), Err(rt::REVOKED));
+    }
+    rt::exit(0)
+}
 pub fn run() -> ! {
+    #[cfg(net4_ram)]
+    if rt::config(8) == 2 {
+        refus_anneaux()
+    }
     let mut j = Journal {
         compte: [0, 0, 0, 0, 0xcbf29ce484222325],
         mesure: false,

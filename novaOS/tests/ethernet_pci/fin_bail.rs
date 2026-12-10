@@ -295,7 +295,7 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
 
 // Le chemin historique à deux SID reste le témoin. Le profil actif
 // possède un SID unique et conserve le même bus jusqu'au verdict terminal.
-trait Simulation: CanalAnneaux {
+trait Simulation: CanalAnneaux<qi::Cible> {
     fn proposer(
         &self,
         titre: Bail,

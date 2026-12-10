@@ -197,7 +197,7 @@ impl ActiviteModele<Bail> for Gestion<'_> {
         b: &Bail,
         transmettre: &mut dyn FnMut(
             &mut Self,
-            &dyn CanalAnneaux,
+            &dyn CanalAnneaux<qi::Cible>,
             qi::Cible,
             PlanAnneaux,
         ) -> Option<()>,
@@ -258,7 +258,7 @@ fn traduit(s: Sens) -> Droits {
         Sens::DescripteurMixte => Droits::LectureEcriture,
     }
 }
-impl CanalAnneaux for Actif<'_> {
+impl CanalAnneaux<qi::Cible> for Actif<'_> {
     fn bases(&self, c: qi::Cible) -> Option<Bases> {
         if self.panne == Panne::SansTitreAnneaux || !self.lie(c) {
             return None;
