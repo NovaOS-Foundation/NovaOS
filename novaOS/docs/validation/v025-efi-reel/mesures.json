@@ -1,0 +1,245 @@
+{
+  "constructions": {
+    "arm": {
+      ".novacoreutils.json": "bfa210920548f6c5ac5bf671ac093616193c009888b8aa02cc3a9d8f704e993f",
+      "acteur.elf": "11c39e268b9b9485ecf90e78dc87de57e6ef55528932fe290b318f10b648810e",
+      "novaos": "02a0b7110ddaa2897bcb0be599c060aa1709667ba1f6f95bef27c4ca569a6121"
+    },
+    "q35": {
+      ".novacoreutils.json": "bfa210920548f6c5ac5bf671ac093616193c009888b8aa02cc3a9d8f704e993f",
+      "acteur.elf": "f9169c74e4a2c12b9577d43932dcf0ad67541da7916b3b9a18de29ed6bc17487",
+      "novaos": "34564422340b12cba84cf9c791235e58e077e59c45f0394f2ea9ed89aa1d29e3"
+    }
+  },
+  "efi": [
+    {
+      "cartes": 1,
+      "cas": 0,
+      "ferme": true,
+      "omissions": 43,
+      "statut": 0,
+      "trace": "006f45d6c7e8bfe3a6bcadfe0a5587c2ed7aa93b4e4389eedc84ef541471d788",
+      "voisins": 2
+    },
+    {
+      "cartes": 0,
+      "cas": 1,
+      "ferme": false,
+      "omissions": 38,
+      "statut": 9223372036854775822,
+      "trace": "fd5b865ed7fe0862c9b284b63adcbc0aa2f82d844b628f71c8dfff46e3844a65",
+      "voisins": 2
+    },
+    {
+      "cartes": 0,
+      "cas": 2,
+      "ferme": false,
+      "omissions": 38,
+      "statut": 0,
+      "trace": "0adbc79d557166bd5b55d16261acd88ae062d9b5dcdc0dcf496d962fb4883626",
+      "voisins": 2
+    },
+    {
+      "cartes": 2,
+      "cas": 3,
+      "ferme": true,
+      "omissions": 47,
+      "statut": 0,
+      "trace": "55819ba8bf1b090e58470f1aa064ca9612732c311ef125da9f2d8a458b0416b4",
+      "voisins": 2
+    },
+    {
+      "cartes": 1,
+      "cas": 4,
+      "ferme": false,
+      "omissions": 43,
+      "statut": 0,
+      "trace": "8d3d53d154189ce1f969aa9022d34237c347ee2ba5509b4eeb242937dd8201e0",
+      "voisins": 2
+    },
+    {
+      "cartes": 2,
+      "cas": 5,
+      "ferme": false,
+      "omissions": 48,
+      "statut": 0,
+      "trace": "bd64e21b26042ce948c5ca8051a257057634fa8c470e3402fb129bdea8fe1108",
+      "voisins": 2
+    }
+  ],
+  "images": {
+    "0": {
+      "fichiers": {
+        "EFI/BOOT/BOOTX64.EFI": "49d1ac8ff38c87e4fa3753a396e3b5f144dd813823af729717e7edd8e0734fa5",
+        "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+      },
+      "image": "83888ffc5a98f87d6f10ab3a590a5bafff3cd14b0feab8c6da73b3c40ca2125c",
+      "octets": 4005560320
+    },
+    "1": {
+      "fichiers": {
+        "EFI/BOOT/BOOTX64.EFI": "bcf3b51fa286b4aba1155cf1a0f409184f3b544b63607b859e2ad8405b09f2f1",
+        "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+      },
+      "image": "0f0bd71d65dc0283cb350e03159d2edc814dea239ad11d0f2197b1b5608f4283",
+      "octets": 4005560320
+    },
+    "2": {
+      "fichiers": {
+        "EFI/BOOT/BOOTX64.EFI": "bed0c9ba50ac4bb9681713cd3435c9fb8c9e70eef313da5c5f27b05716fbfbf2",
+        "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+      },
+      "image": "092325906532007a9c5877cb977e67babe1d99e3dc58cc27a4ffb3163cebc96a",
+      "octets": 4005560320
+    },
+    "3": {
+      "fichiers": {
+        "EFI/BOOT/BOOTX64.EFI": "632124b4cd1777f9c3b9f40a49a1df85225c7036c95b2e93b1b93bf93528d8fc",
+        "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+      },
+      "image": "51bba3d4fda63ca5688afc37ed7065a4e2cc221e11ab87a2cd3f91c1a8d3c8f6",
+      "octets": 4005560320
+    },
+    "4": {
+      "fichiers": {
+        "EFI/BOOT/BOOTX64.EFI": "93a9c7e3342f70ec82b8a361d92b93abebea39539f950bb5c5b7d33d4b42fbd6",
+        "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+      },
+      "image": "04942b7296ee9fdb6c9a5adc6fa2918f2f5481ebf253276f3d9c64b120ea3798",
+      "octets": 4005560320
+    },
+    "5": {
+      "fichiers": {
+        "EFI/BOOT/BOOTX64.EFI": "65008f4c77589dc3fd25bea9b101c4716dac73d9e1fb78c668aad729db85942e",
+        "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+      },
+      "image": "281eb8dc70ac1d6cf6447604eeb7b8f82d269cfe70a44ea409b8122a92e5291a",
+      "octets": 4005560320
+    },
+    "BUS": "e46628203b93467d8d1030b0d5a9ce829adf3405fa95d5c126078f5534b24600",
+    "NIC": "b53b49e2b65ad768aa9189f4d94897a64d5e76b8f41e3ca8633a2601780ac9c9"
+  },
+  "invites": {
+    "arm": {
+      "alterations_refusees": 30,
+      "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7,
+      "serie_sha256": "f8da92e1d9efeb595c16d641d9bda2d709dd2bf697d86c5ea3baa8bdc7a3ff40"
+    },
+    "q35": {
+      "alterations_refusees": 30,
+      "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7,
+      "serie_sha256": "43211844c416a66c04e09b06e7bf515bd95f955f4c21a0bf4d642acdbdf94fb3"
+    }
+  },
+  "modeles": {
+    "aarch64": {
+      "parcours": [
+        "I219Tgp 384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 4096 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 16384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 32768 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 65536 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 131072 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 384 MiB Feuille paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Irte paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Exclusion paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Pret paires=257 pages=258 retenues=258",
+        "AlxB0 384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 4096 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 16384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 32768 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 65536 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 131072 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 384 MiB Feuille paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Irte paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Exclusion paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Pret paires=257 pages=259 retenues=259"
+      ],
+      "reprises": [
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "x86_64": {
+      "parcours": [
+        "I219Tgp 384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 4096 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 16384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 32768 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 65536 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 131072 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 384 MiB Feuille paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Irte paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Exclusion paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Pret paires=257 pages=258 retenues=258",
+        "AlxB0 384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 4096 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 16384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 32768 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 65536 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 131072 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 384 MiB Feuille paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Irte paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Exclusion paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Pret paires=257 pages=259 retenues=259"
+      ],
+      "reprises": [
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "outils": {
+    "cargo": "6d576d8058f8ca643e8fce55b64ee3c614ba64c9da2e536bae843e6a2e1f3951",
+    "limine-10.8.5.tar.xz": "84e1e2789a0be980f791627da0e9b189b9ae95cf629acd1994992ba3dc275c5d",
+    "llvm-objcopy": "e251fc33d52f610336cf150376f2df6ba9f67ebdd4929975066f73926bb7442d",
+    "python": "ab825fde913c394f6fb8dc57da39108ad98e1827a5404119993de3d3bc6d8fb7",
+    "python3": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+    "qemu-system-aarch64": "bc1a2abefbf006430f8aac798aaaf66e64e1c4888e8778ccbcd817267a736522",
+    "qemu-system-x86_64": "b333f1df65c746ee63425d1fee34ec5d27bd5ef8478bfe5d354e0f67a4ba221b",
+    "rustc": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1",
+    "xorriso": "329c1bcdfa88d7933fe49b71d476419ded0424155aeb507b6fa328959e458fbd"
+  },
+  "ovmf": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+  "revision": "97c4006fab37ed66eff582da926129fb88190e3d",
+  "verrous": {
+    "novaDrivers": "7794cd74861a5ed09fadeee1197271a168578a8f1fb0c1d799223f7d5af51dae",
+    "novaKernel": "3ef40ba4475161e5a5c6ffaeb7bcc6ff33375c49f7e80d248fe887ab8e229afe"
+  }
+}
