@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Producteur réservé au Q35 TCG fermé de garde.py, sans pilote physique.
 //! Deux EDU directs, deux DID, même IOVA, une page chacun. Aucun recyclage.
-//! Le démarrage de cette VM et les deux maîtres inactifs sont des prérequis.
+//! Le démarrage de cette VM et le modèle EDU sans DMA spontané sont des prérequis.
 //! La configuration initiale d'une machine inconnue ne peut être adoptée ici.
 use super::*;
 use core::sync::atomic::{fence, AtomicU32};
@@ -277,10 +277,21 @@ pub unsafe fn debut(bs: &BootServices) {
     for i in 0..2 {
         let s = RID[i];
         assert_eq!(lire(s, 0), 0x11e81234);
-        assert_eq!(lire(s, 4) & 4, 0);
+        // OVMF peut avoir laissé BME. EDU neuf ne lance rien sans commande.
+        // Cette propriété du modèle fermé ne vaut pour aucune carte Live.
+        let initial = lire(s, 4) & 0xffff;
+        log!("AVANT_GARDE {s} {initial}");
+        assert_eq!(lire(s, msi(i)) & 0x10000, 0);
+        poser(i, 4, 0x402);
+        assert_eq!(lire(s, 4) & 0xffff, 0x402);
         let bar = lire(s, 16);
         assert!(bar >= 0x80000000 && bar & 0xfffff == 0 && bar < 0xfed00000);
         BAR[i].store(bar as usize, SeqCst);
+        assert_eq!(rd(bar as u64), 0x010000ed);
+        for o in [0x80, 0x88, 0x90, 0x98] {
+            assert_eq!(r(bar as u64 + o), 0)
+        }
+        repos(i);
         rappel(bs, i, Some(irq));
     }
     assert_ne!(BAR[0].load(SeqCst), BAR[1].load(SeqCst));
