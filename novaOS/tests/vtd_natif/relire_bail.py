@@ -76,6 +76,11 @@ def voisin(o):
                and d["rd_bytes"] == 512*d["rd_operations"], "Écriture, FLUSH ou taille témoin")
     lectures = [p["donnees"]["rd_operations"] for p in points]
     exiger(lectures == sorted(lectures) and lectures[-1] > lectures[0], "Témoin immobile")
+    # Les observations de perte et de coupure sont intercalées entre
+    # les jalons historiques. Contrôler aussi cette série dans son ordre.
+    intermediaires = [x["compteurs"]["donnees"]["rd_operations"] for x in o.get("baux", [])]
+    bornes = [lectures[1], *intermediaires, lectures[-1]]
+    exiger(bornes == sorted(bornes), "Recul du compteur de lecture entre deux observations")
     t = j[0]["tables"]
     for e in j[:-1]:
         for k in ("domaines", "routes"):
@@ -121,7 +126,9 @@ def nominal(nom, o, f):
         descripteurs(actif, fils[2*i:], actif["indices"][2] == 1)
         exiger(actif["commande"] & 4 and not coupe["commande"] & 4, "Maîtrise du bus")
         descripteurs(coupe, fils[2*i:], True)
-        exiger(cadres(t[1+4*i]) == cadres(t[3+4*i]), "Ressources changées avant drainage")
+        domaine = debut["tables"]["domaines"]["56"]
+        exiger(all(x["tables"]["domaines"]["56"] == domaine for x in (actif, coupe)),
+               "Ressources changées avant drainage")
     ancien, nouveau = tours
     refus = ("BAIL5 collecte refusee pid={pid} incarnation={incarnation} epoque={epoque}"
              .format(**ancien) + f" successeur={nouveau['pid']}")
@@ -142,8 +149,8 @@ def nominal(nom, o, f):
                and serie(f).count(f"BAIL5 temoin CPU {fin} marques=8 rendus=8") == 1,
                "Attribution des cadres ou témoin CPU")
         if reprise:
-            exiger(t[1]["domaines"]["56"]["cadres"] == t[5]["domaines"]["56"]["cadres"],
-                   "Les quatre pages de données ne retrouvent pas leur rôle")
+            exiger(all(t[1]["domaines"]["56"][k] == t[5]["domaines"]["56"][k]
+                       for k in ("arbre", "cadres", "droits")), "Rôle différent après réemploi")
     else:
         exiger("marques_cpu" not in o and "borne_cpu" not in o, "Témoin non demandé")
     return dict(cycles=tours, communs=commun, nouveaux=len(apres-avant),
@@ -173,6 +180,8 @@ def perte(nom, o, f):
     initial = entree["tables"]
     route = initial["routes"]["56"]
     exiger(route["vecteur"] == 0x56 and route["destination"] == o["apics"][0], "Destination IRQ")
+    exiger(mort["compteurs"]["donnees"]["rd_operations"] < apres["compteurs"]["donnees"]["rd_operations"],
+           "Aucune progression du voisin après disparition")
     exiger(all(x["tables"] == initial for x in (actif, mort, coupe))
            and all(x["tables"]["domaines"]["56"] == initial["domaines"]["56"]
                    and "56" not in x["tables"]["routes"] for x in (apres, fin))
@@ -198,6 +207,8 @@ def perte(nom, o, f):
     fils = trames(f["ethernet.pcap"])
     exiger(len(fils) == 2 and actif["indices"][:2] == [1, 1], "Trafic du pair")
     if nom == "multi-piloteperdu":
+        exiger(actif["indices"] in ([1, 1, 0, 1], [1, 1, 1, 1]), "Indices avant perte")
+        descripteurs(actif, fils, actif["indices"][2] == 1)
         descripteurs(mort, fils, True)
     if nom == "retard":
         for i in (1, 2):
