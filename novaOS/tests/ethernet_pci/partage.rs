@@ -24,8 +24,8 @@ use ethernet_pci::{
 use media::{Dialogue, Media};
 use production::Poste;
 use vtd::{
-    Adresse, Domaine, Droits, Fonction, Inventaire, Mapping, Plage, Traduction,
     remise_plateforme::{self as remise, partage as p},
+    Adresse, Domaine, Droits, Fonction, Inventaire, Mapping, Plage, Traduction,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,6 +40,8 @@ enum Panne {
     RetourModifie,
     QueueModifiee,
     TardApresSolde,
+    TardApresRetour,
+    RrdAncien,
     Journal,
     Feuille,
     Racine,
@@ -244,8 +246,15 @@ impl Simulation for Actif<'_> {
                 _ => (),
             }
         }
-        if self.panne == Panne::TardApresSolde && obs.lectures == 2 {
-            self.nic.borrow_mut().cause = 1
+        if matches!(
+            (self.panne, obs.lectures),
+            (Panne::TardApresSolde, 2) | (Panne::TardApresRetour, 3)
+        ) {
+            self.nic.borrow_mut().cause = if self.profil == Profil::I219Tgp {
+                1
+            } else {
+                0x8000
+            }
         }
         obs.bilan(c, &self.bus.borrow(), &self.nic.borrow(), s)
     }
@@ -348,10 +357,19 @@ impl Simulation for Actif<'_> {
             bus.cpu(0x2000 + stride * j, &r.octets[..stride as usize]);
             file.depots += 1;
             assert!(file.ouverts.insert(file.depots));
+            if i == 256 && self.panne == Panne::RrdAncien {
+                assert!(!intel && j == 0);
+                // Retour ancien marqué valide avant la nouvelle sonnette RX.
+                assert_eq!(bus.copie(0x3000, 16), vec![0; 16]);
+                bus.cpu(0x300f, &[128]);
+            }
             obs.rx(&bus, seq, r.index)?;
             let w = registres::producteur(p, false, r.index);
             nic.ecrire(w.offset, w.bits, w.valeur);
             obs.plein()?;
+            if i == 0 || i == 256 || i == 512 {
+                obs.ligne("engagement", &nic);
+            }
             if self.panne == Panne::PertePilote && i == 256 {
                 // Arrêt injecté dans le modèle après dépôt des deux dettes.
                 cycle.take();
@@ -738,10 +756,9 @@ fn sequence(
             .ok()
             .unwrap();
         assert_eq!(bus.allocations(), r.adresses);
-        assert!(
-            bus.traductions()
-                .all(|(a, _)| bus.copie(a, 4096) == [0; 4096])
-        );
+        assert!(bus
+            .traductions()
+            .all(|(a, _)| bus.copie(a, 4096) == [0; 4096]));
         bus
     } else {
         Bus::placer(intel, Some(haut)).unwrap()
@@ -995,7 +1012,23 @@ fn sequence(
             | Panne::RetourModifie
             | Panne::QueueModifiee => {
                 assert!(t.invalide.get() && !journal.contains(&"prêts"));
-                assert_eq!(actif.observations.borrow().as_ref().unwrap().lectures, 1);
+                assert_eq!(
+                    actif.observations.borrow().as_ref().unwrap().lectures,
+                    usize::from(panne != Panne::LectureAbsente)
+                );
+            }
+            Panne::RrdAncien => {
+                let v = t.dettes.get().unwrap();
+                assert_eq!(
+                    (v.tx.depots, v.tx.soldes, v.rx.depots, v.rx.soldes),
+                    (257, 256, 256, 256)
+                );
+                assert_eq!(actif.nic.borrow().observer().unwrap().0, [257, 256]);
+            }
+            Panne::TardApresRetour => {
+                assert!(journal.contains(&"rendu"));
+                assert_eq!(actif.observations.borrow().as_ref().unwrap().lectures, 4);
+                assert!(t.dettes.get().is_some());
             }
             Panne::TardApresSolde => {
                 assert!(journal.contains(&"prêts") && !journal.contains(&"rendu"));
@@ -1037,6 +1070,7 @@ fn sequence(
 }
 #[test]
 fn bilan_par_famille_et_reemploi() {
+    parcours_actif(Profil::AlxB0, 384, Panne::RrdAncien);
     for p in [Profil::I219Tgp, Profil::AlxB0] {
         for mio in [384, 4096, 16384, 32768, 65536, 131072] {
             let mut r = Reprise {
@@ -1059,6 +1093,7 @@ fn bilan_par_famille_et_reemploi() {
             Panne::RetourModifie,
             Panne::QueueModifiee,
             Panne::TardApresSolde,
+            Panne::TardApresRetour,
         ] {
             parcours_actif(p, 384, panne)
         }
@@ -1208,8 +1243,8 @@ fn notification_attendue_sans_repli() {
     assert_eq!(c.sceller(b), Some([0, 0]));
     let mut c = ouvrir();
     c.signaler(b, 1, 1 << 12).unwrap();
-    assert!(
-        c.acquitter(
+    assert!(c
+        .acquitter(
             b,
             1,
             Acquit::Alx {
@@ -1217,8 +1252,7 @@ fn notification_attendue_sans_repli() {
                 phy: true
             }
         )
-        .is_err()
-    );
+        .is_err());
     assert!(c.sceller(b).is_none());
 }
 
@@ -1480,7 +1514,7 @@ fn decodeurs_observes() {
 #[cfg(test)]
 mod accord {
     use super::*;
-    use ethernet_pci::phy::{Canal, donnee_lue};
+    use ethernet_pci::phy::{donnee_lue, Canal};
     #[test]
     fn alx_attend_start_et_busy() {
         for bits in [1 << 23, 1 << 27, (1 << 23) | (1 << 27)] {
@@ -1589,16 +1623,15 @@ mod accord {
                     assert_eq!(appels, [9, 9, 7]);
                     let c = r.unwrap().unwrap();
                     assert_eq!(c.etat().rx, [0, 2]);
-                    assert!(
-                        c.amorcer_ram(
+                    assert!(c
+                        .amorcer_ram(
                             b,
                             0x12345670,
                             &mut creer(),
                             |_| -> core::result::Result<([u8; 128], u64), ()> { panic!() }
                         )
                         .unwrap()
-                        .is_none()
-                    );
+                        .is_none());
                 } else {
                     assert_eq!(appels, &[9, 9, 7][..1 + (panne - 1) % 3]);
                     if panne <= 3 {
@@ -1620,17 +1653,15 @@ mod accord {
                         _ => unreachable!(),
                     }
                 }
-                assert!(
-                    cycle()
-                        .amorcer_ram(
-                            cle,
-                            0x12345670,
-                            &mut cuivre,
-                            |_| -> core::result::Result<([u8; 128], u64), ()> { panic!() }
-                        )
-                        .unwrap()
-                        .is_none()
-                );
+                assert!(cycle()
+                    .amorcer_ram(
+                        cle,
+                        0x12345670,
+                        &mut cuivre,
+                        |_| -> core::result::Result<([u8; 128], u64), ()> { panic!() }
+                    )
+                    .unwrap()
+                    .is_none());
             }
         }
     }
