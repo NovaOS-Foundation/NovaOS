@@ -1,0 +1,80 @@
+{
+  "base": "4b307a6948dae42571501a4c2dffb51823e51c05",
+  "commun_sha256": "e0e50863be2b0c67ef96275368a56574a5bc30b498e32f3c390a80e5647a086d",
+  "delta": {
+    "components/.novacoreutils.json": [
+      [
+        "0o100600",
+        231291,
+        "0658c44ba7f09a4e9753a8cce4641160fa3c7ad10ccecaa8cc5337a79a64f3e8"
+      ],
+      [
+        "0o100600",
+        232075,
+        "739d2a2d3f611b564baa5a22fab9b8d3c4ae0bdb3273a91bbd2a95c40a3485a6"
+      ]
+    ],
+    "components/.novacoreutils.sha256": [
+      [
+        "0o100600",
+        65,
+        "bc75c6786a064557cf3fda4bcf8d7cd3d1d320fbaf6984f769ad0d87fa5ae95b"
+      ],
+      [
+        "0o100600",
+        65,
+        "6699055c3e6506c0e6e89a8a3c689f4046e033f18be2b88aaec69158c1459b18"
+      ]
+    ],
+    "components/novadrivers.lock.json": [
+      [
+        "0o100644",
+        60336,
+        "26d2c62d60cbcefd78c30857389bf00edd1af8f02f9a2f6435d577365926fb1a"
+      ],
+      [
+        "0o100644",
+        60786,
+        "e567a183456f722f231198576f86d7da6771575a245039cc17034efdef2b9ac5"
+      ]
+    ],
+    "novaOS/tests/ethernet_pci/files7.rs": [
+      [
+        "0o100644",
+        8892,
+        "5529a7cbb2d194fd7cbc63199422fe76ee92cf3e92bb852610f2b9b9259546c8"
+      ],
+      [
+        "0o100644",
+        15101,
+        "1bae185536449a1730b8692f29aa8e84576b30539b96f921a87eb8f9868b86d2"
+      ]
+    ],
+    "novaOS/tests/ethernet_pci/modele.rs": [
+      [
+        "0o100644",
+        12245,
+        "ff2050fe772e8782b45b0830e7edccf8cfeaea1ae1c9d48be3164e8103e13986"
+      ],
+      [
+        "0o100644",
+        14990,
+        "dfb6314d0880e970f5f53bcb35922c47e9b85f328dee48de4d35494b35746991"
+      ]
+    ],
+    "novaOS/tests/ethernet_pci/partage.rs": [
+      [
+        "0o100644",
+        68262,
+        "b6a4287179fb0d643f92632eef2c3c0b2f2330d72b7dc24770c9f41079f16d28"
+      ],
+      [
+        "0o100644",
+        75393,
+        "dae294696e993a543f1c68e5c25283a986cf6427a371cc7afb6d5a3585452349"
+      ]
+    ]
+  },
+  "identiques": 8735,
+  "mesure": "090d901398551bf3b6d3c37ad272154c11c22d5b"
+}
