@@ -13,7 +13,7 @@ from mesure_foundation import empreinte, exiger
 from observer_retrait import CAS, PILOTE, pilote
 from relire_foundation import lire
 
-COMPLET = ("retard", "multi-neuf", *CAS, "icmp", "udp4", "suite", "delai")
+COMPLET = ("multi-reprise", "retard", "multi-neuf", *CAS, "icmp", "udp4", "suite", "delai")
 ESSAI = ("retard",)
 
 
@@ -24,7 +24,7 @@ def profil(nom):
 def charger(preparer):
     banc = f.charger(preparer, qi=True)
     exiger("multi-neuf" not in banc.MULTI, "Collision de profil")
-    banc.MULTI = (*banc.MULTI, "multi-neuf")
+    banc.MULTI = (*banc.MULTI, "multi-neuf", "multi-reprise")
     source = f.ICI / "multidomaines.py"
     cible = f.ADAPT / source.name
     exiger(empreinte(source.read_bytes()) == ancien.AVANT, "Origine multi")
@@ -35,7 +35,7 @@ def charger(preparer):
         s = cible.read_text().replace("wait=lo>>32,", "wait=lo>>32,page_wait=statut,")
         exiger(empreinte(s.encode()) == ancien.APRES_QI, "Base QI")
         cible.write_text(observer_bail.adapter(s))
-    exiger(empreinte(cible.read_bytes()) == "b95fd62277684fd556c8059723c1a14579717528e90263f4ff0b767ceaf25084", "Adaptation multi lot 5")
+    exiger(empreinte(cible.read_bytes()) == "4968e6ab29d9b00e5e429e337a0ea59e8c6938cf73ddb350c82f8645eecc2923", "Adaptation multi lot 5")
     import multidomaines
     exiger(Path(multidomaines.__file__) == cible, "Provenance multi")
     return banc

@@ -18,12 +18,17 @@ def adapter(source):
     if mode=="multi-piloteperdu":
         points[perte]="perte"
         points[symbols["nova_vtd_coupure_observable"]]="coupe"
-    suivi_mode="multi-msi" if mode=="multi-neuf" else mode
+    if mode in ("multi-neuf","multi-reprise"):points[symbols["nova_vtd_marques_observables"]]="marques"
+    suivi_mode="multi-msi" if mode in ("multi-neuf","multi-reprise") else mode
     fin=Event()""")
     unique("suivi.reprendre(d,q,run,journal,mode)", "suivi.reprendre(d,q,run,journal,suivi_mode)")
     unique("while not fin.wait(.001):pair.avancer()", """if run.name!="retard":
                 while not fin.wait(.001):pair.avancer()""")
-    unique('                if nom=="nova_start":', '''                if nom in ("perte","coupe"):
+    unique('                if nom=="nova_start":', '''                if nom=="marques":
+                    bail.temoin(q,run,journal)
+                    d.remove(pc)
+                    continue
+                if nom in ("perte","coupe"):
                     vue=tables(q,run,mode,3)
                     bail.observer(d,elf,q,run,journal,nom,vue)
                     if nom=="perte" and run.name=="retard":bail.repondre(pair)
@@ -33,13 +38,12 @@ def adapter(source):
     unique("                    suivi.jalon(d,run,journal,mode,n,elf)",
            """                    suivi.jalon(d,run,journal,suivi_mode,n,elf)
                     if mode!="multi-faute" and n in (2,3,4,8,9):
-                        bail.observer(d,elf,q,run,journal,n,fermes[-1]["tables"])
-                    if mode=="multi-neuf" and n==5 and len(journal["reemplois"])==2:
-                        bail.temoin(q,run,journal)""")
+                        bail.observer(d,elf,q,run,journal,n,fermes[-1]["tables"])""")
     return source
 
 
 def temoin(q, run, journal):
+    journal["borne_cpu"] = dict(traces=empreintes(run), retraits=len(journal["reemplois"]))
     journal["marques_cpu"] = [empreinte(page(q, run, p)) for p in journal["reemplois"][0]["cadres"]]
 
 
