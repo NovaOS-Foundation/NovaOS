@@ -22,3 +22,6 @@ panic="abort"
 opt-level="s"
 overflow-checks=true
 strip="symbols"
+
+[features]
+complement = []

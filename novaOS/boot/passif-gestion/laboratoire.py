@@ -88,7 +88,7 @@ def photographier(proc, d, limite):
         pages = re.findall(rb"PHOTO (\d+)/(\d+) PRETE", serie.read_bytes()) if serie.exists() else []
         if len(pages) > len(instants):
             i, n = map(int, pages[-1])
-            exiger(i == len(instants)+1 and i <= n <= 10, "Ordre photo")
+            exiger(i == len(instants)+1 and i <= n <= 11, "Ordre photo")
             instants.append(time.monotonic())
             time.sleep(.25)
             cmd = dict(execute="screendump", id=str(i), arguments=dict(filename=f"{i}.ppm"))
@@ -149,7 +149,10 @@ def vm(d, image, fds, preuve, code, video):
     preuve["arret"] = arrets[0]
 
 
-def campagne(root, images, video):
+def campagne(root, images, video, complement=False):
+    lecteur = relire
+    if complement:
+        from complement import laboratoire as lecteur
     espace = (BASE/"OS-build").resolve(strict=True)
     exiger(root.parent == espace and not root.exists(), "Sortie privée neuve sous OS-build")
     for p, sha in images:
@@ -201,7 +204,7 @@ def campagne(root, images, video):
                         vm(d, p, fds, passage, code, video)
                     precedent = passage["apres"]["fichier"]
                     exiger(digest(p) == sha, "Image modifiée")
-                    passage["ecran"] = relire((d/"serie.log").read_text(), nom)
+                    passage["ecran"] = lecteur((d/"serie.log").read_text(), nom)
             finally:
                 rapport["original_final"] = b.h(original_inactif()["inactif"])
                 exiger(rapport["original_final"] == b.OFF and code_verifie(b.FW, b.FW_SHA) == code, "Originaux")
@@ -219,7 +222,8 @@ def campagne(root, images, video):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("sortie", type=Path)
+    cli.add_argument("--complement", action="store_true", help="P25-2B Dynabook")
     a = cli.parse_args()
     base = BASE/"OS-build"
     jeux = json.loads((base/"images.json").read_text())
-    campagne(a.sortie, [(base/(n+".raw"), jeux[n]["image"]) for n in ("commun","D","M","X","Y")], True)
+    campagne(a.sortie, [(base/(n+".raw"), jeux[n]["image"]) for n in ("commun","D","M","X","Y")], True, a.complement)

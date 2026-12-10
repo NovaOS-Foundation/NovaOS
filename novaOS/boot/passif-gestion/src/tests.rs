@@ -190,3 +190,96 @@ fn ascendant_stockage() {
     b.lignes.insert(l(7, DP, 11, 6, 8));
     assert!(contient(&b, &v, "DEPENDANCE H7 BLOC=1"));
 }
+
+#[cfg(feature = "complement")]
+#[test]
+fn dynabook_volume_et_dependance_tardive() {
+    let (mut b, mut v) = cas();
+    b.handles.extend(13..=578);
+    b.proto.insert((3, DP));
+    for h in 13..=56 {
+        b.lignes.insert(l(3, DP, 4, h, 8));
+        b.proto.insert((h, DP));
+        b.proto.insert((h, [42; 16]));
+        b.lignes.insert(l(h, DP, 4, h, 4));
+    }
+    // Agent exclusif sur un enfant et deuxième binding de la même image.
+    v.bindings.insert(
+        57,
+        Binding {
+            declare: 57,
+            ..v.bindings[&4].clone()
+        },
+    );
+    b.proto.extend([
+        (57, DB),
+        (578, DP),
+        (7, DP),
+        (5, LI),
+        (4, DB),
+        (11, DB),
+        (12, LI),
+    ]);
+    b.lignes.insert(l(56, DP, 57, 56, 48));
+    b.lignes.insert(l(578, DP, 57, 7, 8));
+    b.lignes.insert(l(7, DP, 4, 7, 4));
+    b.lignes.insert(l(2, PCI, 5, 2, 2));
+    for a in [4, 5, 11] {
+        for h in 58..578 {
+            if b.lignes.len() == 1282 {
+                break;
+            }
+            b.proto.insert((h, DP));
+            b.lignes.insert(l(h, DP, a, h, 4));
+        }
+    }
+    assert_eq!((b.handles.len(), b.lignes.len()), (578, 1282));
+    let mut ancien = rapport(&b, 2, &v, "D", "SS").unwrap();
+    assert!(borner(&mut ancien));
+    assert_eq!(ancien.last().unwrap(), "STOP TRONQUE / INEXPLOITABLE");
+    let mut nouveau = complement::rapport(&b, 2, &v, "D", "SS").unwrap();
+    nouveau.insert(1, "SEG".into());
+    nouveau.push("FIN".into());
+    complement::cadrer(&mut nouveau);
+    let s = nouveau.join(" ");
+    for x in [
+        "578 LIGNES 1282 ZONE 46",
+        "2>A5>2/02/1/PCI",
+        "56>A57>56/30/1/PATH",
+        "578S>A57>7S/08/1/PATH",
+        "A57/X08/1/1/1/0",
+        "B57=D57=I5",
+        "B4=D4=I5",
+        "FIN EXTRAIT CIBLE",
+    ] {
+        assert!(s.contains(x), "{x} {s}");
+    }
+    assert!(nouveau.iter().all(|l| l.len() <= 78));
+}
+#[cfg(feature = "complement")]
+#[test]
+fn supplement_refuse_ambiguite_et_exces() {
+    use complement::*;
+    assert!(cibler(0xfe).is_ok() && cibler(0x300).is_err());
+    let (mut b, v) = cas();
+    b.lignes.insert(Ligne {
+        n: 2,
+        ..l(2, PCI, 4, 2, 16)
+    });
+    assert!(complement::rapport(&b, 2, &v, "D", "SS").is_err());
+    let mut xs = vec!["X".into(); PAGES * HAUTEUR];
+    cadrer(&mut xs);
+    assert_eq!(xs.len(), 209);
+    xs.push("Y".into());
+    cadrer(&mut xs);
+    assert_eq!(xs, ["STOP EXTRAIT 210 LIGNES LIMITE 209"]);
+}
+#[cfg(feature = "complement")]
+#[test]
+fn frere_du_stockage_et_agent_absent() {
+    let (mut b, v) = cas();
+    b.lignes.insert(l(1, ROOT, 11, 7, 8));
+    b.lignes.insert(l(2, PCI, 901, 2, 2));
+    let s = complement::rapport(&b, 2, &v, "D", "SS").unwrap().join(" ");
+    assert!(s.contains("1S>A11>2/08") && s.contains("2>A?>2/02") && s.contains("INCONNUS 1"));
+}

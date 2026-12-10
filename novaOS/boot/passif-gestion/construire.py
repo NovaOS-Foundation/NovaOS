@@ -35,7 +35,7 @@ def licences():
     return texte
 
 
-def construire():
+def construire(complement=False):
     cible = OUT/"cargo-p252"
     cible.mkdir(mode=0o700)
     env = dict(os.environ, CARGO_TARGET_DIR=str(cible), CARGO_INCREMENTAL="0",
@@ -49,7 +49,7 @@ def construire():
 
     def compiler(nom):
         sp.run(["cargo", "build", "--release", "--offline", "--locked", "--target", triple,
-                "--bin", nom], cwd=ICI, env=env, check=True)
+                "--bin", nom, *(["--features", "complement"] if complement else [])], cwd=ICI, env=env, check=True)
         return (Path(env["CARGO_TARGET_DIR"])/triple/"release"/(nom+".efi")).read_bytes()
 
     obs = compiler("observation")
@@ -69,4 +69,7 @@ def construire():
 
 
 if __name__ == "__main__":
-    construire()
+    import argparse
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--complement", action="store_true", help="P25-2B Dynabook, dossier neuf")
+    construire(cli.parse_args().complement)

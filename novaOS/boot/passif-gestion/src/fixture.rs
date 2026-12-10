@@ -210,6 +210,29 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
             OPEN_PROTOCOL_BY_CHILD_CONTROLLER,
         );
     }
+    #[cfg(feature = "complement")]
+    if CAS == b'D' {
+        // Relations artificielles. Deux agents d'une même image, un lien
+        // sortant vers un marqueur de stockage du banc, sans appel au bloc.
+        let autre = agent(1);
+        ouvrir(enfant, AUX, autre, enfant, OPEN_PROTOCOL_BY_DRIVER);
+        for i in 0..640 {
+            let h = poser(AUX, (&raw mut NIC).cast());
+            ouvrir(h, AUX, a, h, OPEN_PROTOCOL_GET_PROTOCOL);
+            ouvrir(h, AUX, image, h, OPEN_PROTOCOL_GET_PROTOCOL);
+            if i < 45 {
+                ouvrir(enfant, AUX, autre, h, OPEN_PROTOCOL_BY_CHILD_CONTROLLER);
+            }
+        }
+        let partage = poser(AUX, (&raw mut NIC).cast());
+        ouvrir(
+            partage,
+            AUX,
+            autre,
+            premier(b, block_io::PROTOCOL_GUID),
+            OPEN_PROTOCOL_BY_CHILD_CONTROLLER,
+        );
+    }
     if CAS == b'X' {
         poser(p::PROTOCOL_GUID, (&raw mut NIC).cast());
     }
