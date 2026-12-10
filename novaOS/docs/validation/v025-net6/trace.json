@@ -1,0 +1,592 @@
+{
+  "cas": [
+    {
+      "annonces_remappages": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "apres_bornes": [
+        [
+          [
+            14360,
+            0
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          [
+            10264,
+            0
+          ],
+          [
+            256,
+            67108866
+          ],
+          [
+            1024,
+            262392
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          "e1000e_tx_disabled TX Disabled",
+          [
+            10264,
+            1
+          ],
+          [
+            14360,
+            1
+          ],
+          "e1000e_tx_disabled TX Disabled"
+        ],
+        [],
+        [
+          [
+            256,
+            67108864
+          ],
+          [
+            1024,
+            262392
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          "e1000e_tx_disabled TX Disabled"
+        ],
+        [],
+        [],
+        []
+      ],
+      "bornes": [
+        2,
+        3,
+        "perte",
+        "coupe",
+        8,
+        9
+      ],
+      "compteurs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "epoque": 2,
+      "incarnation": 1,
+      "indices": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ]
+      ],
+      "lectures": [
+        0,
+        2,
+        3,
+        132,
+        134,
+        134,
+        134
+      ],
+      "mio": 384,
+      "mutation_refusee": "D\u00e9p\u00f4t, consommation ou coupure",
+      "pid": 1,
+      "profil": "multi-attente",
+      "rendus": 0,
+      "retenus": [
+        1560576,
+        1556480,
+        1617920,
+        1622016,
+        1576960,
+        1572864,
+        1568768,
+        1564672
+      ],
+      "sources": {
+        "controle.json": "8a4de1013fc7782496a67c57ac6eadb917d1c1ad8cbd5513f4147eda333b16da",
+        "entrees.json": "c8171f490a09de36675e1f9afb08067b62d8a7011c9e7b3966837ca9849f29e6",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "0a953305a2445ca9fcf3a2c0adf19000937f074b04a6b2f10d1a1769262f3edc",
+        "serie.log": "bf99f7c2f803f0e5ba3c38b336a75e3c84aa6bede15b24a12f3358ff0e74dea8"
+      },
+      "trames": 0,
+      "wait": [
+        7,
+        7,
+        7,
+        7,
+        8,
+        11
+      ]
+    },
+    {
+      "annonces_remappages": [
+        [
+          2,
+          4
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "apres_bornes": [
+        [
+          [
+            14360,
+            0
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          [
+            10264,
+            0
+          ],
+          [
+            256,
+            67108866
+          ],
+          [
+            1024,
+            262394
+          ],
+          [
+            10264,
+            1
+          ],
+          [
+            14360,
+            1
+          ],
+          "e1000e_tx_descr 0x3000 : b00003c 0",
+          "e1000e_rx_descr Next RX descriptor: ring #0, PA: 0x2000, length: 16"
+        ],
+        [
+          [
+            256,
+            67108864
+          ],
+          [
+            1024,
+            262392
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          "e1000e_tx_disabled TX Disabled"
+        ],
+        [],
+        [],
+        [
+          [
+            256,
+            67108864
+          ],
+          [
+            1024,
+            262392
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          "e1000e_tx_disabled TX Disabled"
+        ],
+        [],
+        []
+      ],
+      "bornes": [
+        2,
+        3,
+        4,
+        13,
+        14,
+        8,
+        9
+      ],
+      "compteurs": [
+        0,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "epoque": 2,
+      "incarnation": 1,
+      "indices": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "lectures": [
+        0,
+        2,
+        2,
+        130,
+        132,
+        132,
+        132,
+        134,
+        134,
+        134
+      ],
+      "mio": 384,
+      "mutation_refusee": "Lecture RX, cause, arr\u00eat ou acc\u00e8s tardif",
+      "pid": 1,
+      "profil": "multi-scelle",
+      "rendus": 0,
+      "retenus": [
+        1560576,
+        1556480,
+        1617920,
+        1622016,
+        1576960,
+        1572864,
+        1568768,
+        1564672
+      ],
+      "sources": {
+        "controle.json": "988d21a9149e94d30ba9aaf8f70e05460fc0a99f2c44e8f192934b1b0e933f06",
+        "entrees.json": "46d007971600518ab361c22fc20b9b7a8373d7829d783039ad09ab64c2c45efb",
+        "ethernet.pcap": "88135495a7d71700d511a29bee14a2748de1ed9aa99ca5011692079be2e1c3aa",
+        "qemu.log": "793a58bc5bd7877bcce99c0b2356da6ce112f388ac4012b1bc66339d529850e2",
+        "serie.log": "f39bc837fd3594d6c2eb592db64f7cbcee2dec333a71e6f5afc150caf7f9c299"
+      },
+      "trames": 3,
+      "wait": [
+        7,
+        7,
+        8,
+        10,
+        10,
+        10,
+        13
+      ]
+    },
+    {
+      "annonces_remappages": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "apres_bornes": [
+        [
+          [
+            14360,
+            0
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          [
+            10264,
+            0
+          ],
+          [
+            256,
+            67108866
+          ],
+          [
+            1024,
+            262394
+          ],
+          [
+            10264,
+            1
+          ],
+          [
+            14360,
+            1
+          ],
+          "e1000e_tx_descr 0x3000 : b00003c 0",
+          "e1000e_rx_descr Next RX descriptor: ring #0, PA: 0x2000, length: 16"
+        ],
+        [],
+        [
+          [
+            200,
+            4194304
+          ]
+        ],
+        [
+          [
+            256,
+            67108864
+          ],
+          [
+            1024,
+            262392
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          "e1000e_tx_disabled TX Disabled"
+        ],
+        [
+          [
+            256,
+            67108864
+          ],
+          [
+            1024,
+            262392
+          ],
+          "e1000e_tx_disabled TX Disabled",
+          "e1000e_tx_disabled TX Disabled"
+        ],
+        [],
+        []
+      ],
+      "bornes": [
+        2,
+        3,
+        15,
+        16,
+        17,
+        8,
+        9
+      ],
+      "compteurs": [
+        0,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "epoque": 2,
+      "incarnation": 1,
+      "indices": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "lectures": [
+        0,
+        2,
+        2,
+        132,
+        133,
+        133,
+        133,
+        136,
+        136,
+        136
+      ],
+      "mio": 384,
+      "mutation_refusee": "Lecture RX, cause, arr\u00eat ou acc\u00e8s tardif",
+      "pid": 1,
+      "profil": "multi-pendant-msix",
+      "rendus": 0,
+      "retenus": [
+        1560576,
+        1556480,
+        1617920,
+        1622016,
+        1576960,
+        1572864,
+        1568768,
+        1564672
+      ],
+      "sources": {
+        "controle.json": "aafeeb0dec718b3126812215dca91425c255e08ba72ef552f21e8a6183194a1a",
+        "entrees.json": "4009cdd5fbbd09cfb5ce661c72f7160ef4c46ece5d3bcb2236dc8321e68e99cf",
+        "ethernet.pcap": "8a442607d5809d2ef502efd8893b831c6512f461eb8b90c9a1f2960a1d54cf5f",
+        "qemu.log": "54bf500ccbea741770b00da1de771f8a3370e3fd12662cb28e5de33f1b7109eb",
+        "serie.log": "86369ac18864232a41e1e375f2f497aa5dee577a17f147c6b50ac0dd65d35407"
+      },
+      "trames": 2,
+      "wait": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        8,
+        11
+      ]
+    }
+  ],
+  "noyau": "51b5ee7def74cff14efd4f16f34336d282b2dc3ea31804b3eca1f2bd813f32df",
+  "provenance": {
+    "elf": "2189e4dbbe60f33d53c533c0f36112c78a6f71b6dd5eb53e9454bbc6c5272fbe",
+    "images": {
+      "multi-attente": "0c2d5d99396233f39796c1cf78806f8ffcd5bf501d890bdf7ca45c565046528e",
+      "multi-pendant-msix": "047d926d4aa60c82aeec7548bdc88f621c36e764b2ff0e2d0141b4e0e80bda05",
+      "multi-scelle": "a8d97156645c33c99ef74cf82f20f856f08bb798cb94af85779b0dee63e17839"
+    },
+    "pilote": "6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e",
+    "profils": [
+      "multi-attente",
+      "multi-scelle",
+      "multi-pendant-msix"
+    ],
+    "recu": "9907fddb13c6be72c480201196a0a37b79d7adaacff1d07a94ad45355b9b0ae5",
+    "revision": "f1db5cb7443b8a71768d373b53edff1da4c8a6ed"
+  },
+  "vivants": [
+    "multi-neuf",
+    "multi-neuf-4096",
+    "multi-neuf-16384",
+    "multi-neuf-32768",
+    "multi-neuf-65536",
+    "multi-neuf-131072"
+  ]
+}
