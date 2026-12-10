@@ -3,7 +3,7 @@
   "locks": {
     "novaauth.lock.json": "3044bba13f346240b58cc6c5c112557a65d1b971daccc99c94aba6ce1b272d74",
     "novacoreutils.lock.json": "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b",
-    "novadrivers.lock.json": "ffbf39c9a2629a594d6018a47c09c5510617d1bf5640641d7303cdb1c57a2d38",
+    "novadrivers.lock.json": "0f0b014293d82c0ca29f8be616ae46b2160ef10ca3f9017266e8ed75033f31ac",
     "novafs.lock.json": "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002",
     "novakernel.lock.json": "2765df1a415a05d787413d8c852843ac665529be72af0a738c8837da2bc892f9",
     "novakeystore.lock.json": "26332732126a61fee88f6e7c73b98edd4e67eb7c9fecfa29cd4be448ae98d06c",
