@@ -1,0 +1,119 @@
+{
+  "commun_sha256": "3ad0a8770436bc45e346d9670ee751b383063e1d400057e9f9055f2e888d2f93",
+  "delta": {
+    "components/.novacoreutils.json": [
+      [
+        "0o100600",
+        231871,
+        "743e25d4b689773c4a092aae59d17fe084788785bd1d4744e8370ace92dc3e27"
+      ],
+      [
+        "0o100600",
+        233213,
+        "e06519a0a1c2582d1c191bbbbd60f4a7b5d91b2fce7e71768a886997285e4e67"
+      ]
+    ],
+    "components/.novacoreutils.sha256": [
+      [
+        "0o100600",
+        65,
+        "06bac05ebb22c0c1b1458410ec4d7de714c2fa7990f3ea0cda83716e318b26eb"
+      ],
+      [
+        "0o100600",
+        65,
+        "21f55963d9485e332f0cb2f7e4538d20d0b7a2a1d2ee7caf65f9061a37c63adb"
+      ]
+    ],
+    "components/novadrivers.lock.json": [
+      [
+        "0o100644",
+        60786,
+        "892ca4b8d211a79c250590ab2f3ccecbe7103d57d91240bd34dc4e5c084035cb"
+      ],
+      [
+        "0o100644",
+        61236,
+        "9f3106a8e26c641bf90b4bacb17ecb78050af58f87cd78c3b0e1d42a8ab5e700"
+      ]
+    ],
+    "components/novakernel.lock.json": [
+      [
+        "0o100644",
+        109500,
+        "b626b8ee0e97853fc2aa9da750e28e4ab910a83965bcf9a2c7bba5fdd8597dbf"
+      ],
+      [
+        "0o100644",
+        109965,
+        "c6fa0f39e500d253c4bec37ecd9eb66df02d0d8a065f2a56ddae1fa3ff239a6d"
+      ]
+    ],
+    "novaOS/kernel/src/hardware/physical_dma/port_oem.rs": [
+      [
+        "0o100644",
+        50352,
+        "3dd51200cfdf2f4a6b48dfe6abaa2004524006018d335fe011efc824b4a833e3"
+      ],
+      [
+        "0o100644",
+        56545,
+        "b8fb2b760675b52b0fa0ff9390d5f98fed0cf9492f4aebcf9c332e82ff3f5279"
+      ]
+    ],
+    "novaOS/tests/ethernet_pci/fin_bail.rs": [
+      [
+        "0o100644",
+        38754,
+        "662786fc77e19c0f2bda2a18f75dc259b157548a5b4951ce21a33c2480b69024"
+      ],
+      [
+        "0o100644",
+        38933,
+        "d8cbbd1bad46903d4e02828c50d7f29f9f55a4788ecdf0b4e57091912a1fdc15"
+      ]
+    ],
+    "novaOS/tests/ethernet_pci/modele.rs": [
+      [
+        "0o100644",
+        14990,
+        "dfb6314d0880e970f5f53bcb35922c47e9b85f328dee48de4d35494b35746991"
+      ],
+      [
+        "0o100644",
+        16028,
+        "2dea0403e234fd6c10440747b7b2260e1df75f4e98959a1db593fe41c7b1ce9b"
+      ]
+    ],
+    "novaOS/tests/ethernet_pci/partage.rs": [
+      [
+        "0o100644",
+        75393,
+        "dae294696e993a543f1c68e5c25283a986cf6427a371cc7afb6d5a3585452349"
+      ],
+      [
+        "0o100644",
+        84181,
+        "0005c82197af4c8197b4315cc76c9a313be16afdb2745778083fdef2cabeb774"
+      ]
+    ]
+  },
+  "identiques": 8743,
+  "phy": [
+    [
+      "0o100644",
+      28918,
+      "62f9a06078af36ef52552425000ec09ecb6f6824212722a6a243775e80afe0cd"
+    ],
+    [
+      "0o100644",
+      29039,
+      "be21a77c02d91b9cbc86028313cd19de0ae3dad4c8df5e900a18210045745f38"
+    ]
+  ],
+  "revisions": [
+    "fb8bad276c91077371eb95243d60472b31955efa",
+    "6134e31c675f7dfc8c393331bbb31b950d114885",
+    "0c80b211615222116a5166f19c37e13131211db0"
+  ]
+}
