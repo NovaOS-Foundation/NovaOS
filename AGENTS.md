@@ -96,6 +96,10 @@ NovaOS, NovaFS, NovaAuth, NovaKeyStore, NovaGPU, NovaWM, NovaUI, bibliothèques,
 
 NovaKeyStore est le gardien natif des clés et secrets, distinct de NovaAuth et obligatoire avant v0.30.0. Exiger droits distincts de lecture, usage et administration, contrôle par clé, service et opération, non-exportabilité privée par défaut, protection mémoire/DMA et preuve du niveau de garde. Les sauvegardes suivent la politique de chaque clé. Root n’obtient aucun accès implicite. [Contrat NovaKeyStore FR/EN](novaOS/docs/novakeystore/contrat.fr.md)
 
+### Git HTTPS · contrôle obligatoire avant authentification
+
+Pour tous les dépôts NovaOS, appliquer la [garde TLS](components/github_tls.md) avant chaque accès Git HTTPS. Refuser toute présence de `GIT_SSL_NO_VERIFY`, même vide ou égale à `false`. Pour les inventaires de branches, utiliser exclusivement `python3 -B components/github_tls.py ORGANISATION/DEPOT --heads` depuis le contexte du dépôt visé, en adaptant le chemin du script. Le mode sans `--heads` est local. Pour les autres opérations, imposer dans le processus effectif les mêmes contrôles de variable, de destination et de configuration, TLS vérifié et redirections interdites. Suspendre si ces conditions ne peuvent pas être garanties. Ne jamais journaliser une autorisation ni utiliser de trace HTTP authentifiée pour ce contrôle.
+
 Avant toute publication, examiner **toutes** les URL de push et les réécritures Git effectives, sans exposer de secrets. Pousser par URL GitHub explicite avec un seul refspec de branche et vérifier le SHA sur la même URL. GitHub est la seule destination autorisée. Vérifier que le workflow historique de synchronisation demeure désactivé. [Incident 6C et procédure](novaOS/docs/api-publiques/recette.md#publication)
 
 ## Pilotes matériels par famille
