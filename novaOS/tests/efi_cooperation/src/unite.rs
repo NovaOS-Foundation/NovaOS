@@ -180,7 +180,9 @@ unsafe fn rappel(bs: &BootServices, i: usize, f: Option<Handler>) {
         0x26baccb1,
         0x6f42,
         0x11d4,
-        &[0xbc, 0xe7, 0, 0x80, 0xc7, 0x3c, 0x88, 0x81],
+        0xbc,
+        0xe7,
+        &[0, 0x80, 0xc7, 0x3c, 0x88, 0x81],
     );
     let cpu = protocol(bs, None, id).unwrap();
     let register: unsafe extern "efiapi" fn(
