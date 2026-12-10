@@ -71,8 +71,12 @@ fn cas() -> (Base, Vue) {
     let mut b = Base::default();
     b.handles.extend(1..=12);
     b.proto.extend([(1, ROOT), (2, PCI), (7, BLOCK)]);
-    b.lignes
-        .extend([l(1, ROOT, 4, 2, 8), l(2, PCI, 4, 2, 16), l(2, PCI, 4, 3, 8)]);
+    b.lignes.extend([
+        l(1, ROOT, 11, 2, 8),
+        l(1, ROOT, 11, 1, 16),
+        l(2, PCI, 4, 2, 16),
+        l(2, PCI, 4, 3, 8),
+    ]);
     let mut v = Vue::default();
     v.boot = 8;
     v.bindings.insert(
@@ -95,6 +99,15 @@ fn cas() -> (Base, Vue) {
         },
     );
     v.origines.insert(6, vec![127, 255, 4, 0]);
+    v.bindings.insert(
+        11,
+        Binding {
+            declare: 11,
+            image: 12,
+            ..v.bindings[&4].clone()
+        },
+    );
+    v.images.insert(12, v.images[&5].clone());
     (b, v)
 }
 fn contient(b: &Base, v: &Vue, x: &str) -> bool {
@@ -147,4 +160,20 @@ fn pages() {
     x.push("B".into());
     assert!(borner(&mut x));
     assert!(x.last().unwrap().starts_with("STOP TRONQUE"))
+}
+
+#[test]
+fn racine_distincte() {
+    let (mut b, mut v) = cas();
+    b.lignes.insert(l(1, ROOT, 4, 2, 8));
+    assert!(contient(&b, &v, "AGENT COMMUN AU BUS"));
+    assert!(contient(&b, &v, "GESTION BUS"));
+    v.complets.insert(5, vec![4, 8, 4, 0, 127, 255, 4, 0]);
+    assert!(rapport(&b, 2, &v, "D", "SS").is_err());
+}
+#[test]
+fn ascendant_stockage() {
+    let (mut b, v) = cas();
+    b.lignes.insert(l(7, DP, 11, 6, 8));
+    assert!(contient(&b, &v, "DEPENDANCE H7 BLOC=1"));
 }

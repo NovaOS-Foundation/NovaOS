@@ -20,6 +20,7 @@ use selection::Profil;
 pub type R<T> = Result<T, &'static str>;
 pub type G = [u8; 16];
 pub type H = usize;
+pub const COMPLET: G = *r_efi::protocols::loaded_image_device_path::PROTOCOL_GUID.as_bytes();
 pub const DP: G = *r_efi::protocols::device_path::PROTOCOL_GUID.as_bytes();
 pub const PCI: G = *pci_io::PROTOCOL_GUID.as_bytes();
 pub const DB: G = *driver_binding::PROTOCOL_GUID.as_bytes();
@@ -105,6 +106,7 @@ pub struct Vue {
     pub bindings: Map<H, Binding>,
     pub images: Map<H, Image>,
     pub boot: H,
+    pub complets: Map<H, Vec<u8>>,
     pub origines: Map<H, Vec<u8>>,
 }
 pub const MAX_PAGES: usize = 10;
@@ -136,6 +138,13 @@ pub fn chemin(data: &[u8]) -> R<Vec<String>> {
                     if s[1] == 6 { "FICHIER FV" } else { "VOLUME FV" },
                     uuid(s[4..20].try_into().unwrap())
                 ))
+            }
+            (4, 8) => {
+                check(n == 24 && s[4..8] == [0; 4], "PLAGE RELATIVE")?;
+                let debut = u64::from_le_bytes(s[8..16].try_into().unwrap());
+                let fin = u64::from_le_bytes(s[16..24].try_into().unwrap());
+                check(debut <= fin, "PLAGE INVERSEE")?;
+                v.push(format!("PLAGE RELATIVE {debut:016X}..{fin:016X}"));
             }
             (4, 4) => v.push("CHEMIN FICHIER PRIVE".into()),
             _ => {}
@@ -191,9 +200,19 @@ pub fn gestion(b: &Base, c: H) -> Vec<Ligne> {
         .filter(|l| l.h == c && l.g == PCI && l.attr & 16 != 0)
         .collect()
 }
+fn gestion_bus(b: &Base, rac: &[Ligne]) -> Vec<Ligne> {
+    b.lignes
+        .iter()
+        .copied()
+        .filter(|l| l.g == ROOT && l.attr & 16 != 0 && rac.iter().any(|r| r.h == l.h))
+        .collect()
+}
 pub fn impliques(b: &Base, c: H, liens: &Map<H, Binding>) -> Set<H> {
     let zone = descendants(b, &Set::from([c]));
-    let mut ids = Set::new();
+    let mut ids: Set<_> = gestion_bus(b, &racines(b, c))
+        .iter()
+        .map(|l| l.agent)
+        .collect();
     for l in &b.lignes {
         if zone.contains(&l.h) || zone.contains(&l.ctrl) {
             ids.insert(l.agent);
@@ -234,6 +253,7 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
     let zone = descendants(b, &Set::from([c]));
     let rac = racines(b, c);
     let ges = gestion(b, c);
+    let bus = gestion_bus(b, &rac);
     let fils: Vec<_> = b
         .lignes
         .iter()
@@ -253,6 +273,28 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
         }
     }
     let mut motifs = Set::new();
+    if bus.len() != 1
+        || rac.len() != 1
+        || bus[0].agent != rac[0].agent
+        || bus[0].ctrl != bus[0].h
+        || bus[0].n != 1
+        || bus[0].attr != 16
+    {
+        motifs.insert("GESTION BUS");
+    }
+    if rac
+        .iter()
+        .chain(bus.iter())
+        .any(|l| pilotes.contains(&l.agent))
+    {
+        motifs.insert("AGENT COMMUN AU BUS");
+    }
+    if b.lignes
+        .iter()
+        .any(|l| l.attr == 8 && l.ctrl == c && !rac.contains(l))
+    {
+        motifs.insert("PARENTE");
+    }
     if rac.len() != 1 || rac[0].n != 1 {
         motifs.insert("RACINE");
     }
@@ -306,7 +348,12 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
         ),
         "B=BINDING D=DECLARE I=IMAGE P=PARENT V=DEVICE R=RAPPELS".into(),
     ];
-    for l in rac.iter().chain(ges.iter()).chain(fils.iter().copied()) {
+    for l in rac
+        .iter()
+        .chain(bus.iter())
+        .chain(ges.iter())
+        .chain(fils.iter().copied())
+    {
         out.push(format!(
             "{} {} A{} C{} {:02X} N{}",
             nom(l.g),
@@ -317,8 +364,26 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
             l.n
         ));
     }
+    // En cas de dépassement, montrer en premier les relations déterminantes.
+    let mut secondaires = vec![];
+    let mut principaux = pilotes.clone();
+    for l in rac.iter().chain(bus.iter()).chain(fils.iter().copied()) {
+        principaux.insert(l.agent);
+        if let Some(d) = v.bindings.get(&l.agent) {
+            principaux.insert(d.image);
+        }
+    }
     let mut images = Set::new();
     for h in agents {
+        let out = if principaux.contains(&h) {
+            &mut out
+        } else {
+            &mut secondaires
+        };
+        if !b.handles.contains(&h) {
+            motifs.insert("HANDLE NON RESOLU");
+        }
+
         if let Some(d) = v.bindings.get(&h) {
             let dedans = v.images.get(&d.image).is_some_and(|im| {
                 im.base != 0
@@ -348,6 +413,11 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
         }
     }
     for h in images {
+        let out = if principaux.contains(&h) {
+            &mut out
+        } else {
+            &mut secondaires
+        };
         let Some(im) = v.images.get(&h) else {
             motifs.insert("IMAGE ABSENTE");
             continue;
@@ -366,6 +436,12 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
             motifs.insert("ORIGINE INCOMPLETE");
         }
         out.extend(chemin(&im.chemin)?);
+        if let Some(dp) = v.complets.get(&h) {
+            out.push(format!("CHARGEMENT I{}", id(h)));
+            out.extend(chemin(dp)?);
+        } else {
+            out.push("CHEMIN COMPLET NON PUBLIE".into());
+        }
         if let Some(dp) = v.origines.get(&im.device) {
             out.push(format!("SOURCE V{}", id(im.device)));
             out.extend(chemin(dp)?);
@@ -373,7 +449,7 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
             motifs.insert("CHEMIN SOURCE ABSENT");
         }
     }
-    for l in rac.iter().chain(ges.iter()) {
+    for l in rac.iter().chain(bus.iter()).chain(ges.iter()) {
         if !v.bindings.contains_key(&l.agent) {
             motifs.insert("AGENT NON RESOLU");
         }
@@ -396,6 +472,14 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
     for l in &rac {
         let sous = descendants(b, &Set::from([l.h]));
         out.push(format!(
+            "RACINE H{} AUTRES ENFANTS DIRECTS {}",
+            id(l.h),
+            b.lignes
+                .iter()
+                .filter(|x| x.h == l.h && x.g == ROOT && x.attr == 8 && x.ctrl != c)
+                .count()
+        ));
+        out.push(format!(
             "RACINE H{} STOCKAGE DESSOUS {} BOOT DESSOUS {}",
             id(l.h),
             sous.intersection(&disques).count(),
@@ -405,6 +489,9 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
     for l in &b.lignes {
         let local = zone.contains(&l.h) || zone.contains(&l.ctrl);
         let auxiliaire = pilotes.contains(&l.agent);
+        if local && !v.bindings.contains_key(&l.agent) && !v.images.contains_key(&l.agent) {
+            motifs.insert("AGENT SANS IMAGE NI BINDING");
+        }
         if !local && !auxiliaire {
             continue;
         }
@@ -437,7 +524,25 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
             nom(l.g)
         ));
     }
-    let perimetre = descendants(b, &storage);
+    // Examiner aussi les ascendants des dépendances (p.ex. partition).
+    // Ne pas confondre un frère de la NIC avec son propre descendant.
+    let mut perimetre = descendants(b, &storage);
+    let mut parents: Map<H, Vec<H>> = Map::new();
+    for l in &b.lignes {
+        if l.attr == 8 {
+            parents.entry(l.ctrl).or_default().push(l.h)
+        }
+    }
+    let mut file: Vec<_> = perimetre.iter().copied().collect();
+    while let Some(h) = file.pop() {
+        if let Some(xs) = parents.get(&h) {
+            for &x in xs {
+                if perimetre.insert(x) {
+                    file.push(x)
+                }
+            }
+        }
+    }
     let mut vus = 0;
     for &h in &perimetre {
         if disques.contains(&h) || h == v.boot {
@@ -454,6 +559,10 @@ pub fn rapport(b: &Base, c: H, v: &Vue, pc: &str, carte: &str) -> R<Vec<String>>
         }
     }
     out.push(format!("MARQUEURS STOCKAGE/BOOT {} (PORTEE LOCALE)", vus));
+    if !secondaires.is_empty() {
+        out.push("AUTRES AGENTS ET IMAGES".into());
+        out.extend(secondaires);
+    }
     if motifs.is_empty() {
         out.push("FORME SIMPLE OBSERVEE / REVUE REQUISE".into())
     } else {

@@ -191,10 +191,17 @@ impl Sonde<'_> {
             ),
             "GET PROTOCOL",
         )?;
-        let pendant = self.lignes(h, g)?;
+        let mut pendant = self.lignes(h, g)?;
         ouverture_propre(&pendant, self.moi as H)?;
         let r = (|| {
-            check(valide(p.cast::<T>()), "INTERFACE INVALIDE")?;
+            pendant.retain(|l| !propre(l));
+            pendant.sort();
+            stable(&avant, &pendant)?;
+            // Le protocole de chemin complet peut publier une interface nulle.
+            check(
+                valide(p.cast::<T>()) || (g == COMPLET && p.is_null()),
+                "INTERFACE INVALIDE",
+            )?;
             f(p.cast())
         })();
         ok(
@@ -325,10 +332,11 @@ impl Sonde<'_> {
                         declare: (*p).driver_binding_handle as H,
                         image: (*p).image_handle as H,
                         version: (*p).version,
+                        // Observer les mots sans construire ni appeler de pointeur de fonction.
                         appels: [
-                            (*p).supported as usize,
-                            (*p).start as usize,
-                            (*p).stop as usize,
+                            (&raw const (*p).supported).cast::<usize>().read(),
+                            (&raw const (*p).start).cast::<usize>().read(),
+                            (&raw const (*p).stop).cast::<usize>().read(),
                         ],
                     })
                 })?;
@@ -352,6 +360,10 @@ impl Sonde<'_> {
                 let chemin = self.avec::<u8, _>(i.device, DP, |p| self.chemin(p))?;
                 v.origines.insert(i.device, chemin);
             }
+            if b.proto.contains(&(h, COMPLET)) {
+                let dp = self.avec::<u8, _>(h, COMPLET, |p| self.chemin(p))?;
+                v.complets.insert(h, dp);
+            }
             v.images.insert(h, i);
         }
         Ok(v)
@@ -367,6 +379,13 @@ impl Sonde<'_> {
         stable(&v, &self.vue(&b, y.0)?)?;
         stable(&b, &self.base()?)?;
         let mut lignes = rapport(&b, x.0, &v, pc, &carte)?;
+        lignes.insert(
+            1,
+            format!(
+                "SEG 0000 ID {:08X} CLASSE/REV {:08X} SS BRUT {:08X}",
+                x.2[0], x.2[1], x.2[3]
+            ),
+        );
         lignes.push("DEUX LECTURES CONCORDANTES / FIRMWARE A CONFIRMER".into());
         self.temps()?;
         Ok(lignes)
