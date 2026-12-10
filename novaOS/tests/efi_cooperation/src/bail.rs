@@ -10,6 +10,7 @@ pub struct Site {
     pub agents: [Handle; 2],
     pub cas: u32,
     pub point: unsafe extern "efiapi" fn(u32),
+    pub fiche_rendue: unsafe extern "efiapi" fn(),
     pub rendre: unsafe extern "efiapi" fn(u64, u64) -> Status,
 }
 pub fn id(i: usize) -> Guid {
