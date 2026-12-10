@@ -24,13 +24,19 @@ use ethernet_pci::{
 use media::{Dialogue, Media};
 use production::Poste;
 use vtd::{
-    remise_plateforme::{self as remise, partage as p},
     Adresse, Domaine, Droits, Fonction, Inventaire, Mapping, Plage, Traduction,
+    remise_plateforme::{self as remise, partage as p},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Panne {
     Aucune,
+    OrigineInconnue,
+    CaseAbsente,
+    ViergeModifiee,
+    Intervalle,
+    PretExterne,
+    AncienneFin,
     TourTx,
     TourRx,
     DoubleFin,
@@ -189,7 +195,7 @@ impl ActiviteModele<Bail> for Gestion<'_> {
 struct Actif<'a> {
     cle: ethernet_v1::Binding,
     ancien: Option<qi::Cible>,
-    long: bool,
+    trafic: Trafic,
     observations: RefCell<Option<files7::Observation>>,
     poste: &'a Poste,
     media: RefCell<Media>,
@@ -225,6 +231,15 @@ impl Simulation for Actif<'_> {
         let obs = obs.as_mut()?;
         if obs.lectures == 0 {
             match self.panne {
+                Panne::CaseAbsente => obs.omettre_case(),
+                Panne::ViergeModifiee => self.bus.borrow_mut().cpu(0x1ff0, &[1]),
+                Panne::Intervalle => {
+                    // Les octets finaux sont identiques. Deux écritures
+                    // supplémentaires interdisent pourtant le retour.
+                    let mut b = self.bus.borrow_mut();
+                    b.cpu(0x1ff0, &[1]);
+                    b.cpu(0x1ff0, &[0]);
+                }
                 Panne::LectureAbsente => return None,
                 Panne::CauseFinale => self.nic.borrow_mut().cause = 1,
                 Panne::RetourModifie => self.bus.borrow_mut().cpu(
@@ -286,6 +301,14 @@ impl Simulation for Actif<'_> {
             nic.ecrire(w.offset, w.bits, w.valeur)
         }
         assert!(pilote.configuration_anneaux(b, 10).ok()?.is_none() && nic.bases_valides());
+        if self.panne == Panne::OrigineInconnue {
+            // Le contenu nul seul ne suffit pas à établir l'origine.
+            bus.cpu(0x1000, &[0]);
+        }
+        self.observations
+            .borrow_mut()
+            .as_mut()?
+            .initialiser(&bus, &nic)?;
         let mut cycle = Cycle::prendre(pilote, b).ok()?;
         if intel {
             t.bar.poser(8, 0x83)
@@ -333,40 +356,55 @@ impl Simulation for Actif<'_> {
         let mut cycle = self.cycle.borrow_mut();
         let c = cycle.as_mut()?;
         let mut tmp = [0; 1514];
-        // Un tour entier, retour au premier descripteur, relecture des deux
-        // types de complétion. Les comptes du gestionnaire suivent les dépôts.
-        let total = if self.long { 513u16 } else { 257u16 };
+        // Un préfixe apparié, puis la fin indépendante du sens le plus long.
+        let Trafic {
+            tx: nt,
+            rx: nr,
+            pret,
+        } = self.trafic;
+        let total = nt.max(nr);
         for i in 0..total {
             self.verifier(cible)?;
             assert!(t.cpu.get() && bus.bme && t.cfg.lire(4) == 0x80100406);
             let seq = u64::from(i) + 1;
-            let tx = trame(true, 1514, i);
-            let d = c.emettre(b, 0, &tx, &mut tmp).ok()?;
-            assert_eq!((d.index, d.serie), (i as u8, seq));
-            let j = u64::from(d.index);
-            bus.cpu(0x100000 + 2048 * j, &tmp);
-            bus.cpu(0x1000 + 16 * j, &d.octets);
-            obs.tx(&bus, seq, d.index)?;
-            let w = registres::producteur(p, true, d.index);
-            nic.ecrire(w.offset, w.bits, w.valeur);
-            assert_eq!(nic.transmettre(&mut bus), tx);
-            self.verifier(cible)?;
-            let r = c.preter_rx(b).ok()?;
-            assert_eq!((r.index, r.serie), (d.index, seq));
-            let stride = if intel { 16 } else { 8 };
-            bus.cpu(0x2000 + stride * j, &r.octets[..stride as usize]);
-            file.depots += 1;
-            assert!(file.ouverts.insert(file.depots));
-            if i == 256 && self.panne == Panne::RrdAncien {
-                assert!(!intel && j == 0);
-                // Retour ancien marqué valide avant la nouvelle sonnette RX.
-                assert_eq!(bus.copie(0x3000, 16), vec![0; 16]);
-                bus.cpu(0x300f, &[128]);
+            let index = i as u8;
+            let j = u64::from(index);
+            let envoi = i < nt;
+            let reception = i < nr;
+            if envoi {
+                let tx = trame(true, 1514, i);
+                let d = c.emettre(b, 0, &tx, &mut tmp).ok()?;
+                assert_eq!((d.index, d.serie), (i as u8, seq));
+
+                bus.cpu(0x100000 + 2048 * j, &tmp);
+                bus.cpu(0x1000 + 16 * j, &d.octets);
+                obs.tx(&bus, seq, d.index)?;
+                let w = registres::producteur(p, true, d.index);
+                nic.ecrire(w.offset, w.bits, w.valeur);
+                assert_eq!(nic.transmettre(&mut bus), tx);
+                obs.emis(&bus, index)?;
             }
-            obs.rx(&bus, seq, r.index)?;
-            let w = registres::producteur(p, false, r.index);
-            nic.ecrire(w.offset, w.bits, w.valeur);
-            obs.plein()?;
+            self.verifier(cible)?;
+            if reception {
+                let r = c.preter_rx(b).ok()?;
+                assert_eq!((r.index, r.serie), (index, seq));
+                let stride = if intel { 16 } else { 8 };
+                bus.cpu(0x2000 + stride * j, &r.octets[..stride as usize]);
+                file.depots += 1;
+                assert!(file.ouverts.insert(file.depots));
+                if i == 256 && self.panne == Panne::RrdAncien {
+                    assert!(!intel && j == 0);
+                    // Retour ancien marqué valide avant la nouvelle sonnette RX.
+                    assert_eq!(bus.copie(0x3000, 16), vec![0; 16]);
+                    bus.cpu(0x300f, &[128]);
+                }
+                obs.rx(&bus, seq, r.index)?;
+                let w = registres::producteur(p, false, r.index);
+                nic.ecrire(w.offset, w.bits, w.valeur);
+            }
+            if envoi && reception {
+                obs.plein()?;
+            }
             if i == 0 || i == 256 || i == 512 {
                 obs.ligne("engagement", &nic);
             }
@@ -375,10 +413,15 @@ impl Simulation for Actif<'_> {
                 cycle.take();
                 return None;
             }
-            let rx = trame(false, 1514, i);
-            let retour = nic.injecter(&mut bus, &rx);
-            let copie = bus.copie(0x200000 + 2048 * j, rx.len());
-            assert_eq!(copie, rx);
+            let recue = if reception {
+                let rx = trame(false, 1514, i);
+                let retour = nic.injecter(&mut bus, &rx);
+                let copie = bus.copie(0x200000 + 2048 * j, rx.len());
+                assert_eq!(copie, rx);
+                Some((retour, copie))
+            } else {
+                None
+            };
             // Une transition de lien pendant TX ne solde rien. Le modèle
             // distingue lecture ICR, W1C et lecture destructive du PHY simulé.
             if i == 0 {
@@ -404,8 +447,10 @@ impl Simulation for Actif<'_> {
             } else {
                 c.signaler(b, seq, nic.icr()).ok()?
             };
-            assert!(irq.tx && irq.rx && irq.lien == (i == 0));
-            assert_eq!(c.etat().tx, [seq - 1, seq]);
+            assert_eq!((irq.tx, irq.rx, irq.lien), (envoi, reception, i == 0));
+            if envoi {
+                assert_eq!(c.etat().tx, [seq - 1, seq]);
+            }
             let n = if self.panne == Panne::Ordre {
                 seq + 1
             } else {
@@ -443,7 +488,7 @@ impl Simulation for Actif<'_> {
                 }
             }
             assert_eq!(nic.cause, 0);
-            obs.cause(seq, cause, !intel && i == 0)?;
+            obs.cause(seq, cause, !intel && i == 0, envoi, reception)?;
             if i == 0 {
                 assert_eq!(c.etat().lien, Lien::Negociation);
                 self.media.borrow_mut().couper(true);
@@ -453,7 +498,7 @@ impl Simulation for Actif<'_> {
                     cible,
                 };
                 assert_eq!(c.sonder(b, 0x12345001, &mut canal).ok()?, Lien::Coupe);
-                assert!(c.emettre(b, 1, &tx, &mut tmp).is_err());
+                assert!(c.emettre(b, 1, &trame(true, 1514, i), &mut tmp).is_err());
                 self.media.borrow_mut().couper(false);
                 assert_eq!(
                     c.sonder(b, 0x12345001, &mut canal).ok()?,
@@ -463,49 +508,58 @@ impl Simulation for Actif<'_> {
                     }
                 );
             }
-            let dd;
-            let preuve = if intel {
-                dd = bus.copie(0x1000 + 16 * j, 16).try_into().ok()?;
-                Completion::Intel {
-                    index: d.index,
-                    serie: seq,
-                    dd: &dd,
-                }
-            } else {
-                Completion::Alx {
-                    consommateur: nic.consommateur_alx(),
-                    serie: seq,
-                }
-            };
             if self.panne == Panne::Tx && i == 256 {
                 break;
             }
-            obs.constater(&bus, &nic, seq, d.index, self.panne, self.ancien)?;
-            assert_eq!(c.completer(b, preuve).ok()?, 1);
-            assert_eq!(
-                c.recevoir(b, r.index, seq, &retour, &copie).ok()?,
-                Rx::Trame(rx.len())
-            );
-            obs.solder(&mut bus, seq, r.index)?;
-            file.retours += 1;
-            assert!(file.ouverts.remove(&seq));
-            self.echanges.set(seq)
+            obs.constater(&bus, &nic, seq, index, self.panne, self.ancien)?;
+            if envoi {
+                let dd;
+                let preuve = if intel {
+                    dd = bus.copie(0x1000 + 16 * j, 16).try_into().ok()?;
+                    Completion::Intel {
+                        index,
+                        serie: seq,
+                        dd: &dd,
+                    }
+                } else {
+                    Completion::Alx {
+                        consommateur: nic.consommateur_alx(),
+                        serie: seq,
+                    }
+                };
+                assert_eq!(c.completer(b, preuve).ok()?, 1);
+            }
+            if let Some((retour, copie)) = recue {
+                assert_eq!(
+                    c.recevoir(b, index, seq, &retour, &copie).ok()?,
+                    Rx::Trame(copie.len())
+                );
+                file.retours += 1;
+                assert!(file.ouverts.remove(&seq));
+                self.echanges.set(seq)
+            }
+            obs.solder(&mut bus, seq, index)?;
         }
         if self.panne != Panne::Tx {
-            assert_eq!(c.etat().tx, [u64::from(total); 2]);
-            assert_eq!(c.etat().rx, [u64::from(total); 2]);
-            let d = c.preter_rx(b).ok()?;
-            assert_eq!(d.serie, u64::from(total) + 1);
-            let stride = u64::from(d.longueur);
-            bus.cpu(
-                0x2000 + stride * u64::from(d.index),
-                &d.octets[..stride as usize],
-            );
-            obs.rx(&bus, d.serie, d.index)?;
-            let w = registres::producteur(p, false, d.index);
-            nic.ecrire(w.offset, w.bits, w.valeur);
-            file.depots += 1;
-            assert!(file.ouverts.insert(file.depots));
+            assert_eq!(c.etat().tx, [u64::from(nt); 2]);
+            assert_eq!(c.etat().rx, [u64::from(nr); 2]);
+            if pret {
+                let d = c.preter_rx(b).ok()?;
+                assert_eq!(d.serie, u64::from(nr) + 1);
+                let stride = u64::from(d.longueur);
+                bus.cpu(
+                    0x2000 + stride * u64::from(d.index),
+                    &d.octets[..stride as usize],
+                );
+                obs.rx(&bus, d.serie, d.index)?;
+                let w = registres::producteur(p, false, d.index);
+                nic.ecrire(w.offset, w.bits, w.valeur);
+                file.depots += 1;
+                assert!(file.ouverts.insert(file.depots));
+            }
+        }
+        if self.panne == Panne::PretExterne {
+            file.emprunteurs.insert(file.depots);
         }
         match self.panne {
             Panne::Journal
@@ -580,7 +634,22 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
 }
 
 fn parcours(profil: Profil, mio: u64, panne: Panne, cooperation: Option<cooperation::Cas>) {
-    sequence(profil, mio, panne, cooperation, None)
+    sequence(profil, mio, panne, cooperation, None, Trafic::paires(257))
+}
+#[derive(Clone, Copy, Debug)]
+struct Trafic {
+    tx: u16,
+    rx: u16,
+    pret: bool,
+}
+impl Trafic {
+    fn paires(n: u16) -> Self {
+        Self {
+            tx: n,
+            rx: n,
+            pret: true,
+        }
+    }
 }
 struct Reprise {
     pages: Option<crate::modele::Reserve>,
@@ -593,6 +662,7 @@ fn sequence(
     panne: Panne,
     cooperation: Option<cooperation::Cas>,
     mut reprise: Option<&mut Reprise>,
+    trafic: Trafic,
 ) {
     let intel = profil == Profil::I219Tgp;
     let (id, cr, variante) = if intel {
@@ -756,9 +826,10 @@ fn sequence(
             .ok()
             .unwrap();
         assert_eq!(bus.allocations(), r.adresses);
-        assert!(bus
-            .traductions()
-            .all(|(a, _)| bus.copie(a, 4096) == [0; 4096]));
+        assert!(
+            bus.traductions()
+                .all(|(a, _)| bus.copie(a, 4096) == [0; 4096])
+        );
         bus
     } else {
         Bus::placer(intel, Some(haut)).unwrap()
@@ -852,7 +923,7 @@ fn sequence(
     let actif = Actif {
         cle,
         ancien: precedent,
-        long: reprise.is_some(),
+        trafic,
         observations: RefCell::new(None),
         profil,
         panne,
@@ -927,14 +998,22 @@ fn sequence(
     assert!(!bus.bme);
     if panne == Panne::Aucune {
         let rendu = fin.unwrap_or_else(|e| panic!("{profil:?} {e:?} {:?}", t.journal.borrow()));
-        let n = if actif.long { 513 } else { 257 };
+        let n = u64::from(trafic.rx);
         assert_eq!(actif.echanges.get(), n);
         let observations = actif.observations.borrow();
         let obs = observations.as_ref().unwrap();
         assert_eq!(obs.lectures, 4);
-        assert_eq!(obs.anciens, if precedent.is_some() { 2 } else { 0 });
+        assert_eq!(
+            obs.anciens,
+            if precedent.is_some() && trafic.tx.min(trafic.rx) >= 257 {
+                2
+            } else {
+                0
+            }
+        );
+        assert_eq!(obs.etat().tx.soldes, u64::from(trafic.tx));
         assert_eq!(t.dettes.get(), Some(obs.etat()));
-        assert_eq!(obs.etat().rx.depots, n + 1);
+        assert_eq!(obs.etat().rx.depots, n + u64::from(trafic.pret));
         assert_eq!(obs.etat().rx.soldes, n);
         assert_eq!(t.irq.nombre(), 0);
         assert!(
@@ -1037,6 +1116,20 @@ fn sequence(
                 let v = t.dettes.get().unwrap();
                 assert_eq!(v.rx.depots, v.rx.soldes + 1)
             }
+            Panne::OrigineInconnue => assert!(!journal.contains(&"CPU")),
+            Panne::CaseAbsente | Panne::ViergeModifiee | Panne::Intervalle => {
+                assert!(t.invalide.get() && !journal.contains(&"prêts"));
+                assert_eq!(actif.observations.borrow().as_ref().unwrap().lectures, 1);
+            }
+            Panne::PretExterne => {
+                assert!(journal.contains(&"prêts") && !journal.contains(&"rendu"));
+                assert_eq!(t.prets.borrow().as_ref().unwrap().2, [2]);
+            }
+            Panne::AncienneFin => {
+                let v = t.dettes.get().unwrap();
+                assert_eq!((v.tx.depots, v.tx.termines, v.tx.soldes), (1, 0, 0));
+                assert_eq!(t.prets.borrow().as_ref().unwrap().1, [1]);
+            }
             Panne::Aucune => unreachable!(),
         }
         assert_eq!(bus.traductions().count(), pages.len());
@@ -1045,7 +1138,7 @@ fn sequence(
     }
     println!(
         "{profil:?} {mio} MiB {panne:?} paires={} pages={} retenues={}",
-        actif.echanges.get(),
+        actif.echanges.get().min(u64::from(trafic.tx)),
         pages.len(),
         bus.quarantaine
     );
@@ -1071,6 +1164,42 @@ fn sequence(
             bus.quarantaine
         );
     }
+    let obs = actif.observations.borrow();
+    let obs = obs.as_ref().unwrap();
+    let (origine, cases, rang, causes, notifications) = obs.couverture();
+    let nic = actif.nic.borrow();
+    let (fins, tetes, publications) = nic.files_observees().unwrap();
+    println!(
+        "BUS rang={} fins={},{} tetes={},{} publications={:?} cause={} acquits={}",
+        bus.rang_anneaux().unwrap(),
+        fins[0],
+        fins[1],
+        tetes[0],
+        tetes[1],
+        publications,
+        nic.cause,
+        nic.acquits
+    );
+    drop(nic);
+    let v = obs.etat();
+    println!(
+        "COURT {profil:?} {mio} {panne:?} tx={} rx={} pret={} inc={} e={} origine={origine} cases={cases} mutations={rang} causes={causes} notifications={notifications} lectures={} tx_obs={},{},{} rx_obs={},{},{} pages={} conservees={} reserve={} voisin=ok",
+        trafic.tx,
+        trafic.rx,
+        trafic.pret,
+        cle.incarnation,
+        cle.epoch,
+        obs.lectures,
+        v.tx.depots,
+        v.tx.termines,
+        v.tx.soldes,
+        v.rx.depots,
+        v.rx.termines,
+        v.rx.soldes,
+        pages.len(),
+        bus.quarantaine,
+        t.reserve()
+    );
     poste.verifier_parc();
     drop(bus);
     drop(retenue);
@@ -1078,6 +1207,99 @@ fn sequence(
     // Même après restitution du seul lot, aucun transfert de racine.
     assert!(ancien.reserve && ancien.ferme && ancien.rang == 11);
 }
+#[test]
+fn restitution_courte() {
+    for p in [Profil::I219Tgp, Profil::AlxB0] {
+        for (tx, rx, pret) in [
+            (0, 0, false),
+            (0, 0, true),
+            (1, 1, false),
+            (1, 1, true),
+            (4, 4, true),
+            (3, 0, false),
+            (0, 3, false),
+            (3, 1, true),
+            (1, 3, false),
+            (255, 255, true),
+            (256, 256, true),
+            (257, 257, true),
+            (513, 513, true),
+        ] {
+            let mut r = Reprise {
+                pages: None,
+                adresses: Vec::new(),
+                ancien: None,
+            };
+            for _ in 0..2 {
+                sequence(
+                    p,
+                    384,
+                    Panne::Aucune,
+                    None,
+                    Some(&mut r),
+                    Trafic { tx, rx, pret },
+                );
+                assert!(r.pages.is_some());
+            }
+        }
+        // Les pages du cycle long contenaient des retours sur tous les
+        // indices. Leur reprise silencieuse doit repartir de zéros vérifiés.
+        let mut r = Reprise {
+            pages: None,
+            adresses: Vec::new(),
+            ancien: None,
+        };
+        sequence(
+            p,
+            384,
+            Panne::Aucune,
+            None,
+            Some(&mut r),
+            Trafic::paires(513),
+        );
+        sequence(
+            p,
+            384,
+            Panne::Aucune,
+            None,
+            Some(&mut r),
+            Trafic {
+                tx: 0,
+                rx: 0,
+                pret: false,
+            },
+        );
+        assert!(r.pages.is_some());
+        for panne in [
+            Panne::OrigineInconnue,
+            Panne::CaseAbsente,
+            Panne::ViergeModifiee,
+            Panne::Intervalle,
+            Panne::PretExterne,
+            Panne::CauseFinale,
+            Panne::LectureAbsente,
+            Panne::TardApresRetour,
+        ] {
+            sequence(p, 384, panne, None, None, Trafic::paires(1));
+        }
+        let mut r = Reprise {
+            pages: None,
+            adresses: Vec::new(),
+            ancien: None,
+        };
+        sequence(p, 384, Panne::Aucune, None, Some(&mut r), Trafic::paires(1));
+        sequence(
+            p,
+            384,
+            Panne::AncienneFin,
+            None,
+            Some(&mut r),
+            Trafic::paires(1),
+        );
+        assert!(r.pages.is_none());
+    }
+}
+
 #[test]
 fn bilan_par_famille_et_reemploi() {
     parcours_actif(Profil::AlxB0, 384, Panne::RrdAncien);
@@ -1088,9 +1310,23 @@ fn bilan_par_famille_et_reemploi() {
                 adresses: Vec::new(),
                 ancien: None,
             };
-            sequence(p, mio, Panne::Aucune, None, Some(&mut r));
+            sequence(
+                p,
+                mio,
+                Panne::Aucune,
+                None,
+                Some(&mut r),
+                Trafic::paires(513),
+            );
             assert!(r.pages.is_some());
-            sequence(p, mio, Panne::Aucune, None, Some(&mut r));
+            sequence(
+                p,
+                mio,
+                Panne::Aucune,
+                None,
+                Some(&mut r),
+                Trafic::paires(513),
+            );
             assert!(r.pages.is_some());
         }
         for panne in [
@@ -1253,8 +1489,8 @@ fn notification_attendue_sans_repli() {
     assert_eq!(c.sceller(b), Some([0, 0]));
     let mut c = ouvrir();
     c.signaler(b, 1, 1 << 12).unwrap();
-    assert!(c
-        .acquitter(
+    assert!(
+        c.acquitter(
             b,
             1,
             Acquit::Alx {
@@ -1262,7 +1498,8 @@ fn notification_attendue_sans_repli() {
                 phy: true
             }
         )
-        .is_err());
+        .is_err()
+    );
     assert!(c.sceller(b).is_none());
 }
 
@@ -1524,7 +1761,7 @@ fn decodeurs_observes() {
 #[cfg(test)]
 mod accord {
     use super::*;
-    use ethernet_pci::phy::{donnee_lue, Canal};
+    use ethernet_pci::phy::{Canal, donnee_lue};
     #[test]
     fn alx_attend_start_et_busy() {
         for bits in [1 << 23, 1 << 27, (1 << 23) | (1 << 27)] {
@@ -1633,15 +1870,16 @@ mod accord {
                     assert_eq!(appels, [9, 9, 7]);
                     let c = r.unwrap().unwrap();
                     assert_eq!(c.etat().rx, [0, 2]);
-                    assert!(c
-                        .amorcer_ram(
+                    assert!(
+                        c.amorcer_ram(
                             b,
                             0x12345670,
                             &mut creer(),
                             |_| -> core::result::Result<([u8; 128], u64), ()> { panic!() }
                         )
                         .unwrap()
-                        .is_none());
+                        .is_none()
+                    );
                 } else {
                     assert_eq!(appels, &[9, 9, 7][..1 + (panne - 1) % 3]);
                     if panne <= 3 {
@@ -1663,15 +1901,17 @@ mod accord {
                         _ => unreachable!(),
                     }
                 }
-                assert!(cycle()
-                    .amorcer_ram(
-                        cle,
-                        0x12345670,
-                        &mut cuivre,
-                        |_| -> core::result::Result<([u8; 128], u64), ()> { panic!() }
-                    )
-                    .unwrap()
-                    .is_none());
+                assert!(
+                    cycle()
+                        .amorcer_ram(
+                            cle,
+                            0x12345670,
+                            &mut cuivre,
+                            |_| -> core::result::Result<([u8; 128], u64), ()> { panic!() }
+                        )
+                        .unwrap()
+                        .is_none()
+                );
             }
         }
     }
