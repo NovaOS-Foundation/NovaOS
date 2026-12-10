@@ -61,7 +61,8 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
                             "-device","edu,addr=04.0","-device","edu,addr=05.0",
                             "-trace","enable=vtd_*","-D",str(d/"unite.log"),
                             "-S","-qmp","unix:controle.sock,server=on,wait=off",
-                            "-serial","unix:borne.sock,server=on,wait=off"]
+                            "-chardev","socket,id=borne,path=borne.sock,server=on,wait=off",
+                            "-device","isa-serial,iobase=0x5e0,irq=3,chardev=borne"]
     else:
         args += ["-device","virtio-blk-pci,drive=esp,bootindex=1"]
     preuve["commande"] = args
