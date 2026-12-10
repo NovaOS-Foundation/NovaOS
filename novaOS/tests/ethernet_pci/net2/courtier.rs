@@ -34,6 +34,16 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
     {
         // Envoi croisé sans réception possible pendant le délai court du pilote.
         c.envoyer(&[9]);
+        for i in 0..=8u8 {
+            let m = rt::receive_for(c.rx, 2500).unwrap();
+            assert!(
+                m.kind == 1 && m.handle == 0 && m.tag == c.g && m.len == 1 && m.payload[0] == i
+            );
+            if i == 0 {
+                c.envoyer(&[10]);
+            }
+        }
+        c.envoyer(&[11]);
         assert_eq!(c.exact::<1>(), [10]);
     }
     let mut serveur = pair::Serveur::neuf();
@@ -167,7 +177,18 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
     #[cfg(net4_ram)]
     {
         assert_eq!(rt::send_for(fil.tx, fil.g, &[0xff], 2), Err(rt::TIMED_OUT));
+        // Le pair ne lit la FIFO qu'après son rendez-vous inverse.
+        for i in 0..8u8 {
+            rt::send_frame(fil.tx, fil.g, &[i], 0, false).unwrap();
+        }
+        assert_eq!(
+            rt::send_frame(fil.tx, fil.g, &[0xff], 0, false),
+            Err(rt::WOULD_BLOCK)
+        );
         assert_eq!(fil.exact::<1>(), [9]);
+        assert_eq!(fil.exact::<1>(), [10]);
+        rt::send_frame(fil.tx, fil.g, &[8], 0, false).unwrap();
+        assert_eq!(fil.exact::<1>(), [11]);
         fil.envoyer(&[10]);
     }
     let mut p = ouvrir(b, intel);
