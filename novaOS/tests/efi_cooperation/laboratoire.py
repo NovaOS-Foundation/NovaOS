@@ -66,7 +66,10 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
     else:
         args += ["-device","virtio-blk-pci,drive=esp,bootindex=1"]
     voisin = image.stem.split("-")[0] if vtd else None
-    if voisin in ("nvme","ahci"):
+    if voisin in ("suite_nvme","suite_ahci"):
+        import suite
+        args += suite.disque(d,voisin[6:],preuve)
+    elif voisin in ("nvme","ahci"):
         import voisins
         args += voisins.disque(d,voisin,preuve)
     preuve["commande"] = args
@@ -76,17 +79,19 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
     with (d/"qemu.log").open("xb") as err:
         if vtd:
             import observation
-            r = observation.demarrer(args,d,image,err,(lecture.fileno(),fd.fileno()))
+            r = observation.demarrer(args,d,image,err,(lecture.fileno(),fd.fileno()),preuve.get("suite"))
         else:
             r = sp.run(args, cwd=d, stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=err,
                        pass_fds=(lecture.fileno(),fd.fileno()), timeout=150)
-    if voisin in ("nvme","ahci"):
+    if voisin in ("nvme","ahci","suite_nvme","suite_ahci"):
         exiger(digest(d/"temoin.raw")==preuve["temoin"], "Image témoin modifiée")
+    if "suite" in preuve:
+        exiger(digest(d/"reserve.raw")==preuve["reserve"], "Voisin modifié")
     preuve["sortie"] = r.returncode
     exiger(r.returncode == 33, "Sortie Q35 inattendue")
 
 
-def campagne(root, images, memoires=None, *, vtd=False):
+def campagne(root, images, memoires=None, *, vtd=False, scenarios=None):
     if memoires is None:
         memoires = [384] * len(images)
     exiger(len(images) == len(memoires) > 0 and
@@ -133,6 +138,9 @@ def campagne(root, images, memoires=None, *, vtd=False):
                     d = root/nom
                     d.mkdir(mode=0o700)
                     passage = dict(profil=nom, image=sha)
+                    if scenarios is not None:
+                        exiger(len(scenarios)==len(images), "scénarios")
+                        passage["suite"] = scenarios[int(nom)]
                     rapport["passages"].append(passage)
                     exiger(digest(p) == sha and code_verifie(b.FW, b.FW_SHA) == code, "Entrées")
                     appliquer("initialisation-ovmf-a8", fichier=precedent, firmware=b.FW_SHA,
