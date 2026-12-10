@@ -90,11 +90,16 @@ def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
     if commun:
         cadre="retenu" if perte else "rendu"
         prendre(f"NET3 retrait g={g} portails=revoques cadre={cadre}")
+    if robuste:
+        tas = list(map(int,prendre(rf"NET4 tas g={g} pages=(\d+),(\d+) blocs=(\d+),(\d+) octets=(\d+),(\d+) cout=(\d+) libres=(\d+),(\d+)")))
     avant,charge,apres = map(int,prendre(rf"NET2 fin g={g} libres_avant=(\d+) libres_charge=(\d+) libres_apres=(\d+)"))
     exiger(0<charge<avant and apres>charge, "libération à examiner")
     extra = dict(generation=g,cadre=cadre,tx_du=perte,rx_du=perte) if commun else {}
     if robuste:
-        exiger(apres<avant if force else apres==avant, "solde de pages à examiner")
+        p,q,b,c,x,y,cout,u,w = tas
+        exiger((avant,apres)==(u,w) and min(tas)>0 and cout>4096, "instantanés du tas")
+        exiger(avant+p==apres+q+perte and c==b+2*perte and y==x+cout*perte, "solde de pages et allocations")
+        extra.update(tas=tas)
         extra.update(retenus_total=retenus,sortie_imposee=force,reprise_de=g-2 if reprise else None)
     return dict(**extra,profil="TGP" if g%2==0 else "ALX", niveau=niveau, processus=ids,
                 dialogue_sha256=empreinte.hexdigest(), tx=tx, rx=rx, octets_tx=ot, octets_rx=orr,
