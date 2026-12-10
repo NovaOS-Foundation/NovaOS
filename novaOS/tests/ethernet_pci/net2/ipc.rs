@@ -229,6 +229,9 @@ fn ouvrir(b: Binding, intel: bool) -> Port {
     let mut p = Port::ouvrir(profil, b, carte, A, B, 0x0800).unwrap();
     p.reseau_ram(b, autorise).unwrap();
     // Accusé simulé du plan d'anneaux. Aucune programmation de BAR.
+    #[cfg(net3_ram)]
+    p.soumettre_anneaux(b, crate::relais::plan).unwrap();
+    #[cfg(not(net3_ram))]
     p.soumettre_anneaux(b, |_| true).unwrap();
     assert!(p.reseau_ram(b, autorise).is_err());
     assert!(matches!(
@@ -372,6 +375,9 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) {
         j,
     )
 }
+#[cfg(net3_ram)]
+#[path = "courtier.rs"]
+mod courtier;
 pub fn run() -> ! {
     let mut j = Journal {
         compte: [0, 0, 0, 0, 0xcbf29ce484222325],
@@ -379,29 +385,34 @@ pub fn run() -> ! {
     };
     let mut c = Canal::neuf(3);
     let intel = rt::config(1) == 1;
-    match rt::config(0) {
-        31 => {
-            let mut station = Station {
-                c,
-                j: &mut j,
-                r: [0; 1514],
-            };
-            pile::station(&mut station);
-            station.c.suivant();
-            station.c.envoyer(&[]);
-            station.c.exact::<0>();
+    #[cfg(net3_ram)]
+    courtier::executer(c, &mut j, intel);
+    #[cfg(not(net3_ram))]
+    {
+        match rt::config(0) {
+            31 => {
+                let mut station = Station {
+                    c,
+                    j: &mut j,
+                    r: [0; 1514],
+                };
+                pile::station(&mut station);
+                station.c.suivant();
+                station.c.envoyer(&[]);
+                station.c.exact::<0>();
+            }
+            32 => pilote(&mut c, &mut j, intel),
+            33 => pair(&mut c, &mut j, intel),
+            _ => panic!(),
         }
-        32 => pilote(&mut c, &mut j, intel),
-        33 => pair(&mut c, &mut j, intel),
-        _ => panic!(),
+        terminer(&j);
+        // Le noyau libère ces deux acteurs seulement après la mort du pilote.
+        let e = rt::receive_for(rt::config(4), 2).err().unwrap();
+        assert_eq!(e, rt::DENIED);
+        publier(30, e);
+        signal(18, 2);
+        rt::exit(0)
     }
-    terminer(&j);
-    // Le noyau libère ces deux acteurs seulement après la mort du pilote.
-    let e = rt::receive_for(rt::config(4), 2).err().unwrap();
-    assert_eq!(e, rt::DENIED);
-    publier(30, e);
-    signal(18, 2);
-    rt::exit(0)
 }
 fn terminer(j: &Journal) {
     for (i, v) in j.compte.into_iter().enumerate() {
