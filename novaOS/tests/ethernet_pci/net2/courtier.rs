@@ -355,6 +355,17 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
     {
         publier(24 + i, x)
     }
+    #[cfg(net4_ram)]
+    if incident() {
+        for (i, v) in j.compte.into_iter().enumerate() {
+            publier(19 + i, v)
+        }
+        publier(18, 1);
+        // Attente réelle sur le canal de réponse. Le noyau constate la
+        // suspension et arrête le processus sans libérer cette attente.
+        let _ = rt::receive_for(fil.rx, 15000);
+        panic!("le pilote interrompu a repris");
+    }
     terminer(j);
     #[cfg(net4_ram)]
     assert!(
@@ -396,6 +407,10 @@ pub(super) fn executer(mut c: Canal, j: &mut Journal, intel: bool) -> ! {
             publier(19 + i, v)
         }
         publier(18, 1);
+        while mot(12).load(Ordering::Acquire) != 2 * rt::config(2) {
+            rt::call(rt::THREAD_YIELD, 0, 0, 0);
+        }
+        publier(13, 2 * rt::config(2));
         while mot(12).load(Ordering::Acquire) != rt::config(2) {
             rt::call(rt::THREAD_YIELD, 0, 0, 0);
         }

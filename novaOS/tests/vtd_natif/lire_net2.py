@@ -71,12 +71,12 @@ def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
     if commun:
         prendre(f"NET3 courtier g={g} tx={tx} rx={rx} empreinte={h:016x} ancienne=refusee lien=coupe_refus_reprise en_vol={perte},{perte}")
     if robuste:
-        prendre(f"NET4 pression g={g} tx=8 rx=255 retour=0 ipc=delai_repris fifo=8_plein_reprise")
+        prendre(f"NET4 pression g={g} boot_inconnu=refuse tx=8 rx=255 retour=0 ipc=delai_repris fifo=8_plein_reprise")
         if reprise:
             prendre(f"NET4 reprise g={g} ancienne={g-2} tx_rx=refuses valides=livres delai=repris")
     if force:
         avant="scelle" if g<14 else "ouvert"
-        prendre(f"NET4 arret g={g} pid={ids[1]} impose=125 avant={avant} apres=incertain station=active")
+        prendre(f"NET4 arret g={g} pid={ids[1]} attente=rx impose=125 avant={avant} apres=incertain station=avant_apres")
     else:
         prendre(rf"PROC pid={ids[1]} niveau={niveau} pc=0x[0-9a-f]+ sortie={sortie}")
     for p in (ids[0],ids[2]):

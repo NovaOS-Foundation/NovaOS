@@ -123,7 +123,7 @@ def image(b, dossier):
     return digest
 
 
-def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False):
+def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False, grand=False):
     if precedent is None:
         precedent = b.OFF
     from confinement_local import restreindre
@@ -152,7 +152,7 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False)
                 serie = dossier / "serie.log"
                 args = ["qemu-system-x86_64", "-machine", "q35,accel=tcg,smm=on,sata=off",
                         "-global", "driver=cfi.pflash01,property=secure,value=on", "-cpu", "max,-x2apic",
-                        "-smp", "1", "-m", "384", "-nodefaults", "-nic", "none", "-display", "none",
+                        "-smp", "1", "-m", "4096" if grand else "384", "-nodefaults", "-nic", "none", "-display", "none",
                         "-monitor", "none", "-serial", "file:" + str(serie), "-no-reboot",
                         "-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={b.FW}",
                         "-add-fd", f"fd={fd.fileno()},set=95,opaque=banque-privee",
@@ -191,7 +191,7 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False)
             verrou_libere="liberation" in verrou), indent=2) + "\n")
 
 
-def campagne():
+def campagne(grand=False):
     b = f.charger(True)
     from mmio import accord
     dossier = f.R / "isolation"
@@ -201,7 +201,7 @@ def campagne():
     try:
         accord(f.R, "initialisation-ovmf-a8", fichier=b.OFF, firmware=b.FW_SHA,
                image=digest, essai=str(dossier))
-        sp.run([sys.executable, "-B", __file__, "demarrer", digest], check=True)
+        sp.run([sys.executable, "-B", __file__, "demarrer4g" if grand else "demarrer", digest], check=True)
     finally:
         b.retirer(f.R)
         exiger(empreinte(b.FW.read_bytes()) == b.FW_SHA, "Original firmware")
@@ -209,11 +209,11 @@ def campagne():
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1:] == ["campagne"]:
-        campagne()
-    elif len(sys.argv) == 3 and sys.argv[1] == "demarrer":
-        demarrer(f.charger(False), f.R / "isolation", sys.argv[2])
+    if sys.argv[1:] in (["campagne"], ["campagne4g"]):
+        campagne(sys.argv[1]=="campagne4g")
+    elif len(sys.argv) == 3 and sys.argv[1] in ("demarrer","demarrer4g"):
+        demarrer(f.charger(False), f.R / "isolation", sys.argv[2], grand=sys.argv[1]=="demarrer4g")
     elif len(sys.argv) == 3 and sys.argv[1] == "relire":
         print(json.dumps(relire(Path(sys.argv[2]).read_text(errors="replace"))))
     else:
-        raise SystemExit("campagne | relire serie.log")
+        raise SystemExit("campagne | campagne4g | relire serie.log")
