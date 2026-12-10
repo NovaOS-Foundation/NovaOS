@@ -1,0 +1,90 @@
+{
+  "passages": {
+    "commun": {
+      "image": "0663d212153bf36b834327f1790bda127e8a4a681a6827457a602ab139a59f72",
+      "pages": 1,
+      "arret": {
+        "guest": true,
+        "reason": "guest-shutdown"
+      },
+      "lignes": 1,
+      "debut": [
+        "STOP PROFIL PCI ABSENT"
+      ],
+      "secondes": [
+        18.02
+      ],
+      "ecran": "75a4127130f12b5e5f0b3c7b99a6883a09ce7402fc8c95fb578a73f0abb18d4f"
+    },
+    "D": {
+      "image": "d5a026a27552ed67ed4e711581842d12ed6c1b39295a6205245d1e7b266aed8f",
+      "pages": 4,
+      "arret": {
+        "guest": true,
+        "reason": "guest-shutdown"
+      },
+      "lignes": 68,
+      "debut": [
+        "PROFIL PCI D TECRA TGP 00:1F.6 SS 3100/0001",
+        "SEG 0000 ID 15FC8086 CLASSE/REV 02000020 SS BRUT 00013100",
+        "NIC 650 BOOT - HANDLES 843 LIGNES 1671 ZONE 47"
+      ],
+      "secondes": [
+        18.0,
+        18.03,
+        18.01,
+        18.01
+      ],
+      "ecran": "5ee1f73036656f60b040a95f061e555f62e2f89fa4a48494edbcedc68e08d5eb"
+    },
+    "M": {
+      "image": "4a527955aaa2d2ee02c03328a67ba7ac26bc083e47af93d4ad4711dc9dc1eb9e",
+      "pages": 1,
+      "arret": {
+        "guest": true,
+        "reason": "guest-shutdown"
+      },
+      "lignes": 1,
+      "debut": [
+        "STOP HORS CIBLE DYNABOOK"
+      ],
+      "secondes": [
+        17.98
+      ],
+      "ecran": "9612fa27b078a8433d34acb0b5c0e7ea4a2e88eec7faabd409b1f4a088c17acb"
+    },
+    "X": {
+      "image": "e1980469d22572f55e8f9e1b810e9b59425ba07ae4f26f344716a4bade009f2a",
+      "pages": 1,
+      "arret": {
+        "guest": true,
+        "reason": "guest-shutdown"
+      },
+      "lignes": 1,
+      "debut": [
+        "STOP POSITION DOUBLE"
+      ],
+      "secondes": [
+        18.04
+      ],
+      "ecran": "1a91bc0cbf6c72bd71b52b18227d87c19bee038dc60decd6cb4f062bac2a92e3"
+    },
+    "Y": {
+      "image": "e6428e4eecc9aca3cdd31932bc6e36b55378a264f20b8fab13690fe82b978db9",
+      "pages": 1,
+      "arret": {
+        "guest": true,
+        "reason": "guest-shutdown"
+      },
+      "lignes": 1,
+      "debut": [
+        "STOP SOUS-SYSTEME HORS CIBLE"
+      ],
+      "secondes": [
+        17.97
+      ],
+      "ecran": "b369284525e961593fef93b43585fa44565c2259d627bb9124ce1b039c8404cf"
+    }
+  },
+  "glyphes": 44
+}
