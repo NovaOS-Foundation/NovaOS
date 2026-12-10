@@ -106,3 +106,20 @@ mod tests {
         assert!(!autorise(&f[..n], true));
     }
 }
+
+#[path = "../../../user/ethernet/net_stack.rs"]
+mod net_stack;
+#[path = "../../../abi/udp.rs"]
+mod udp_ipc;
+#[path = "../../../user/ethernet/udp_session.rs"]
+mod udp_session;
+#[cfg(not(test))]
+use crate::runtime;
+#[cfg(test)]
+#[path = "../../../abi/native.rs"]
+mod abi;
+#[cfg(test)]
+mod runtime {
+    pub use super::abi::*;
+    pub type Result<T> = core::result::Result<T, u64>;
+}
