@@ -17,6 +17,23 @@ use r_efi::{
 };
 static mut BS: *mut BootServices = null_mut();
 static mut SITE: *mut Site = null_mut();
+// Fiche privée CPU, jamais accessible par DMA. La page décrite appartient
+// à la garde, qui survit à la destruction de cette fiche par le pilote.
+static mut FICHE: *mut [u64; 2] = null_mut();
+unsafe fn abandonner(generation: u64) {
+    assert!(!FICHE.is_null());
+    let [pa, lot] = FICHE.read();
+    assert_eq!((pa, lot), (PAGE, LOT));
+    assert!(
+        (0..4096).all(|i| core::ptr::read_volatile((pa as *const u8).add(i)) == (i as u8 ^ 0xa5))
+    );
+    assert_eq!(((*SITE).rendre)(pa, generation), Status::NOT_READY);
+    let status = ((*BS).free_pool)(FICHE.cast());
+    writeln!(Trace, "FREE_POOL_CPU {}", status.as_usize()).unwrap();
+    assert_eq!(status, Status::SUCCESS);
+    FICHE = null_mut();
+    ((*SITE).fiche_rendue)();
+}
 const B: Binding = Binding {
     supported,
     start,
@@ -75,6 +92,14 @@ unsafe extern "efiapi" fn start(
     assert_eq!((*SITE).h[i], h);
     (*SITE).agents[i] = a;
     if i == 0 {
+        let mut f = null_mut();
+        assert_eq!(
+            ((*BS).allocate_pool)(BOOT_SERVICES_DATA, 16, &mut f),
+            Status::SUCCESS
+        );
+        FICHE = f.cast();
+        assert!(!FICHE.is_null());
+        FICHE.write([PAGE, LOT]);
         let x = (*SITE).h[3];
         assert_eq!(
             open(x, &mut id(3), &mut data, a, x, OPEN_PROTOCOL_BY_DRIVER),
@@ -102,7 +127,7 @@ unsafe extern "efiapi" fn stop(p: *mut Binding, h: Handle, n: usize, child: *mut
     let s = if n == 1 && !child.is_null() && *child == (*SITE).h[2] {
         point(1);
         if cas == 3 {
-            assert_eq!(rendre(PAGE, LOT), Status::NOT_READY)
+            abandonner(LOT)
         }
         // L'enfant reste installé sous son autre parent.
         if cas == 11 {
@@ -112,11 +137,8 @@ unsafe extern "efiapi" fn stop(p: *mut Binding, h: Handle, n: usize, child: *mut
         }
     } else if n == 0 {
         point(2);
-        if cas != 3 {
-            assert_eq!(
-                rendre(PAGE, if cas == 9 { LOT - 1 } else { LOT }),
-                Status::NOT_READY
-            )
+        if cas != 3 && cas != 14 {
+            abandonner(if cas == 9 { LOT - 1 } else { LOT })
         }
         if cas == 10 {
             assert_eq!(rendre(PAGE, LOT), Status::NOT_READY)

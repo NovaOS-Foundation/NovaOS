@@ -276,6 +276,21 @@ impl Garde {
         let site = &*self.site;
         let autre = lignes(bs, site.h[1], 1).unwrap();
         self.r[13] &= (autre == attendu(site, 1) && present(bs, 2, site.h[2]) == Some(true)) as u64;
+        let modele = self.voisin == VOISIN
+            && self.dma == Some((LOT, PAGE))
+            && self.irq == Some((LOT, 65))
+            && self.tx == Some(LOT)
+            && self.notification == Some(LOT);
+        if modele && !self.perdu {
+            self.r[30] |= 1 << i;
+        }
+        log!(
+            "RAM {i} {:?} {:?} {:?} MASQUE {}",
+            self.dma,
+            self.irq,
+            self.voisin,
+            self.r[30]
+        );
         self.r[24] += 1;
     }
 }
@@ -287,7 +302,26 @@ fn attendu(site: &Site, i: usize) -> Vec<Ligne> {
     v.sort();
     v
 }
+static SCELLE: AtomicUsize = AtomicUsize::new(0);
+unsafe fn tardif() -> bool {
+    if SCELLE.load(SeqCst) == 0 {
+        return false;
+    }
+    ptr::write_volatile((BASE + 304) as *mut u64, 1);
+    true
+}
+unsafe extern "efiapi" fn fiche_rendue() {
+    if tardif() {
+        return;
+    }
+    let g = &mut *GARDE;
+    if g.r[29] != 0 || g.demande != Some(LOT) || !intact() {
+        g.perdu = true
+    }
+    g.r[29] += 1;
+}
 unsafe extern "efiapi" fn point(i: u32) {
+    assert!(!tardif());
     let g = &mut *GARDE;
     if (*g.site).cas == 6 && i == 1 {
         g.voisin.2 += 1;
@@ -305,6 +339,10 @@ unsafe extern "efiapi" fn point(i: u32) {
 }
 unsafe extern "efiapi" fn rendre(pa: u64, generation: u64) -> Status {
     let g = &mut *GARDE;
+    if tardif() {
+        return Status::NOT_READY;
+    }
+    g.r[28] = g.r[24];
     g.r[16] += 1;
     if pa != PAGE || generation != LOT || g.demande.is_some() {
         g.perdu = true
@@ -372,6 +410,7 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
         agents: [null_mut(); 2],
         cas,
         point,
+        fiche_rendue,
         rendre,
     }));
     for i in 0..4 {
@@ -424,7 +463,7 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
     let mut r = [0u64; 32];
     r[..10].copy_from_slice(&[
         0x32544552564f4e,
-        1,
+        2,
         LOT,
         pilote as u64,
         s.agents[1] as u64,
@@ -469,10 +508,19 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
         && g.r[12] == 0
         && g.r[13..15] == [1, 1]
         && !g.perdu
+        && g.r[29] == 1
+        && g.r[30] == 15
         && g.demande == Some(LOT);
     g.vider_modele(retire && cas != 4, retire && cas != 5);
     g.r[15] = g.perdu as u64;
     assert!(intact());
+    // Nouvelle tentative EFI après abandon de la fiche et soldes RAM.
+    let mut pa = PAGE;
+    let refus = (bs.allocate_pages)(ALLOCATE_ADDRESS, LOADER_DATA, 1, &mut pa);
+    log!("APRES_SOLDE {} {pa}", refus.as_usize());
+    assert_eq!(refus, Status::NOT_FOUND);
+    assert!(pa == PAGE && intact());
+    g.r[31] = 1;
     let raw = core::slice::from_raw_parts(g.r.as_ptr().cast::<u8>(), 256);
     let digest = Sha256::digest(raw);
     ptr::copy_nonoverlapping(raw.as_ptr(), BASE as *mut u8, 256);
@@ -483,6 +531,12 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
     log!("DOSSIER {:?}", g.r);
     write!(Trace, "SHA ").unwrap();
     hex(&digest);
+    SCELLE.store(1, SeqCst);
+    if cas == 13 {
+        // Injection du banc, distincte des deux appels réels de Stop.
+        assert_eq!(rendre(PAGE, LOT), Status::NOT_READY);
+        log!("INJECTION RAPPEL_APRES_SCELLEMENT");
+    }
     log!("RELAIS LIMINE");
     let _ = limine(image, bs);
     fin(31)
