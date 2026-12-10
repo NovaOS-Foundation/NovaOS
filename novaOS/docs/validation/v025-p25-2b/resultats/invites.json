@@ -1,0 +1,22 @@
+{
+  "arm": {
+    ".novacoreutils.json": "c911d6f7d8e17ee2b43f3be9d740c16d4fb79fff5c940c40c0cbfc54403a209c",
+    "acteur.elf": "dd5c6ce3d3f01699716408e5a85f007b7813c84fb856ff7fe1fd2f02b3212165",
+    "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "cycles": 9,
+    "novaos": "b36bdd23d2504e662bede4dad8fcd9a6cbe055df0c4843635bb131d852f02de8",
+    "processus": 18,
+    "restitues": 2,
+    "retenus": 7
+  },
+  "q35": {
+    ".novacoreutils.json": "c911d6f7d8e17ee2b43f3be9d740c16d4fb79fff5c940c40c0cbfc54403a209c",
+    "acteur.elf": "b7c63dcfa9d4bdeb06491e54eb27605bfaa0b56c5493a88b7c4886e6b99ea3a4",
+    "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "cycles": 9,
+    "novaos": "1df3305eaa7b9591b0b046df9a3b542e6544e8217e13e21aa170c6a0a686b3a3",
+    "processus": 18,
+    "restitues": 2,
+    "retenus": 7
+  }
+}
