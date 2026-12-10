@@ -1,0 +1,136 @@
+{
+  "constructions": {
+    "arm": {
+      ".novacoreutils.json": "73c4f5c3f0ab2ef91afd5b1045e949b99c0a2b3037ff16d652eb766b34aed11b",
+      "acteur.elf": "db4c520402851383bb8757b9a2cac6a791e093ff5f1bf8d2b398da36b2924d9b",
+      "novaos": "2aa1aef8f0ca11eb6e219b76e1ce7fabf5e18fabc222e118c2d49e320891fe32"
+    },
+    "q35": {
+      ".novacoreutils.json": "73c4f5c3f0ab2ef91afd5b1045e949b99c0a2b3037ff16d652eb766b34aed11b",
+      "acteur.elf": "c4a05d5e3b2dc16029d5c749f769f3e4feab1e6ed9920ededcef862b5ad4ad20",
+      "novaos": "7951640e7aef91d73273c8aff6ca8522d6a468778c4f19f50aa5279f7764d2da"
+    }
+  },
+  "invites": {
+    "arm": {
+      "alterations_refusees": 30,
+      "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7,
+      "serie_sha256": "2b4849485dd98aa31b7185324ffb5d1929abba77838119e8b15bed86a2371016"
+    },
+    "q35": {
+      "alterations_refusees": 30,
+      "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "cycles": 9,
+      "processus": 18,
+      "restitues": 2,
+      "retenus": 7,
+      "serie_sha256": "25804d9a8b385c80af54aee8d345ea55084d1c8559accb976d6af54ef7cd4e73"
+    }
+  },
+  "modeles": {
+    "aarch64": {
+      "parcours": [
+        "I219Tgp 384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 4096 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 16384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 32768 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 65536 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 131072 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 384 MiB Feuille paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Irte paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Exclusion paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Pret paires=257 pages=258 retenues=258",
+        "AlxB0 384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 4096 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 16384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 32768 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 65536 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 131072 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 384 MiB Feuille paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Irte paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Exclusion paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Pret paires=257 pages=259 retenues=259"
+      ],
+      "reprises": [
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "x86_64": {
+      "parcours": [
+        "I219Tgp 384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 4096 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 16384 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 32768 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 65536 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 131072 MiB Aucune paires=257 pages=258 retenues=0",
+        "I219Tgp 384 MiB Feuille paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Irte paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Exclusion paires=257 pages=258 retenues=258",
+        "I219Tgp 384 MiB Pret paires=257 pages=258 retenues=258",
+        "AlxB0 384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 4096 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 16384 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 32768 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 65536 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 131072 MiB Aucune paires=257 pages=259 retenues=0",
+        "AlxB0 384 MiB Feuille paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Irte paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Exclusion paires=257 pages=259 retenues=259",
+        "AlxB0 384 MiB Pret paires=257 pages=259 retenues=259"
+      ],
+      "reprises": [
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "outils": {
+    "cargo": "6d576d8058f8ca643e8fce55b64ee3c614ba64c9da2e536bae843e6a2e1f3951",
+    "limine-10.8.5.tar.xz": "84e1e2789a0be980f791627da0e9b189b9ae95cf629acd1994992ba3dc275c5d",
+    "llvm-objcopy": "e251fc33d52f610336cf150376f2df6ba9f67ebdd4929975066f73926bb7442d",
+    "python": "ab825fde913c394f6fb8dc57da39108ad98e1827a5404119993de3d3bc6d8fb7",
+    "python3": "6cc907e4a022fefc843bcd93954eaf5a2cbfc77a095640bfadeeed96154190c5",
+    "qemu-system-aarch64": "bc1a2abefbf006430f8aac798aaaf66e64e1c4888e8778ccbcd817267a736522",
+    "qemu-system-x86_64": "b333f1df65c746ee63425d1fee34ec5d27bd5ef8478bfe5d354e0f67a4ba221b",
+    "rustc": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1",
+    "xorriso": "329c1bcdfa88d7933fe49b71d476419ded0424155aeb507b6fa328959e458fbd"
+  },
+  "revision": "32afda90648d404a49f391f907aedb5053078fe0",
+  "verrous": {
+    "novaDrivers": "a9b6eff53fdef924d6ca014e47788f8b967f0d67670d1a24ff36e629f525f084",
+    "novaKernel": "7efa3a1c8fa81c14c52c126f41ede945b13326b01967d0539cf9f98b226747d9"
+  }
+}
