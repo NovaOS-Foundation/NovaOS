@@ -4,6 +4,8 @@
 
 One common unsigned x64 EFI image. No media write or boot is approved. Separate decisions cover erasing a named stick, one Dynabook boot and, after review, one MSI boot. No NIC activation. No installation. No firmware or persistent configuration changes.
 
+**[Récupération par PC à valider avant tout démarrage / Per-PC recovery requires MOE review](recuperation.md).**
+
 ## 1. Avant tout geste / Before any action
 
 * Faire revoir les lectures et le retour. Exiger une décision nominative avec machine, version de firmware, support, empreinte et périmètre. Reconfirmer le modèle et la version depuis les pièces disponibles. Si une pièce existe déjà pour la même configuration, éviter le démarrage correspondant.
@@ -44,54 +46,90 @@ Attendre 4 005 560 320 octets et les deux empreintes du [relevé](qualification.
 
 Expect exactly 4,005,560,320 bytes and both file digests from the record. No resizing or file copy onto an existing volume.
 
-## 3. Écriture future, destructive et distincte / Future destructive write
+## 3. Identifier avant tout accord / Identify before consent
 
-**Ne pas exécuter maintenant.** Efface la totalité de la clé. Autorisation préalable précisant son identité et sa sauvegarde. Identifier la clé dédiée par différence entre deux listes, avant puis après insertion. Débrancher les supports externes non nécessaires lorsque cela est sûr. Exiger un disque USB entier, externe, physique, inscriptible, de la taille exacte, secteurs logiques 512 octets. Vérifier visuellement modèle et chemin. Ne déduire aucun numéro d’une ancienne session. Si un champ manque, si un disque change ou si la clé est ambiguë, arrêter. La comparaison de chemin ne détecte pas toute substitution sur le même port. Aucune reconnexion pendant la préparation.
+Identification seule permise. Comparer les inventaires avant et après insertion de la seule clé dédiée. Ne rien initialiser si macOS le propose. Laisser les autres disques tranquilles. Dans le même terminal, saisir le nom entier apparu. Conserver en privé la ligne JSON exacte et présenter à Thierry **avant toute demande d’effacement** le modèle, le repère physique, le port, le chemin système, le disque entier actuel, sa capacité, le secteur et le caractère externe, physique, USB, amovible et inscriptible. Faire confirmer la correspondance avec l’objet en main. Si la clé est déjà branchée, utiliser uniquement un relevé avant insertion fiable. Sans identification unique, arrêter.
 
-**Do not run now.** Separate explicit permission to erase the entire identified and backed up stick is required. Compare before and after insertion. Require one unambiguous whole external physical USB device of the exact size and 512-byte logical sectors. Check model and path manually. Never reuse an old device number. No hot swapping. The same port alone cannot uniquely identify a stick.
+Identification only. Compare inventories across insertion of just the dedicated stick. Decline initialisation. Leave other disks alone. Enter the newly observed whole disk name. Keep the exact JSON line privately. Before requesting erasure show Thierry the model, physical marker, port, path, current whole disk, capacity, sector size and external physical removable writable USB status. Confirm the item by sight. Require reliable prior evidence and a unique match even if already connected.
 
 ```sh
 diskutil list external physical
-# Insérer seulement après accord / insert only once approved
-diskutil list external physical
 ```
 
-Remplacer `diskN` uniquement après identification. Le bloc suivant demande de retaper le nom du disque. La relecture complète reste facultative selon la règle du projet. Elle est incluse dans cette procédure proposée. Un écart, même dû à un montage automatique par macOS, interdit de démarrer. Ne pas corriger le support sur place. Si la relecture est omise par décision, le consigner explicitement.
+Insérer uniquement la clé dédiée puis comparer. / Insert only the dedicated stick and compare.
 
-Replace the placeholder only after identification. This proposed procedure includes full readback, optional under project rules. Record any omission. Any discrepancy, including an automatic mount changing the bytes, stops the trial. Do not repair in place.
+```sh
+diskutil list external physical
+printf 'Nom entier observé / observed whole disk name > '
+IFS= read -r disque </dev/tty
+i=novaOS/boot/passif-cible
+python3 -B "$i/cle.py" "$disque" && diskutil info "/dev/$disque"
+```
+
+Le nom peut changer. Le port ne distingue pas deux clés identiques. Au moindre doute, changement, débranchement ou reconnexion, interrompre et reprendre identification et accord. Ne jamais utiliser un numéro mémorisé. Le lecteur Mac accepte les indicateurs booléens entiers `WholeDisk` ou `Whole` et exige leur concordance. L’ancienne vérification exigeait `Whole` même lorsque seul `WholeDisk` était fourni. La correction concerne uniquement la préparation sur Mac.
+
+Names may change and a port cannot distinguish identical sticks. Start identification and consent over after any doubt, change or reconnection. Never reuse a remembered number. The Mac check now accepts either whole-disk boolean and requires agreement when both exist. The old check rejected a valid WholeDisk-only report. The EFI image is unchanged.
+
+Le premier lecteur de `e7fd1dfc68e6682445c74ae1fd11f57efc95c441` refusait cet inventaire. Rejouer les deux tests d’identité depuis la racine sur données fictives. / The original reader rejected this inventory. Replay both identity tests from the root with synthetic inputs only.
+
+```sh
+(cd novaOS/boot/passif-cible && python3 -B -m unittest -v tests_image.Essais.test_support tests_image.Essais.test_disque_entier_macos)
+```
+
+### Écriture ultérieure et relecture obligatoire / Future write and mandatory readback
+
+**Ne pas exécuter maintenant.** Effacement intégral soumis à un second accord explicite de Thierry désignant la clé, la perte de tout son contenu et l’image P25-1. Vérifier la sauvegarde nécessaire. Aucune autre cible. Rester devant la machine sans branchement concurrent. Après vérification du fichier (§2) et identification (§3), recopier la ligne JSON approuvée depuis le relevé privé. La saisie au terminal ne vaut jamais accord.
+
+**Do not run now.** Require Thierry’s separate explicit approval naming the stick, total data loss and P25-1. Check any required backup. Remain present with no device changes. Complete sections 2 and 3 first. Copy the approved JSON line from the private record. Terminal input cannot grant consent.
 
 ```sh
 (
   set -eu
   set -o pipefail
-  disque=diskN
-  initial=$(python3 -B "$i/cle.py" "$disque")
-  printf '%s\n' "$initial"
+  test "$sha" = 31555fe0eb83fc5b63f68a53a43f0694f91987ac4716628323a3ac81b1ce7048 || exit 1
+  python3 -B "$i/image.py" verifier "$image" "$sha" || exit 1
+  printf 'Ligne JSON déjà approuvée / previously approved JSON > '
+  IFS= read -r initial </dev/tty || exit 1
+  verifier_cle() {
+    local actuel
+    actuel=$(python3 -B "$i/cle.py" "$disque") || return 1
+    test "$actuel" = "$initial" && test -c "$brut"
+  }
   dev="/dev/$disque"
   brut="/dev/r$disque"
-  diskutil info "$dev"
+  verifier_cle || exit 1
+  diskutil info "$dev" || exit 1
   printf 'Après accord seulement, retaper le disque entier à effacer / retype approved disk to erase > '
-  IFS= read -r choix
-  test "$choix" = "$disque"
-  python3 -B "$i/image.py" verifier "$image" "$sha"
-  sudo -v
-  diskutil unmountDisk "$dev"
-  actuel=$(python3 -B "$i/cle.py" "$disque")
-  test "$actuel" = "$initial"
-  sudo dd if="$image" of="$brut" bs=4m
-  sync
-  diskutil unmountDisk "$dev"
-  actuel=$(python3 -B "$i/cle.py" "$disque")
-  test "$actuel" = "$initial"
-  lu=$(sudo shasum -a 256 "$brut" | awk '{print $1}')
-  test "$lu" = "$sha"
-  diskutil eject "$dev"
+  IFS= read -r choix </dev/tty || exit 1
+  test "$choix" = "$disque" || exit 1
+  sudo -v || exit 1
+  verifier_cle || exit 1
+  diskutil unmountDisk "$dev" || exit 1
+  verifier_cle || exit 1
+  sudo /bin/dd if="$image" of="$brut" bs=4m || exit 1
+  sync || exit 1
+  diskutil unmountDisk "$dev" || exit 1
+  verifier_cle || exit 1
+  mesure=$(sudo /bin/dd if="$brut" bs=1m | python3 -B -c '
+import hashlib, sys
+h = hashlib.sha256()
+n = 0
+for bloc in iter(lambda: sys.stdin.buffer.read(1048576), b""):
+    h.update(bloc)
+    n += len(bloc)
+print(n, h.hexdigest())
+') || exit 1
+  printf 'Attendu / expected 4005560320 %s\nLu / read %s\n' "$sha" "$mesure"
+  test "$mesure" = "4005560320 $sha" || exit 1
+  verifier_cle || exit 1
+  diskutil eject "$dev" || exit 1
+  printf 'Relecture intégrale conforme, éjection réussie / full readback matched and ejected\n'
 )
 ```
 
-Sur erreur laisser le support hors essai. Après fin de toute E/S, l’éjecter proprement si identifiable. Ne jamais sélectionner un disque interne. Les commandes de support sont une procédure proposée, seules les vérifications sur fichiers et inventaires fictifs ont été essayées.
+**Obligatoire pour P25-1, sans dispense.** Après synchronisation et démontage, relire le disque brut entier jusqu’à la fin, GPT secondaire comprise. Consigner heure, identité, nombre exact d’octets, SHA-256 attendu et lu, résultat et éjection. Une partition, le seul fichier EFI ou l’empreinte du gzip ne suffisent pas. Toute omission, erreur, lecture partielle, différence même après montage automatique, modification ultérieure ou éjection incertaine interdit l’essai. Arrêter, conserver le premier diagnostic, attendre la fin des E/S et éjecter normalement seulement si le support est toujours certain. Aucune réparation ni réécriture automatique. Le résultat décrit les octets relus à cet instant. Il ne garantit ni la persistance future ni l’autorisation de démarrer.
 
-On error keep the medium out of service. Eject safely when idle and identified. Never select an internal drive. Device commands have not been executed.
+**Mandatory for P25-1 without waiver.** After sync and unmount read the entire raw device to EOF including backup GPT. Record time, identity, exact bytes, expected and actual SHA-256, result and ejection. Partition, EFI file or gzip checks alone are insufficient. Any omission, error, short read, mismatch even after automount, subsequent change or uncertain eject forbids boot. Preserve the first failure. Once idle, eject normally only if still identified. No automatic repair or rewrite. Readback establishes the bytes seen at that time only. Boot requires separate MOE recovery validation and specific trial approval.
 
 ## 4. Une seule observation par accord / One observation per approval
 
@@ -108,7 +146,8 @@ Start powered off with Ethernet unplugged. Use the approved port and stick and t
 ```text
 Date, heure locale et identifiant de cet unique démarrage / local time and single boot ID
 Machine D ou M, BIOS, mode UEFI, retour préparé / machine, BIOS, boot mode, recovery ready
-Accord de support et de démarrage, SHA brut, relecture faite ou omise / approvals, raw SHA, readback
+Identité privée, accord d’effacement, validation MOE du retour et accord de démarrage / identity and separate approvals
+Relecture obligatoire, heure, octets, SHA brut attendu et lu, résultat, éjection / required time, bytes, both hashes, result, eject
 Heure de sélection, bannière, fin affichée, extinction / selection, banner, completion, shutdown times
 Toutes les lignes lisibles et photo privée / exact readable lines and private photo
 Premier écart ou refus même partiel / first discrepancy or refusal

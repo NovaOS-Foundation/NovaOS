@@ -8,10 +8,15 @@ import sys
 
 
 def identite(nom, liste, p):
+    entiers = [p[k] for k in ("WholeDisk", "Whole") if k in p]
     if not (re.fullmatch(r"disk[1-9][0-9]*", nom)
             and liste.get("WholeDisks", []).count(nom) == 1
             and p.get("DeviceIdentifier") == nom and p.get("DeviceNode") == "/dev/"+nom
-            and p.get("Whole") is True and p.get("Internal") is False
+            and entiers and all(v is True for v in entiers)
+            and p.get("ParentWholeDisk", nom) == nom
+            and p.get("VirtualOrPhysical", "Physical") == "Physical"
+            and p.get("WritableMedia", True) is True
+            and p.get("Internal") is False
             and p.get("BusProtocol") == "USB" and p.get("DeviceBlockSize") == 512
             and p.get("TotalSize", p.get("Size")) == 4_005_560_320
             and p.get("Size", 4_005_560_320) == 4_005_560_320

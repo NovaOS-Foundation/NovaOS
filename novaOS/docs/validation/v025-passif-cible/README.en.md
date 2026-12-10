@@ -2,6 +2,8 @@
 
 [Français](README.md) · [Operator card](operateur.md) · [Reads and effects](lectures.md) · [Replay](reproduire.md) · [Results and hashes](qualification.json) · [Manifest](SHA256SUMS)
 
+10 December · [D and M recovery](recuperation.md) requires MOE review before boot. Identification only for now. Separate explicit consent to erase the identified stick. Mandatory full-device SHA-256 readback after writing. Unchanged image (`e7c02ef7f41b1ad971fa5228235e255ee5af8c13`).
+
 **9 December 2026. Local candidate for review. No media written or physical test performed.** A8 closed, v0.25.0 open, freeze `33bfa7c6` retained. No admission, push or merge.
 
 One standalone unsigned x64 EFI program selects the recorded profile. No menu, NIC driver, active mode, disk log or kernel launch. Firmware may reject it before entry. Leave settings unchanged. One layout decision per PC plus sampled UEFI associations and context checks.
