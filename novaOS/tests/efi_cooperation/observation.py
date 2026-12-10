@@ -86,7 +86,7 @@ def connexion(p):
             time.sleep(.02)
 
 
-def surveiller(d,cas):
+def surveiller(d,cas,voisin=None):
     # Les sockets sont relatifs au dossier privé de la VM (longueur Darwin).
     with connexion("controle.sock") as q, connexion("borne.sock") as uart, q.makefile("rb") as f:
         exige("QMP" in json.loads(f.readline()),"salutation")
@@ -116,7 +116,11 @@ def surveiller(d,cas):
             if n:
                 brut+=lire(P,4096)
             (d/(nom+".gz")).write_bytes(gzip.compress(brut,mtime=0))
-            verifier(n,cas,brut)
+            if voisin in ("nvme","ahci"):
+                import voisins
+                voisins.observer(d,cmd,lire,n,cas,voisin,brut)
+            else:
+                verifier(n,cas,brut)
             cmd("cont")
             uart.sendall(bytes([97+n]))
         # Le noyau ne reçoit qu'un signal de reprise. Aucune page libérée.
@@ -131,7 +135,7 @@ def demarrer(args,d,image,err,descripteurs):
         try:
             os.chdir(d)
             try:
-                surveiller(d,cas)
+                surveiller(d,cas,image.stem.split("-")[0])
             finally:
                 os.chdir(ici)
             proc.wait(timeout=30)

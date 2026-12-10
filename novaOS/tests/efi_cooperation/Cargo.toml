@@ -12,6 +12,9 @@ vtd = {package="novaos-vtd-multi",path="../../boot/diagnostic-5u",optional=true}
 [features]
 bus = []
 garde = []
+voisin = ["garde"]
+nvme = ["voisin"]
+ahci = ["voisin"]
 [[bin]]
 name="releve"
 path="src/main.rs"
