@@ -23,12 +23,12 @@ def serie(v):
     return v["serie.log"].decode(errors="replace").replace("\r", "")
 
 
-def baux(o, fichiers, sequence):
+def baux(o, fichiers, sequence, *, supplement=()):
     b = o["baux"]
     exiger([x["etape"] for x in b] == sequence, "Bornes du bail")
     vues = list(rr.prefixes(b, fichiers))
     _, _, page = qi.file_qi(fichiers["qemu.log"])
-    jalons = iter(j for j in o["jalons"] if j["etape"] in (2, 3, 4, 8, 9))
+    jalons = iter(j for j in o["jalons"] if j["etape"] in (2, 3, 4, 8, 9, *supplement))
     for x, v in zip(b, vues, strict=True):
         t = x["tables"]
         qi.instant(t, v["qemu.log"], page)
