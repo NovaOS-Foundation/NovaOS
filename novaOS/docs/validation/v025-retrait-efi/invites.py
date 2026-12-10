@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: MIT
+"""Relire les deux exécutions et comparer uniquement le flux BAIL à P25-2B."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+
+def exiger(ok, motif):
+    if not ok:
+        raise ValueError(motif)
+
+
+def uniques(paires):
+    objet = dict(paires)
+    exiger(len(objet) == len(paires), "Champ JSON répété")
+    return objet
+
+
+def charger(p):
+    return json.loads(p.read_bytes(), object_pairs_hook=uniques)
+
+
+def bilan(ancien, courant):
+    rev = "4d965cef5b96d13dc2a78cd4ffa49e1eaf94cf72"
+    recu = courant / "tech.json"
+    tech = charger(recu)
+    exiger(tech["novaOS"] == rev and
+           tech["novaDrivers"]["commit"] == "ef90309b6b94b69d01ef506e2a084f2c1fd08acb" and
+           tech["novaKernel"]["commit"] == "5f328e364a001ea29331cfc5d058ac54bbba502b", "Sources")
+    exiger(charger(ancien / "tech.json")["novaOS"] ==
+           "69fa3c357a5f4a412f1f8dc8d82f0d86245e6a2f", "Témoin")
+    builds = [json.loads(s, object_pairs_hook=uniques)
+              for s in (courant / "tech-build").read_text().splitlines()
+              if s.startswith('{"acteur.elf":')]
+    exiger(len(builds) == 2, "Constructions")
+    q = charger(courant / "q35/controle.json")
+    r = charger(courant / "q35/retrait.json")
+    x = charger(courant / "q35/entrees.json")
+    a = charger(courant / "arm/controle.json")
+    exiger(x["revision"] == a["revision"] == rev, "Révisions")
+    exiger(q["verrou_libere"] and r["copie_supprimee"] and r["verrou_libere"]
+           and a["retrait"] and a["verrou"]["liberation"] and a["avant"] == a["apres"], "Retrait")
+    sorties = {}
+    cas = [
+        ("q35", q["ovmf"], x, {"CustomMode", "SecureBootEnable"}),
+        ("arm", a["controle"], {"acteur.elf": a["acteur"], "novaos": a["kernel"],
+                                ".novacoreutils.json": a["recu"]}, set()),
+    ]
+    for build, (isa, controle, entree, autres) in zip(builds, cas, strict=True):
+        exiger(set(build) == {"acteur.elf", "novaos", ".novacoreutils.json"}
+               and build[".novacoreutils.json"] == sha256(recu.read_bytes()).hexdigest()
+               and all(entree[k] == v for k, v in build.items()), "Entrées")
+        bases = controle["avant"]["bases"]
+        exiger(set(bases) == {"PK", "KEK", "db", "dbx"} | autres
+               and bases == controle["apres"]["bases"], "Bases")
+        resultat = (q["ovmf"] if isa == "q35" else a)["resultat"]
+        exiger(resultat == dict(cycles=9, processus=18, restitues=2, retenus=7), "Cycles")
+        exiger((courant / isa / "negatifs").read_text().strip() ==
+               str(resultat) + " 30 altérations refusées", "Contre-épreuves")
+
+        def bail(racine):
+            return [s for s in (racine / isa / "serie.log").read_bytes().splitlines(keepends=True)
+                    if s.startswith(b"BAIL ")]
+
+        lignes = bail(courant)
+        exiger(len(lignes) == 1771 and lignes == bail(ancien), "Flux BAIL")
+        sorties[isa] = dict(resultat, **build, bail_sha256=sha256(b"".join(lignes)).hexdigest())
+    return sorties
+
+
+if __name__ == "__main__":
+    print(json.dumps(bilan(*map(Path, sys.argv[1:])), indent=2, sort_keys=True))
