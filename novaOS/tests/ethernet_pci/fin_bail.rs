@@ -4,10 +4,10 @@
 //! la corroboration du profil et le compteur atomique sont ceux des composants.
 use crate::port_oem::acquits as qi;
 use crate::{
-    port_oem::{Ordre, Port, retrait::*, transition_initiale},
+    port_oem::{retrait::*, transition_initiale, Ordre, Port},
     suivi_irq::Suivi as Irq,
 };
-use ethernet_pci::producteur::{Bail, Preuve, Source, Variante, prise::*};
+use ethernet_pci::producteur::{prise::*, Bail, Preuve, Source, Variante};
 use std::cell::{Cell, RefCell, UnsafeCell};
 
 #[repr(align(4096))]
@@ -119,7 +119,11 @@ struct Titre {
     lot: Lot,
 }
 type BilanFiles = crate::suivi_irq::files::Bilan;
+type ConstatFiles = crate::suivi_irq::files::Constat<qi::Cible>;
 struct Table {
+    // Conserver aussi les identités des prêts accordés avant publication
+    // de la sonnette et des emprunteurs hors file.
+    prets: RefCell<Option<(Bail, Vec<u64>, Vec<u64>)>>,
     // Réservation externe, même si le pilote disparaît ou si une vérification
     // postérieure au calcul du solde échoue. Seul restituer consomme le titre.
     dettes: Cell<Option<BilanFiles>>,
@@ -147,6 +151,7 @@ impl Table {
     fn neuve() -> Self {
         Self {
             dettes: Cell::new(None),
+            prets: RefCell::new(None),
             lignes: Cell::new([Some(LOCAL), Some(VOISIN)]),
             page: Page(UnsafeCell::new([0; 1024])),
             temoin: Page(UnsafeCell::new([0x195a; 1024])),
@@ -168,6 +173,13 @@ impl Table {
             lectures: Cell::new(0),
         }
     }
+    fn retenir(&self, b: Bail, f: &FileRx) {
+        *self.prets.borrow_mut() = Some((
+            b,
+            f.ouverts.iter().copied().collect(),
+            f.emprunteurs.iter().copied().collect(),
+        ));
+    }
     fn noter(&self, s: &'static str) {
         self.journal.borrow_mut().push(s);
     }
@@ -183,6 +195,17 @@ impl Table {
     }
     fn restituer(&self, t: Titre, b: Bail) {
         assert!(t.b == b && t.lot == LOCAL && self.reserve());
+        if self.dettes.get().is_some() {
+            let p = self.prets.borrow();
+            let (cle, ouverts, autres) = p.as_ref().unwrap();
+            assert!(*cle == b && autres.is_empty());
+            let v = self.dettes.get().unwrap().rx;
+            assert!(ouverts
+                .iter()
+                .copied()
+                .eq((v.soldes..v.depots).map(|i| i + 1)));
+        }
+        self.prets.borrow_mut().take();
         self.dettes.set(None);
         self.lignes.set([None, Some(VOISIN)])
     }
@@ -273,7 +296,7 @@ fn charger(tgp: bool, cas: Cas) -> FileRx {
 // Le chemin historique à deux SID reste le témoin. Le profil actif
 // possède un SID unique et conserve le même bus jusqu'au verdict terminal.
 trait Simulation {
-    fn bilan_files(&self, c: qi::Cible, s: Solde) -> Option<BilanFiles>;
+    fn bilan_files(&self, c: qi::Cible, s: Solde) -> Option<ConstatFiles>;
     fn dettes(&self) -> Option<BilanFiles>;
     fn verifier(&self, c: qi::Cible) -> Option<()>;
     fn ouvrir(&self, t: &Table, c: qi::Cible) -> Option<()>;
@@ -553,10 +576,10 @@ impl qi::File for Unite<'_, '_> {
 }
 
 impl Autorite<Bail> for Gestion<'_> {
-    fn files(&self, b: &Bail, c: qi::Cible) -> Option<BilanFiles> {
+    fn files(&self, b: &Bail, c: qi::Cible) -> Option<ConstatFiles> {
         let s = self.apres_revocation(*b)?;
         let v = self.simulation?.bilan_files(c, s)?;
-        (self.t.dettes.get() == Some(v)).then_some(v)
+        (self.t.dettes.get() == Some(v.pour(&c)?)).then_some(v)
     }
     type Lot = Titre;
     fn garde(&self, b: &Bail, t: &Titre, pci: (u32, u32), bar: (u64, usize)) -> Option<()> {
@@ -574,9 +597,10 @@ impl Autorite<Bail> for Gestion<'_> {
         self.t.bornes.set(n);
         (self.exclusive(*b) && self.cas != Cas::Borne(n)).then_some(())
     }
-    fn revoquer(&mut self, _: &Bail) -> Option<()> {
+    fn revoquer(&mut self, b: &Bail) -> Option<()> {
         self.t.noter("CPU");
         if let Some(s) = self.simulation {
+            self.t.retenir(*b, &self.file);
             self.t.cpu.set(false);
             self.t.dettes.set(s.dettes());
             self.file.annonce = s.sceller();
@@ -775,6 +799,7 @@ impl Autorite<Bail> for Gestion<'_> {
     fn isoler(&mut self, b: &Bail) {
         self.t.noter("isolement");
         if let Some(s) = self.simulation {
+            self.t.retenir(*b, &self.file);
             self.t.dettes.set(s.dettes());
             s.isoler(self.t);
         }
