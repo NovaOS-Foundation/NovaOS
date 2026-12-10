@@ -11,6 +11,7 @@ sha2 = {version="=0.10.9",default-features=false}
 vtd = {package="novaos-vtd-multi",path="../../boot/diagnostic-5u",optional=true}
 [features]
 bus = []
+garde = []
 [[bin]]
 name="releve"
 path="src/main.rs"

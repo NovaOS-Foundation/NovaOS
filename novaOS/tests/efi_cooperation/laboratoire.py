@@ -41,7 +41,7 @@ def ecrire(p, v):
         f.write("\n")
 
 
-def vm(d, image, fds, preuve, code, mio):
+def vm(d, image, fds, preuve, code, mio, vtd=False):
     lecture, fd = fds
     exiger("," not in str(image) + str(d), "Chemin QEMU")
     args = ["qemu-system-x86_64", "-machine", "q35,accel=tcg,smm=on,sata=off",
@@ -53,8 +53,17 @@ def vm(d, image, fds, preuve, code, mio):
             "-add-fd", f"fd={lecture.fileno()},set=95,opaque=lecture-banque",
             "-drive", "if=pflash,unit=1,format=raw,file.driver=file,file.filename=/dev/fdset/95,file.locking=off",
             "-drive", f"if=none,id=esp,format=raw,readonly=on,file={image}"]
+    if vtd:
+        # Retirer le disque du profil historique. La seule entrée de démarrage
+        # est le PE du banc, chargé directement par OVMF via fw_cfg.
+        assert args[-2] == "-drive" and "id=esp," in args[-1]
+        args = args[:-2] + ["-kernel", str(image), "-device", "intel-iommu,intremap=on,eim=off",
+                            "-device","edu,addr=04.0","-device","edu,addr=05.0",
+                            "-trace","enable=vtd_*","-D",str(d/"unite.log")]
+    else:
+        args += ["-device","virtio-blk-pci,drive=esp,bootindex=1"]
     preuve["commande"] = args
-    args += ["-device","virtio-blk-pci,drive=esp,bootindex=1",
+    args += [
              "-device","isa-debug-exit,iobase=0xf4,iosize=4",
              "-debugcon","file:"+str(d/"trace")]
     with (d/"qemu.log").open("xb") as err:
@@ -64,7 +73,7 @@ def vm(d, image, fds, preuve, code, mio):
     exiger(r.returncode == 33, "Sortie Q35 inattendue")
 
 
-def campagne(root, images, memoires=None):
+def campagne(root, images, memoires=None, *, vtd=False):
     if memoires is None:
         memoires = [384] * len(images)
     exiger(len(images) == len(memoires) > 0 and
@@ -78,7 +87,7 @@ def campagne(root, images, memoires=None):
     verrou = {}
     rapport = dict(verrou=verrou, passages=[])
     try:
-        with qualification(PARTAGE, verrou, action="Remise EFI, virtio en lecture seule sans NIC"):
+        with qualification(PARTAGE, verrou, action=("Remise EFI, VT-d et deux EDU sans NIC" if vtd else "Remise EFI, virtio en lecture seule sans NIC")):
             restreindre()
             original = original_inactif()["inactif"]
             initial = b.records(original)
@@ -122,7 +131,7 @@ def campagne(root, images, memoires=None):
                         exiger(shutil.disk_usage(espace).free >= 34 << 30, "Réserve")
                         exiger(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss < 6 << 30,
                                "Pic des enfants du banc")
-                        vm(d, p, fds, passage, code, memoires[int(nom)])
+                        vm(d, p, fds, passage, code, memoires[int(nom)], vtd)
                         passage["pic_enfants_octets"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
                     precedent = passage["apres"]["fichier"]
                     exiger(digest(p) == sha, "Image modifiée")

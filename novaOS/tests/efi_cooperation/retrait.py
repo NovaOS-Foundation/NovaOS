@@ -48,7 +48,7 @@ def support(path, pe, kernel, limine, conf, legal):
         return sha(data)
 
 
-def construire():
+def construire(garde=None):
     sys.path.insert(0, str(NOVA.parent / "components"))
     import novacoreutils
     novacoreutils.verify(NOVA.parent / "components")
@@ -57,21 +57,22 @@ def construire():
     legal = runpy.run_path(str(HERE / "construire.py"))["licences"]()
     sys.path.insert(0, str(NOVA / "boot/preparation-a8"))
     import candidat
-    work = OUT / "retrait"
+    work = OUT / ("construction-garde" if garde else "retrait")
+    profil = "garde-efi-vtd" if garde else "retrait-efi-ram"
     work.mkdir(mode=0o700)
     chargeur = OUT / "vtd-remise-materielle/limine"
     env = dict(os.environ, CARGO_TARGET_DIR=str(work / "cargo"), CARGO_INCREMENTAL="0")
     require(not any(k in env for k in ("CARGO_ENCODED_RUSTFLAGS", "RUSTFLAGS")), "Options")
     triple = "x86_64-unknown-none"
     sp.run(["cargo", "build", "--release", "--offline", "--locked", "--target", triple,
-            "-p", "novaos", "--features", "retrait-efi-ram"], cwd=NOVA, env=env, check=True)
+            "-p", "novaos", "--features", profil], cwd=NOVA, env=env, check=True)
     sp.run(["llvm-objcopy", "--strip-all", work/"cargo"/triple/"release/novaos", work/"kernel"],
            check=True)
     kernel = (work/"kernel").read_bytes()
     conf = ("timeout: 0\neditor_enabled: no\nremember_last_entry: no\nserial: yes\n"
             "hash_mismatch_panic: yes\n/Retrait EFI RAM\n    protocol: limine\n"
             "    path: boot():/NOVAOS.ELF#" + hashlib.blake2b(kernel).hexdigest()
-            + "\n    cmdline: retrait-efi-ram\n").encode()
+            + "\n    cmdline: "+profil+"\n").encode()
     boot = work/"LIMINE.EFI"
     shutil.copyfile(chargeur/"bin/BOOTX64.EFI", boot)
     sp.run([chargeur/"bin/limine", "enroll-config", boot, hashlib.blake2b(conf).hexdigest()], check=True)
@@ -91,6 +92,21 @@ def construire():
     receipt = (NOVA.parent/"components/.novacoreutils.json").read_bytes()
     result = dict(revision=json.loads(receipt)["novaOS"], receipt=sha(receipt), double=sha(double),
                   kernel=sha(kernel), limine=sha(boot.read_bytes()), conf=sha(conf), images={})
+    if garde:
+        cas, compacter = garde
+        disque = work/"source.raw"
+        result["disque"] = support(disque, double, kernel, boot.read_bytes(), conf, legal)
+        blocs = work/"blocs"
+        compacter(disque, blocs)
+        env["BLOCS"] = str(blocs)
+        for i in cas:
+            env["CAS"] = str(i)
+            pe = compiler("retrait", "--features", "garde")
+            require(pe.count(double) >= 1, "Pilote embarqué")
+            (OUT/f"garde-{i}.efi").write_bytes(pe)
+            result["images"][str(i)] = dict(pe=sha(pe))
+        (OUT/"garde.json").write_text(json.dumps(result, indent=2)+"\n")
+        return
     for i in CAS:
         env["CAS"] = str(i)
         pe = compiler("retrait")
