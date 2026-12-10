@@ -1,0 +1,43 @@
+# Contrats de retrait TGP et ALX
+
+[English](contracts.md) · [Résultats](README.md) · [Sources et révisions](sources.md)
+
+Le tableau se lit dans l'ordre des phases. **Chaque ligne est nécessaire.** Avant engagement, refuser la prise si la garde manque. Dès engagement, toute erreur, échéance, rupture de génération ou observation absente impose Q. Q conserve le lot, les traductions et réservations encore nécessaires, interdit le réemploi et maintient les exclusions. Ne jamais réinstaller une route déjà retirée pour compléter le bilan. Seule la dernière ligne commune peut rendre le lot. Un incident après retour d'un sémaphore ne justifie aucune écriture de compensation.
+
+Les repères K, D, B, L, F et V renvoient aux [sources](sources.md). Les registres sont des décalages hexadécimaux du BAR0, sauf indication PCI. Ce contrat décrit le profil de laboratoire et les conditions du futur consommateur privilégié. Il ne prescrit aucune manipulation sur PC.
+
+## Bornes communes
+
+| Phase | Observation et acquittement nécessaires | Décision et preuve manquante |
+|---|---|---|
+| 0. Enveloppe | K, V. Même unité, groupe, SID et alias complets, domaine, incarnation, époque, propriétaire, destination et index IRQ. Vérifier la garde continue depuis la première allocation, le retrait UEFI et les réservations des voisins. Recontrôler chaque borne. | La garde et les effets plateforme sont fournis par B en RAM. Aucun producteur Live admis. Une fin UEFI ou un contexte final seuls sont insuffisants. |
+| 1. Fermer les producteurs | K, D. Interdire les nouvelles soumissions, révoquer les accès CPU, masquer les sources, geler le suivi IRQ. Figer les compteurs absolus, les détenteurs et les prêts. Borner les opérations déjà engagées sous garde. Avant les ordres privés d'arrêt, exiger BME fermé, INTx masqué, MSI/MSI-X désactivés et détention du port. | Toute voie encore ouverte ou fin inconnue impose Q. La disparition du processus laisse les écritures DMA possibles à solder. B exerce la séquence logicielle. La coupure et les preuves de fin matérielles restent à fournir. |
+| 2. Contrôleur | Appliquer la matrice de la famille ci-dessous. K vérifie le repos avant et après drainage, puis à la fermeture des sources. D corrobore la même observation sous la même garde. | Q sur divergence, accès ambigu, source persistante ou transition inattendue. Un index égal modulo la taille ne prouve ni le tour ni le drainage. |
+| 3. IRQ | K, V. Purger les livraisons locales, retirer l'IRTE réservée, invalider son index IEC, contrôler le WAIT puis purger à nouveau le vecteur de destination. Vérifier l'absence de cause résiduelle, y compris PCI Status.Interrupt Status, et les routes voisines. | Q si une notification peut encore parvenir au successeur. La lecture d'une cause destructive doit appartenir au gestionnaire unique et être comptabilisée. Une absence de message ne solde rien. |
+| 4. DMA | K, V. Sous la garde de l'unité, invalider les contextes de chaque SID et l'IOTLB du domaine avec drainage lecture/écriture au dernier alias, attendre, retirer les contextes, répéter et attendre. Lier chaque WAIT à la file, la page de statut, la séquence et la cible. Vérifier progression tête/queue, erreurs et voisins. | Q au moindre trou, alias absent, acquittement étranger ou transaction non bornée. Les WAIT couvrent le remappeur. Le périphérique et les trajets hors remappeur exigent leurs propres preuves. Ordre exercé en RAM et séparément sur 82574L émulé. |
+| 5. Sceller et solder | K, D, B. Corroborer, fermer les sources, vérifier le repos, sceller le suivi IRQ sans incident, confirmer et corroborer à nouveau. Revalider la fin DMA. Exiger la liste exacte des prêts RX internes, aucun emprunteur externe ni TX irrésolu, aucune double restitution. Un descripteur offert sans trame ne vaut aucune livraison. | Q même avec les mêmes indices bas si le tour ou le registre indépendant diffère. L'écart FIFO encodé sur huit bits est une borne d'implémentation du profil. Refuser tout dépassement, sans troncature. |
+| 6. Rendre | K, D. Revalider les acquittements après solde, rendre le titre local selon la famille, reconfirmer scellement et fin, vérifier la garde une dernière fois. Le courtier peut alors restituer le lot entier. Nouvelle admission avec une autre incarnation seulement. | B vérifie aussi l'échec après retour local. Q reste terminal si la dernière borne échoue. Aucune restitution réelle de ces contrôleurs n'est qualifiée. |
+
+## Dynabook Tecra A50-J · 8086:15fc rév. 20 · TGP
+
+| Phase 2 | Observation, ordre et acquittement | Applicabilité et refus |
+|---|---|---|
+| TX/RX | D, L. Rapprocher le dernier TDT (3818), les têtes et crédits avec les DD demandés. RDT (2818) désigne le dernier RX offert. Vérifier DD, EOP, taille, statut et attribution du tampon. Compter séparément les prêts sans réception. | Formats en RAM. Q pour producteur non gelé, retour incomplet, erreur non soldée ou écriture différée possible. Le DD TX local ne prouve aucune livraison distante. |
+| Masque et moteurs | K, D. IMC 00D8 puis IMS 00D0 nul. Retirer EN de RCTL 0100 puis TCTL 0400. Relire les masques et moteurs. Distinguer TXDW, RXT0 et changement de lien. ICR 00C0 peut acquitter des causes. | B vérifie ordre et refus. Le futur producteur doit exclure les reports, relances et livraisons pendantes avant phase 3. Aucun décompte MSI imposé par analogie. |
+| Repos MAC/PHY et PCH | K, D, L, F. STATUS 0008 bit 19 nul, FFLT_DBG 5F04 bit 12 présent, MDIC terminé sans erreur, identité et observation stables. Vérifier séparément PCI E4, statut valide, bit 8 de vidange non demandé. | Indices nécessaires du profil. Q si vidange exigée ou inconnue. Les procédures externes peuvent solliciter les moteurs. Aucun descripteur de secours, reset ou écriture NVM autorisé. Établir la sémantique exacte du PCH et la fin des écritures avant retour. |
+| Exclusivité et retour | K, D, L. Conserver EXTCNF_CTRL 0F00 SWFLAG bit 5, surveiller FWSM 5B54 et MANC 5820. À la phase 6 seulement, restaurer le mot initial sous garde et vérifier les doubles lectures. | Q si perte, gestion suspecte ou changement. SWFLAG arbitre un accès local. Il reste à exclure SMM, ME, autres auteurs et alias BAR, à établir le titre PI/GCD et la protection NVMe. |
+
+Les [associations UEFI](../v025-garde-efi/README.md) orientent le retrait de B117 en préservant H72/NVMe et H406. Ces identifiants sont propres au relevé. LGMR inactif lors de la lecture élimine ce seul recouvrement à cet instant. Les 40 refus persistent.
+
+## MSI GE62 6QC · 1969:e0a1 rév. 10 · ALX
+
+| Phase 2 | Observation, ordre et acquittement | Applicabilité et refus |
+|---|---|---|
+| TX/RX | D, L, F. Producteurs TPD0 15F2 et RFD 15E0 au prochain index libre. Rapprocher le consommateur TX 15F6 des tours et crédits. Pour chaque RRD, contrôler validité, index, nombre de RFD, longueur avec FCS, erreurs et prêt. | Formats en RAM. Q pour retour étranger, dépassement, avance incohérente ou écriture encore possible. Aucun DD Intel substitué au consommateur ALX. |
+| Masque et moteurs | K, D, L, F. IMR 1604 nul, retirer RXQ0 15A0 bit 31 puis TXQ0 1590 bit 5 puis MAC_CTRL 1480 bits 1 et 0. Relire. MAC_STS 1410 bits 0 à 3 tous nuls. MDIO sans commande active ni occupation, PHY stable. | B refuse chaque occupation et les pertes de garde. Confirmer sur la révision les délais et la fin des écritures. Q si doute, même après retour au repos apparent. |
+| Causes et notification absente | D, L, F. Comptabiliser TX, RX et lien depuis ISR 1600 dans le chemin autorisé. Traiter les effets d'acquittement et le temporisateur de réémission. Garder INTx masqué. Si la MSI manque, la lecture bornée des files peut distinguer une progression locale. | Q si événement, prêt ou drainage incertain. Aucun crédit sur délai. La particularité AR816x signalée par FreeBSD motive le test. Son application exacte à cet E2400 reste inconnue. Le PBA Q35 ne qualifie pas son MSI-X. |
+| Exclusivité et retour | K, D. Pas de SWFLAG. Exiger l'exclusion de plateforme pendant tout le bail. À la phase 6, confirmer le mot PCI attendu avec INTx toujours masqué. | Q sans titre, si IRQ pendante ou si un trajet direct contourne le domaine. Aucune levée du masque pour simuler un transfert. |
+
+Préserver B72/H219, H23 et SATA lors du retrait ciblé de B51. Établir la séparation bidirectionnelle des décodeurs, alias et trajets P2P, y compris la non-interférence GM107. Les 30 refus et le veto demeurent. Une table MSI-X située hors de la première page ne confère aucun droit de mappage.
+
+Le modèle historique `Prise::prendre` peut simuler la levée du masque INTx. Ce parcours ne satisfait pas le contrat ALX. Utiliser la condition de `prise.rs::confirmer_fin_masquee`, avec preuve distincte du drainage.

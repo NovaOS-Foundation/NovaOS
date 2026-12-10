@@ -1,0 +1,194 @@
+{
+  "ahci": [
+    {
+      "cas": "n",
+      "efi": 3,
+      "irq": 2,
+      "lectures_acceptees": 2,
+      "libere": 0,
+      "mio": 384,
+      "mode": "ahci",
+      "negatifs": 27,
+      "remappages": 2,
+      "verdict": "Lu"
+    },
+    {
+      "cas": "e",
+      "efi": 3,
+      "irq": 2,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "ahci",
+      "negatifs": 27,
+      "remappages": 3,
+      "verdict": "Erreur"
+    },
+    {
+      "cas": "m",
+      "efi": 3,
+      "irq": 1,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "ahci",
+      "negatifs": 27,
+      "remappages": 1,
+      "verdict": "IrqAbsente"
+    },
+    {
+      "cas": "d",
+      "efi": 3,
+      "irq": 1,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "ahci",
+      "negatifs": 29,
+      "remappages": 1,
+      "verdict": "Delai"
+    },
+    {
+      "cas": "s",
+      "efi": 3,
+      "irq": 2,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "ahci",
+      "negatifs": 27,
+      "remappages": 2,
+      "verdict": "Interrompu"
+    },
+    {
+      "cas": "c",
+      "efi": 3,
+      "irq": 2,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "ahci",
+      "negatifs": 27,
+      "remappages": 2,
+      "verdict": "Contenu"
+    },
+    {
+      "cas": "-",
+      "efi": 11,
+      "lectures_acceptees": 0,
+      "mio": 384,
+      "mode": "ahci",
+      "verdict": "refus EFI"
+    },
+    {
+      "cas": "-",
+      "efi": 15,
+      "lectures_acceptees": 0,
+      "mio": 384,
+      "mode": "ahci",
+      "verdict": "refus EFI"
+    }
+  ],
+  "arm": {
+    "alterations_isolation": 30,
+    "alterations_net4": 783,
+    "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "cycles": 10
+  },
+  "nvme": [
+    {
+      "cas": "n",
+      "efi": 3,
+      "irq": 4,
+      "lectures_acceptees": 2,
+      "libere": 0,
+      "mio": 384,
+      "mode": "nvme",
+      "negatifs": 27,
+      "remappages": 4,
+      "verdict": "Lu"
+    },
+    {
+      "cas": "e",
+      "efi": 3,
+      "irq": 4,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "nvme",
+      "negatifs": 27,
+      "remappages": 4,
+      "verdict": "Erreur"
+    },
+    {
+      "cas": "m",
+      "efi": 3,
+      "irq": 3,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "nvme",
+      "negatifs": 27,
+      "remappages": 3,
+      "verdict": "IrqAbsente"
+    },
+    {
+      "cas": "d",
+      "efi": 3,
+      "irq": 3,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "nvme",
+      "negatifs": 29,
+      "remappages": 3,
+      "verdict": "Delai"
+    },
+    {
+      "cas": "s",
+      "efi": 3,
+      "irq": 4,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "nvme",
+      "negatifs": 27,
+      "remappages": 4,
+      "verdict": "Interrompu"
+    },
+    {
+      "cas": "c",
+      "efi": 3,
+      "irq": 4,
+      "lectures_acceptees": 1,
+      "libere": 0,
+      "mio": 384,
+      "mode": "nvme",
+      "negatifs": 27,
+      "remappages": 4,
+      "verdict": "Contenu"
+    },
+    {
+      "cas": "-",
+      "efi": 11,
+      "lectures_acceptees": 0,
+      "mio": 384,
+      "mode": "nvme",
+      "verdict": "refus EFI"
+    },
+    {
+      "cas": "-",
+      "efi": 15,
+      "lectures_acceptees": 0,
+      "mio": 384,
+      "mode": "nvme",
+      "verdict": "refus EFI"
+    }
+  ],
+  "q35": {
+    "alterations_isolation": 30,
+    "alterations_net4": 783,
+    "bail_sha256": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+    "cycles": 10
+  }
+}
