@@ -29,6 +29,22 @@ class Essais(unittest.TestCase):
             with self.assertRaises(ValueError):
                 identite(nom, lst, p)
 
+    def test_disque_entier_macos(self):
+        liste = dict(WholeDisks=["disk23"])
+        p = dict(DeviceIdentifier="disk23", DeviceNode="/dev/disk23", WholeDisk=True,
+                 ParentWholeDisk="disk23", VirtualOrPhysical="Physical", Internal=False,
+                 BusProtocol="USB", DeviceBlockSize=512, Size=4_005_560_320,
+                 Writable=True, WritableMedia=True, MediaName="FICTIF", DeviceTreePath="port")
+        ref = identite("disk23", liste, p)
+        self.assertEqual(ref, identite("disk23", liste, dict(p, Whole=True)))
+        for delta in (dict(Whole=False), dict(WholeDisk=False, Whole=True), dict(WholeDisk=1),
+                      dict(WholeDisk=False), dict(ParentWholeDisk="disk1"),
+                      dict(VirtualOrPhysical="Virtual"), dict(WritableMedia=False)):
+            with self.subTest(delta=delta), self.assertRaises(ValueError):
+                identite("disk23", liste, dict(p, **delta))
+        with self.assertRaises(ValueError):
+            identite("disk23", dict(WholeDisks=["disk23", "disk23"]), p)
+
     def test_image(self):
         with tempfile.TemporaryDirectory() as dossier:
             p = Path(dossier)/"epreuve.img"
