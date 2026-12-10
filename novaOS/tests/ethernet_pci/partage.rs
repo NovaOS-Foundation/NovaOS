@@ -1610,6 +1610,25 @@ fn faute_distante_sur_etat_fourni() {
             assert_eq!(apres.rx, [0, 1]);
             assert!(c.sceller(b).is_none());
         }
+        // Un marqueur de lecture invalide ne crée pas une faute, mais
+        // ne peut pas non plus effacer une faute sur l'autre échantillon.
+        assert_eq!(
+            silicium::lien(p, [0xffff, 0x24], statut),
+            Err(Erreur::Identite)
+        );
+        let mut charge = Cycle::prendre(crate::support::port(p), b).unwrap();
+        charge.lien(b, [0, 0x24], statut).unwrap();
+        charge.preter_rx(b).unwrap();
+        charge
+            .emettre(b, 0, &trame(true, 60, 1), &mut [0; 128])
+            .unwrap();
+        assert_eq!(
+            charge.lien(b, [0x10, 0xffff], u32::MAX),
+            Err(Erreur::Quarantaine)
+        );
+        assert_eq!(charge.etat().tx, [0, 1]);
+        assert_eq!(charge.etat().rx, [0, 1]);
+        assert!(charge.sceller(b).is_none());
         let mut c = Cycle::prendre(crate::support::port(p), b).unwrap();
         assert_eq!(c.lien(b, [0, 0], statut), Ok(Lien::Coupe));
         assert_eq!(c.lien(b, [0, 4], statut), Ok(Lien::Negociation));
