@@ -71,7 +71,7 @@ pub(super) fn fin_pair(c: &mut Canal, j: &Journal, intel: bool, arp: &[u8; 60], 
 
 // Production locale de descripteurs sur un Port distinct. Aucun transfert
 // au courtier, aucune commande de carte. L'unique bail actif reste intact.
-pub(super) fn pression(mut b: Binding, intel: bool, tx: &[u8], rx_bytes: &[u8]) {
+pub(super) fn pression(mut b: Binding, intel: bool, tx: &[u8], rx_bytes: &[u8], temoin: &Canal) {
     assert_eq!((tx.len(), rx_bytes.len()), (60, 60));
     // Régression cdabc402. Le profil RAM exige le démarrage du banc.
     // L'instance locale est distinguée par son port, sans capacité en plus.
@@ -99,6 +99,9 @@ pub(super) fn pression(mut b: Binding, intel: bool, tx: &[u8], rx_bytes: &[u8]) 
     assert_eq!(p.emettre(b, 0, tx, &mut sentinelle), Err(Erreur::Plein));
     assert_eq!(sentinelle, [0xa5; 60]);
     assert_eq!(p.preter_rx(b), Err(Erreur::Plein));
+    assert_eq!(p.en_vol_ram(), [8, 255]);
+    temoin.envoyer(&[0x51]);
+    assert_eq!(temoin.exact::<1>(), [0x52]);
     assert_eq!(p.en_vol_ram(), [8, 255]);
     for s in 1..=9u64 {
         let rendu = if intel {

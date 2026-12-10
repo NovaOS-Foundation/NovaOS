@@ -87,6 +87,10 @@ def relire(texte, niveau="Ring3"):
         bilan["net4" if robuste else "net3" if commun else "net2"] = [
             cycle(lignes,niveau,n,vus,commun,robuste) for n in generations]
         if robuste:
+            for x,y in zip(bilan["net4"],bilan["net4"][1:]):
+                a,b=x["tas"],y["tas"]
+                exiger((a[3],a[5],a[6])==(b[2],b[4],b[6]),"Continuité des allocations vivantes")
+                exiger(a[8]+a[1]==b[7]+b[0],"Continuité des cadres entre baux")
             exiger(commun and prendre()=="NET4 fin retenus=4 anciens=7 libres=1","Rétention finale NET4")
         elif commun:
             exiger(prendre()=="NET3 fin retenus=2 anciens=7","Rétention finale")

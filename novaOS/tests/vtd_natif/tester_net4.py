@@ -49,6 +49,9 @@ def tester(s, niveau):
             m = re.search(rf"(?m)^NET4 tas g={g} .*?{champ}=(\d+),(\d+)",s)
             for k in (1,2):
                 refus(s[:m.start(k)] + str(int(m[k])+1) + s[m.end(k):])
+        # Solde local toujours juste, rupture entre deux baux.
+        m = re.search(rf"(?m)^NET4 tas g={g} .*?blocs=(\d+),(\d+)",s)
+        refus(s[:m.start(1)] + f"{int(m[1])+1},{int(m[2])+1}" + s[m.end(2):])
         for genre in ("pilote","bilan","courtier","retrait","apres_sortie","fin"):
             refus(re.sub(rf"(?m)^NET[23] {genre} g={g} .+\n","",s,count=1))
         if g in (14,15,18,19):
