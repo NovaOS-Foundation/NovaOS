@@ -16,7 +16,7 @@ from mesure_foundation import empreinte, exiger, original_inactif
 
 def relire(texte, niveau="Ring3"):
     exiger(niveau in ("Ring3", "EL0"), "Niveau inconnu")
-    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret ", "NET2 ", "NET3 "))]
+    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret ", "NET2 ", "NET3 ", "NET4 "))]
     def prendre():
         exiger(bool(lignes), "Trace incomplète")
         return lignes.pop(0)
@@ -79,12 +79,16 @@ def relire(texte, niveau="Ring3"):
             exiger(not sorties, "Processus sans sortie")
     exiger(prendre() == "BAIL termine cycles=9 retenus=7", "Fin BAIL")
     bilan = dict(cycles=g, processus=len(vus), restitues=g-retenus, retenus=retenus)
-    if lignes and lignes[0].startswith("NET2 "):
+    if lignes and lignes[0].startswith(("NET2 ", "NET4 ")):
         from lire_net2 import cycle
         commun = any(x.startswith("NET3 ") for x in lignes)
-        generations = range(10,14) if commun else (10,11)
-        bilan["net3" if commun else "net2"] = [cycle(lignes,niveau,n,vus,commun) for n in generations]
-        if commun:
+        robuste = lignes[0].startswith("NET4 ")
+        generations = range(10,20) if robuste else range(10,14) if commun else (10,11)
+        bilan["net4" if robuste else "net3" if commun else "net2"] = [
+            cycle(lignes,niveau,n,vus,commun,robuste) for n in generations]
+        if robuste:
+            exiger(commun and prendre()=="NET4 fin retenus=4 anciens=7 libres=1","Rétention finale NET4")
+        elif commun:
             exiger(prendre()=="NET3 fin retenus=2 anciens=7","Rétention finale")
     exiger(lignes == ["SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
     return bilan
