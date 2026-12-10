@@ -30,6 +30,20 @@ use vtd::{
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Panne {
+    SansGardeAnneaux,
+    SansTitreAnneaux,
+    AncienPlan,
+    LargeurAnneau,
+    OrdreAnneaux,
+    AdresseVoisine,
+    DernierMot,
+    PerteGardeAnneaux,
+    EcritureIncertaine,
+    LectureAnneau,
+    DeriveAnneaux,
+    SansCharge,
+    ChargeEtrangere,
+    PerteReponse,
     Aucune,
     OrigineInconnue,
     CaseAbsente,
@@ -178,6 +192,23 @@ impl p::Surveillance for Ancien<'_> {
     }
 }
 impl ActiviteModele<Bail> for Gestion<'_> {
+    fn preparer_modele(
+        &mut self,
+        b: &Bail,
+        transmettre: &mut dyn FnMut(
+            &mut Self,
+            &dyn CanalAnneaux,
+            qi::Cible,
+            PlanAnneaux,
+        ) -> Option<()>,
+    ) -> Option<()> {
+        (*b == self.b).then_some(())?;
+        let s = self.simulation?;
+        let cible = self.identite();
+        s.proposer(*b, cible, &mut |source, plan| {
+            transmettre(self, s, source, plan).is_some()
+        })
+    }
     fn ouvrir_modele(&mut self, b: &Bail) -> Option<()> {
         (*b == self.b).then_some(())?;
         self.simulation?.ouvrir(self.t, self.identite())
@@ -204,6 +235,11 @@ struct Actif<'a> {
     controle: &'a dyn Fn(qi::Cible) -> bool,
     bus: RefCell<Bus>,
     nic: RefCell<Nic>,
+    pilote: RefCell<Option<ethernet_pci::port::Port>>,
+    ecrits: Cell<usize>,
+    relus: Cell<usize>,
+    charges: Cell<usize>,
+    arme: Cell<bool>,
     cycle: RefCell<Option<Cycle>>,
     echanges: Cell<u64>,
 }
@@ -220,6 +256,86 @@ fn traduit(s: Sens) -> Droits {
         Sens::Lire => Droits::Lecture,
         Sens::Ecrire => Droits::Ecriture,
         Sens::DescripteurMixte => Droits::LectureEcriture,
+    }
+}
+impl CanalAnneaux for Actif<'_> {
+    fn bases(&self, c: qi::Cible) -> Option<Bases> {
+        if self.panne == Panne::SansTitreAnneaux || !self.lie(c) {
+            return None;
+        }
+        let bus = self.bus.borrow();
+        if bus.bme || bus.en_vol != 0 || bus.rang_anneaux()? != 0 {
+            return None;
+        }
+        // Le patrimoine et ses traductions complètes sont vérifiés par la
+        // garde du courtier. Dériver les IOVA des pages du lot, sans utiliser
+        // la proposition du port. Ordre des rôles du profil RAM à une file.
+        let mut pages = bus.traductions();
+        let mut page = |d| {
+            let (a, droits) = pages.next()?;
+            (droits == d).then_some(a)
+        };
+        let intel = self.profil == Profil::I219Tgp;
+        let droit = if intel { 3 } else { 1 };
+        let tx = page(droit)?;
+        let rx = page(droit)?;
+        let retour = if intel { None } else { Some(page(2)?) };
+        Some(Bases { tx, rx, retour })
+    }
+    fn deposer(&self, c: qi::Cible, m: MotAnneau) -> Option<()> {
+        self.bases(c)?;
+        let n = self.ecrits.get() + 1;
+        self.ecrits.set(n);
+        let mut nic = self.nic.borrow_mut();
+        println!("DEPOT {:04x} {} {:08x}", m.0, m.1, m.2);
+        if !(self.panne == Panne::SansCharge && n == 10) {
+            nic.ecrire(m.0, m.1, m.2);
+        }
+        match (self.panne, n) {
+            (Panne::PerteGardeAnneaux, 3) => self.poste.incident(Panne::Journal),
+            (Panne::EcritureIncertaine, 4) => return None,
+            (Panne::DeriveAnneaux, 5) => nic.ecrire(
+                if self.profil == Profil::I219Tgp {
+                    0x3800
+                } else {
+                    0x1580
+                },
+                32,
+                0,
+            ),
+            _ => (),
+        }
+        Some(())
+    }
+    fn observer(&self, c: qi::Cible, o: u16) -> Option<u32> {
+        self.bases(c)?;
+        self.relus.set(self.relus.get() + 1);
+        if self.panne == Panne::LectureAnneau && self.ecrits.get() == 2 {
+            println!("RELU {o:04x} absent");
+            return None;
+        }
+        let v = self.nic.borrow().configuration_lue(o)?;
+        println!("RELU {o:04x} {v:08x}");
+        Some(v)
+    }
+    fn charge_alx(&self, c: qi::Cible) -> Option<[u32; 9]> {
+        self.bases(c)?;
+        self.charges.set(self.charges.get() + 1);
+        let Some(mut image) = self.nic.borrow().charge_alx() else {
+            println!("CHARGE absente");
+            return None;
+        };
+        if self.panne == Panne::ChargeEtrangere {
+            image[1] ^= 4096
+        }
+        println!("CHARGE {image:?}");
+        Some(image)
+    }
+}
+impl Actif<'_> {
+    fn lie(&self, c: qi::Cible) -> bool {
+        let k = self.cle;
+        (c.boot, c.titulaire, c.incarnation, c.epoque) == (k.boot, k.owner, k.incarnation, k.epoch)
     }
 }
 impl Simulation for Actif<'_> {
@@ -276,13 +392,21 @@ impl Simulation for Actif<'_> {
     fn verifier(&self, c: qi::Cible) -> Option<()> {
         (self.controle)(c).then_some(())
     }
-    fn ouvrir(&self, t: &Table, cible: qi::Cible) -> Option<()> {
+    fn proposer(
+        &self,
+        titre: Bail,
+        cible: qi::Cible,
+        envoyer: &mut dyn FnMut(qi::Cible, PlanAnneaux) -> bool,
+    ) -> Option<()> {
         let b = self.cle;
-        *self.observations.borrow_mut() = Some(files7::Observation::neuve(cible));
         let p = self.profil;
-        let intel = p == Profil::I219Tgp;
-        let mut bus = self.bus.borrow_mut();
-        let mut nic = self.nic.borrow_mut();
+        if !self.lie(cible)
+            || titre.ids != [b.port, b.owner, b.channel, b.incarnation, b.epoch]
+            || self.pilote.borrow().is_some()
+        {
+            return None;
+        }
+        *self.observations.borrow_mut() = Some(files7::Observation::neuve(cible));
         let mut pilote = ethernet_pci::port::Port::ouvrir(
             p,
             b,
@@ -292,15 +416,67 @@ impl Simulation for Actif<'_> {
             0x88b5,
         )
         .ok()?;
-        carte(p)
-            .correspond(p, bus.traductions().map(|(i, d)| (i, sens(d))))
-            .ok()?;
-        assert!(!bus.bme && t.cpu.get() && t.dma.get() && t.cfg.lire(4) == 0x80100402);
-        for i in 0..10 {
-            let w = pilote.configuration_anneaux(b, i).ok()??;
-            nic.ecrire(w.offset, w.bits, w.valeur)
+        {
+            let bus = self.bus.borrow();
+            carte(p)
+                .correspond(p, bus.traductions().map(|(i, d)| (i, sens(d))))
+                .ok()?;
+            if bus.bme
+                || bus.en_vol != 0
+                || !bus
+                    .traductions()
+                    .all(|(a, _)| bus.copie(a, 4096) == [0; 4096])
+            {
+                return None;
+            }
         }
-        assert!(pilote.configuration_anneaux(b, 10).ok()?.is_none() && nic.bases_valides());
+        let resultat = pilote.soumettre_anneaux(b, |lot| {
+            let mut source = cible;
+            let mut plan = lot.map(|w| (w.offset, w.bits, w.valeur));
+            match self.panne {
+                Panne::AncienPlan => source.incarnation -= 1,
+                Panne::LargeurAnneau => plan[9].1 = 16,
+                Panne::OrdreAnneaux => plan.swap(0, 1),
+                Panne::AdresseVoisine => {
+                    plan[if p == Profil::I219Tgp { 0 } else { 1 }].2 = VOISIN.bar as u32
+                }
+                Panne::DernierMot => plan[9].2 ^= 1,
+                _ => (),
+            }
+            if self.panne == Panne::SansGardeAnneaux {
+                self.poste.incident(Panne::Journal);
+            }
+            let recu = envoyer(source, plan);
+            if self.panne == Panne::PerteReponse {
+                assert!(recu);
+                return false;
+            }
+            recu
+        });
+        if resultat.is_err() {
+            // Aucun second transport ni repli par étapes après incertitude.
+            assert!(
+                pilote
+                    .soumettre_anneaux(b, |_| panic!("second dépôt"))
+                    .is_err()
+            );
+            assert!(pilote.configuration_anneaux(b, 0).is_err());
+            return None;
+        }
+        *self.pilote.borrow_mut() = Some(pilote);
+        Some(())
+    }
+    fn ouvrir(&self, t: &Table, cible: qi::Cible) -> Option<()> {
+        let b = self.cle;
+        let p = self.profil;
+        let intel = p == Profil::I219Tgp;
+        let pilote = self.pilote.borrow_mut().take()?;
+        let mut bus = self.bus.borrow_mut();
+        let nic = self.nic.borrow();
+        assert!(!bus.bme && t.cpu.get() && t.dma.get() && t.cfg.lire(4) == 0x80100402);
+        if !nic.bases_valides() {
+            return None;
+        }
         if self.panne == Panne::OrigineInconnue {
             // Le contenu nul seul ne suffit pas à établir l'origine.
             bus.cpu(0x1000, &[0]);
@@ -334,6 +510,7 @@ impl Simulation for Actif<'_> {
         *self.cycle.borrow_mut() = Some(cycle);
         t.cfg.poser(4, 0x80100406);
         bus.bme = t.cfg.lire(4) & 4 != 0;
+        self.arme.set(bus.bme);
         for (a, d) in bus.traductions() {
             for droit in [1, 2] {
                 assert_eq!(bus.dma(a, 4096, droit), d & droit != 0)
@@ -932,6 +1109,11 @@ fn sequence(
         media: RefCell::new(Media::neuf()),
         bus: RefCell::new(bus),
         nic: RefCell::new(Nic::nouveau(intel)),
+        pilote: RefCell::new(None),
+        ecrits: Cell::new(0),
+        relus: Cell::new(0),
+        charges: Cell::new(0),
+        arme: Cell::new(false),
         cycle: RefCell::new(None),
         echanges: Cell::new(0),
     };
@@ -1116,6 +1298,24 @@ fn sequence(
                 let v = t.dettes.get().unwrap();
                 assert_eq!(v.rx.depots, v.rx.soldes + 1)
             }
+            Panne::SansGardeAnneaux
+            | Panne::SansTitreAnneaux
+            | Panne::AncienPlan
+            | Panne::LargeurAnneau
+            | Panne::OrdreAnneaux
+            | Panne::AdresseVoisine
+            | Panne::DernierMot
+            | Panne::PerteGardeAnneaux
+            | Panne::EcritureIncertaine
+            | Panne::LectureAnneau
+            | Panne::DeriveAnneaux
+            | Panne::SansCharge
+            | Panne::ChargeEtrangere
+            | Panne::PerteReponse => {
+                assert!(!actif.arme.get() && actif.cycle.borrow().is_none());
+                assert_eq!(actif.echanges.get(), 0);
+                assert!(actif.pilote.borrow().is_none());
+            }
             Panne::OrigineInconnue => assert!(!journal.contains(&"CPU")),
             Panne::CaseAbsente | Panne::ViergeModifiee | Panne::Intervalle => {
                 assert!(t.invalide.get() && !journal.contains(&"prêts"));
@@ -1200,6 +1400,39 @@ fn sequence(
         bus.quarantaine,
         t.reserve()
     );
+    let plein = if intel { (10, 20, 0) } else { (10, 18, 1) };
+    let compte = match panne {
+        Panne::SansGardeAnneaux
+        | Panne::SansTitreAnneaux
+        | Panne::AncienPlan
+        | Panne::LargeurAnneau
+        | Panne::OrdreAnneaux
+        | Panne::AdresseVoisine
+        | Panne::DernierMot => (0, 0, 0),
+        Panne::PerteGardeAnneaux => (3, 2, 0),
+        Panne::EcritureIncertaine => (4, 3, 0),
+        Panne::LectureAnneau => (2, 2, 0),
+        Panne::DeriveAnneaux => {
+            if intel {
+                (10, 11, 0)
+            } else {
+                (9, 11, 0) // Le mot altéré est le deuxième (1580).
+            }
+        }
+        _ => plein,
+    };
+    let mesures = (actif.ecrits.get(), actif.relus.get(), actif.charges.get());
+    assert_eq!(mesures, compte, "{profil:?} {panne:?}");
+    println!(
+        "ANNEAUX {profil:?} {panne:?} inc={} e={} depots={} lectures={} charges={} arme={} reserve={} voisin=ok",
+        cle.incarnation,
+        cle.epoch,
+        mesures.0,
+        mesures.1,
+        mesures.2,
+        actif.arme.get(),
+        t.reserve()
+    );
     poste.verifier_parc();
     drop(bus);
     drop(retenue);
@@ -1207,6 +1440,37 @@ fn sequence(
     // Même après restitution du seul lot, aucun transfert de racine.
     assert!(ancien.reserve && ancien.ferme && ancien.rang == 11);
 }
+#[test]
+fn programmation_sous_bail() {
+    for p in [Profil::I219Tgp, Profil::AlxB0] {
+        for panne in [
+            Panne::Aucune,
+            Panne::SansGardeAnneaux,
+            Panne::SansTitreAnneaux,
+            Panne::AncienPlan,
+            Panne::LargeurAnneau,
+            Panne::OrdreAnneaux,
+            Panne::AdresseVoisine,
+            Panne::DernierMot,
+            Panne::PerteGardeAnneaux,
+            Panne::EcritureIncertaine,
+            Panne::LectureAnneau,
+            Panne::DeriveAnneaux,
+            Panne::PerteReponse,
+            Panne::CauseFinale,
+            Panne::PretExterne,
+            Panne::TardApresRetour,
+            Panne::PertePilote,
+        ] {
+            let n = if panne == Panne::PertePilote { 257 } else { 1 };
+            sequence(p, 384, panne, None, None, Trafic::paires(n));
+        }
+    }
+    for panne in [Panne::SansCharge, Panne::ChargeEtrangere] {
+        sequence(Profil::AlxB0, 384, panne, None, None, Trafic::paires(1));
+    }
+}
+
 #[test]
 fn restitution_courte() {
     for p in [Profil::I219Tgp, Profil::AlxB0] {
