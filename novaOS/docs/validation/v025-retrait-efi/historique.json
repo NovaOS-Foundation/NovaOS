@@ -1,0 +1,56 @@
+[
+  {
+    "cas": 0,
+    "statut": 0,
+    "cartes": 1,
+    "voisins": 2,
+    "ferme": true,
+    "trace": "006f45d6c7e8bfe3a6bcadfe0a5587c2ed7aa93b4e4389eedc84ef541471d788",
+    "omissions": 43
+  },
+  {
+    "cas": 1,
+    "statut": 9223372036854775822,
+    "cartes": 0,
+    "voisins": 2,
+    "ferme": false,
+    "trace": "fd5b865ed7fe0862c9b284b63adcbc0aa2f82d844b628f71c8dfff46e3844a65",
+    "omissions": 38
+  },
+  {
+    "cas": 2,
+    "statut": 0,
+    "cartes": 0,
+    "voisins": 2,
+    "ferme": false,
+    "trace": "0adbc79d557166bd5b55d16261acd88ae062d9b5dcdc0dcf496d962fb4883626",
+    "omissions": 38
+  },
+  {
+    "cas": 3,
+    "statut": 0,
+    "cartes": 2,
+    "voisins": 2,
+    "ferme": true,
+    "trace": "55819ba8bf1b090e58470f1aa064ca9612732c311ef125da9f2d8a458b0416b4",
+    "omissions": 47
+  },
+  {
+    "cas": 4,
+    "statut": 0,
+    "cartes": 1,
+    "voisins": 2,
+    "ferme": false,
+    "trace": "8d3d53d154189ce1f969aa9022d34237c347ee2ba5509b4eeb242937dd8201e0",
+    "omissions": 43
+  },
+  {
+    "cas": 5,
+    "statut": 0,
+    "cartes": 2,
+    "voisins": 2,
+    "ferme": false,
+    "trace": "bd64e21b26042ce948c5ca8051a257057634fa8c470e3402fb129bdea8fe1108",
+    "omissions": 48
+  }
+]
