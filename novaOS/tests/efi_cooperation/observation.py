@@ -100,7 +100,8 @@ def surveiller(d,cas):
         cmd("qmp_capabilities")
         cmd("cont")
         for n,nom in enumerate(POINTS):
-            exige(uart.recv(1)==bytes([65+n]),"borne absente ou désordonnée "+nom)
+            signal=uart.recv(1)
+            exige(signal==bytes([65+n]),f"borne {nom} absente ou désordonnée ({signal.hex()})")
             cmd("stop")
             exige(not cmd("query-status")["running"],"arrêt VM")
             def lire(pa,sz):

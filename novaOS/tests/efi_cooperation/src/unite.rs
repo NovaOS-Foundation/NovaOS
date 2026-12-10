@@ -221,10 +221,17 @@ unsafe fn ouvrir(i: usize) {
     let bar = BAR[i].load(SeqCst) as u64;
     assert_eq!(rd(bar), 0x010000ed);
     assert_eq!(rd(bar + 0x24), 0);
-    poser(i, c + 4, 0xfee00010 | ((i as u32 + 1) << 5));
+    // MSI remappable avec SHV et sous-index nul. Sans SHV le modèle
+    // suit le format IOAPIC et signale un vecteur source incohérent.
+    let adresse = 0xfee00018 | ((i as u32 + 1) << 5);
+    poser(i, c + 4, adresse);
     poser(i, c + 8, 0);
     poser(i, c + 12, 0);
     poser(i, c, ctrl | 0x10000);
+    assert_eq!(lire(RID[i], c), ctrl | 0x10000);
+    assert_eq!(lire(RID[i], c + 4), adresse);
+    assert_eq!(lire(RID[i], c + 8), 0);
+    assert_eq!(lire(RID[i], c + 12) & 65535, 0);
     poser(i, 4, 0x406);
     assert_eq!(lire(RID[i], 4) & 0xffff, 0x406);
 }
@@ -281,7 +288,7 @@ unsafe fn exercice(i: usize, n: u32) {
     repos(i);
     log!("EDU {i} {n} {marque} {}", n + 1);
 }
-// COM2 ne transporte aucun titre. Le lecteur extérieur suspend le BSP,
+// Le port privé Q35 ne transporte aucun titre. Le lecteur extérieur suspend le BSP,
 // lit les tables et les registres via QMP et rend la main. Le profil
 // ne réemploie rien, même après un signal de reprise valide.
 unsafe fn borne_externe(n: u8) {
@@ -291,14 +298,14 @@ unsafe fn borne_externe(n: u8) {
         x
     }
     if n == 0 {
-        core::arch::asm!("out dx,al",in("dx")0x2fbu16,in("al")3u8);
-        core::arch::asm!("out dx,al",in("dx")0x2f9u16,in("al")0u8);
+        core::arch::asm!("out dx,al",in("dx")0x5e3u16,in("al")3u8);
+        core::arch::asm!("out dx,al",in("dx")0x5e1u16,in("al")0u8);
     }
     log!("BORNE_VTD {n}");
-    patienter(|| entree(0x2fd) & 32 != 0);
-    core::arch::asm!("out dx,al",in("dx")0x2f8u16,in("al")65+n);
-    patienter(|| entree(0x2fd) & 1 != 0);
-    assert_eq!(entree(0x2f8), 97 + n);
+    patienter(|| entree(0x5e5) & 32 != 0);
+    core::arch::asm!("out dx,al",in("dx")0x5e0u16,in("al")65+n);
+    patienter(|| entree(0x5e5) & 1 != 0);
+    assert_eq!(entree(0x5e0), 97 + n);
 }
 pub unsafe fn debut(bs: &BootServices) {
     assert_eq!(lire(0, 0), 0x29c08086);
