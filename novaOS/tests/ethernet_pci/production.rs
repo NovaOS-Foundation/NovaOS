@@ -305,6 +305,8 @@ impl Registre {
 /// des tables est encadrée de deux lectures complètes. Aucun compteur de ce
 /// banc ne peut rendre compte d'un écrivain extérieur au modèle.
 pub(super) struct Poste {
+    pub(super) gel: Cell<Option<p::cooperation::Portee>>,
+    pub(super) retenue: Cell<bool>,
     mem: Rc<RefCell<Memoire>>,
     attendu: RefCell<Registre>,
     journal: RefCell<p::Chronique>,
@@ -316,6 +318,8 @@ pub(super) struct Poste {
 impl Poste {
     pub(super) fn nouveau(l: remise::Liaison, garde: [u8; 32], pages: &[Mapping]) -> Self {
         Self {
+            gel: Cell::new(None),
+            retenue: Cell::new(false),
             mem: Rc::new(RefCell::new(Memoire::nouvelle(SID, STOCK))),
             attendu: RefCell::new(Registre {
                 cible: SID,
@@ -335,6 +339,13 @@ impl Poste {
         self.journal.borrow_mut().perdre()
     }
     fn ajouter(&self, e: p::Evenement, carte: [u8; 32]) -> Option<()> {
+        self.mesurer(e, carte).map(|_| ())
+    }
+    pub(super) fn inspecter(&self) -> Option<()> {
+        (!self.arret.get()).then_some(())?;
+        self.attendu.borrow().lire(&self.mem.borrow())
+    }
+    pub(super) fn mesurer(&self, e: p::Evenement, carte: [u8; 32]) -> Option<[p::Mesure; 4]> {
         if self.arret.replace(true) {
             return None;
         }
@@ -364,7 +375,7 @@ impl Poste {
         self.journal.borrow_mut().ajouter(e, carte, mesures)?;
         self.horloge.set(fin);
         self.arret.set(false);
-        Some(())
+        Some(mesures)
     }
     pub(super) fn demarrer(&self) -> Option<()> {
         use p::Evenement::*;
@@ -396,15 +407,27 @@ impl Poste {
         b: p::Bail,
         lot: &[Mapping],
     ) -> bool {
-        let r = self.attendu.borrow();
         let lien = patrimoine.vue.lien;
         let observe = self
             .journal
             .borrow()
             .lire(self.horloge.get())
             .and_then(|v| v.last().map(|x| x.lien));
-        let conforme = observe == Some(lien)
-            && patrimoine.garde == self.garde
+        if observe != Some(lien) {
+            self.perdre();
+            return false;
+        }
+        self.preparer(patrimoine, b, lot)
+    }
+    pub(super) fn preparer(
+        &self,
+        patrimoine: p::Patrimoine<'_>,
+        b: p::Bail,
+        lot: &[Mapping],
+    ) -> bool {
+        let r = self.attendu.borrow();
+        let lien = patrimoine.vue.lien;
+        let conforme = patrimoine.garde == self.garde
             && patrimoine.routes == [(STOCK, 6, VOISIN.vecteur)]
             && patrimoine.voisins
                 == [traduction(

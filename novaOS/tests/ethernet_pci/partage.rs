@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! Banc exclusivement en mémoire. Les capteurs couvrent seulement les événements
 //! du modèle. Aucun producteur Live, accès réseau ou accès NVM.
+#[path = "cooperation.rs"]
+mod cooperation;
 #[path = "media.rs"]
 mod media;
 #[path = "production.rs"]
@@ -475,6 +477,10 @@ impl Simulation for Actif<'_> {
     }
 }
 fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
+    parcours(profil, mio, panne, None)
+}
+
+fn parcours(profil: Profil, mio: u64, panne: Panne, cooperation: Option<cooperation::Cas>) {
     let intel = profil == Profil::I219Tgp;
     let (id, cr, variante) = if intel {
         (0x15fc8086, 0x02000020, Variante::Tgp)
@@ -641,7 +647,6 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         patrimoine.garde,
         &pages,
     );
-    poste.demarrer().unwrap();
     let mut ancien = Ancien {
         p: patrimoine,
         b: titre,
@@ -651,10 +656,44 @@ fn parcours_actif(profil: Profil, mio: u64, panne: Panne) {
         reserve: false,
         ferme: false,
     };
-    let garde = RefCell::new(
-        inv.reprendre_protegee(&mut ancien, patrimoine, titre, &pages, &[], false)
-            .unwrap(),
-    );
+    enum Origine<'a, P: p::Surveillance> {
+        Historique(p::Protegee<'a, P>),
+        Cooperative(p::GardeRam<'a, P>),
+    }
+    impl<P: p::Surveillance> Origine<'_, P> {
+        fn verifier(
+            &mut self,
+            b: p::Bail,
+            lot: &[Mapping],
+        ) -> core::result::Result<(), vtd::Refus> {
+            match self {
+                Self::Historique(g) => g.verifier(b, lot),
+                Self::Cooperative(g) => g.verifier(b, lot),
+            }
+        }
+    }
+    let garde = RefCell::new(if let Some(cas) = cooperation {
+        let Some(preuve) = cooperation::relever(cas, &poste, &inv, patrimoine, titre, &pages)
+        else {
+            assert!(!ancien.reserve && ancien.rang == 0 && poste.retenue.get());
+            poste.verifier_parc();
+            return;
+        };
+        match cooperation::consommer(cas, preuve, &inv, &mut ancien, patrimoine, titre, &pages) {
+            Some(g) => Origine::Cooperative(g),
+            None => {
+                assert!(poste.retenue.get());
+                poste.verifier_parc();
+                return;
+            }
+        }
+    } else {
+        poste.demarrer().unwrap();
+        Origine::Historique(
+            inv.reprendre_protegee(&mut ancien, patrimoine, titre, &pages, &[], false)
+                .unwrap(),
+        )
+    });
     poste.armer(&mut bus).unwrap();
     let controle = |c: qi::Cible| {
         let attendu = p::Bail {
@@ -1270,7 +1309,11 @@ mod accord {
             ][i];
             assert_eq!(r, reg);
             if self.cuivre100 {
-                v = match i { 7 | 8 => 0, 9 => 0x6800, _ => v };
+                v = match i {
+                    7 | 8 => 0,
+                    9 => 0x6800,
+                    _ => v,
+                };
             }
             if let Some((j, x)) = self.modifier {
                 if j == i {
@@ -1298,6 +1341,90 @@ mod accord {
         }
     }
     #[test]
+    fn deux_prets_acquittes_avant_marche() {
+        let mut b = bail();
+        b.epoch = b.incarnation;
+        for p in [Profil::I219Tgp, Profil::AlxB0] {
+            let creer = || Cuivre {
+                p,
+                lectures: 0,
+                modifier: None,
+                cuivre100: false,
+                mac: 0x83,
+            };
+            let cycle = || {
+                let mut x = ethernet_pci::port::Port::ouvrir(
+                    p,
+                    b,
+                    carte(p),
+                    crate::support::LOCAL,
+                    crate::support::PAIR,
+                    0x88b5,
+                )
+                .unwrap();
+                x.soumettre_anneaux(b, |_| true).unwrap();
+                Cycle::prendre(x, b).unwrap()
+            };
+            for panne in 0..=9 {
+                let mut appels = vec![];
+                let r = cycle().amorcer_ram(b, 0x12345670, &mut creer(), |mut w| {
+                    appels.push(w[0]);
+                    let i = appels.len();
+                    if i == panne {
+                        return Err(());
+                    }
+                    if i + 3 == panne {
+                        w[8] ^= 1
+                    }
+                    Ok((w, if i + 6 == panne { 127 } else { 128 }))
+                });
+                if panne == 0 {
+                    assert_eq!(appels, [9, 9, 7]);
+                    let c = r.unwrap().unwrap();
+                    assert_eq!(c.etat().rx, [0, 2]);
+                    assert!(
+                        c.amorcer_ram(
+                            b,
+                            0x12345670,
+                            &mut creer(),
+                            |_| -> core::result::Result<([u8; 128], u64), ()> { panic!() }
+                        )
+                        .unwrap()
+                        .is_none()
+                    );
+                } else {
+                    assert_eq!(appels, &[9, 9, 7][..1 + (panne - 1) % 3]);
+                    if panne <= 3 {
+                        assert!(r.is_err())
+                    } else {
+                        assert!(r.unwrap().is_none())
+                    }
+                }
+            }
+            for mauvais_bail in [true, false] {
+                let mut cuivre = creer();
+                let mut cle = b;
+                if mauvais_bail {
+                    cle.epoch += 1
+                } else {
+                    cuivre.mac = 0
+                }
+                assert!(
+                    cycle()
+                        .amorcer_ram(
+                            cle,
+                            0x12345670,
+                            &mut cuivre,
+                            |_| -> core::result::Result<([u8; 128], u64), ()> { panic!() }
+                        )
+                        .unwrap()
+                        .is_none()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn accord_avant_mac_et_perte_pendant_la_lecture() {
         let b = bail();
         for p in [Profil::I219Tgp, Profil::AlxB0] {
@@ -1318,9 +1445,18 @@ mod accord {
                 }
             );
             assert_eq!(ok.lectures, 13);
-            let mut lent = Cuivre { cuivre100: true, mac: 0x43, ..creer() };
-            assert_eq!(c.sonder_negocie(b, 0x12345670, &mut lent).unwrap(),
-                       Lien::Actif { mbits: 100, duplex: true });
+            let mut lent = Cuivre {
+                cuivre100: true,
+                mac: 0x43,
+                ..creer()
+            };
+            assert_eq!(
+                c.sonder_negocie(b, 0x12345670, &mut lent).unwrap(),
+                Lien::Actif {
+                    mbits: 100,
+                    duplex: true
+                }
+            );
             for (i, x) in [
                 (0, 0),
                 (2, 0x10),
