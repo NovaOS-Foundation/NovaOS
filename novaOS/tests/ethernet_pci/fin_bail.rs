@@ -28,6 +28,10 @@ impl<const N: usize> Page<N> {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Cas {
+    StatutAbsent,
+    IntxPendant,
+    GestionApresSceau,
+    SwflagPerdu,
     Bon,
     Revoquer,
     Masque,
@@ -332,6 +336,9 @@ impl Source for Gestion<'_> {
     }
 }
 impl Garde for Gestion<'_> {
+    fn commande_statut(&self, b: Bail) -> Option<u32> {
+        (self.b == b && self.cas != Cas::StatutAbsent).then(|| self.t.cfg.lire(4))
+    }
     fn pci(&self, _: Bail) -> Option<(u32, u32)> {
         Some((self.t.cfg.lire(0), self.t.cfg.lire(8)))
     }
@@ -711,6 +718,17 @@ impl Autorite<Bail> for Gestion<'_> {
     }
     fn fermer_sources(&mut self, _: &Bail) -> Option<()> {
         self.t.noter("sources");
+        // Même séquence annoncée, même masque, observation différente
+        // entre les deux corroborations. Le registre de prêts reste réservé.
+        if self.cas == Cas::IntxPendant {
+            self.t.cfg.poser(4, self.t.cfg.lire(4) | (1 << 19))
+        }
+        if self.cas == Cas::GestionApresSceau {
+            self.t.bar.poser(0x5b54, 64)
+        }
+        if self.cas == Cas::SwflagPerdu {
+            self.t.bar.poser(0xf00, self.t.bar.lire(0xf00) & !32)
+        }
         if self.cas == Cas::AvantSceau {
             self.t.irq.signaler(true)
         }
@@ -941,6 +959,10 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             | Cas::Phy
             | Cas::AnneauxAbsents
             | Cas::VidangeRequise
+            | Cas::IntxPendant
+            | Cas::GestionApresSceau
+            | Cas::SwflagPerdu
+            | Cas::StatutAbsent
             | Cas::AnneauxVariables => assert_eq!(dernier, Some("profil")),
             Cas::AvantSceau => assert_eq!(dernier, Some("sources")),
             Cas::Mutation | Cas::Doute | Cas::ApresSceau => assert_eq!(dernier, Some("scellé")),
@@ -1042,6 +1064,8 @@ fn commun(p: Variante) {
         Cas::AvantSceau,
         Cas::ApresSceau,
         Cas::ApresRetour,
+        Cas::StatutAbsent,
+        Cas::IntxPendant,
         Cas::Pret,
         Cas::AncienPilote,
         Cas::TxOuvert,
@@ -1096,6 +1120,8 @@ fn tgp_fin_de_bail() {
         Cas::Perte,
         Cas::Moteur,
         Cas::Gestion,
+        Cas::GestionApresSceau,
+        Cas::SwflagPerdu,
         Cas::Imc,
         Cas::AnneauxAbsents,
         Cas::Horloge,
