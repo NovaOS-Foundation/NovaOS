@@ -1,0 +1,10 @@
+{
+  "image": "0663d212153bf36b834327f1790bda127e8a4a681a6827457a602ab139a59f72",
+  "octets": 4005560320,
+  "fichiers": {
+    "EFI/BOOT/BOOTX64.EFI": "86b65ba8ccbe9af46c69da31fcdeeeeeed0eb9f16addf7a48a31b66ba741eb89",
+    "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+  },
+  "gzip": "b37490aadf2cd85148692abad211c30f224041397807fb2cfe88d822247657db",
+  "compressed": 3977185
+}
