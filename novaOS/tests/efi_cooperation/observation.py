@@ -86,7 +86,7 @@ def connexion(p):
             time.sleep(.02)
 
 
-def surveiller(d,cas,voisin=None):
+def surveiller(d,cas,voisin=None,scenario=None):
     # Les sockets sont relatifs au dossier privé de la VM (longueur Darwin).
     with connexion("controle.sock") as q, connexion("borne.sock") as uart, q.makefile("rb") as f:
         exige("QMP" in json.loads(f.readline()),"salutation")
@@ -99,7 +99,14 @@ def surveiller(d,cas,voisin=None):
                     return v["return"]
         cmd("qmp_capabilities")
         cmd("cont")
-        for n,nom in enumerate(POINTS):
+        points = POINTS
+        if scenario is not None:
+            import suite
+            exige(voisin in ("suite_nvme","suite_ahci") and
+                  ((cas==3 and scenario in suite.CAS) or (cas in (11,15) and scenario=="-")), "suite")
+            if cas == 3:
+                points += suite.PLUS
+        for n,nom in enumerate(points):
             signal=uart.recv(1)
             exige(signal==bytes([65+n]),f"borne {nom} absente ou désordonnée ({signal.hex()})")
             cmd("stop")
@@ -116,17 +123,19 @@ def surveiller(d,cas,voisin=None):
             if n:
                 brut+=lire(P,4096)
             (d/(nom+".gz")).write_bytes(gzip.compress(brut,mtime=0))
-            if voisin in ("nvme","ahci"):
+            if scenario is not None:
+                suite.observer(d,cmd,lire,n,cas,voisin[6:],brut,scenario)
+            elif voisin in ("nvme","ahci"):
                 import voisins
                 voisins.observer(d,cmd,lire,n,cas,voisin,brut)
             else:
                 verifier(n,cas,brut)
             cmd("cont")
-            uart.sendall(bytes([97+n]))
+            uart.sendall(scenario.encode("ascii") if n==10 else bytes([97+n]))
         # Le noyau ne reçoit qu'un signal de reprise. Aucune page libérée.
 
 
-def demarrer(args,d,image,err,descripteurs):
+def demarrer(args,d,image,err,descripteurs,scenario=None):
     import os
     cas=int(image.stem.split("-")[-1])
     ici=Path.cwd()
@@ -135,7 +144,7 @@ def demarrer(args,d,image,err,descripteurs):
         try:
             os.chdir(d)
             try:
-                surveiller(d,cas,image.stem.split("-")[0])
+                surveiller(d,cas,image.stem.split("-")[0],scenario)
             finally:
                 os.chdir(ici)
             proc.wait(timeout=30)

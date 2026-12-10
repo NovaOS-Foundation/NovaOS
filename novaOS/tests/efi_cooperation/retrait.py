@@ -48,7 +48,7 @@ def support(path, pe, kernel, limine, conf, legal):
         return sha(data)
 
 
-def construire(garde=None, voisin=None):
+def construire(garde=None, voisin=None, *, suite=False):
     sys.path.insert(0, str(NOVA.parent / "components"))
     import novacoreutils
     novacoreutils.verify(NOVA.parent / "components")
@@ -63,8 +63,10 @@ def construire(garde=None, voisin=None):
     if voisin is not None:
         require(garde and voisin in ("nvme","ahci"), "Profil de stockage")
         profil = "voisin-"+voisin
-        prefixe = voisin
-        work = OUT/("construction-"+voisin)
+        prefixe = ("suite_" if suite else "") + voisin
+        if suite:
+            profil += ",suite-pcie"
+        work = OUT/("construction-"+prefixe)
     work.mkdir(mode=0o700)
     chargeur = OUT / "vtd-remise-materielle/limine"
     env = dict(os.environ, CARGO_TARGET_DIR=str(work / "cargo"), CARGO_INCREMENTAL="0")
