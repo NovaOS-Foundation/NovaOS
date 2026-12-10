@@ -1,0 +1,32 @@
+{
+  "campagnes": {
+    "attribution-pi/collectes": {
+      "D/sans_diagnostic_MAC": 1,
+      "M/sans_diagnostic_MAC": 1
+    },
+    "collecte-groupee/collectes": {
+      "D/sans_diagnostic_MAC": 1,
+      "M/sans_diagnostic_MAC": 1
+    },
+    "confinement/collectes": {
+      "D/sans_diagnostic_MAC": 2,
+      "M/sans_diagnostic_MAC": 2
+    },
+    "courtier-passif/physique/rapports": {
+      "D/parent_PI_4097": 2,
+      "M/veto_GM107": 2
+    },
+    "remise-ethernet/physique": {
+      "D/parent_PI_1": 2,
+      "M/veto_GM107": 2
+    }
+  },
+  "contenus_binaires_distincts": {
+    "D": 5,
+    "M": 3
+  },
+  "enregistrements_avec_repetitions": {
+    "D": 5272,
+    "M": 4104
+  }
+}
