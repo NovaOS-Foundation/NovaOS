@@ -83,7 +83,7 @@ def relire(texte, niveau="Ring3"):
         from lire_net2 import cycle
         commun = any(x.startswith("NET3 ") for x in lignes)
         robuste = lignes[0].startswith("NET4 ")
-        generations = range(10,20) if robuste else range(10,14) if commun else (10,11)
+        generations = range(10,20) if robuste else range(10,22) if commun else (10,11)
         bilan["net4" if robuste else "net3" if commun else "net2"] = [
             cycle(lignes,niveau,n,vus,commun,robuste) for n in generations]
         if robuste:
@@ -94,16 +94,16 @@ def relire(texte, niveau="Ring3"):
             exiger(commun and prendre()=="NET4 fin retenus=4 anciens=7 libres=1","Rétention finale NET4")
             # Le témoin historique se termine ici. Pour le parcours étendu,
             # vérifier aussi les trois sorties réelles de chaque refus terminal.
-            if "ANX " in texte:
+            if commun:
                 annonces = re.findall(r"^ANX refus g=(\d+) faute=(\d+) pid=(\d+),(\d+),(\d+) prive=1$", texte.replace("\r",""),re.M)
-                exiger(len(annonces)==15 and texte.count("ANX terminal reserves=15 voisins=4 plein=refuse")==1,"fin des injections")
+                exiger(len(annonces)==27 and texte.count("ANX terminal reserves=27 voisins=4 plein=refuse")==1,"fin des injections")
                 for g,(numero,faute,st,pil,pair) in enumerate(annonces,20):
-                    exiger(int(numero)==g and int(faute)==1+(g-20)//2,"ordre des injections")
+                    exiger(int(numero)==g and int(faute)==(1+(g-20)//2 if g<=34 else 9+(g-35)//2),"ordre des injections")
                     for pid in (pil,st,pair):
                         exiger(pid not in vus and re.fullmatch(rf"PROC pid={pid} niveau={niveau} pc=0x[0-9a-f]+ sortie=0",prendre()),"sortie du témoin terminal")
                         vus.add(pid)
         elif commun:
-            exiger(prendre()=="NET3 fin retenus=2 anciens=7","Rétention finale")
+            exiger(prendre()=="NET3 fin retenus=4 anciens=7","Rétention finale")
     exiger(lignes == ["SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
     return bilan
 
