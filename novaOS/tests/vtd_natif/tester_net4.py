@@ -61,6 +61,19 @@ def tester(s, niveau):
         if g in (12,13,16,17):
             refus(s.replace(f"NET4 arret g={g} ",f"PROC pid={ids[1]} niveau={niveau} pc=0x1 sortie=125\nNET4 arret g={g} "))
             refus(s.replace(f"NET3 retrait g={g} portails=revoques cadre=retenu",f"NET3 retrait g={g} portails=revoques cadre=rendu"))
+    for avant, apres in (
+        ("TIT reserve g=2 ", "TIT reserve g=3 "),
+        ("TIT refus g=3 ", "manque "),
+        ("inhibe=1 depots=0", "inhibe=1 depots=1"),
+        ("motif=Demande rendus=259", "motif=Sortie rendus=259"),
+        ("etat=Ouvert mort=false", "etat=Attente(Sortie) mort=false"),
+        ("etat=Attente(Sortie) mort=true", "etat=Attente(Sortie) mort=false"),
+        ("sortie=125 motif=Sortie", "sortie=0 motif=Sortie"),
+        ("motif=Revocation rendus=260", "motif=Revocation rendus=259"),
+        ("garde=perdue rendus=0 retenus=259", "garde=perdue rendus=259 retenus=0"),
+    ):
+        refus(s.replace(avant, apres, 1))
+    refus(s + "\\nTIT solde g=9 duplique")
     print(nombre, "altérations refusées")
 
 

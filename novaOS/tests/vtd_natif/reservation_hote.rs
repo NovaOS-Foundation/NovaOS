@@ -3,6 +3,11 @@
 #![allow(dead_code)]
 extern crate alloc;
 mod sched {
+    pub mod process {
+        pub mod ipc {
+            // IPC
+        }
+    }
     pub mod sync {
         pub struct Mutex<T>(std::sync::Mutex<T>);
         impl<T> Mutex<T> {

@@ -412,6 +412,14 @@ fn refus_anneaux() -> ! {
     } else {
         assert_eq!(crate::relais::ancien(), Err(rt::REVOKED));
         assert_eq!(crate::relais::ancien(), Err(rt::REVOKED));
+        if g < 10 {
+            if matches!(g, 2 | 3) {
+                let fermer = || rt::value(rt::call(rt::IPC_CLOSE, rt::config(7), 0, 0));
+                assert_eq!(fermer(), Ok(0));
+                assert_eq!(fermer(), Err(rt::DENIED));
+            }
+            signal(19, 1)
+        }
     }
     rt::exit(0)
 }

@@ -448,3 +448,69 @@ fn garde_commune_perdue() {
     assert!(!UNITES.lock()[0].disponible.get());
     temoin();
 }
+
+#[test]
+fn pilote_prive_titre_sortie_revocation() {
+    for alx in [false, true] {
+        for cas in 0..3 {
+            let t = fixture(alx);
+            let avant = bilan();
+            let r = demander(t, alx).unwrap();
+            let n = if alx { 264 } else { 263 };
+            crate::sched::process::ipc::rattacher(r, cas);
+            assert_eq!(bilan(), (avant.0 + n, avant.1));
+            assert_eq!(ouvrir(NIC, 8), Err(Error::Busy));
+            crate::sched::process::ipc::traiter(true);
+            assert_eq!(bilan(), (avant.0, avant.1 + n));
+            let nouveau = ouvrir(NIC, 8).unwrap();
+            assert_ne!(nouveau.epoch, t.epoch);
+            assert!(matches!(demander(t, alx), Err(Error::Denied)));
+            let mut r = demander(nouveau, alx).unwrap();
+            annuler(nouveau, &mut r).unwrap();
+            temoin();
+        }
+    }
+}
+
+fn retenu_apres_sortie(alx: bool) {
+    let t = fixture(alx);
+    let r = demander(t, alx).unwrap();
+    let avant = bilan();
+    crate::sched::process::ipc::rattacher(r, 2);
+    // Perte après disparition du processus, avant contrôle du superviseur.
+    UNITES.lock()[0].domaines[0]
+        .arbre
+        .last()
+        .unwrap()
+        .mem
+        .w64(4088, 1);
+    crate::sched::process::ipc::traiter(false);
+    assert_eq!(ouvrir(NIC, 8), Err(Error::Quarantined));
+    assert_eq!(bilan(), avant);
+    let autre = ouvrir(AUTRE, 16).unwrap();
+    assert!(matches!(demander(autre, alx), Err(Error::Busy)));
+    temoin();
+}
+#[test]
+fn tgp_perte_apres_sortie() {
+    retenu_apres_sortie(false);
+}
+#[test]
+fn alx_perte_apres_sortie() {
+    retenu_apres_sortie(true);
+}
+
+#[test]
+fn cloture_sous_garde_sans_mutex_bloquant() {
+    let t = fixture(false);
+    let r = demander(t, false).unwrap();
+    let avant = bilan();
+    crate::sched::process::ipc::rattacher(r, 2);
+    crate::sched::process::ipc::masquer();
+    let slot = UNITES.lock();
+    crate::sched::process::ipc::traiter(false);
+    assert_eq!(bilan(), avant);
+    drop(slot);
+    assert_eq!(ouvrir(NIC, 8), Err(Error::Busy));
+    temoin();
+}
