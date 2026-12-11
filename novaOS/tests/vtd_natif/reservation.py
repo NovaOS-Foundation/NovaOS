@@ -35,18 +35,43 @@ def module(dest):
         mods += f'#[path = {json.dumps(str(chemin))}] pub(crate) mod {nom};\n'
     modele = (ICI / "reservation_hote.rs").read_text()
     assert modele.count("// TYPES") == modele.count("// MODULES") == 1
-    # Conserver le corps du raccord et ses visibilités. Seules les quatre
+    # Conserver le corps du raccord et ses visibilités. Seules les dix
     # conditions de cible du fournisseur natif sont remplacées sur l'hôte.
     ipc = (HW.parent / "sched/process/ipc/mod.rs").read_text()
     debut = ipc.index("pub(super) mod depot_prive {")
     fin = ipc.index("\n}", debut) + 2
     depot = ipc[debut:fin]
     garde = '#[cfg(all(target_os = "none", target_arch = "x86_64"))]'
-    assert depot.count(garde) == 4
+    assert depot.count(garde) == 10
     print("depot_prive", hashlib.sha256(depot.encode()).hexdigest(), flush=True)
     fac = (ICI / "reservation_ipc.rs").read_text()
     assert fac.count("// DEPOT") == modele.count("// IPC") == 1
-    modele = modele.replace("// IPC", fac.replace("// DEPOT", depot.replace(garde, "#[cfg(test)]")))
+    # Construire séparément, sans --test, le module natif non modifié.
+    # Un frère de reservation ne doit atteindre ni le sceau ni son alias de test.
+    brut = mods.replace(json.dumps(str(cible)), json.dumps(str(DMA / "natif.rs")))
+    sonde = modele.replace("// IPC", "pub fn fermeture() { panic!() }").replace("// TYPES", types)
+    sonde = sonde.replace("// MODULES", brut + """
+    #[allow(unused_imports)]
+    use natif::{Issue, Phase, Publication, RecuPrive};
+    #[cfg(intrus)]
+    struct Intrus;
+    #[cfg(intrus)]
+    impl natif::reservation::sceau::Exclusif for Intrus {}
+    #[cfg(intrus)]
+    impl natif::reservation::Exclusif for Intrus {}
+    """)
+    (dest / "sceau.rs").write_text(sonde)
+    # Sonde enfant limitée au test. Elle tente l'ancienne annulation même
+    # en court-circuitant le premier refus du dépôt, hors garde ordonnanceur.
+    sonde_annulation = """
+    pub(super) fn tenter_annulation() {
+        let mut r = with(|s| s.ipc.oem.as_mut().unwrap().recu.take().unwrap());
+        assert!(!r.annuler_pour(PIL.number));
+        with(|s| assert!(s.ipc.oem.as_mut().unwrap().recu.replace(r).is_none()));
+    }
+"""
+    corps = depot.replace(garde, "#[cfg(test)]")
+    modele = modele.replace("// IPC", fac.replace("// DEPOT", corps[:-1] + sonde_annulation + "}"))
     (dest / "banc.rs").write_text(modele.replace("// TYPES", types).replace("// MODULES", mods))
 
 
@@ -70,6 +95,16 @@ fn conflit(t: self::physical_dma::Token,
         out = dest / cpu
         subprocess.run([*rust, "--crate-name", "novaos_vtd_multi", "--crate-type=rlib",
                         NOVA / "boot/diagnostic-5u/lib.rs", "-o", lib], check=True)
+        sceau = [*rust, "--crate-type=lib", dest / "sceau.rs", "--extern",
+                 "novaos_vtd_multi=" + str(lib), "--emit=metadata", "--error-format=json",
+                 "-o", dest / "sceau.rmeta"]
+        subprocess.run(sceau, check=True)
+        intrus = subprocess.run([*sceau, "--cfg", "intrus"], stderr=subprocess.PIPE, text=True)
+        diagnostics = [json.loads(l) for l in intrus.stderr.splitlines()]
+        erreurs = sorted(e["code"]["code"] for e in diagnostics if e.get("code") and e["level"] == "error")
+        if intrus.returncode == 0 or erreurs != ["E0405", "E0603"]:
+            raise RuntimeError(intrus.stderr)
+        print(cpu, "sceau E0405 E0603", flush=True)
         subprocess.run([*rust, "--test", dest / "banc.rs", "--extern",
                         "novaos_vtd_multi=" + str(lib), "-o", out], check=True)
         refus = subprocess.run([*rust, "--test", conflit, "--extern",
@@ -83,7 +118,7 @@ fn conflit(t: self::physical_dma::Token,
         print(cpu, "E0502", flush=True)
         subprocess.run(["lipo", "-verify_arch", mode, out], check=True)
         print(cpu, hashlib.sha256(out.read_bytes()).hexdigest(), flush=True)
-        subprocess.run(["/usr/bin/arch", "-" + mode, out, "--test-threads=1"], check=True)
+        subprocess.run(["/usr/bin/arch", "-" + mode, out, "--test-threads=1", "--nocapture"], check=True)
 
 
 if __name__ == "__main__":

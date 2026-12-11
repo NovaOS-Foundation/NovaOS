@@ -514,3 +514,369 @@ fn cloture_sous_garde_sans_mutex_bloquant() {
     assert_eq!(ouvrir(NIC, 8), Err(Error::Busy));
     temoin();
 }
+
+// Les seuls détenteurs de cette autorité de test vivent dans le binaire
+// Darwin. Aucune construction à partir d'un reçu, aucune opération de port.
+mod transition {
+    use super::super::super::{port_oem::retrait::Autorite, suivi_irq::Suivi};
+    use super::*;
+    use crate::hardware::block::io::{Panne, depots, simuler};
+    use crate::sched::process::ipc;
+    use novaos_vtd_multi::Mapping;
+    use reservation::{Issue, Phase, Publication};
+
+    struct Lot {
+        cible: acquits::Cible,
+        pages: Vec<(u64, u64, u8)>,
+    }
+    struct Regie {
+        suivi: Suivi,
+        refus: Option<Phase>,
+        appels: Cell<u8>,
+        alias: u16,
+        destination: u32,
+    }
+    impl reservation::Exclusif for Regie {}
+    impl Publication<u64> for Regie {
+        fn verifier_publication(
+            &self,
+            cle: &u64,
+            lot: &Lot,
+            canal: u64,
+            c: acquits::Cible,
+            dest: u32,
+            cartes: &[Mapping],
+            phase: Phase,
+        ) -> Option<(u64, usize)> {
+            let i = self.appels.get();
+            assert_eq!(
+                phase,
+                [Phase::Avant, Phase::Contextes, Phase::Route][usize::from(i)]
+            );
+            self.appels.set(i + 1);
+            if Some(phase) == self.refus
+                || *cle != 71
+                || canal != 43
+                || dest != self.destination
+                || c != lot.cible
+                || cartes.len() != lot.pages.len()
+            {
+                return None;
+            }
+            for (m, &(iova, pa, droits)) in cartes.iter().zip(&lot.pages) {
+                let t = m.traduction;
+                let d = match t.droits {
+                    Droits::Lecture => 1,
+                    Droits::Ecriture => 2,
+                    Droits::LectureEcriture => 3,
+                };
+                if (t.iova, t.ram.debut, d) != (iova, pa, droits)
+                    || t.ram.octets != 4096
+                    || m.domaine.unite != UNITE
+                    || m.domaine.did != 1
+                {
+                    return None;
+                }
+            }
+            Some((0x80000000, 0x20000))
+        }
+    }
+    impl acquits::File for &mut Regie {
+        fn vue(&self) -> Option<acquits::Vue<'_>> {
+            panic!("vue active")
+        }
+        fn enlever_route(&mut self) -> Option<()> {
+            panic!()
+        }
+        fn enlever_contextes(&mut self) -> Option<()> {
+            panic!()
+        }
+        fn soumettre(&mut self, _: &[u64]) -> Option<acquits::Recu> {
+            panic!()
+        }
+    }
+    impl Autorite<u64> for Regie {
+        type Lot = Lot;
+        type Alias = [u16; 1];
+        type Constat = ();
+        fn alias(&self, _: &u64, _: &Lot) -> Option<Self::Alias> {
+            Some([self.alias])
+        }
+        fn garde(&self, cle: &u64, lot: &Lot, pci: (u32, u32), bar: (u64, usize)) -> Option<()> {
+            (*cle == 71 && pci == lot.cible.pci && bar == (0x80000000, 0x20000)).then_some(())
+        }
+        fn cible(&self, _: &u64, lot: &Lot) -> Option<acquits::Cible> {
+            Some(lot.cible)
+        }
+        fn irq(&self) -> &Suivi {
+            &self.suivi
+        }
+        fn revoquer(&mut self, _: &u64) -> Option<()> {
+            panic!()
+        }
+        fn masquer_irq(&mut self, _: &u64) -> Option<()> {
+            panic!()
+        }
+        fn apres_ordre(&mut self, _: &u64, _: usize) -> Option<()> {
+            panic!()
+        }
+        fn drainer(&mut self, _: &u64) -> Option<()> {
+            panic!()
+        }
+        fn purger_irq(&mut self, _: &u64) -> Option<()> {
+            panic!()
+        }
+        fn unite(&mut self) -> impl acquits::File + '_ {
+            &mut *self
+        }
+        fn corroborer(&self, _: &u64) -> Option<()> {
+            panic!()
+        }
+        fn fermer_sources(&mut self, _: &u64) -> Option<()> {
+            panic!()
+        }
+        fn solder_prets(&mut self, _: &u64, _: &(), _: &acquits::Fin<[u16; 1]>) -> Option<()> {
+            panic!()
+        }
+        fn confirme_scellement(&self, _: &u64, _: &()) -> Option<()> {
+            panic!()
+        }
+        fn isoler(&mut self, _: &u64) {
+            panic!()
+        }
+    }
+
+    fn lot(alx: bool, panne: Panne) -> Lot {
+        let slot = UNITES.lock();
+        let u = &slot[0];
+        let f = u.service;
+        simuler(
+            [
+                f[1].mem,
+                f[2].mem,
+                f[3].mem,
+                f[4].mem,
+                u.registres,
+                f[0].mem,
+            ],
+            panne,
+        );
+        let d = &u.domaines[0];
+        Lot {
+            cible: acquits::Cible {
+                boot: [13; 16],
+                titulaire: 8,
+                incarnation: 1,
+                epoque: 1,
+                unite: UNITE,
+                segment: 0,
+                sid: 8,
+                pci: if alx {
+                    (0xe0a11969, 0x02000010)
+                } else {
+                    (0x15fc8086, 0x02000020)
+                },
+                did: 1,
+                index: 6,
+                vecteur: 0x56,
+                service: [f[0].pa, f[2].pa | 7, f[3].pa, f[4].pa],
+            },
+            pages: d
+                .feuilles
+                .iter()
+                .map(|x| (x.iova, x.cadre, x.droits))
+                .collect(),
+        }
+    }
+    fn voisin(u: &Unite) {
+        let v = &u.domaines[2];
+        assert!(v.did_present && v.moteurs && !v.quarantaine);
+        assert_eq!(v.pages[0].mem.r64(0), 0xabc123);
+        assert_eq!(u.service[1].mem.r64(24 * 16), v.arbre[0].pa | 1);
+        assert_eq!(u.service[1].mem.r64(24 * 16 + 8), (3 << 8) | 2);
+        assert_eq!(u.service[2].mem.r64(80), (3 << 40) | (0x51 << 16) | 1);
+        assert_eq!(u.service[2].mem.r64(88), (1 << 18) | 24);
+    }
+    fn regie(refus: Option<Phase>) -> Regie {
+        Regie {
+            suivi: Suivi::neuf(),
+            refus,
+            appels: Cell::new(0),
+            alias: 8,
+            destination: 1,
+        }
+    }
+    fn preparer(alx: bool, panne: Panne) -> (Token, Lot) {
+        let t = fixture(alx);
+        let r = demander(t, alx).unwrap();
+        let l = lot(alx, panne);
+        ipc::rattacher(r, 3);
+        (t, l)
+    }
+    #[test]
+    fn refus_prives_et_annulation() {
+        for alx in [false, true] {
+            let (_, mut l) = preparer(alx, Panne::Aucune);
+            let avant = bilan();
+            assert_eq!(ipc::lancer::<Regie>(None, 71, false), Issue::Refus);
+            let mut a = regie(None);
+            assert_eq!(ipc::lancer(Some((&mut a, &mut l)), 71, true), Issue::Refus);
+            assert_eq!(a.appels.get(), 0);
+            for cas in 0..10 {
+                let c = l.cible;
+                let mut a = regie((cas == 0).then_some(Phase::Avant));
+                match cas {
+                    1 => l.cible.boot[15] ^= 1,
+                    2 => l.cible.epoque += 1,
+                    3 => l.cible.incarnation += 1,
+                    4 => l.cible.titulaire += 1,
+                    5 => l.pages.last_mut().unwrap().1 += 4096,
+                    6 => a.suivi.bloquer(),
+                    8 => a.alias = 24,
+                    9 => a.destination = 2,
+                    _ => {}
+                }
+                assert_eq!(
+                    ipc::lancer(
+                        Some((&mut a, &mut l)),
+                        if cas == 7 { 72 } else { 71 },
+                        false
+                    ),
+                    Issue::Prive
+                );
+                assert_eq!(bilan(), avant);
+                assert!(depots().is_empty());
+                l.cible = c;
+                if cas == 5 {
+                    l.pages.last_mut().unwrap().1 -= 4096;
+                }
+            }
+            ipc::fermeture();
+            assert_eq!(ipc::lancer(Some((&mut a, &mut l)), 71, false), Issue::Refus);
+            ipc::traiter(true);
+            let n = if alx { 264 } else { 263 };
+            assert_eq!(bilan(), (avant.0 - n, avant.1 + n));
+            assert!(depots().is_empty());
+            temoin();
+            println!("OEM alx={alx} annulation={n} depots=0");
+        }
+    }
+    #[test]
+    fn fermeture_pendant_verification() {
+        for alx in [false, true] {
+            let (_, mut l) = preparer(alx, Panne::Aucune);
+            let avant = bilan();
+            ipc::programmer_fermeture();
+            assert_eq!(
+                ipc::lancer(Some((&mut regie(None), &mut l)), 71, false),
+                Issue::Annule
+            );
+            ipc::vide();
+            let n = if alx { 264 } else { 263 };
+            assert_eq!(bilan(), (avant.0 - n, avant.1 + n));
+            assert!(depots().is_empty());
+            temoin();
+            println!("OEM alx={alx} annulation={n} depots=0");
+        }
+    }
+
+    fn scenario(alx: bool, panne: Panne, refus: Option<Phase>, alt: bool, attendu: Issue) {
+        let (t, mut l) = preparer(alx, panne);
+        let avant = bilan();
+        if alt {
+            UNITES.lock()[0].domaines[0]
+                .arbre
+                .last()
+                .unwrap()
+                .mem
+                .w64(4088, 1);
+        }
+        let mut a = regie(refus);
+        assert_eq!(ipc::lancer(Some((&mut a, &mut l)), 71, false), attendu);
+        let coups = depots();
+        let phase = match attendu {
+            Issue::Publie => Phase::Route,
+            Issue::Conserve(p) => p,
+            _ => panic!(),
+        };
+        let contexte = phase != Phase::Avant;
+        let route = phase == Phase::Route;
+        let u = &UNITES.lock()[0];
+        let d = &u.domaines[0];
+        assert_eq!(d.quarantaine, attendu != Issue::Publie);
+        assert_eq!((d.did_present, d.route.is_some()), (contexte, route));
+        assert_eq!(d.irq, Some((6, 0x56)));
+        assert!(!d.moteurs && !d.emprunt && d.token == Some(t));
+        assert_eq!(d.pages.len(), if alx { 259 } else { 258 });
+        let commandes: Vec<_> = coups.iter().filter(|x| x.0 == 4).map(|x| x.2).collect();
+        assert_eq!(
+            commandes,
+            if route {
+                vec![48, 80]
+            } else if contexte {
+                vec![48]
+            } else {
+                vec![]
+            }
+        );
+        if !contexte {
+            assert!(coups.is_empty());
+        }
+        assert_eq!(
+            u.service[1].mem.r64(128),
+            if contexte { d.arbre[0].pa | 1 } else { 0 }
+        );
+        assert_eq!(
+            u.service[2].mem.r64(96),
+            if route {
+                (1 << 40) | (0x56 << 16) | 1
+            } else {
+                0
+            }
+        );
+        if attendu == Issue::Publie {
+            u.verifier().unwrap();
+            assert_eq!(a.appels.get(), 3);
+            assert_eq!((u.queue, u.sequence), (80, 2));
+        }
+        voisin(u);
+        assert_eq!(bilan(), avant);
+        assert_eq!(ipc::lancer(Some((&mut a, &mut l)), 71, false), Issue::Refus);
+        ipc::expose(attendu == Issue::Publie);
+        assert_eq!(bilan(), avant);
+        assert_eq!(coups, depots());
+        println!("OEM alx={alx} panne={panne:?} veto={refus:?} issue={attendu:?} pages={} qi={commandes:?} rendu=0", d.pages.len());
+    }
+    fn verifier(alx: bool, panne: Panne, refus: Option<Phase>, alt: bool, attendu: Issue) {
+        // Une fixture isolée par cas terminal. Le thread est joint avant le suivant.
+        std::thread::spawn(move || {
+            scenario(alx, panne, refus, alt, attendu);
+            let garde = (bilan(), depots());
+            ipc::ancienne_annulation();
+            assert_eq!(garde, (bilan(), depots()));
+            assert!(ouvrir(NIC, 8).is_err());
+            let t = UNITES.lock()[0].domaines[0].token.unwrap();
+            assert!(retirer_ferme(t).is_err());
+        })
+        .join()
+        .unwrap();
+    }
+    #[test]
+    fn publication_et_fermeture_sans_rendu() {
+        for a in [false, true] {
+            verifier(a, Panne::Aucune, None, false, Issue::Publie);
+            verifier(a, Panne::Aucune, None, true, Issue::Conserve(Phase::Avant));
+        }
+    }
+    #[test]
+    fn refus_aux_deux_bornes_et_pannes_qi() {
+        for a in [false, true] {
+            for (i, p) in [(1, Phase::Contextes), (2, Phase::Route)] {
+                verifier(a, Panne::Aucune, Some(p), false, Issue::Conserve(p));
+                for panne in [Panne::Attente(i), Panne::Relire(i), Panne::Fermeture(i)] {
+                    verifier(a, panne, None, false, Issue::Conserve(p));
+                }
+            }
+        }
+    }
+}
