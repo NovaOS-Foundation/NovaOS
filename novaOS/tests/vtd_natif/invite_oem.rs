@@ -1,0 +1,1106 @@
+// SPDX-License-Identifier: MIT
+// Banc exclusivement Q35 sans NIC. Ce fichier est inclus dans reservation
+// par le seul profil ethernet-oem-ram. Aucune découverte ou écriture PCI.
+// Une unité, une tentative, un encours par sens et un seul rang par démarrage.
+use super::super::super::{port_oem::retrait::ReposActif, suivi_irq::Suivi};
+pub(crate) use super::Geste as ActionRam;
+use super::*;
+use crate::hal;
+use crate::sched::process::ipc::thread_probe::ethernet::Lancement;
+use alloc::{sync::Arc, vec};
+use core::cell::{RefCell, UnsafeCell};
+use core::sync::atomic::{AtomicU64, Ordering::SeqCst};
+use novaos_vtd_multi::{Adresse, Fonction, Inventaire};
+type C = acquits::Cible;
+const BAR: (u64, usize) = (0x80000000, 131072);
+const TX: u64 = 0x100000;
+const RX: u64 = 0x200000;
+const fn titres(id: u32, cr: u32) -> [(u16, u32); 7] {
+    [
+        (0, id),
+        (4, 0x80100402),
+        (8, cr),
+        (12, 0),
+        (16, 0x80000000),
+        (52, 128),
+        (128, 0x30001),
+    ]
+}
+const TGP: [(u16, u32); 7] = titres(0x15fc8086, 0x02000020);
+const ALX: [(u16, u32); 7] = titres(0xe0a11969, 0x02000010);
+fn bases(alx: bool) -> Bases {
+    Bases {
+        tx: 4096,
+        rx: 8192,
+        retour: alx.then_some(12288),
+    }
+}
+
+// Une file privée, non sélectionnable sur une unité installée par le chemin
+// matériel. Vérifier la file publiée elle-même, y compris les mots hauts,
+// le DID, le SID, la destination du WAIT et les bornes, avant de l'avancer.
+pub(in crate::hardware) struct FileRam {
+    pub(super) origine: u64,
+    perdre: bool,
+}
+impl FileRam {
+    pub(in crate::hardware) fn consommer(&self, u: &Unite) -> Result<()> {
+        let r = u.registres;
+        let q = u.service[3];
+        let statut = u.service[4];
+        let d = u.domaines.first().ok_or(Error::Denied)?;
+        let (index, vecteur) = d.irq.ok_or(Error::Denied)?;
+        let iec = (u64::try_from(index).map_err(|_| Error::Geometry)? << 32) | 0x14;
+        let did = u64::from(d.did) << 16;
+        let cc = u64::from(d.sid) << 32 | 0x31;
+        let (ordres, n, origine) = match u.sequence {
+            1 => ([cc, did | 0xe2], 2, 0),
+            2 => ([iec, 0], 1, 48),
+            3 => ([iec, 0], 1, 80),
+            4 => ([cc | did, did | 0xe2], 2, 112),
+            5 => ([cc | did, did | 0xe2], 2, 160),
+            _ => return Err(Error::Denied),
+        };
+        let fin = origine + 16 * (n + 1);
+        exige(
+            self.origine == u.base
+                && d.groupe.unit == u.base
+                && d.alias == [8]
+                && d.did == 1
+                && d.sid == 8
+                && index == 6
+                && vecteur == VECTEUR
+                && r.r64(0x90) == q.pa
+                && r.r64(0x80) == origine as u64
+                && r.r64(0x88) == fin as u64
+                && fin == u.queue
+                && fin <= PAGE
+                && statut.mem.r32(0) == 0,
+        )?;
+        for (j, m) in ordres[..n].iter().enumerate() {
+            let p = origine + j * 16;
+            exige(q.mem.r64(p) == *m && q.mem.r64(p + 8) == 0)?;
+        }
+        let mot = q.mem.r64(fin - 16);
+        let valeur = (mot >> 32) as u32;
+        exige(mot as u32 == 0x65 && valeur == u.sequence && q.mem.r64(fin - 8) == statut.pa)?;
+        let manque = self.perdre && valeur == 5;
+        if !manque {
+            statut.mem.w32(0, valeur);
+        }
+        r.w64(0x80, fin as u64);
+        hal::log(format_args!(
+            "OEM QI n={valeur} tete={origine} fin={fin} op={:x} suivant={:x} retour={}",
+            ordres[0],
+            ordres[1],
+            statut.mem.r32(0)
+        ));
+        Ok(())
+    }
+}
+
+// Les cadres de service du modèle restent épinglés pour ce seul démarrage.
+// Aucune adresse de périphérique ne vient de la ligne de commande.
+fn domaine(base: u64, rid: u16, pid: u64, alx: bool) -> Result<Domaine> {
+    let stockage = rid == 24;
+    let (id, classe_revision) = if stockage {
+        (0x29228086, 0x01060100)
+    } else if alx {
+        (ALX[0].1, ALX[2].1)
+    } else {
+        (TGP[0].1, TGP[2].1)
+    };
+    let vue = epingler(48)?.mem;
+    vue.w32(0, id);
+    vue.w32(8, classe_revision);
+    Ok(Domaine::nouveau(
+        &Remise {
+            vecteur: if stockage { 0x51 } else { VECTEUR },
+            groupe: Group {
+                unit: base,
+                group: u32::from(rid),
+            },
+            rid,
+            segment: 0,
+            titulaire: pid,
+            registres: vue,
+            largeur: 48,
+            x2apic: false,
+            budget_cadres: 269,
+        },
+        if stockage { 3 } else { 1 },
+        vec![rid],
+        vec![Identite {
+            rid,
+            vue,
+            id,
+            classe_revision,
+            commande: 0,
+        }],
+    ))
+}
+
+fn installer(pid: u64, alx: bool, perdre: bool) -> Result<Token> {
+    exige(UNITES.lock().is_empty() && pid != 0)?;
+    let depart = crate::boot_id::current().ok_or(Error::Denied)?;
+    let unite = epingler(48)?;
+    let base = unite.pa;
+    let r = unite.mem;
+    let mut d = [0u8; 64];
+    d[..4].copy_from_slice(b"DMAR");
+    d[4] = 64;
+    d[8] = 1;
+    d[36] = 47;
+    d[37] = 1;
+    d[50] = 16;
+    d[52] = 1;
+    d[56..].copy_from_slice(&base.to_le_bytes());
+    d[9] = 0u8.wrapping_sub(d.iter().copied().fold(0u8, u8::wrapping_add));
+    let fs = [8, 24].map(|rid| {
+        let adresse = Adresse { segment: 0, rid };
+        Fonction {
+            adresse,
+            titulaire: Some(adresse),
+            classe: if rid == 24 { 0x010601 } else { 0x020000 },
+            pont: None,
+        }
+    });
+    let perimetre = Inventaire::decouvrir_groupes(&[&d], &fs)
+        .map_err(|_| Error::Denied)?
+        .perimetre_froid(fs[0].adresse)
+        .map_err(|_| Error::Denied)?;
+    let service = [
+        epingler(48)?,
+        epingler(48)?,
+        epingler(48)?,
+        epingler(48)?,
+        epingler(48)?,
+    ];
+    service[0].mem.w64(0, service[1].pa | 1);
+    let profil = ProfilUnite {
+        version: 0x10,
+        cap: (47 << 16) | (3 << 54) | (1 << 10),
+        ecap: 11,
+    };
+    r.w32(0, profil.version);
+    r.w64(8, profil.cap);
+    r.w64(16, profil.ecap);
+    r.w32(0x1c, ACTIF);
+    r.w64(0x20, service[0].pa);
+    r.w64(0xb8, service[2].pa | 7);
+    r.w64(0x90, service[3].pa);
+    let mut u = Unite {
+        segment: 0,
+        base,
+        registres: r,
+        largeur: 48,
+        x2apic: false,
+        service,
+        contextes: vec![(0, service[1])],
+        domaines: vec![domaine(base, 8, pid, alx)?, domaine(base, 24, 24, false)?],
+        boot: depart,
+        queue: 0,
+        sequence: 0,
+        ligne: 0,
+        disponible: Cell::new(true),
+        profil,
+        perimetre,
+        laboratoire: Some(FileRam {
+            origine: base,
+            perdre,
+        }),
+    };
+    construire_prive(&mut u, 1, 4, [(TX, 1)].into_iter())?;
+    u.ecrire_contextes(1, true)?;
+    let v = &mut u.domaines[1];
+    v.pages[0].mem.w64(0, 0xabc123);
+    v.irq = Some((5, 0x51));
+    v.route = Some((0x51, 3));
+    v.moteurs = true;
+    v.quarantaine = false;
+    service[2].mem.w64(80, (3 << 40) | (0x51 << 16) | 1);
+    service[2].mem.w64(88, (1 << 18) | 24);
+    u.verifier()?;
+    let groupe = u.domaines[0].groupe;
+    let mut slot = UNITES.lock();
+    exige(slot.is_empty())?;
+    slot.push(u);
+    drop(slot);
+    ouvrir(groupe, pid)
+}
+
+// Les seuls observateurs partageables sont des compteurs de diagnostic.
+// Ni titre, ni pointeur de trame, ni droit de décision ne sort de la régie.
+#[derive(Default)]
+pub(crate) struct Trace {
+    comptes: [AtomicU64; 6],
+    cause: AtomicU64,
+    consommateur: AtomicU64,
+    arme: AtomicU64,
+    prises: AtomicU64,
+}
+impl Trace {
+    pub(crate) fn comptes(&self) -> [u64; 6] {
+        core::array::from_fn(|i| self.comptes[i].load(SeqCst))
+    }
+    pub(crate) fn cause(&self) -> u64 {
+        self.cause.load(SeqCst)
+    }
+    pub(crate) fn prises(&self) -> u64 {
+        self.prises.load(SeqCst)
+    }
+    pub(crate) fn consommateur(&self) -> u64 {
+        self.consommateur.load(SeqCst)
+    }
+}
+#[repr(align(4096))]
+struct Fenetre(UnsafeCell<[u32; 33 * 1024]>);
+impl Fenetre {
+    fn neuve() -> Box<Self> {
+        let mut p = Box::<Self>::new_uninit();
+        // L'unique champ accepte la représentation nulle. Aucune copie sur pile.
+        unsafe {
+            p.as_mut_ptr().write_bytes(0, 1);
+            p.assume_init()
+        }
+    }
+    fn cfg(&self) -> usize {
+        self.0.get().addr()
+    }
+    fn bar(&self) -> usize {
+        self.cfg() + 4096
+    }
+    fn ecrire(&self, o: usize, v: u32) {
+        assert!(o % 4 == 0 && o < 33 * 4096);
+        unsafe { self.0.get().cast::<u32>().add(o / 4).write_volatile(v) }
+    }
+    fn lire(&self, o: usize) -> u32 {
+        assert!(o % 4 == 0 && o < 33 * 4096);
+        unsafe { self.0.get().cast::<u32>().add(o / 4).read_volatile() }
+    }
+    fn poser(&self, o: usize, v: u32) {
+        self.ecrire(4096 + o, v)
+    }
+    fn mot(&self, o: usize) -> u32 {
+        self.lire(4096 + o)
+    }
+}
+
+pub(crate) struct Lot {
+    c: C,
+    pages: Vec<(u64, u64, u8)>,
+}
+pub(crate) struct Temoin {
+    c: C,
+    canal: u64,
+    observations: Arc<Trace>,
+}
+pub(crate) struct Regie {
+    etat: Temoin,
+    suivi: Suivi,
+    fenetre: Box<Fenetre>,
+    alx: bool,
+    port: RefCell<Option<Port<'static, u64>>>,
+    pris: Cell<bool>,
+    range: bool,
+    secours: Option<Port<'static, u64>>,
+    neutralise: bool,
+    plan: PlanAnneaux,
+    depots: Cell<usize>,
+    lectures: Cell<usize>,
+    image: Cell<Option<[u32; 9]>>,
+    etapes: Cell<usize>,
+    isole: bool,
+    // Vues sur les pages épinglées du même registre. Inaccessibles
+    // dès la neutralisation. Les tuples portent IOVA et droit exact.
+    vues: Vec<(u64, u8, Region)>,
+    fins: [u64; 2],
+    cause: u32,
+    fin: Option<Constat<C>>,
+    revoque: bool,
+    masque: bool,
+    ordres: usize,
+    purges: usize,
+    ferme: bool,
+    solde: bool,
+}
+impl Regie {
+    fn verifier(
+        &self,
+        cle: &u64,
+        l: &Lot,
+        canal: u64,
+        c: C,
+        dest: u32,
+        m: &[Mapping],
+    ) -> Option<(u64, usize)> {
+        (!self.isole
+            && *cle == self.etat.canal
+            && canal == *cle
+            && l.c == c
+            && c == self.etat.c
+            && dest == 1
+            && m.len() == l.pages.len()
+            && m.len() == self.vues.len()
+            && crate::boot_id::current() == Some(c.boot))
+        .then_some(())?;
+        for (j, p) in m.iter().enumerate() {
+            let t = p.traduction;
+            (p.domaine.unite == c.unite
+                && p.domaine.did == c.did
+                && t.ram.octets == 4096
+                && (t.iova, t.ram.debut, bits(t.droits)) == l.pages[j]
+                && t.iova == self.vues[j].0
+                && bits(t.droits) == self.vues[j].1)
+                .then_some(())?;
+        }
+        Some(BAR)
+    }
+    fn vue(&self, k: &u64, l: &Lot, v: &VuePubliee<'_>) -> Option<()> {
+        (self.verifier(k, l, v.canal, v.cible, v.destination, v.cartes)? == v.bar).then_some(())
+    }
+    fn intervalle(&self, t: &Temoin) -> Option<()> {
+        (t.c == self.etat.c
+            && t.canal == self.etat.canal
+            && Arc::ptr_eq(&t.observations, &self.etat.observations)
+            && !self.isole)
+            .then_some(())
+    }
+    fn controle(&self, k: &u64) -> Option<()> {
+        (!self.isole && self.etat.canal == *k).then_some(())
+    }
+    fn programme(&self) -> Option<()> {
+        (self.pris.get()
+            && self.depots.get() == 10
+            && self.lectures.get() == if self.alx { 18 } else { 20 })
+        .then_some(())?;
+        if self.alx {
+            (self.image.get()? == core::array::from_fn(|j| self.plan[j].2)).then_some(())?;
+        }
+        Some(())
+    }
+    fn complet(&self) -> Option<Constat<C>> {
+        let fin = self.fin?;
+        let b = fin.pour(&self.etat.c)?;
+        (self.cause == 0
+            && self.purges == 2
+            && self.masque
+            && self.revoque
+            && self.etat.observations.arme.load(SeqCst) == 0
+            && self.fins == [1, 1]
+            && [b.tx, b.rx]
+                .iter()
+                .all(|x| (x.depots, x.termines, x.soldes) == (1, 1)))
+        .then_some(fin)
+    }
+    fn traduire(&self, iova: u64, n: usize, droit: u8) -> Option<Region> {
+        if self.neutralise
+            || self.revoque
+            || self.isole
+            || n == 0
+            || n > PAGE
+            || self.etat.observations.arme.load(SeqCst) != 1
+        {
+            return None;
+        }
+        let (_, _, p) = self
+            .vues
+            .iter()
+            .find(|(a, d, _)| *a == iova && *d & droit == droit)?;
+        p.sub(0, n).ok()
+    }
+}
+impl sceau::Exclusif for Regie {}
+impl Publication<u64> for Regie {
+    fn verifier_publication(
+        &self,
+        k: &u64,
+        l: &Lot,
+        canal: u64,
+        c: C,
+        dest: u32,
+        m: &[Mapping],
+        phase: Phase,
+    ) -> Option<(u64, usize)> {
+        let i = self.etapes.get();
+        ([Phase::Avant, Phase::Contextes, Phase::Route].get(i) == Some(&phase)).then_some(())?;
+        let bar = self.verifier(k, l, canal, c, dest, m)?;
+        self.etapes.set(i + 1);
+        Some(bar)
+    }
+    fn verifier_retrait_non_arme(
+        &self,
+        _: &u64,
+        _: &Lot,
+        _: u64,
+        _: C,
+        _: u32,
+        _: &[Mapping],
+        _: (u64, usize),
+        _: BorneRetrait,
+    ) -> Option<()> {
+        None
+    }
+}
+impl Persistance<u64> for Regie {
+    type Temoin = Temoin;
+    fn verifier_intervalle(
+        &self,
+        k: &u64,
+        l: &Lot,
+        t: &Temoin,
+        v: &VuePubliee<'_>,
+        _: BorneDetention,
+    ) -> Option<()> {
+        self.intervalle(t)?;
+        self.vue(k, l, v)
+    }
+}
+impl CanalAnneaux<C> for Regie {
+    fn bases(&self, c: C) -> Option<Bases> {
+        (c == self.etat.c).then_some(bases(self.alx))
+    }
+    fn deposer(&self, c: C, m: anneaux::MotAnneau) -> Option<()> {
+        let i = self.depots.get();
+        (c == self.etat.c
+            && !self.revoque
+            && self.pris.get()
+            && self.plan.get(i) == Some(&m)
+            && m.1 == 32)
+            .then_some(())?;
+        self.fenetre.poser(m.0.into(), m.2);
+        if self.alx && i == 9 {
+            (m == (0x1534, 32, 1) && self.image.get().is_none()).then_some(())?;
+            self.image.set(Some(core::array::from_fn(|j| {
+                self.fenetre.mot(self.plan[j].0.into())
+            })));
+            self.fenetre.poser(0x1534, 0);
+        }
+        self.depots.set(i + 1);
+        Some(())
+    }
+    fn observer(&self, c: C, off: u16) -> Option<u32> {
+        let i = self.lectures.get();
+        let n = if self.alx { 9 } else { 10 };
+        (c == self.etat.c && i < 2 * n && off == self.plan[i % n].0 && !self.revoque)
+            .then_some(())?;
+        self.lectures.set(i + 1);
+        Some(self.fenetre.mot(off.into()))
+    }
+    fn charge_alx(&self, c: C) -> Option<[u32; 9]> {
+        (c == self.etat.c && self.alx && self.depots.get() == 10).then_some(())?;
+        self.image.get()
+    }
+}
+impl ProgrammationAnneaux<u64> for Regie {
+    fn verifier_programmation(
+        &self,
+        k: &u64,
+        l: &Lot,
+        v: &VuePubliee<'_>,
+        p: &PlanAnneaux,
+        _: BorneProgrammation,
+    ) -> Option<()> {
+        (*p == self.plan && self.etapes.get() == 3 && self.etat.observations.prises() == 0)
+            .then_some(())?;
+        self.vue(k, l, v)
+    }
+    fn verifier_prise(&self, k: &u64, l: &Lot, v: &VuePubliee<'_>) -> Option<()> {
+        (!self.revoque
+            && self.fenetre.lire(4) == 0x80100402
+            && self.fenetre.lire(0) == v.cible.pci.0)
+            .then_some(())?;
+        self.vue(k, l, v)
+    }
+    fn avec_port(&self, action: impl FnOnce(&mut Port<'_, u64>) -> Option<()>) -> Option<()> {
+        let mut emplacement = self.port.try_borrow_mut().ok()?;
+        if self.pris.replace(true) || emplacement.is_some() {
+            return None;
+        }
+        let (id, cr) = self.etat.c.pci;
+        // RAM exclusivement détenue et alignée, liée à cette régie avant
+        // publication. Aucun mapping MMIO et aucun titre de plateforme.
+        *emplacement = Some(unsafe {
+            Port::lier(
+                self.etat.canal,
+                self.fenetre.cfg(),
+                self.fenetre.bar(),
+                BAR.1,
+                BAR.0,
+                id,
+                cr,
+                if self.alx { &ALX } else { &TGP },
+            )?
+        });
+        action(emplacement.as_mut()?)
+    }
+    fn page_active(&self, bus: u64, va: usize) -> Option<()> {
+        let off = va.checked_sub(self.fenetre.bar())?;
+        (bus == BAR.0.checked_add(off as u64)?
+            && if self.alx {
+                off == 4096
+            } else {
+                matches!(off, 8192 | 12288)
+            })
+        .then_some(())
+    }
+    fn observation_charge_disponible(&self, c: C) -> Option<()> {
+        (self.alx && c == self.etat.c && !self.revoque).then_some(())
+    }
+}
+impl ProgrammationPersistante<u64> for Regie {
+    fn consulter_port(&self, f: impl FnOnce(&Port<'_, u64>) -> Option<()>) -> Option<()> {
+        let p = self.port.try_borrow().ok()?;
+        f(p.as_ref()?)
+    }
+}
+
+// Contrôleur RAM au rang 1. Les pointeurs proviennent des registres
+// effectivement consommés, les droits et longueurs des vues du registre.
+impl Regie {
+    fn adresse(&self, rx: bool) -> Option<u64> {
+        if self.alx {
+            let v = self.image.get()?;
+            Some(if rx {
+                (u64::from(v[3]) << 32) | u64::from(v[4])
+            } else {
+                (u64::from(v[0]) << 32) | u64::from(v[1])
+            })
+        } else {
+            let o = if rx { 0x2800 } else { 0x3800 };
+            Some(u64::from(self.fenetre.mot(o)) | (u64::from(self.fenetre.mot(o + 4)) << 32))
+        }
+    }
+    fn traiter(&mut self, rx: bool) -> Option<()> {
+        let i = usize::from(rx);
+        (self.fins[i] == 0 && self.cause == 0).then_some(())?;
+        let page = self.traduire(self.adresse(rx)?, if rx && self.alx { 8 } else { 16 }, 1)?;
+        let adresse = page.r64(if self.alx && !rx { 8 } else { 0 });
+        let tampon = self.traduire(adresse, 64, if rx { 2 } else { 1 })?;
+        if rx {
+            (adresse == RX && self.fins[0] == 1).then_some(())?;
+            let source = self.traduire(TX, 64, 1)?;
+            let mut retour = [0u8; 64];
+            source.bytes(0, &mut retour);
+            retour[..12].rotate_left(6);
+            retour[63] = 0x79;
+            tampon.put(0, &retour);
+            if self.alx {
+                let image = self.image.get()?;
+                let a = (u64::from(image[3]) << 32) | u64::from(image[7]);
+                let rrd = self.traduire(a, 16, 2)?;
+                (rrd.r64(0) == 0 && rrd.r64(8) == 0).then_some(())?;
+                rrd.w32(0, 1 << 16);
+                rrd.w32(12, 0x80000044);
+                self.cause = 0x10000;
+            } else {
+                let d = self.traduire(self.adresse(true)?, 16, 2)?;
+                d.w64(0, 0);
+                d.w64(8, 3 | (64 << 32));
+                self.cause = 128;
+            }
+        } else {
+            let mut octets = [0u8; 64];
+            tampon.bytes(0, &mut octets);
+            (adresse == TX
+                && octets[..6] == [4; 6]
+                && octets[6..12] == [2; 6]
+                && octets[12..14] == [0x88, 0xb5]
+                && octets[14..] == [0x35; 50])
+                .then_some(())?;
+            if self.alx {
+                (page.r64(0) == 64 | (1u64 << 63)).then_some(())?;
+
+                self.etat
+                    .observations
+                    .consommateur
+                    .store(self.fins[0].checked_add(1)?, SeqCst);
+                self.cause = 0x8000;
+            } else {
+                (page.r64(8) == 64 | (11 << 24)).then_some(())?;
+                self.traduire(self.adresse(false)?, 16, 2)?.w8(12, 1);
+                self.cause = 1;
+            }
+        }
+        self.fins[i] = 1;
+        self.etat
+            .observations
+            .cause
+            .store(self.cause.into(), SeqCst);
+        Some(())
+    }
+}
+impl ActivitePersistante<'static, u64> for Regie {
+    fn verifier_activite(
+        &self,
+        k: &u64,
+        l: &Lot,
+        t: &Temoin,
+        v: &VuePubliee<'_>,
+        plan: &PlanAnneaux,
+        etape: BorneActive,
+        b: Bilan,
+    ) -> Option<()> {
+        self.intervalle(t)?;
+        self.vue(k, l, v)?;
+        self.programme()?;
+        (*plan == self.plan && self.fenetre.lire(4) == 0x80100402).then_some(())?;
+        let o = &t.observations;
+        for (a, x) in o.comptes.iter().zip([
+            b.tx.depots,
+            b.tx.termines,
+            b.tx.soldes,
+            b.rx.depots,
+            b.rx.termines,
+            b.rx.soldes,
+        ]) {
+            a.store(x, SeqCst);
+        }
+        use BorneRetrait::*;
+        match etape {
+            BorneActive::Droit => {
+                (!self.revoque && o.prises() == 0 && o.arme.load(SeqCst) == 0).then_some(())
+            }
+            BorneActive::Suivi => {
+                (!self.revoque && o.prises() == 1 && o.arme.load(SeqCst) == 1).then_some(())
+            }
+            BorneActive::Fin(e) => {
+                (o.prises() == 1 && self.cause == 0 && o.comptes() == [1; 6]).then_some(())?;
+                if matches!(
+                    e,
+                    Drainage
+                        | PurgeAvant
+                        | Iec
+                        | PurgeApres
+                        | DmaAvant
+                        | DmaApres
+                        | Sources
+                        | Prets
+                        | AvantRetour
+                        | RetourPort
+                        | Rendre
+                ) {
+                    (self.neutralise && o.arme.load(SeqCst) == 0).then_some(())?;
+                }
+                if matches!(e, Sources | Prets | AvantRetour | RetourPort | Rendre) {
+                    self.complet()?;
+                    self.ferme.then_some(())?;
+                }
+                if e == Rendre {
+                    (self.range && self.solde).then_some(())?;
+                }
+                Some(())
+            }
+        }
+    }
+    fn armer_modele(&mut self, c: C) -> Option<()> {
+        (c == self.etat.c && !self.revoque && self.suivi.ouvert()).then_some(())?;
+        self.programme()?;
+        let o = &self.etat.observations;
+        o.prises.compare_exchange(0, 1, SeqCst, SeqCst).ok()?;
+        o.arme.store(1, SeqCst);
+        if self.alx {
+            self.fenetre.poser(0x1410, 1)
+        } else {
+            self.fenetre.ecrire(0xe4, 0x100)
+        }
+        Some(())
+    }
+    fn exposer_case(&mut self, c: C, rx: bool) -> Option<()> {
+        (c == self.etat.c).then_some(())?;
+        self.traiter(rx)
+    }
+    fn carte(&self) -> Option<EtatCarte> {
+        (!self.isole).then_some(EtatCarte {
+            cible: self.etat.c,
+            fins: self.fins,
+            indices: self.fins.map(|x| x as u8),
+            causes: self.cause,
+        })
+    }
+    fn acquitter_avis(&mut self, c: C, cause: u32) -> Option<()> {
+        (c == self.etat.c && self.cause == cause && cause != 0).then_some(())?;
+        self.cause = 0;
+        Some(())
+    }
+    fn prendre_actif(&mut self) -> Option<Port<'static, u64>> {
+        self.port.get_mut().take()
+    }
+    fn immobiliser(&mut self, c: C, fin: Constat<C>) -> Option<()> {
+        let b = fin.pour(&c)?;
+        (c == self.etat.c
+            && !self.suivi.ouvert()
+            && self.masque
+            && self.revoque
+            && self.cause == 0
+            && self.fins == [1, 1]
+            && [b.tx, b.rx]
+                .iter()
+                .all(|x| x.depots == 1 && x.termines == 1 && x.soldes == 1))
+        .then_some(())?;
+        self.etat
+            .observations
+            .arme
+            .compare_exchange(1, 0, SeqCst, SeqCst)
+            .ok()?;
+        if self.alx {
+            self.fenetre.poser(0x1410, 0)
+        } else {
+            self.fenetre.ecrire(0xe4, 0);
+            self.fenetre.poser(0x20, 1 << 28)
+        }
+        self.fin = Some(fin);
+        Some(())
+    }
+    fn ranger_actif(&mut self, p: Port<'static, u64>) -> Option<()> {
+        // L'unique prise a été transférée au terminateur sous &mut self.
+        if self.port.get_mut().is_some() {
+            self.secours = Some(p);
+            return None;
+        }
+        *self.port.get_mut() = Some(p);
+        self.range = true;
+        Some(())
+    }
+}
+// Le terminateur reçoit la vraie FileRetrait sous UNITES. Aucun chemin
+// auxiliaire ne peut fabriquer une vue ou un reçu de la file.
+impl acquits::File for &mut Regie {
+    fn vue(&self) -> Option<acquits::Vue<'_>> {
+        None
+    }
+    fn enlever_route(&mut self) -> Option<()> {
+        None
+    }
+    fn enlever_contextes(&mut self) -> Option<()> {
+        None
+    }
+    fn soumettre(&mut self, _: &[u64]) -> Option<acquits::Recu> {
+        None
+    }
+}
+impl Autorite<u64> for Regie {
+    type Lot = Lot;
+    type Alias = [u16; 1];
+    type Constat = [u64; 6];
+    fn alias(&self, k: &u64, l: &Lot) -> Option<[u16; 1]> {
+        Some([self.cible(k, l)?.sid])
+    }
+    fn garde(&self, k: &u64, l: &Lot, pci: (u32, u32), bar: (u64, usize)) -> Option<()> {
+        (self.cible(k, l)?.pci == pci && bar == BAR).then_some(())
+    }
+    fn cible(&self, k: &u64, l: &Lot) -> Option<C> {
+        self.controle(k)?;
+        (l.c == self.etat.c).then_some(l.c)
+    }
+    fn irq(&self) -> &Suivi {
+        &self.suivi
+    }
+    fn revoquer(&mut self, k: &u64) -> Option<()> {
+        self.controle(k)?;
+        (!self.revoque && self.port.get_mut().is_none()).then_some(())?;
+        self.revoque = true;
+        Some(())
+    }
+    fn masquer_irq(&mut self, k: &u64) -> Option<()> {
+        self.controle(k)?;
+        (self.revoque && self.cause == 0).then_some(())?;
+        self.masque = true;
+        Some(())
+    }
+    fn apres_ordre(&mut self, k: &u64, i: usize) -> Option<()> {
+        self.controle(k)?;
+        (self.ordres == i && self.masque && !self.suivi.ouvert()).then_some(())?;
+        if !self.alx && i == 0 {
+            (self.fenetre.mot(0xd8) == u32::MAX).then_some(())?;
+            self.fenetre.poser(0xd0, 0);
+        }
+        self.ordres += 1;
+        Some(())
+    }
+    fn repos_actif(&self, k: &u64) -> Option<ReposActif> {
+        self.controle(k)?;
+        (self.fin.is_some() && self.cause == 0 && self.ordres == if self.alx { 4 } else { 3 })
+            .then_some(())?;
+        Some(if self.alx {
+            ReposActif::Alx {
+                mac: self.fenetre.mot(0x1410),
+                mdio: self.fenetre.mot(0x1414),
+            }
+        } else {
+            ReposActif::Tgp {
+                anneaux: self.fenetre.lire(0xe4) as u16,
+                mdic: self.fenetre.mot(0x20),
+            }
+        })
+    }
+    fn drainer(&mut self, k: &u64) -> Option<()> {
+        self.repos_actif(k)?;
+        (self.etat.observations.comptes() == [1; 6]
+            && self.etat.observations.arme.load(SeqCst) == 0
+            && self.cause == 0
+            && self.fins == [1, 1])
+        .then_some(())?;
+        // Débrancher les pointeurs consommés du moteur RAM. La mémoire des
+        // registres demeure disponible pour les relectures de prise.
+        self.neutralise = true;
+        Some(())
+    }
+    fn purger_irq(&mut self, k: &u64) -> Option<()> {
+        self.controle(k)?;
+        (self.neutralise && self.cause == 0 && self.purges < 2).then_some(())?;
+        self.purges += 1;
+        Some(())
+    }
+    fn unite(&mut self) -> impl acquits::File + '_ {
+        &mut *self
+    }
+    fn files(&self, k: &u64, c: C) -> Option<Constat<C>> {
+        self.controle(k)?;
+        (c == self.etat.c).then_some(())?;
+        self.complet()
+    }
+    fn corroborer(&self, k: &u64) -> Option<Self::Constat> {
+        self.controle(k)?;
+        self.complet()?;
+        Some(self.etat.observations.comptes())
+    }
+    fn fermer_sources(&mut self, k: &u64) -> Option<()> {
+        self.controle(k)?;
+        self.complet()?;
+        self.ferme = true;
+        Some(())
+    }
+    fn solder_prets(
+        &mut self,
+        k: &u64,
+        avant: &Self::Constat,
+        _: &acquits::Fin<[u16; 1]>,
+    ) -> Option<()> {
+        (self.ferme && self.corroborer(k)? == *avant && *avant == [1; 6]).then_some(())?;
+        self.solde = true;
+        Some(())
+    }
+    fn confirme_scellement(&self, k: &u64, avant: &Self::Constat) -> Option<()> {
+        (self.ferme
+            && !self.suivi.ouvert()
+            && !self.suivi.incident()
+            && self.corroborer(k)? == *avant)
+            .then_some(())
+    }
+    fn isoler(&mut self, _: &u64) {
+        self.isole = true
+    }
+}
+
+// Seul le superviseur de thread_probe peut construire Lancement. L'origine
+// est l'unité RAM fraîche du profil, jamais une délégation issue du pilote.
+pub(crate) struct Preparation {
+    pub(crate) recu: Recu,
+    pub(crate) objet: Box<Detention<u64, Regie>>,
+    pub(crate) trace: Arc<Trace>,
+    pub(crate) identite: [u64; 4],
+}
+pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
+    let (pid, canal, alx, perdre) = l.donnees();
+    let token = installer(pid, alx, perdre).ok()?;
+    let fenetre = Fenetre::neuve();
+    for (o, v) in if alx { ALX } else { TGP } {
+        fenetre.ecrire(o.into(), v);
+    }
+    if !alx {
+        fenetre.poser(0x5f04, 4096);
+    }
+    let plan = anneaux::prescription(
+        if alx {
+            anneaux::Mac::Alx
+        } else {
+            anneaux::Mac::Tgp
+        },
+        bases(alx),
+    )?;
+    let trace = Arc::new(Trace::default());
+    let mut vues = Vec::new();
+    let mut pages = Vec::new();
+    vues.try_reserve_exact(259).ok()?;
+    pages.try_reserve_exact(259).ok()?;
+    // Aucun maître matériel n'atteint cette racine en RAM. La réservation
+    // reste limitée à ces cadres et à ce démarrage explicitement isolé.
+    let recu = unsafe { reserver(token, bases(alx), TX, RX, 1) }.ok()?;
+    let c = recu.cible;
+    {
+        let slot = UNITES.lock();
+        let u = &slot[0];
+        let d = &u.domaines[0];
+        assert!(
+            u.laboratoire.is_some() && d.token == Some(token) && d.pages.len() == recu.lot.len()
+        );
+        for (p, f) in d.pages.iter().zip(&d.feuilles) {
+            assert_eq!(p.pa, f.cadre);
+            vues.push((f.iova, f.droits, p.mem));
+            pages.push((f.iova, p.pa, f.droits));
+        }
+        hal::log(format_args!(
+            "OEM reserve pid={} canal={canal} unite={:x} incarnation={} epoque={} did={} index={} pages={} tables={} premier={:x} dernier={:x}",
+            pid,
+            c.unite,
+            c.incarnation,
+            c.epoque,
+            c.did,
+            c.index,
+            d.pages.len(),
+            d.arbre.len(),
+            d.pages[0].pa,
+            d.pages.last().unwrap().pa
+        ));
+    }
+    let temoin = || Temoin {
+        c,
+        canal,
+        observations: trace.clone(),
+    };
+    let regie = Regie {
+        etat: temoin(),
+        suivi: Suivi::neuf(),
+        fenetre,
+        alx,
+        port: RefCell::new(None),
+        pris: Cell::new(false),
+        range: false,
+        secours: None,
+        plan,
+        depots: Cell::new(0),
+        lectures: Cell::new(0),
+        image: Cell::new(None),
+        etapes: Cell::new(0),
+        isole: false,
+        vues,
+        fins: [0; 2],
+        cause: 0,
+        fin: None,
+        revoque: false,
+        masque: false,
+        ordres: 0,
+        purges: 0,
+        ferme: false,
+        solde: false,
+        neutralise: false,
+    };
+    let objet = Box::new(Detention::avec_activite(
+        canal,
+        regie,
+        Lot { c, pages },
+        temoin(),
+    ));
+    let identite = [
+        c.incarnation,
+        c.epoque,
+        u64::from_le_bytes(c.boot[..8].try_into().ok()?),
+        u64::from_le_bytes(c.boot[8..].try_into().ok()?),
+    ];
+    Some(Preparation {
+        recu,
+        objet,
+        trace,
+        identite,
+    })
+}
+
+impl Recu {
+    pub(crate) fn plan_ram(&self, mots: PlanAnneaux) -> Proposition {
+        Proposition(self.cible, mots)
+    }
+    pub(crate) fn geste_ram(&self, geste: Geste, rx: bool) -> DemandeActive {
+        DemandeActive {
+            cible: self.cible,
+            geste,
+            rx,
+            rang: u64::from(!matches!(geste, Geste::Armer | Geste::Fermer)),
+            index: 0,
+        }
+    }
+    // Après la récolte vérifiée par Flux. Copie CPU privée et bornée, sans
+    // emprunt de table ni de mémoire utilisateur pendant l'accès à UNITES.
+    pub(crate) fn lire_ram(&self, rx: bool, w: &mut [u8; 128]) -> Option<()> {
+        let mut slot = UNITES.lock();
+        let u = slot.first_mut()?;
+        u.laboratoire.as_ref()?;
+        let d = u.domaines.first()?;
+        (identite_etat(
+            u,
+            0,
+            self.token,
+            self.cible.index.try_into().ok()?,
+            Some(self.destination),
+        )
+        .ok()?
+            == self.cible)
+            .then_some(())?;
+        verifier_pages(u.base, d, self).ok()?;
+        let alx = self.cible.pci.0 == ALX[0].1;
+        let page = if !rx {
+            0
+        } else if alx {
+            2
+        } else {
+            1
+        };
+        d.pages.get(page)?.mem.bytes(0, &mut w[32..48]);
+        tampon(d, alx, rx, 0)?.0.bytes(0, &mut w[48..112]);
+        Some(())
+    }
+}
+
+pub(crate) fn bilan(l: &Lancement, rendu: bool) -> Option<()> {
+    let (pid, _, alx, perdre) = l.donnees();
+    let slot = UNITES.lock();
+    let u = slot.first()?;
+    let d = u.domaines.first()?;
+    let v = u.domaines.get(1)?;
+    let voisin = v.pages[0].mem.r64(0) == 0xabc123
+        && v.did_present
+        && v.moteurs
+        && v.route == Some((0x51, 3))
+        && !v.quarantaine
+        && u.service[1].mem.r64(24 * 16) == v.arbre[0].pa | 1
+        && u.service[1].mem.r64(24 * 16 + 8) == (3 << 8) | 2
+        && u.service[2].mem.r64(80) == (3 << 40) | (0x51 << 16) | 1
+        && u.service[2].mem.r64(88) == (1 << 18) | 24;
+    (voisin && d.titulaire == pid && u.laboratoire.is_some()).then_some(())?;
+    if rendu {
+        (d.token.is_none()
+            && d.pages.is_empty()
+            && d.arbre.is_empty()
+            && d.irq.is_none()
+            && d.route.is_none()
+            && !d.did_present
+            && !d.quarantaine
+            && u.sequence == 5
+            && u.disponible.get())
+        .then_some(())?;
+    } else {
+        (d.token.is_some()
+            && d.pages.len() == 258 + usize::from(alx)
+            && d.arbre.len() == 5
+            && d.irq == Some((6, VECTEUR))
+            && (!perdre || (!u.disponible.get() && u.sequence == 5)))
+            .then_some(())?;
+    }
+    hal::log(format_args!(
+        "OEM bilan pid={pid} unite={:x} pages={} tables={} index={:?} contexte={} route={} seq={} voisin={voisin} rendu={rendu}",
+        u.base,
+        d.pages.len(),
+        d.arbre.len(),
+        d.irq,
+        d.did_present,
+        d.route.is_some(),
+        u.sequence
+    ));
+    let g = d.groupe;
+    drop(slot);
+    if !rendu {
+        ouvrir(g, pid).err()?;
+        hal::log(format_args!("OEM readmission refusee pid={pid}"));
+    }
+    Some(())
+}

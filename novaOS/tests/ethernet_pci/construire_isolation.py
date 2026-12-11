@@ -19,11 +19,12 @@ def commande(*args, env):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"]):
-        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4]")
+    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--oem"]):
+        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--oem]")
     net4 = sys.argv[1:] == ["--net4"]
     net3 = net4 or sys.argv[1:] == ["--net3"]
-    net2 = bool(sys.argv[1:])
+    oem = sys.argv[1:] == ["--oem"]
+    net2 = bool(sys.argv[1:]) and not oem
     sys.path.insert(0, str(ROOT / "components"))
     import novacoreutils as nc
     nc.verify(ROOT / "components")
@@ -38,11 +39,15 @@ def main():
     commande(rust, "-vV", env=env)
     commande("cargo", "-V", env=env)
     for target in ("x86_64-unknown-none", "aarch64-unknown-none-softfloat"):
+        if oem and not target.startswith("x86_64"):
+            continue
         out = BASE / ("iso-" + target)
         out.mkdir(mode=0o700)
         flags = [rust, "--edition=2024", "--target", target, "-Cpanic=abort",
                  "-Copt-level=s", "-Coverflow-checks=yes", "-Crelocation-model=static",
                  "--remap-path-prefix", f"{ROOT}=/nova"]
+        if oem:
+            flags.extend(("--cfg", "oem_ram"))
         if net2:
             flags.extend(("--cfg", "net2_ram"))
         if net3:
@@ -61,7 +66,7 @@ def main():
                  "-Clink-arg=-Tuser/gestionnaire-4d/acteur.ld", "-L", out,
                  "user/ethernet-pci/acteur.rs", "-o", actor, env=env)
         commande("cargo", "build", "--release", "--locked", "--offline", "--target", target,
-                 "-p", "novaos", "--features", "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
+                 "-p", "novaos", "--features", "ethernet-oem-ram" if oem else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
                  env=dict(env, NOVA_THREAD_PROBE_ELF=str(actor)))
         kernel = out / "novaos"
         shutil.copyfile(BASE / "iso-cargo" / target / "release/novaos", kernel)
