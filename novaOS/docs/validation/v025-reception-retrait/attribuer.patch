@@ -1,0 +1,46 @@
+--- attribuer.py
++++ attribuer.py
+@@ -22 +22 @@
+-                ("::annuler_pour", "Unite>::verifier", "Memory>::release_page", "Memory>::allocate_page"))]
++                ("::annuler_pour", "Memory>::report", "::process_keyevent"))]
+@@ -28 +28 @@
+-        m = re.match(r"^([0-9a-f]{16}): ((?:[0-9a-f]{2} )*[0-9a-f]{2}) *\t(.*)$", line)
++        m = re.match(r"^ *([0-9a-f]{1,16}): ((?:[0-9a-f]{2} )*[0-9a-f]{2}) *\t(.*)$", line)
+@@ -47 +47 @@
+-    exiger(len(moves)==(2 if x.name=="x86" else 4), (a,b))
++    exiger(len(moves)==3, (a,b))
+@@ -81 +81,3 @@
+-    return dict(symboles=[[hex(p),hex(q),n,s] for p,q,n,s in moves],references=refs,
++    touches = {p:(src,dst) for src,dst,n,s in moves if s.endswith("::process_keyevent")
++               for p in left if src <= p < src+n}
++    return (touches,set(right)),dict(symboles=[[hex(p),hex(q),n,s] for p,q,n,s in moves],references=refs,
+@@ -87 +89,4 @@
+-def lignes(g,u,v,repo):
++def lignes(g,u,v,repo,sites):
++    # Seuls les pointeurs visant une instruction du même symbole déplacé
++    # au même rang sont admis. Toute autre donnée doit rester une ligne Git.
++    bornes, destinations, table = sites
+@@ -96,0 +102,6 @@
++        p, q = (struct.unpack_from("<Q", b, j)[0] for b in (u,v))
++        if p in bornes:
++            delta = p - bornes[p][0]
++            exiger(q == bornes[p][1] + delta and q in destinations, (hex(i), hex(p), hex(q)))
++            table[hex(j-off)] = [hex(p),hex(q),delta]
++            continue
+@@ -104 +115 @@
+-                "ecffd2ac6f36e5bd0c86c276f683efe614f26202","a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3")]
++                "a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3","94768b06a992f1ad3d3f16d9659a90aa1d41c20b")]
+@@ -117,0 +129 @@
++        sites=({}, set(), {})
+@@ -123 +135,2 @@
+-                body["text"]=deplacements(x,y,g,d,u,v)
++                (adresses, destinations),body["text"]=deplacements(x,y,g,d,u,v)
++                sites=(adresses,destinations,{})
+@@ -125 +138,6 @@
+-                body["rodata"]=lignes(g,u,v,repo)
++                body["rodata"]=lignes(g,u,v,repo,sites)
++                if sites[0]:
++                    table = sites[2]
++                    exiger(len(table)==89 and all(int(k,16)==int(next(iter(table)),16)+8*j
++                           for j,k in enumerate(table)), "table non contiguë")
++                    body["table"]=table
