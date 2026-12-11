@@ -142,7 +142,12 @@ def relire(texte, niveau="Ring3"):
     return bilan
 
 
-def image(b, dossier):
+def image(b, dossier, *, oem=None):
+    cmdline = "ethernet-bail-ram"
+    if oem is not None:
+        exiger(oem in ("tgp", "alx", "perte-tgp", "perte-alx", "wait", "revocation"),
+               "Scénario OEM RAM inconnu")
+        cmdline = "ethernet-oem-ram-" + oem
     stage = dossier / "stage"
     stage.mkdir()
     cible = f.BASE / "iso-x86_64-unknown-none"
@@ -155,7 +160,7 @@ def image(b, dossier):
     conf = ("timeout: 0\neditor_enabled: no\nremember_last_entry: no\nserial: yes\n"
             "hash_mismatch_panic: yes\n/NovaOS IPC RAM\n    protocol: limine\n"
             "    path: boot():/NOVAOS.ELF#" + hashlib.blake2b(noyau.read_bytes()).hexdigest()
-            + "\n    cmdline: ethernet-bail-ram\n").encode()
+            + "\n    cmdline: " + cmdline + "\n").encode()
     (stage / "limine.conf").write_bytes(conf)
     boot = stage / "BOOTX64.EFI"
     shutil.copyfile(chargeur / "bin/BOOTX64.EFI", boot)

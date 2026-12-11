@@ -390,7 +390,7 @@ impl Regie {
             && self.fins == [1, 1]
             && [b.tx, b.rx]
                 .iter()
-                .all(|x| (x.depots, x.termines, x.soldes) == (1, 1)))
+                .all(|x| (x.depots, x.termines, x.soldes) == (1, 1, 1)))
         .then_some(fin)
     }
     fn traduire(&self, iova: u64, n: usize, droit: u8) -> Option<Region> {
