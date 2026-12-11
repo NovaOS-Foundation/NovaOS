@@ -59,6 +59,17 @@ def module(dest):
     fn sans_mac<A: Publication<u64>>(c:port_oem::acquits::Cible) {
         let _ = Cycle::<u64,A>::anneaux(c, [(0,32,0);10]);
     }
+    #[cfg(sans_retrait)]
+    fn sans_retrait<A: natif::reservation::ProgrammationAnneaux<u64>>(c:port_oem::acquits::Cible) {
+        let _ = Cycle::<u64,A>::anneaux_et_retrait(c, [(0,32,0);10]);
+    }
+    #[cfg(double_port)]
+    fn double_port<'p,A:natif::reservation::FinProgrammee<'p,u64>>(a:&mut A) {
+        if let Some(port)=a.extraire_port() {
+            let _=a.ranger_port(port);
+            let _=a.ranger_port(port);
+        }
+    }
     #[cfg(intrus)]
     impl natif::reservation::sceau::Exclusif for Intrus {}
     #[cfg(intrus)]
@@ -124,6 +135,14 @@ fn conflit(t: self::physical_dma::Token,
         codes = [e["code"]["code"] for e in erreurs if e.get("code") and e["level"] == "error"]
         if simple.returncode == 0 or codes != ["E0599"] or "ProgrammationAnneaux" not in simple.stderr:
             raise RuntimeError(simple.stderr)
+        for cfg, code, cause in (("sans_retrait","E0599","FinProgrammee"),
+                                 ("double_port","E0382","port")):
+            sonde = subprocess.run([*sceau,"--cfg",cfg], stderr=subprocess.PIPE, text=True)
+            traces = [json.loads(l) for l in sonde.stderr.splitlines()]
+            codes = [e["code"]["code"] for e in traces if e.get("code") and e["level"]=="error"]
+            if sonde.returncode == 0 or codes != [code] or cause not in sonde.stderr:
+                raise RuntimeError(sonde.stderr)
+            print(cpu, cfg, code, flush=True)
         print(cpu, "publication seule E0599", flush=True)
         print(cpu, "sceau E0405 E0603", flush=True)
         subprocess.run([*rust, "--test", dest / "banc.rs", "--extern",

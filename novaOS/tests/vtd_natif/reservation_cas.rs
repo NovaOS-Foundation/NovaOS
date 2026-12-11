@@ -553,23 +553,55 @@ mod transition {
         Veto(Borne),
         Fin(Borne),
         Manque(usize),
+        ImageAbsente,
+        ImageDivergente,
+        Pointeurs,
+        Cause,
+        SourcesOuvertes,
+        PortPerdu,
+        PretOmis,
+        FeuilleFinale,
+        TitreAncien,
+        PlanEtranger,
+        FileEtrangere,
+        FermetureAuRetour,
+        PerteAuRetour,
+        ActiviteBme,
+        TitulaireEtranger,
+        TraitementTardif,
     }
     impl Regie {
         fn point(&self, nom: &str) -> Option<()> {
             let i = self.ordre.get();
-            let (operation, commandes) = [
-                ("révoquer", 2),
-                ("masquer", 2),
-                ("drainer", 2),
-                ("purger", 2),
-                ("purger", 3),
-                ("corroborer", 5),
-                ("fermer", 5),
-                ("confirmer", 5),
-                ("solder", 5),
-                ("corroborer", 5),
-                ("confirmer", 5),
-            ][i];
+            let (operation, commandes) = if self.ram.is_some() {
+                [
+                    ("révoquer", 2),
+                    ("masquer", 2),
+                    ("drainer", 2),
+                    ("purger", 2),
+                    ("purger", 3),
+                    ("corroborer", 5),
+                    ("fermer", 5),
+                    ("confirmer", 5),
+                    ("corroborer", 5),
+                    ("solder", 5),
+                    ("confirmer", 5),
+                ][i]
+            } else {
+                [
+                    ("révoquer", 2),
+                    ("masquer", 2),
+                    ("drainer", 2),
+                    ("purger", 2),
+                    ("purger", 3),
+                    ("corroborer", 5),
+                    ("fermer", 5),
+                    ("confirmer", 5),
+                    ("solder", 5),
+                    ("corroborer", 5),
+                    ("confirmer", 5),
+                ][i]
+            };
             assert_eq!(operation, nom);
             assert_eq!(depots().iter().filter(|x| x.0 == 4).count(), commandes);
             assert_eq!(self.initial, bilan());
@@ -822,6 +854,11 @@ mod transition {
         actif: Cell<bool>,
         pages: Cell<usize>,
         derniere: (Region, usize),
+        emprunts: Cell<usize>,
+        ordres: Cell<usize>,
+        pointeurs: Cell<bool>,
+        source: Cell<bool>,
+        derniere_borne: Cell<Option<Borne>>,
     }
     const fn titres(id: u32, cr: u32) -> [(u16, u32); 7] {
         [
@@ -851,6 +888,11 @@ mod transition {
                 etape: Cell::new(Etape::Plan),
                 actif: Cell::new(false),
                 pages: Cell::new(0),
+                emprunts: Cell::new(0),
+                ordres: Cell::new(0),
+                pointeurs: Cell::new(false),
+                source: Cell::new(true),
+                derniere_borne: Cell::new(None),
                 derniere: {
                     let slot = UNITES.lock();
                     let d = &slot[0].domaines[0];
@@ -926,6 +968,9 @@ mod transition {
             }
             t.bar.poser(m.0 as usize, m.2);
             t.ecrits.set(i + 1);
+            if (!t.alx && i == 0) || (t.alx && i == 9) {
+                t.pointeurs.set(true);
+            }
             if i == 0 && t.faute == Faute::FeuilleModifiee {
                 // Inversion de permission dans la dernière feuille RX représentée.
                 // Le reçu et les observations de la régie restent inchangés.
@@ -1043,12 +1088,24 @@ mod transition {
             .then_some(())
         }
         fn avec_port(&self, action: impl FnOnce(&mut Port<'_, u64>) -> Option<()>) -> Option<()> {
+            let port = self.port_neuf()?;
+            let t = self.transport();
+            let mut p = t.port.borrow_mut();
+            *p = Some(port);
+            t.actif.set(true);
+            let res = action(p.as_mut()?);
+            t.actif.set(false);
+            res
+        }
+    }
+    impl Regie {
+        fn port_neuf(&self) -> Option<Port<'static, u64>> {
             let t = self.transport();
             let (id, cr) = t.cible.pci;
-            let mut p = t.port.borrow_mut();
-            assert!(p.is_none());
+            assert!(!t.actif.get() && t.port.borrow().is_none());
+            assert_eq!(t.emprunts.replace(1), 0);
             // RAM alignée exclusivement détenue par le banc, aucun MMIO physique.
-            *p = Some(unsafe {
+            let port = unsafe {
                 Port::lier(
                     71,
                     t.cfg.adresse(),
@@ -1059,86 +1116,194 @@ mod transition {
                     cr,
                     if t.alx { &ALX } else { &TGP },
                 )?
-            });
+            };
             if t.faute == Faute::Bme {
                 t.cfg.poser(4, 0x80100406);
             }
             if t.faute == Faute::Moteur {
                 t.bar.poser(if t.alx { 0x1480 } else { 0x100 }, 2);
             }
-            t.actif.set(true);
-            let res = action(p.as_mut()?);
-            t.actif.set(false);
-            res
+            Some(port)
         }
+    }
+
+    impl reservation::FinProgrammee<'static, u64> for Regie {
+        fn extraire_port(&mut self) -> Option<Port<'static, u64>> {
+            if self.ecart == Ecart::PretOmis || self.transport().emprunts.get() != 0 {
+                return None;
+            }
+            let port = self.port_neuf()?;
+            assert!(!self.transport().actif.replace(true));
+            Some(port)
+        }
+        fn ranger_port(&mut self, port: Port<'static, u64>) -> Option<()> {
+            let t = self.transport();
+            assert!(t.actif.replace(false) && t.port.borrow_mut().replace(port).is_none());
+            if self.ecart == Ecart::FermetureAuRetour {
+                ipc::fermeture();
+            }
+            (self.ecart != Ecart::PerteAuRetour).then_some(())
+        }
+        fn verifier_fin_programmee(
+            &self,
+            _: &u64,
+            lot: &Lot,
+            v: &VuePubliee<'_>,
+            plan: &PlanAnneaux,
+            b: Borne,
+        ) -> Option<()> {
+            let t = self.transport();
+            assert_eq!(t.emprunts.get(), 1);
+            assert_eq!(t.actif.get(), b != Rendre);
+            assert_eq!(t.port.borrow().is_some(), b == Rendre);
+            assert_eq!(t.etape.get(), Etape::Retour);
+            assert_eq!(t.ecrits.get(), 10);
+            assert_eq!(t.lus.get(), if t.alx { 18 } else { 20 });
+            assert_eq!(bilan(), self.initial);
+            assert_eq!(v.cible, lot.cible);
+            assert_eq!(*plan, t.attendu());
+            assert_eq!(
+                t.derniere_borne.replace(Some(b)),
+                if b == Entree {
+                    None
+                } else {
+                    bornes(t.alx).take_while(|x| *x != b).last()
+                }
+            );
+            if b == Entree {
+                assert!(self.suivi.ouvert() && t.pointeurs.get());
+                if self.ecart == Ecart::Cause {
+                    self.suivi.signaler(true);
+                }
+                if self.ecart == Ecart::ImageAbsente {
+                    t.image.set(None);
+                }
+                if self.ecart == Ecart::ImageDivergente {
+                    let mut m = t.image.get()?;
+                    m[8] ^= 1;
+                    t.image.set(Some(m));
+                }
+            }
+            if b == Arret(0) && self.ecart == Ecart::PortPerdu {
+                if t.alx {
+                    t.cfg.poser(4, 0x80100002);
+                } else {
+                    t.bar.poser(0xf00, 0);
+                }
+            }
+            if b == AvantRetour && self.ecart == Ecart::FeuilleFinale {
+                let (table, o) = t.derniere;
+                table.w64(o, table.r64(o) ^ 3);
+            }
+            // L'image vient de l'impulsion de charge, les pointeurs du
+            // modèle ne sont neutralisés que par son événement de drainage.
+            if t.alx && t.image.get()? != core::array::from_fn(|i| plan[i].2) {
+                return None;
+            }
+            if matches!(b, Entree | Revocation | Masque | Arret(_) | Repos) {
+                assert!(t.pointeurs.get());
+            } else if t.pointeurs.get() {
+                return None;
+            }
+            if matches!(b, Sources | Prets | AvantRetour | RetourPort | Rendre) && t.source.get() {
+                return None;
+            }
+            if b == RetourPort && self.ecart == Ecart::TraitementTardif {
+                self.suivi.signaler(true);
+            }
+            (t.cible == v.cible).then_some(())
+        }
+    }
+    fn bornes(alx: bool) -> impl Iterator<Item = Borne> {
+        [Entree, Revocation, Masque]
+            .into_iter()
+            .chain((0..if alx { 4 } else { 3 }).map(Arret))
+            .chain([
+                Repos,
+                Drainage,
+                PurgeAvant,
+                Iec,
+                PurgeApres,
+                DmaAvant,
+                DmaApres,
+                Sources,
+                Prets,
+                AvantRetour,
+                RetourPort,
+                Rendre,
+            ])
+    }
+    fn ouvrir_pilote(alx: bool, l: &Lot) -> (ethernet_pci::port::Port, ethernet_v1::Binding) {
+        use ethernet_pci::{
+            domaine::{Carte, Region, Sens::*},
+            port,
+            selection::Profil,
+        };
+        let c = l.cible;
+        let bail = ethernet_v1::Binding {
+            boot: c.boot,
+            port: 71,
+            owner: c.titulaire,
+            incarnation: c.incarnation,
+            channel: 43,
+            epoch: c.epoque,
+        };
+        let profil = if alx { Profil::AlxB0 } else { Profil::I219Tgp };
+        let sens = if alx { Lire } else { DescripteurMixte };
+        let carte = Carte {
+            tx: Region {
+                base: 4096,
+                pages: 1,
+                sens,
+            },
+            rx: Region {
+                base: 8192,
+                pages: 1,
+                sens,
+            },
+            retours: alx.then_some(Region {
+                base: 12288,
+                pages: 1,
+                sens: Ecrire,
+            }),
+            donnees_tx: Region {
+                base: TX,
+                pages: 128,
+                sens: Lire,
+            },
+            donnees_rx: Region {
+                base: RX,
+                pages: 128,
+                sens: Ecrire,
+            },
+        };
+        carte
+            .correspond(
+                profil,
+                l.pages.iter().map(|&(i, _, d)| {
+                    (
+                        i,
+                        match d {
+                            1 => Lire,
+                            2 => Ecrire,
+                            3 => DescripteurMixte,
+                            _ => panic!(),
+                        },
+                    )
+                }),
+            )
+            .unwrap();
+        let pilote = port::Port::ouvrir(profil, bail, carte, [2; 6], [4; 6], 0x88b5).unwrap();
+        (pilote, bail)
     }
     fn programme(alx: bool, f: Faute, depots_attendus: usize) {
         std::thread::spawn(move || {
-            use ethernet_pci::{
-                domaine::{Carte, Region, Sens::*},
-                port,
-                selection::Profil,
-            };
             let (token, mut l) = preparer(alx, Panne::Aucune);
             let ancien = bilan();
             let mut r = regie(None);
             r.ram = Some(Transport::neuf(l.cible, alx, f));
             let c = l.cible;
-            let bail = ethernet_v1::Binding {
-                boot: c.boot,
-                port: 71,
-                owner: c.titulaire,
-                incarnation: c.incarnation,
-                channel: 43,
-                epoch: c.epoque,
-            };
-            let profil = if alx { Profil::AlxB0 } else { Profil::I219Tgp };
-            let sens = if alx { Lire } else { DescripteurMixte };
-            let carte = Carte {
-                tx: Region {
-                    base: 4096,
-                    pages: 1,
-                    sens,
-                },
-                rx: Region {
-                    base: 8192,
-                    pages: 1,
-                    sens,
-                },
-                retours: alx.then_some(Region {
-                    base: 12288,
-                    pages: 1,
-                    sens: Ecrire,
-                }),
-                donnees_tx: Region {
-                    base: TX,
-                    pages: 128,
-                    sens: Lire,
-                },
-                donnees_rx: Region {
-                    base: RX,
-                    pages: 128,
-                    sens: Ecrire,
-                },
-            };
-            carte
-                .correspond(
-                    profil,
-                    l.pages.iter().map(|&(i, _, d)| {
-                        (
-                            i,
-                            match d {
-                                1 => Lire,
-                                2 => Ecrire,
-                                3 => DescripteurMixte,
-                                _ => panic!(),
-                            },
-                        )
-                    }),
-                )
-                .unwrap();
-            let mut pilote =
-                port::Port::ouvrir(profil, bail, carte, [2; 6], [4; 6], 0x88b5).unwrap();
+            let (mut pilote, bail) = ouvrir_pilote(alx, &l);
             let mut issue = Issue::Refus;
             let transmis = pilote.soumettre_anneaux(bail, |lot| {
                 let mut plan = lot.map(|m| (m.offset, m.bits, m.valeur));
@@ -1180,6 +1345,14 @@ mod transition {
                 Issue::Refus
             );
             assert_eq!(ipc::cycle(&mut r, &mut l), Issue::Refus);
+            assert_eq!(
+                ipc::programmer(
+                    &mut r,
+                    &mut l,
+                    reservation::Cycle::anneaux_et_retrait(c, plan)
+                ),
+                Issue::Refus
+            );
             ipc::ancienne_annulation();
             ipc::expose(f == Faute::Aucune);
             assert_eq!(r.transport().ecrits.get(), e);
@@ -1267,6 +1440,262 @@ mod transition {
         }
     }
 
+    fn sortie(alx: bool, ecart: Ecart, panne: Panne, n: usize) {
+        std::thread::spawn(move || scenario_sortie(alx, ecart, panne, n))
+            .join()
+            .unwrap();
+    }
+    fn scenario_sortie(alx: bool, ecart: Ecart, panne: Panne, n: usize) {
+        let (token, mut l) = if ecart == Ecart::Aucun && panne == Panne::Aucune {
+            let precedent = fixture(alx);
+            let mut perime = demander(precedent, alx).unwrap();
+            annuler(precedent, &mut perime).unwrap();
+            let token = ouvrir(NIC, 8).unwrap();
+            assert_ne!(token.epoch, precedent.epoch);
+            let courant = demander(token, alx).unwrap();
+            let mut l = lot(alx, panne);
+            l.cible.epoque = token.epoch;
+            let solde = bilan();
+            ipc::rattacher(courant, 3);
+            ipc::refuser_ancien(perime);
+            assert_eq!(bilan(), solde);
+            assert!(depots().is_empty());
+            (token, l)
+        } else {
+            preparer(alx, panne)
+        };
+        let ancien = bilan();
+        let c = l.cible;
+        let (mut pilote, bail) = ouvrir_pilote(alx, &l);
+        let mut r = regie(None);
+        r.ecart = ecart;
+        r.ram = Some(Transport::neuf(c, alx, Faute::Aucune));
+        let mut issue = Issue::Refus;
+        let ok = ecart == Ecart::Aucun && panne == Panne::Aucune;
+        let attendu = r.transport().attendu();
+        let transmis = pilote.soumettre_anneaux(bail, |lot| {
+            let mut plan = lot.map(|m| (m.offset, m.bits, m.valeur));
+            assert_eq!(plan, attendu);
+            let mut origine = c;
+            match ecart {
+                Ecart::TitreAncien => origine.epoque += 1,
+                Ecart::PlanEtranger => plan[9].2 ^= 1,
+                Ecart::FileEtrangere => origine.service[2] ^= 4096,
+                Ecart::TitulaireEtranger => origine.titulaire += 1,
+                _ => (),
+            }
+            issue = ipc::programmer(
+                &mut r,
+                &mut l,
+                reservation::Cycle::anneaux_et_retrait(origine, plan),
+            );
+            issue == Issue::Rendu
+        });
+        assert_eq!(transmis.is_ok(), ok, "{alx} {ecart:?} {panne:?} {issue:?}");
+        let coups = depots();
+        let qi: Vec<_> = coups.iter().filter(|x| x.0 == 4).map(|x| x.2).collect();
+        assert_eq!(
+            qi,
+            &[48, 80, 112, 160, 208][..n],
+            "{ecart:?} {panne:?} {issue:?}"
+        );
+        let nb = if alx { 264 } else { 263 };
+        let solde = bilan();
+        let rendu = solde.1 - ancien.1;
+        assert_eq!(rendu, if ok { nb } else { 0 });
+        assert_eq!(solde.0 + rendu, ancien.0);
+        let t = r.transport();
+        let rejete = matches!(
+            ecart,
+            Ecart::PretOmis
+                | Ecart::TitreAncien
+                | Ecart::PlanEtranger
+                | Ecart::FileEtrangere
+                | Ecart::TitulaireEtranger
+        );
+        assert_eq!(t.emprunts.get(), usize::from(!rejete));
+        assert_eq!(t.ecrits.get(), if rejete { 0 } else { 10 });
+        assert!(!t.actif.get());
+        assert_eq!(t.port.borrow().is_some(), !rejete);
+        assert_eq!(
+            t.cfg.lire(4),
+            if alx && ecart == Ecart::PortPerdu {
+                0x80100002
+            } else {
+                0x80100402
+            }
+        );
+        if !rejete {
+            assert!(reservation::FinProgrammee::extraire_port(&mut r).is_none());
+        }
+        let t = r.transport();
+        let ordres = t.ordres.get();
+        let dep = t.ecrits.get();
+        let sw = t.bar.lire(0xf00);
+        if !alx {
+            let rendu_local = matches!(t.derniere_borne.get(), Some(RetourPort | Rendre))
+                || matches!(
+                    ecart,
+                    Ecart::Fin(RetourPort) | Ecart::Veto(RetourPort) | Ecart::Manque(10)
+                );
+            assert_eq!(
+                sw,
+                if dep == 0 || rendu_local || ecart == Ecart::PortPerdu {
+                    0
+                } else {
+                    32
+                },
+                "{ecart:?}"
+            );
+        }
+        {
+            let slot = UNITES.lock();
+            let u = &slot[0];
+            voisin(u);
+            let d = &u.domaines[0];
+            assert!(!d.moteurs && !d.emprunt);
+            assert_eq!(d.route.is_some(), n == 2);
+            assert_eq!(d.did_present, n < 5);
+            if ok {
+                assert_eq!(issue, Issue::Rendu);
+                assert_eq!(ordres, if alx { 4 } else { 3 });
+                assert_eq!(r.etapes.get(), bornes(alx).count());
+                assert_eq!(r.ordre.get(), 11);
+                assert!(!t.pointeurs.get() && !t.source.get() && sw == 0);
+                assert!(r.suivi.disponible_pour_prise() && !r.isole);
+                assert!(d.pages.is_empty() && d.arbre.is_empty() && d.token.is_none());
+                assert!(!d.quarantaine && d.irq.is_none() && d.destination_privee.is_none());
+                assert_eq!((u.queue, u.sequence), (208, 5));
+                u.verifier().unwrap();
+            } else {
+                assert!(matches!(issue, Issue::Conserve(_)) && r.isole && r.suivi.incident());
+                assert!(d.quarantaine && d.token == Some(token) && d.destination_privee == Some(1));
+                assert_eq!(d.irq, Some((6, 0x56)));
+                assert_eq!((d.pages.len(), d.arbre.len()), (nb - 5, 5));
+            }
+        }
+        assert_eq!(
+            ipc::programmer(
+                &mut r,
+                &mut l,
+                reservation::Cycle::anneaux_et_retrait(c, attendu)
+            ),
+            Issue::Refus
+        );
+        assert_eq!(ipc::cycle(&mut r, &mut l), Issue::Refus);
+        assert!(retirer_ferme(token).is_err());
+        if ok {
+            ipc::vide();
+            let autre = ouvrir(NIC, 8).unwrap();
+            assert_ne!(token.epoch, autre.epoch);
+            assert!(retirer_ferme(token).is_err());
+            assert_eq!(UNITES.lock()[0].domaines[0].token, Some(autre));
+            retirer_ferme(autre).unwrap();
+        } else {
+            ipc::ancienne_annulation();
+            ipc::expose(false);
+            assert!(ouvrir(NIC, 8).is_err());
+        }
+        assert_eq!(bilan(), solde);
+        assert_eq!(depots(), coups);
+        if ok {
+            println!(
+                "RENDU alx={alx} epoque={} did={} index={} vecteur={} pages={} tables=5 bornes={} rappels={} qi={qi:?} prets_port={} restants={} voisin=1",
+                c.epoque,
+                c.did,
+                c.index,
+                c.vecteur,
+                nb - 5,
+                r.etapes.get(),
+                r.ordre.get(),
+                r.transport().emprunts.get(),
+                nb - rendu
+            );
+        }
+        println!(
+            "SORTIE alx={alx} ecart={ecart:?} panne={panne:?} issue={issue:?} ecrits={dep} ordres={ordres} sw={sw} qi={n} rendu={rendu} reserve={} voisin=1",
+            nb - rendu
+        );
+    }
+    #[test]
+    fn retrait_programme_sous_titre() {
+        for alx in [false, true] {
+            sortie(alx, Ecart::Aucun, Panne::Aucune, 5);
+            for e in [
+                Ecart::Origine,
+                Ecart::Garde,
+                Ecart::Droit,
+                Ecart::Agents,
+                Ecart::Inconnu,
+                Ecart::ArmePuisArrete,
+                Ecart::ActiviteBme,
+                Ecart::TraficSolde,
+                Ecart::PretRendu,
+                Ecart::TitreAncien,
+                Ecart::TitulaireEtranger,
+                Ecart::PlanEtranger,
+                Ecart::FileEtrangere,
+                Ecart::PretOmis,
+                Ecart::PortPerdu,
+                Ecart::Cause,
+                Ecart::Pointeurs,
+            ] {
+                sortie(alx, e, Panne::Aucune, 2);
+            }
+            if alx {
+                for e in [Ecart::ImageAbsente, Ecart::ImageDivergente] {
+                    sortie(alx, e, Panne::Aucune, 2);
+                }
+            }
+            for e in [
+                Ecart::SourcesOuvertes,
+                Ecart::Contradiction,
+                Ecart::DetteTx,
+                Ecart::DetteRx,
+                Ecart::FeuilleFinale,
+                Ecart::FermetureAuRetour,
+                Ecart::PerteAuRetour,
+                Ecart::TraitementTardif,
+            ] {
+                sortie(alx, e, Panne::Aucune, 5);
+            }
+            sortie(alx, Ecart::Incident, Panne::Aucune, 3);
+        }
+    }
+    #[test]
+    fn bornes_et_acquittements_programmes() {
+        for alx in [false, true] {
+            for b in bornes(alx) {
+                let n = match b {
+                    Entree | Revocation | Masque | Arret(_) | Repos | Drainage | PurgeAvant => 2,
+                    Iec | PurgeApres => 3,
+                    DmaAvant => 4,
+                    _ => 5,
+                };
+                for e in [Ecart::Veto(b), Ecart::Fin(b)] {
+                    sortie(alx, e, Panne::Aucune, n);
+                }
+            }
+            for i in 0..(if alx { 15 } else { 14 }) {
+                sortie(
+                    alx,
+                    Ecart::Manque(i),
+                    Panne::Aucune,
+                    match i {
+                        0..=3 | 11.. => 2,
+                        4 => 3,
+                        _ => 5,
+                    },
+                );
+            }
+            for i in 3..=5 {
+                for p in [Panne::Attente(i), Panne::Relire(i), Panne::Fermeture(i)] {
+                    sortie(alx, Ecart::Aucun, p, i as usize);
+                }
+            }
+        }
+    }
+
     struct Regie {
         ram: Option<Transport>,
         ecart: Ecart,
@@ -1315,11 +1744,19 @@ mod transition {
             b: Borne,
         ) -> Option<()> {
             let i = self.etapes.get();
-            assert_eq!(BORNES[i], b);
+            if let Some(t) = &self.ram {
+                assert_eq!(bornes(t.alx).nth(i), Some(b));
+            } else {
+                assert_eq!(BORNES[i], b);
+            }
             self.etapes.set(i + 1);
             assert_eq!(self.initial, bilan());
             assert_eq!(self.appels.get(), 3);
-            assert!(!self.suivi.ouvert());
+            if self.ram.is_some() {
+                assert_eq!(self.suivi.ouvert(), matches!(b, Entree | Revocation));
+            } else {
+                assert!(!self.suivi.ouvert());
+            }
             if self.ecart == Ecart::Fin(b) {
                 ipc::fermeture();
             }
@@ -1338,6 +1775,7 @@ mod transition {
             // Chaque couple ramène le solde de son activité à zéro.
             let histoire: &[i8] = match self.ecart {
                 Ecart::Inconnu => return None,
+                Ecart::ActiviteBme => &[4, -4],
                 Ecart::ArmePuisArrete => &[1, -1],
                 Ecart::TraficSolde => &[2, -2],
                 Ecart::PretRendu => &[3, -3],
@@ -1415,16 +1853,41 @@ mod transition {
             &self.suivi
         }
         fn revoquer(&mut self, _: &u64) -> Option<()> {
+            if self.ram.is_some() {
+                // Refus effectif d'un second prêt pendant le premier.
+                assert!(reservation::FinProgrammee::extraire_port(self).is_none());
+            }
             self.point("révoquer")
         }
         fn masquer_irq(&mut self, _: &u64) -> Option<()> {
             self.point("masquer")
         }
-        fn apres_ordre(&mut self, _: &u64, _: usize) -> Option<()> {
-            panic!()
+        fn apres_ordre(&mut self, _: &u64, i: usize) -> Option<()> {
+            let t = self.transport();
+            assert!(t.actif.get() && !self.suivi.ouvert());
+            assert_eq!(t.ordres.replace(i + 1), i);
+            assert_eq!(t.cfg.lire(4), 0x80100402);
+            if !t.alx {
+                assert_eq!(t.bar.lire(0xf00), 32);
+                if i == 0 {
+                    assert_eq!(t.bar.lire(0xd8), u32::MAX);
+                    t.bar.poser(0xd0, 0);
+                }
+            }
+            (self.ecart != Ecart::Manque(11 + i)).then_some(())
         }
         fn drainer(&mut self, _: &u64) -> Option<()> {
-            self.point("drainer")
+            self.point("drainer")?;
+            if let Some(t) = &self.ram {
+                assert_eq!(t.ordres.get(), if t.alx { 4 } else { 3 });
+                assert!(t.pointeurs.get());
+                // Événement indépendant de neutralisation du double de carte.
+                // Aucun geste MAC, PHY ou reset ajouté au noyau.
+                if self.ecart != Ecart::Pointeurs {
+                    t.pointeurs.set(false);
+                }
+            }
+            Some(())
         }
         fn purger_irq(&mut self, _: &u64) -> Option<()> {
             self.point("purger")
@@ -1435,11 +1898,18 @@ mod transition {
         fn corroborer(&self, _: &u64) -> Option<u8> {
             self.point("corroborer")?;
             Some(u8::from(
-                self.ecart == Ecart::Contradiction && self.ordre.get() == 10,
+                self.ecart == Ecart::Contradiction
+                    && self.ordre.get() == if self.ram.is_some() { 9 } else { 10 },
             ))
         }
         fn fermer_sources(&mut self, _: &u64) -> Option<()> {
-            self.point("fermer")
+            self.point("fermer")?;
+            if let Some(t) = &self.ram {
+                if self.ecart != Ecart::SourcesOuvertes {
+                    t.source.set(false);
+                }
+            }
+            Some(())
         }
         fn solder_prets(&mut self, _: &u64, _: &u8, _: &acquits::Fin<[u16; 1]>) -> Option<()> {
             self.point("solder")?;
