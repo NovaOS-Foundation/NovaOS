@@ -1,0 +1,1222 @@
+{
+  "OS-build/passif/live-admission-a8": {
+    "apres": {
+      "brut_historique": true,
+      "entry": 18446744071562843296,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 632,
+          "flags": 6,
+          "memsz": 632,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "b9d9e5764c70052a63ee4a08cac7c6e2e480ee122cabcf5523c5d5c10f37bc4d",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 1339268,
+          "flags": 5,
+          "memsz": 1339268,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "f098afc25e3733bcd31b784c4bc47c28be8994226604c0e523fe7f64bb7b3d6b",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 4378843,
+          "flags": 4,
+          "memsz": 4378843,
+          "offset": 1347584,
+          "pa": 18446744071563411456,
+          "ph": 2,
+          "sha256": "6e8188ad14d51f2350d2f98e76b6dff7d646ca23db977c44aa7d6569c9878497",
+          "va": 18446744071563411456
+        },
+        {
+          "align": 4096,
+          "filesz": 34024,
+          "flags": 6,
+          "memsz": 70809,
+          "offset": 5730304,
+          "pa": 18446744071567794176,
+          "ph": 3,
+          "sha256": "7b90a097b189c6e6b67b2ac3b54fc78155acc50250f232d9b62609f033c69c7c",
+          "va": 18446744071567794176
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "dca47b46e2d08fa0032f9395453c7e0793b5c574176b68b031778977a1189fb8",
+      "sha_produit": "6cb83c5214dd839b7caf7184622c249baf2e8e3ea92bc251db34f644bde62cf1",
+      "type": 2
+    },
+    "avant": {
+      "brut_historique": true,
+      "entry": 18446744071562843296,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 632,
+          "flags": 6,
+          "memsz": 632,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "b9d9e5764c70052a63ee4a08cac7c6e2e480ee122cabcf5523c5d5c10f37bc4d",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 1339268,
+          "flags": 5,
+          "memsz": 1339268,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "ed5288f0d263b75db39cf2161e95eaa6b429bf106c90368f24e6b504456bb2c4",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 4378843,
+          "flags": 4,
+          "memsz": 4378843,
+          "offset": 1347584,
+          "pa": 18446744071563411456,
+          "ph": 2,
+          "sha256": "7387a864eb014e94a9ba43cb9c43a36b9279ac2b367703a10592e9069f37ecba",
+          "va": 18446744071563411456
+        },
+        {
+          "align": 4096,
+          "filesz": 34024,
+          "flags": 6,
+          "memsz": 70809,
+          "offset": 5730304,
+          "pa": 18446744071567794176,
+          "ph": 3,
+          "sha256": "7b90a097b189c6e6b67b2ac3b54fc78155acc50250f232d9b62609f033c69c7c",
+          "va": 18446744071567794176
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "92efcf4cfef20654a5ba36c3cae7548c99cb7b128c47f8068705dd50864fd0df",
+      "sha_produit": "0394bea36e80d9a8af2951b766fdc04dc9c54c254938284a75e96c0d5f858726",
+      "type": 2
+    },
+    "comparaison": [
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 0,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": 267913,
+        "exemples": [
+          [
+            267913,
+            "23180c004c89efb0",
+            "530f0c004c89efb0"
+          ],
+          [
+            455649,
+            "fb31090088442407",
+            "3b3e090088442407"
+          ],
+          [
+            461565,
+            "df1a090088442427",
+            "1f27090088442427"
+          ],
+          [
+            465005,
+            "6f0d09008844240e",
+            "af1909008844240e"
+          ],
+          [
+            469448,
+            "14fc080088442460",
+            "5408090088442460"
+          ],
+          [
+            472721,
+            "4bef0800488d4c24",
+            "8bfb0800488d4c24"
+          ],
+          [
+            488068,
+            "58b3080088442430",
+            "98bf080088442430"
+          ],
+          [
+            490070,
+            "86ab0800488d8c24",
+            "c6b70800488d8c24"
+          ],
+          [
+            513579,
+            "b14f0800888424d8",
+            "f15b0800888424d8"
+          ],
+          [
+            514811,
+            "e14a0800888424d8",
+            "21570800888424d8"
+          ],
+          [
+            516964,
+            "78420800888424d8",
+            "b84e0800888424d8"
+          ],
+          [
+            518430,
+            "be3c0800888424d8",
+            "fe480800888424d8"
+          ]
+        ],
+        "fin": 1063654,
+        "index": 1,
+        "octets": 5224,
+        "plages": 176,
+        "sections": {
+          ".text/.text": 5224
+        }
+      },
+      {
+        "attributs": [],
+        "debut": 4250160,
+        "exemples": [
+          [
+            4250160,
+            "68491080ffffffff",
+            "98401080ffffffff"
+          ],
+          [
+            4250168,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250176,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250184,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250192,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250200,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250208,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250216,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250224,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250232,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250240,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ],
+          [
+            4250248,
+            "794a1080ffffffff",
+            "a9411080ffffffff"
+          ]
+        ],
+        "fin": 4252833,
+        "index": 2,
+        "octets": 182,
+        "plages": 91,
+        "sections": {
+          ".rodata/.rodata": 182
+        }
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 3,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      }
+    ]
+  },
+  "OS-build/passif/photo-decodeurs": {
+    "apres": {
+      "brut_historique": true,
+      "entry": 18446744071563243296,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 728,
+          "flags": 6,
+          "memsz": 728,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "f1e123c173faf4e832b54347da29e78b5fcb045ce4d992502c9a359eaebdf2be",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 1464324,
+          "flags": 5,
+          "memsz": 1464324,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "ce1c40e6c8d57e6ce17a4044a7deb95d11ea0502c5a95c8ac672272eca4843a6",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 4402043,
+          "flags": 4,
+          "memsz": 4402043,
+          "offset": 1474560,
+          "pa": 18446744071563538432,
+          "ph": 2,
+          "sha256": "2c49175dead4223bd3b173ce3bbb2eeea3ebc168885a7ffc675fdbf1bff8ea25",
+          "va": 18446744071563538432
+        },
+        {
+          "align": 4096,
+          "filesz": 34144,
+          "flags": 6,
+          "memsz": 70978,
+          "offset": 5877760,
+          "pa": 18446744071567941632,
+          "ph": 3,
+          "sha256": "4abcd4d61a9ae52568426e4340ddf1aa8d7e1d7c446e5105b111fa8234e624f5",
+          "va": 18446744071567941632
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "157bf99665b0c0a7f5cf35d7e1bf3c36b415a3af6bc2707c119b9a38a01584b7",
+      "sha_produit": "644f0c978368e8dfdfffd1820b4049909120da33d196cf2d31dff2808a98d2a2",
+      "type": 2
+    },
+    "avant": {
+      "brut_historique": true,
+      "entry": 18446744071563243296,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 728,
+          "flags": 6,
+          "memsz": 728,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "f1e123c173faf4e832b54347da29e78b5fcb045ce4d992502c9a359eaebdf2be",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 1464324,
+          "flags": 5,
+          "memsz": 1464324,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "616936c64459e7ccdd271f2d307b2c20a3c2618a531220653161720ea0f8b1c1",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 4402043,
+          "flags": 4,
+          "memsz": 4402043,
+          "offset": 1474560,
+          "pa": 18446744071563538432,
+          "ph": 2,
+          "sha256": "e2d20b12f651f216fc6c8e26ff34d9bef0ba4de0061847e1fa0ab7d94042d04b",
+          "va": 18446744071563538432
+        },
+        {
+          "align": 4096,
+          "filesz": 34144,
+          "flags": 6,
+          "memsz": 70978,
+          "offset": 5877760,
+          "pa": 18446744071567941632,
+          "ph": 3,
+          "sha256": "4abcd4d61a9ae52568426e4340ddf1aa8d7e1d7c446e5105b111fa8234e624f5",
+          "va": 18446744071567941632
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "5211db4026ad9f5e583504bffc240c95f17310273e26450b40a5049851ce2eff",
+      "sha_produit": "b645639c7e147e1bbbc6629fad9925c52337c4cecf95995beb6736d6141eea72",
+      "type": 2
+    },
+    "comparaison": [
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 0,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": 276265,
+        "exemples": [
+          [
+            276265,
+            "130f0e004c89efb0",
+            "43060e004c89efb0"
+          ],
+          [
+            1079595,
+            "11d701003c020f84",
+            "41ce01003c020f84"
+          ],
+          [
+            1172588,
+            "d06100004c8bbc24",
+            "005900004c8bbc24"
+          ],
+          [
+            1195389,
+            "b8000000483b7740",
+            "480200004889b424"
+          ],
+          [
+            1195394,
+            "3b77400f857f0000",
+            "89b4249800000048"
+          ],
+          [
+            1195401,
+            "00004989f74c8b67",
+            "48899424a0000000"
+          ],
+          [
+            1195429,
+            "44241c488b5f3848",
+            "6c24304c8b4f304c"
+          ],
+          [
+            1195431,
+            "1c488b5f3848897c",
+            "304c8b4f304c8b57"
+          ],
+          [
+            1195434,
+            "5f3848897c240848",
+            "4f304c8b5738488b"
+          ],
+          [
+            1195464,
+            "4885c00f84370700",
+            "0031d2e9bd000000"
+          ],
+          [
+            1195472,
+            "0048895c2438488b",
+            "4c89d04883e0fe45"
+          ],
+          [
+            1195536,
+            "00488b43284885c0",
+            "4d8b5b084c89db48"
+          ]
+        ],
+        "fin": 1343231,
+        "index": 1,
+        "octets": 5018,
+        "plages": 149,
+        "sections": {
+          ".text/.text": 5018
+        }
+      },
+      {
+        "attributs": [],
+        "debut": 2858640,
+        "exemples": [
+          [
+            2858640,
+            "58601280ffffffff",
+            "88571280ffffffff"
+          ],
+          [
+            2858648,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858656,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858664,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858672,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858680,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858688,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858696,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858704,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858712,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858720,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ],
+          [
+            2858728,
+            "69611280ffffffff",
+            "99581280ffffffff"
+          ]
+        ],
+        "fin": 2862217,
+        "index": 2,
+        "octets": 182,
+        "plages": 91,
+        "sections": {
+          ".rodata/.rodata": 182
+        }
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 3,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      }
+    ]
+  },
+  "products/arm": {
+    "apres": {
+      "brut_historique": true,
+      "entry": 18446744071562551156,
+      "isa": 183,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 680,
+          "flags": 6,
+          "memsz": 680,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "a4338d1cb102e24a19a119cb61d94abc5abf0ce6ef0a81b9ccc1972a843db0a2",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 757364,
+          "flags": 5,
+          "memsz": 757364,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "d7f9bacb06232ba089c345efb352ee640bd79d46108229bec3cd095c39761a24",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 3933915,
+          "flags": 4,
+          "memsz": 3933915,
+          "offset": 765952,
+          "pa": 18446744071562829824,
+          "ph": 2,
+          "sha256": "1db081a2f3117978febc67779ae22e8f83e2c5001a183664fc8347f7ed119625",
+          "va": 18446744071562829824
+        },
+        {
+          "align": 4096,
+          "filesz": 28768,
+          "flags": 6,
+          "memsz": 48728,
+          "offset": 4702208,
+          "pa": 18446744071566766080,
+          "ph": 3,
+          "sha256": "7f38043f0b9225aec0af609d303b9abd4201106e197cb2bc8e5181034478b229",
+          "va": 18446744071566766080
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "afc2b488b09b0e935b7da1460ee325a25607639373593b855163bdf2e3d4753d",
+      "sha_produit": "eb97d75d681c10ab69bbeed479114a6980fa3bbf9ffa357cb2e47aadac33c92f",
+      "type": 2
+    },
+    "avant": {
+      "brut_historique": true,
+      "entry": 18446744071562551156,
+      "isa": 183,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 680,
+          "flags": 6,
+          "memsz": 680,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "a4338d1cb102e24a19a119cb61d94abc5abf0ce6ef0a81b9ccc1972a843db0a2",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 757364,
+          "flags": 5,
+          "memsz": 757364,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "d7f9bacb06232ba089c345efb352ee640bd79d46108229bec3cd095c39761a24",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 3933915,
+          "flags": 4,
+          "memsz": 3933915,
+          "offset": 765952,
+          "pa": 18446744071562829824,
+          "ph": 2,
+          "sha256": "1db081a2f3117978febc67779ae22e8f83e2c5001a183664fc8347f7ed119625",
+          "va": 18446744071562829824
+        },
+        {
+          "align": 4096,
+          "filesz": 28768,
+          "flags": 6,
+          "memsz": 48728,
+          "offset": 4702208,
+          "pa": 18446744071566766080,
+          "ph": 3,
+          "sha256": "7f38043f0b9225aec0af609d303b9abd4201106e197cb2bc8e5181034478b229",
+          "va": 18446744071566766080
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "afc2b488b09b0e935b7da1460ee325a25607639373593b855163bdf2e3d4753d",
+      "sha_produit": "eb97d75d681c10ab69bbeed479114a6980fa3bbf9ffa357cb2e47aadac33c92f",
+      "type": 2
+    },
+    "comparaison": [
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 0,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 1,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 2,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 3,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      }
+    ]
+  },
+  "products/modele.elf": {
+    "apres": {
+      "brut_historique": true,
+      "entry": 16777216,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 29925,
+          "flags": 5,
+          "memsz": 29925,
+          "offset": 4096,
+          "pa": 16777216,
+          "ph": 0,
+          "sha256": "86eb59690bc2bcfd4003e9e128e3a33dff7285cd1a1ee10bd20a3265d3e45441",
+          "va": 16777216
+        },
+        {
+          "align": 4096,
+          "filesz": 2760,
+          "flags": 4,
+          "memsz": 2760,
+          "offset": 36864,
+          "pa": 16809984,
+          "ph": 1,
+          "sha256": "d0a6731bad63257d51f2d32a1be38946c9eafed73e651a7aed4279b75a8b1feb",
+          "va": 16809984
+        },
+        {
+          "align": 4096,
+          "filesz": 0,
+          "flags": 6,
+          "memsz": 36864,
+          "offset": 40960,
+          "pa": 16814080,
+          "ph": 2,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "va": 16814080
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "a34ee41b919c5bb3d523e8c257be3eed2a2cd558fa0662463115ef368ded0a81",
+      "sha_produit": "a34ee41b919c5bb3d523e8c257be3eed2a2cd558fa0662463115ef368ded0a81",
+      "type": 2
+    },
+    "avant": {
+      "brut_historique": true,
+      "entry": 16777216,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 29925,
+          "flags": 5,
+          "memsz": 29925,
+          "offset": 4096,
+          "pa": 16777216,
+          "ph": 0,
+          "sha256": "86eb59690bc2bcfd4003e9e128e3a33dff7285cd1a1ee10bd20a3265d3e45441",
+          "va": 16777216
+        },
+        {
+          "align": 4096,
+          "filesz": 2760,
+          "flags": 4,
+          "memsz": 2760,
+          "offset": 36864,
+          "pa": 16809984,
+          "ph": 1,
+          "sha256": "d0a6731bad63257d51f2d32a1be38946c9eafed73e651a7aed4279b75a8b1feb",
+          "va": 16809984
+        },
+        {
+          "align": 4096,
+          "filesz": 0,
+          "flags": 6,
+          "memsz": 36864,
+          "offset": 40960,
+          "pa": 16814080,
+          "ph": 2,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "va": 16814080
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "a34ee41b919c5bb3d523e8c257be3eed2a2cd558fa0662463115ef368ded0a81",
+      "sha_produit": "a34ee41b919c5bb3d523e8c257be3eed2a2cd558fa0662463115ef368ded0a81",
+      "type": 2
+    },
+    "comparaison": [
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 0,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 1,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 2,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      }
+    ]
+  },
+  "products/q35": {
+    "apres": {
+      "brut_historique": true,
+      "entry": 18446744071562846400,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 488,
+          "flags": 6,
+          "memsz": 488,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "862a91ea8930e4d31d4ec845573ac0f7255a347ba6edef15acc2857362a6339c",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 1300740,
+          "flags": 5,
+          "memsz": 1300740,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "0eeb8230131ad52496915c9bc20286ac03792bf9a1d0a6639b9d4d0405419c01",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 5104379,
+          "flags": 4,
+          "memsz": 5104379,
+          "offset": 1310720,
+          "pa": 18446744071563374592,
+          "ph": 2,
+          "sha256": "bed67611fd25f6b6f78ba6e8c9d57e5d2c06981fedc8bc514afefb5c8c8813bf",
+          "va": 18446744071563374592
+        },
+        {
+          "align": 4096,
+          "filesz": 34584,
+          "flags": 6,
+          "memsz": 71367,
+          "offset": 6418432,
+          "pa": 18446744071568482304,
+          "ph": 3,
+          "sha256": "20e4d63de462e968c77479d65f306e33757ccaefd462251694060a448a1236e0",
+          "va": 18446744071568482304
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "97b272f7c313d400df0c2918acc8c5fc126f4ae7d5456219b578d2a1d5bbb82c",
+      "sha_produit": "aef7980fc658b0b04390ca794145ee942c6ecee8a3663d001633f2b4baf41bd4",
+      "type": 2
+    },
+    "avant": {
+      "brut_historique": true,
+      "entry": 18446744071562846400,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 488,
+          "flags": 6,
+          "memsz": 488,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "862a91ea8930e4d31d4ec845573ac0f7255a347ba6edef15acc2857362a6339c",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 1300740,
+          "flags": 5,
+          "memsz": 1300740,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "0eeb8230131ad52496915c9bc20286ac03792bf9a1d0a6639b9d4d0405419c01",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 5104379,
+          "flags": 4,
+          "memsz": 5104379,
+          "offset": 1310720,
+          "pa": 18446744071563374592,
+          "ph": 2,
+          "sha256": "2f89e296edb2876235a459751ae88121eafe03d9ce8794a035200da354786ee5",
+          "va": 18446744071563374592
+        },
+        {
+          "align": 4096,
+          "filesz": 34584,
+          "flags": 6,
+          "memsz": 71367,
+          "offset": 6418432,
+          "pa": 18446744071568482304,
+          "ph": 3,
+          "sha256": "20e4d63de462e968c77479d65f306e33757ccaefd462251694060a448a1236e0",
+          "va": 18446744071568482304
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "8c8eebff62c4ff4e77ba018000d048ba69b6061f98f446b3efd3d29081a51066",
+      "sha_produit": "7cf4e3e6a1116e43ba6f38b9fbda022298a3c0679ecfb73a9150774b3303e59a",
+      "type": 2
+    },
+    "comparaison": [
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 0,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 1,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": 359528,
+        "exemples": [
+          [
+            359528,
+            "ff08000013000000",
+            "250a000013000000"
+          ],
+          [
+            359552,
+            "0109000017000000",
+            "270a000017000000"
+          ],
+          [
+            359576,
+            "080900001c000000",
+            "2e0a00001c000000"
+          ],
+          [
+            359600,
+            "0c09000013000000",
+            "320a000013000000"
+          ],
+          [
+            359792,
+            "9a0900000f000000",
+            "c00a00000f000000"
+          ],
+          [
+            359816,
+            "a10900001c000000",
+            "c70a00001c000000"
+          ],
+          [
+            359896,
+            "cf0800001a000000",
+            "f50900001a000000"
+          ],
+          [
+            359920,
+            "d80800000f000000",
+            "fe0900000f000000"
+          ],
+          [
+            359944,
+            "fa08000032000000",
+            "200a000032000000"
+          ],
+          [
+            360440,
+            "8c08000026000000",
+            "b209000026000000"
+          ],
+          [
+            360464,
+            "9d08000020000000",
+            "c309000020000000"
+          ],
+          [
+            360488,
+            "4b08000012000000",
+            "7109000012000000"
+          ]
+        ],
+        "fin": 3947129,
+        "index": 2,
+        "octets": 70,
+        "plages": 35,
+        "sections": {
+          ".rodata/.rodata": 70
+        }
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 3,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      }
+    ]
+  },
+  "products/x86": {
+    "apres": {
+      "brut_historique": true,
+      "entry": 18446744071562643232,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 488,
+          "flags": 6,
+          "memsz": 488,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "b4d1765649d6b95954e0b4b4e2d00e61f13c49b4e2585bbb03070e51c752d064",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 941860,
+          "flags": 5,
+          "memsz": 941860,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "bf1b37726c54fe0782b7c7b8c85b83ba38f04d3a9211d16d94ffce2fbc4a238e",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 4802307,
+          "flags": 4,
+          "memsz": 4802307,
+          "offset": 950272,
+          "pa": 18446744071563014144,
+          "ph": 2,
+          "sha256": "86bc27a7f45950446f85a315fbfd6be79cf59fd32f2edd34416b3a90a2c05ca0",
+          "va": 18446744071563014144
+        },
+        {
+          "align": 4096,
+          "filesz": 33776,
+          "flags": 6,
+          "memsz": 70224,
+          "offset": 5754880,
+          "pa": 18446744071567818752,
+          "ph": 3,
+          "sha256": "c1ab65f1c07945068a0eabed84e19a69b858c9ee807926b4864773a47cb1b20d",
+          "va": 18446744071567818752
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "de07b54630579ef76e97f46a8f46f1f71ce3ce01461ecf082b00a7b4bfa2a116",
+      "sha_produit": "7704670c79cddde786d6df82cf112c5f54efafda5719a9a1aae159dfb68c14f7",
+      "type": 2
+    },
+    "avant": {
+      "brut_historique": true,
+      "entry": 18446744071562643232,
+      "isa": 62,
+      "load": [
+        {
+          "align": 4096,
+          "filesz": 488,
+          "flags": 6,
+          "memsz": 488,
+          "offset": 4096,
+          "pa": 18446744071562067968,
+          "ph": 0,
+          "sha256": "b4d1765649d6b95954e0b4b4e2d00e61f13c49b4e2585bbb03070e51c752d064",
+          "va": 18446744071562067968
+        },
+        {
+          "align": 4096,
+          "filesz": 941860,
+          "flags": 5,
+          "memsz": 941860,
+          "offset": 8192,
+          "pa": 18446744071562072064,
+          "ph": 1,
+          "sha256": "bf1b37726c54fe0782b7c7b8c85b83ba38f04d3a9211d16d94ffce2fbc4a238e",
+          "va": 18446744071562072064
+        },
+        {
+          "align": 4096,
+          "filesz": 4802307,
+          "flags": 4,
+          "memsz": 4802307,
+          "offset": 950272,
+          "pa": 18446744071563014144,
+          "ph": 2,
+          "sha256": "9f84b7df078b264181aa480639f20a04c8d699514e6bc246a83bd790ef3cba9b",
+          "va": 18446744071563014144
+        },
+        {
+          "align": 4096,
+          "filesz": 33776,
+          "flags": 6,
+          "memsz": 70224,
+          "offset": 5754880,
+          "pa": 18446744071567818752,
+          "ph": 3,
+          "sha256": "c1ab65f1c07945068a0eabed84e19a69b858c9ee807926b4864773a47cb1b20d",
+          "va": 18446744071567818752
+        }
+      ],
+      "produit_historique": true,
+      "sha256": "1ef8599b81d21e37b64d5a719a8fdba1a6d6772f6eca74f145743457eb782e56",
+      "sha_produit": "0c34c932fa209e37c0cf43174c7de50f83abc4655241fc48dd5fd2ef07877318",
+      "type": 2
+    },
+    "comparaison": [
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 0,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 1,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      },
+      {
+        "attributs": [],
+        "debut": 3693856,
+        "exemples": [
+          [
+            3693856,
+            "d00700002b000000",
+            "f60800002b000000"
+          ],
+          [
+            3693880,
+            "f807000020000000",
+            "1e09000020000000"
+          ]
+        ],
+        "fin": 3693881,
+        "index": 2,
+        "octets": 4,
+        "plages": 2,
+        "sections": {
+          ".rodata/.rodata": 4
+        }
+      },
+      {
+        "attributs": [],
+        "debut": null,
+        "exemples": [],
+        "fin": null,
+        "index": 3,
+        "octets": 0,
+        "plages": 0,
+        "sections": {}
+      }
+    ]
+  }
+}

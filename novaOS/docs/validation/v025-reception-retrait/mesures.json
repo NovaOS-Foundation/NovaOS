@@ -1,0 +1,585 @@
+{
+  "autres": {
+    "net4/arm": {
+      "controles": {
+        "contre-valides": "81e22112f2bf61234551e370743fc45a45c316d37aa4d543c21333f512822d5b",
+        "negatifs-valides": "25ebb35f9c7bbfb3159d30070ec559d6c180f6214f5b3eb94aab28c0dc0e5b19",
+        "pages-valides": "962c3cc580c11aeb6e58274575ba2ccac719f8fb7108b71cf1250cc3620af37c"
+      },
+      "elf_charge": "30b65318172c35015347e83bd58cada5299227b5479f50b5bff3c4358d040abe",
+      "notifications": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "e897aa898cd076f91d148c964c8f557a6e5c83a8b099f3d7a4ee5e80d75989b7"
+      },
+      "serie": "e897aa898cd076f91d148c964c8f557a6e5c83a8b099f3d7a4ee5e80d75989b7"
+    },
+    "net4/q35": {
+      "controles": {
+        "contre-valides": "81e22112f2bf61234551e370743fc45a45c316d37aa4d543c21333f512822d5b",
+        "negatifs-valides": "b1faa92d104a2cefcef27ec134763f308b73a3f1353d44ed98765d7d2c0acf91",
+        "pages-valides": "f6f03c7767ae7bf81d8f42ed72465743d42896177f8b376eca20e8bd788eae1f"
+      },
+      "elf_charge": "de683ef3ddb0486342da83f157da0347cb1801eabc73b65c0f804632410d8e61",
+      "notifications": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "1d0f73dcc85de90122d309ef9e1a945b817623cd06871275cf96cda2c65bd1bf"
+      },
+      "serie": "1d0f73dcc85de90122d309ef9e1a945b817623cd06871275cf96cda2c65bd1bf"
+    },
+    "smp/arm": {
+      "elf_charge": "afc2b488b09b0e935b7da1460ee325a25607639373593b855163bdf2e3d4753d",
+      "serie": "55ede5279471814dc124d33b60aa0ec3654e2732d6d1c0a5052f96f49c7c3ac8",
+      "smp": {
+        "cpu": 1,
+        "scenario": "smp-test",
+        "ticks": 31,
+        "tours": 1000
+      }
+    },
+    "smp/q35": {
+      "elf_charge": "7704670c79cddde786d6df82cf112c5f54efafda5719a9a1aae159dfb68c14f7",
+      "serie": "4a7a939575be180a0d91738f96312cfaa872b5655064c254283d4cb49935284f",
+      "smp": {
+        "cpu": 1,
+        "scenario": "smp-test",
+        "ticks": 106,
+        "tours": 1000
+      }
+    }
+  },
+  "elf": {
+    "OS-build/passif/live-admission-a8": {
+      "instructions_relocalisees": {
+        "call": 45,
+        "jmp": 1,
+        "rip": 17
+      },
+      "sites": {
+        "kernel/src/hardware/physical_dma/natif.rs +294": 2
+      },
+      "symboles": [
+        [
+          "0xffffffff801035e0",
+          "0xffffffff80104220",
+          2247,
+          "<novaos::hardware::physical_dma::natif::reservation::Recu>::annuler_pour"
+        ],
+        [
+          "0xffffffff80103eb0",
+          "0xffffffff801035e0",
+          2712,
+          "<novaos::memory::Memory>::report"
+        ],
+        [
+          "0xffffffff80104950",
+          "0xffffffff80104080",
+          403,
+          "<pc_keyboard::EventDecoder<pc_keyboard::layouts::azerty::Azerty>>::process_keyevent"
+        ]
+      ]
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "instructions_relocalisees": {
+        "call": 22,
+        "jmp": 1,
+        "rip": 13
+      },
+      "sites": {
+        "kernel/src/hardware/physical_dma/natif.rs +294": 2
+      },
+      "symboles": [
+        [
+          "0xffffffff80124d70",
+          "0xffffffff80125910",
+          2247,
+          "<novaos::hardware::physical_dma::natif::reservation::Recu>::annuler_pour"
+        ],
+        [
+          "0xffffffff80125640",
+          "0xffffffff80124d70",
+          2548,
+          "<novaos::memory::Memory>::report"
+        ],
+        [
+          "0xffffffff80126040",
+          "0xffffffff80125770",
+          403,
+          "<pc_keyboard::EventDecoder<pc_keyboard::layouts::azerty::Azerty>>::process_keyevent"
+        ]
+      ]
+    },
+    "products/arm": {
+      "instructions_relocalisees": {},
+      "sites": {},
+      "symboles": []
+    },
+    "products/modele.elf": {
+      "instructions_relocalisees": {},
+      "sites": {},
+      "symboles": []
+    },
+    "products/q35": {
+      "instructions_relocalisees": {},
+      "sites": {
+        "kernel/src/hardware/physical_dma/natif.rs +294": 35
+      },
+      "symboles": []
+    },
+    "products/x86": {
+      "instructions_relocalisees": {},
+      "sites": {
+        "kernel/src/hardware/physical_dma/natif.rs +294": 2
+      },
+      "symboles": []
+    }
+  },
+  "magasins": {
+    "net4/arm": {
+      "controles": 1,
+      "copie_retiree": true,
+      "sha256": "c7e4bf790fa104c0de075f2db8a70d263e18a052ec378b27c1eb6f2c4963f98a",
+      "verrou_libere": true
+    },
+    "net4/q35": {
+      "controles": 1,
+      "copie_retiree": true,
+      "sha256": "0d0936d7cd500f657c81a0dab09fc8f73bc69ba3812bcba20d00f68b7c835570",
+      "verrou_libere": true
+    },
+    "smp/arm": {
+      "controles": 1,
+      "copie_retiree": true,
+      "sha256": "78125b5bf5f4bcc34dac596a04f5b27cd940d3c8ad68bcebd2807cc0c8a8f1db",
+      "verrou_libere": true
+    },
+    "smp/q35": {
+      "controles": 1,
+      "copie_retiree": true,
+      "sha256": "0d0936d7cd500f657c81a0dab09fc8f73bc69ba3812bcba20d00f68b7c835570",
+      "verrou_libere": true
+    },
+    "stockage": {
+      "controles": 3,
+      "copie_retiree": true,
+      "sha256": "61a456dc16256680b8efd841afe3d0c6b2158824377cc6c97f25531a76e8f20e",
+      "verrou_libere": true
+    },
+    "temoin82574/preuves": {
+      "controles": 5,
+      "copie_retiree": true,
+      "sha256": "546d266cb448c43121b267ac49478b55d378e2a8eacc2c5d05a90e1bfd4bff79",
+      "verrou_libere": true
+    }
+  },
+  "q35": {
+    "multi-msi": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 2,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 4,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "bilan": "deux retraits de huit cadres, aucun prêt restant",
+      "controle": "f0a586d1c2cdf61518290d3dc887e39ac9467e07dbce05dcb154604840a2e5ab",
+      "image": "2f2c4d7363b4c2503ef13953684165266f5b4c4c98be00a7a8c2d53b9477f2a4",
+      "lectures": [
+        0,
+        2,
+        2,
+        132,
+        136,
+        138,
+        138,
+        267,
+        269,
+        271,
+        271,
+        271
+      ],
+      "pcap": "7ecf1a143c784a786166e0063a8322d2298830f9e537a0719e62c7c455decf37",
+      "profil": "multi-msi",
+      "serie": "4842f7baf8fb9d39a70c0d032ec6ab1c48b9eafcaaa3f9e5f707c325357b1050"
+    },
+    "multi-msix": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 1,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 4,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 6,
+          "pid": 2,
+          "reveils": 1,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 6,
+            "avant": 6,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "bilan": "deux retraits de huit cadres, aucun prêt restant",
+      "controle": "bf1ee182091cad60e5f127a8aaa63c1d41a4894c873eedc56b963c2541b29a8a",
+      "image": "e4fa2b619aa9d4d05f6bd8859da8710ff1d9d16b8a14030ec7cf25558ac70cce",
+      "lectures": [
+        0,
+        2,
+        2,
+        131,
+        136,
+        139,
+        139,
+        268,
+        272,
+        274,
+        274,
+        274
+      ],
+      "pcap": "6404a4676855fdce906ca717baafe0e227ff09e632fdd1f106a058dafbc1ff7e",
+      "profil": "multi-msix",
+      "serie": "8cc37dd91d85c5643d2c77564f9a3bfa9bcd01ccf8ef62d207b80c664a7cf88e"
+    },
+    "multi-neuf": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 2,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 4,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "bilan": "deux retraits de huit cadres, aucun prêt restant",
+      "controle": "f647dad59016e677961c2c811ce493f9bc50be20d70d9cd936a6633cf5bc2bf6",
+      "image": "f0ff2396413ee7c0a25844ff117684336023e8ea48be36902ad3b02c5166d90f",
+      "lectures": [
+        0,
+        2,
+        3,
+        129,
+        132,
+        135,
+        135,
+        264,
+        267,
+        269,
+        269,
+        269
+      ],
+      "pcap": "5d6e960e7aa111cc8b038c34c114e3a71c55de2aaef8b0c0a09eaf3e23407b9f",
+      "profil": "multi-neuf",
+      "serie": "8bbb7b8d536853a424858dbef00ff8ec962b164ed41a5975411f11646179ceae"
+    },
+    "multi-reprise": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 2,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 4,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "bilan": "deux retraits de huit cadres, aucun prêt restant",
+      "controle": "344405430d239d44f7fda7da96551a5d670b6151b735a3b0bef6ea5de4107f10",
+      "image": "f5bd8a8062606848a5598d788df8aee82b48b5bb82319f95cba837a03d1a3a63",
+      "lectures": [
+        0,
+        2,
+        3,
+        133,
+        136,
+        139,
+        139,
+        268,
+        271,
+        273,
+        273,
+        273
+      ],
+      "pcap": "5e4ccd63e12ad5ea29767203e8c00ae23afd7175175d7ae9b24e56b7f588ec25",
+      "profil": "multi-reprise",
+      "serie": "dae4567172c3a56b885553e9f6b616d292b42a08d77b6f2fd5c3d64b29aa4408"
+    },
+    "nvme": {
+      "controle": "020a20477ca5dfe4e60aca84b099d0ac285ee9273997c63c3c45200464439976",
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "image": "0db8fd22481ef4f3d9009601370b79b96de3d161950d2047e852e6e3cee26f05",
+      "pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+      "profil": "nvme",
+      "reemploi_cpu": 0,
+      "remappages": 0,
+      "serie": "9675221d7a3e094a3ad9257045862d821a44484926c1059be2aa4954cf12e682",
+      "sha256": {
+        "controle.json": "020a20477ca5dfe4e60aca84b099d0ac285ee9273997c63c3c45200464439976",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "d0ec69028d22ccdc906809922dd96e28546e92b8de4ec7d2d9190dd96e87b144",
+        "serie.log": "9675221d7a3e094a3ad9257045862d821a44484926c1059be2aa4954cf12e682"
+      },
+      "terminal": "VTDM terminal Err(\"propriete NVMe non remise\")",
+      "trames": 0
+    },
+    "retard": {
+      "avis": [
+        {
+          "attente_purgee": 1,
+          "base": 0,
+          "dette": 1,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 0,
+          "soumissions": 1
+        }
+      ],
+      "bilan": "TX soumis sans collecte, RX offert sans livraison, aucune nouvelle admission",
+      "controle": "182b3a1f7a5e644659d237b7aab599cdf7d3f24ecf3cd8aff9067fe328170cb9",
+      "image": "2ac7b0c854c4c18af6a563be18691a772eab6ea810a7a34066846b2cff3d2bc7",
+      "lectures": [
+        0,
+        2,
+        3,
+        132,
+        135,
+        135,
+        135
+      ],
+      "pcap": "6734fd828fe8188edd5ddc41f8320007ecb95c97b3fa56693cae5abacca67afb",
+      "profil": "multi-piloteperdu",
+      "serie": "0bc77355a90e30e3a2c76fea87b66e406ca149bf4ba55fa618713afd833ce2bc"
+    },
+    "sata": {
+      "controle": "6141bef3701cbe2dc4b156d141820911a16de016966d0287dc1364db79c31274",
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "image": "23fabdfc514e5aea11de48259fc3a2b81e65b166c729204067e591a84cf57849",
+      "pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+      "profil": "sata",
+      "reemploi_cpu": 0,
+      "remappages": 0,
+      "serie": "927eca8b284afc6a021888d11706b44acf4377dbdea1b3b41e66f7eec3b5b2c3",
+      "sha256": {
+        "controle.json": "6141bef3701cbe2dc4b156d141820911a16de016966d0287dc1364db79c31274",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "fbd1aa9aefffc56a552c9e5589cc35e791a31f46fd6a85d3fa5088b069d2aa77",
+        "serie.log": "927eca8b284afc6a021888d11706b44acf4377dbdea1b3b41e66f7eec3b5b2c3"
+      },
+      "terminal": "VTDM terminal Err(\"AHCI herite actif\")",
+      "trames": 0
+    },
+    "suite": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 5,
+          "irq": 1170,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 319,
+          "soldes": 611,
+          "soumissions": 611
+        }
+      ],
+      "controle": "7140492c496936b8babb9727f29af6d0586786ce994528c3a23c534d399a956b",
+      "disque": {
+        "flush_operations": 0,
+        "rd_bytes": 0,
+        "rd_operations": 0,
+        "wr_bytes": 0,
+        "wr_operations": 0
+      },
+      "feuilles": [],
+      "image": "c86325944700de0e38437b33cc8017e968dce6381cf3c8f61b5e8e5f788f64fb",
+      "livrees": 608,
+      "pcap": "67807dce9ca851b53e96d80aefefb0e3b26980afc8b41f8e5e65f57fe7970f4f",
+      "pertes": [
+        {
+          "credit": "VTDM 82574 DD TX octets=342 IRQ=18 cause=1 index=6",
+          "rang_tx": 7,
+          "trame": "730bf8cbdf1b947d03e1517199cde79037eb061b4e5712dc3ec4a7468d79773b"
+        },
+        {
+          "credit": "VTDM 82574 DD TX octets=201 IRQ=20 cause=1 index=7",
+          "rang_tx": 8,
+          "trame": "59498d5d905eb4d55042547188a6154711d0ceacb151d7eda2ab149a99b4cdf5"
+        },
+        {
+          "credit": "VTDM 82574 DD TX octets=102 IRQ=61 cause=1 index=0",
+          "rang_tx": 25,
+          "trame": "8ef67f5199345177034b886eba4279b419320f87fd333c3c5975cd582ad4b5dd"
+        }
+      ],
+      "profil": "suite",
+      "reemploi_cpu": 8,
+      "remappages": 1172,
+      "routes": 0,
+      "serie": "fd663944f25f345b12a4b05a65861fd3e74e2b5e6c6945b7811a235e3c8befa9",
+      "sha256": {
+        "controle.json": "7140492c496936b8babb9727f29af6d0586786ce994528c3a23c534d399a956b",
+        "ethernet.pcap": "67807dce9ca851b53e96d80aefefb0e3b26980afc8b41f8e5e65f57fe7970f4f",
+        "livraison.pcap": "723e0f8711b3968b618df85a230eab3e1020c711b7b989496b21930d365097c5",
+        "qemu.log": "dbaed75c190fb43727b063ff8e4f6acbf19c1cbdce4cb0837510e56ddd03dc39",
+        "serie.log": "fd663944f25f345b12a4b05a65861fd3e74e2b5e6c6945b7811a235e3c8befa9"
+      },
+      "silence_ns": 2005047125,
+      "terminal": "VTDM terminal Ok(())",
+      "trames": 930,
+      "wait": 8
+    }
+  },
+  "sha256": {
+    "attribution3.json": "d4243aa815fe4b092e39a0cbb7f2763e74ebc74bca45f5ce80470a920446bad3",
+    "produits.json": "276ae585dd9461921914e51747c9ff2732268f38c21c8b0bcf30283207af2989",
+    "recu-avant.json": "64635f7e84ffd725f4001be1f4cb135fedc87845e22854b7305afb5e84487b63",
+    "recu.json": "585db7295eaaa33f8cb7dfc782fd597c40da1dc4411df97dfd80ff852f0713e6",
+    "segments.json": "19ab58eb9c1a87ebc8bb9bbd5e7bb12251ba6f83d662ea88f963b8ee7833728e",
+    "stockage/resultats.json": "512a4e57153f8acd349ebd231a287205a1fc1b109ffacaf2a0ce681dce64b4c7",
+    "temoin82574/resultats.json": "f8a314fd554e9335af33f65f7fddf81e78fc21187568aef02f48d835ca36f7df"
+  }
+}

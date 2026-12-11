@@ -1,0 +1,5 @@
+e6a1b3fe820401d52fa7008d1e2463daf45da1b01d7dfc36efc1977c5c5665e7  net4-produits/aarch64-unknown-none-softfloat/acteur.elf
+30b65318172c35015347e83bd58cada5299227b5479f50b5bff3c4358d040abe  net4-produits/aarch64-unknown-none-softfloat/novaos
+cf22ab9aa0d6c9ba583b9caccd39c786a667f198e89c6296ed6dd5c4e40e6f2a  net4-produits/x86_64-unknown-none/acteur.elf
+b09cd2ffa015782fb05863554f0f7368faf9f27d314b69efdc49da5b03830ae8  net4-produits/x86_64-unknown-none/novaos
+de683ef3ddb0486342da83f157da0347cb1801eabc73b65c0f804632410d8e61  net4-produits/x86_64-unknown-none/novaos.stripped

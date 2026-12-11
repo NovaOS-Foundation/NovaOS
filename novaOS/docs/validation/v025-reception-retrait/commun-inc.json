@@ -1,0 +1,32 @@
+{
+  "OS-build/passif/live-admission-a8": {
+    "autres": 182,
+    "differents": 0,
+    "internes": 0,
+    "intervalles": 32
+  },
+  "OS-build/passif/photo-decodeurs": {
+    "autres": 182,
+    "differents": 0,
+    "internes": 0,
+    "intervalles": 32
+  },
+  "products/arm": {
+    "autres": 0,
+    "differents": 0,
+    "internes": 0,
+    "intervalles": 29
+  },
+  "products/q35": {
+    "autres": 70,
+    "differents": 0,
+    "internes": 0,
+    "intervalles": 34
+  },
+  "products/x86": {
+    "autres": 4,
+    "differents": 0,
+    "internes": 0,
+    "intervalles": 30
+  }
+}
