@@ -9,15 +9,22 @@ import struct
 
 MODES = {"avis": (4, 2), "257": (5, 257), "513": (6, 513),
          "mort-avis": (7, 1), "ferme-avis": (8, 1), "wait-avis": (9, 2)}
+CAS = [f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")]
 MODES.update({"trames": (10, 2), "capacite": (11, 1),
               "longueur": (12, 1), "mort-trames": (13, 1)})
-CAS = [f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")]
+CAS_ADMIS = {f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")}
 INITIAL = 0xcbf29ce484222325
 
 
 def verifier(ok, raison):
     if not ok:
         raise ValueError(raison)
+
+
+def selection(demandes):
+    cas = demandes or list(CAS)
+    verifier(set(cas) <= CAS_ADMIS and len(cas) == len(set(cas)), "sélection des scénarios")
+    return cas
 
 
 def trame(rang, rx):
@@ -176,10 +183,9 @@ if __name__ == "__main__":
         import isolation_q35 as q
         import oem_q35
         if sys.argv[1:2]==["campagne"]:
-            cas = sys.argv[2:] or CAS
-            verifier(set(cas)<=set(CAS) and len(cas)==len(set(cas)), "sélection des scénarios")
+            cas = selection(sys.argv[2:])
             oem_q35.campagne(q, cas, str(Path(__file__).resolve()))
-        elif len(sys.argv)==5 and sys.argv[1]=="boot" and sys.argv[2] in CAS:
+        elif len(sys.argv)==5 and sys.argv[1]=="boot" and sys.argv[2] in CAS_ADMIS:
             q.demarrer(q.f.charger(False),q.f.R/sys.argv[2],sys.argv[4],sys.argv[3],lecteur=Path(__file__).resolve())
         else:
             raise SystemExit("campagne [scénarios] | relire série")
