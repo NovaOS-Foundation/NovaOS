@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Banc exclusivement Q35 sans NIC. Ce fichier est inclus dans reservation
 // par le seul profil ethernet-oem-ram. Aucune découverte ou écriture PCI.
-// Une unité, une tentative, un encours par sens et un seul rang par démarrage.
+// Une unité, une tentative, un encours par sens et 256 cases par anneau.
 use super::super::super::{port_oem::retrait::ReposActif, suivi_irq::Suivi};
 pub(crate) use super::Geste as ActionRam;
 use super::*;
@@ -379,6 +379,21 @@ impl Regie {
         }
         Some(())
     }
+    fn soldes_attendus(&self) -> [u64; 6] {
+        let [tx, rx] = self.fins;
+        [tx, tx, tx, rx, rx, rx]
+    }
+    fn concordent(&self, b: Bilan) -> bool {
+        self.fins.iter().all(|n| *n != 0)
+            && [
+                b.tx.depots,
+                b.tx.termines,
+                b.tx.soldes,
+                b.rx.depots,
+                b.rx.termines,
+                b.rx.soldes,
+            ] == self.soldes_attendus()
+    }
     fn complet(&self) -> Option<Constat<C>> {
         let fin = self.fin?;
         let b = fin.pour(&self.etat.c)?;
@@ -387,10 +402,7 @@ impl Regie {
             && self.masque
             && self.revoque
             && self.etat.observations.arme.load(SeqCst) == 0
-            && self.fins == [1, 1]
-            && [b.tx, b.rx]
-                .iter()
-                .all(|x| (x.depots, x.termines, x.soldes) == (1, 1, 1)))
+            && self.concordent(b))
         .then_some(fin)
     }
     fn traduire(&self, iova: u64, n: usize, droit: u8) -> Option<Region> {
@@ -403,11 +415,13 @@ impl Regie {
         {
             return None;
         }
-        let (_, _, p) = self
+        let (base, _, p) = self
             .vues
             .iter()
-            .find(|(a, d, _)| *a == iova && *d & droit == droit)?;
-        p.sub(0, n).ok()
+            .find(|(a, d, _)| *a == iova & !(PAGE as u64 - 1) && *d & droit == droit)?;
+        let off = usize::try_from(iova.checked_sub(*base)?).ok()?;
+        (off.checked_add(n)? <= PAGE).then_some(())?;
+        p.sub(off, n).ok()
     }
 }
 impl sceau::Exclusif for Regie {}
@@ -555,7 +569,7 @@ impl ProgrammationPersistante<u64> for Regie {
     }
 }
 
-// Contrôleur RAM au rang 1. Les pointeurs proviennent des registres
+// Contrôleur RAM à un encours par sens. Les pointeurs proviennent des registres
 // effectivement consommés, les droits et longueurs des vues du registre.
 impl Regie {
     fn adresse(&self, rx: bool) -> Option<u64> {
@@ -573,13 +587,18 @@ impl Regie {
     }
     fn traiter(&mut self, rx: bool) -> Option<()> {
         let i = usize::from(rx);
-        (self.fins[i] == 0 && self.cause == 0).then_some(())?;
-        let page = self.traduire(self.adresse(rx)?, if rx && self.alx { 8 } else { 16 }, 1)?;
+        (self.cause == 0).then_some(())?;
+        let rang = self.fins[i].checked_add(1)?;
+        let index = self.fins[i] % 256;
+        let pas = if rx && self.alx { 8 } else { 16 };
+        let case = self.adresse(rx)?.checked_add(index * pas)?;
+        let page = self.traduire(case, pas as usize, 1)?;
+        let offset = index * 2048;
         let adresse = page.r64(if self.alx && !rx { 8 } else { 0 });
         let tampon = self.traduire(adresse, 64, if rx { 2 } else { 1 })?;
         if rx {
-            (adresse == RX && self.fins[0] == 1).then_some(())?;
-            let source = self.traduire(TX, 64, 1)?;
+            (adresse == RX + offset && self.fins[0] == rang).then_some(())?;
+            let source = self.traduire(TX + offset, 64, 1)?;
             let mut retour = [0u8; 64];
             source.bytes(0, &mut retour);
             retour[..12].rotate_left(6);
@@ -588,13 +607,13 @@ impl Regie {
             if self.alx {
                 let image = self.image.get()?;
                 let a = (u64::from(image[3]) << 32) | u64::from(image[7]);
-                let rrd = self.traduire(a, 16, 2)?;
+                let rrd = self.traduire(a.checked_add(16 * index)?, 16, 2)?;
                 (rrd.r64(0) == 0 && rrd.r64(8) == 0).then_some(())?;
-                rrd.w32(0, 1 << 16);
+                rrd.w32(0, (1 + 16 * index as u32) << 16);
                 rrd.w32(12, 0x80000044);
                 self.cause = 0x10000;
             } else {
-                let d = self.traduire(self.adresse(true)?, 16, 2)?;
+                let d = self.traduire(case, 16, 2)?;
                 d.w64(0, 0);
                 d.w64(8, 3 | (64 << 32));
                 self.cause = 128;
@@ -602,11 +621,13 @@ impl Regie {
         } else {
             let mut octets = [0u8; 64];
             tampon.bytes(0, &mut octets);
-            (adresse == TX
+            (adresse == TX + offset
                 && octets[..6] == [4; 6]
                 && octets[6..12] == [2; 6]
                 && octets[12..14] == [0x88, 0xb5]
-                && octets[14..] == [0x35; 50])
+                && (rang == 1 && octets[14..22] == [0x35; 8]
+                    || octets[14..22] == rang.to_le_bytes())
+                && octets[22..] == [0x35; 42])
                 .then_some(())?;
             if self.alx {
                 (page.r64(0) == 64 | (1u64 << 63)).then_some(())?;
@@ -614,15 +635,15 @@ impl Regie {
                 self.etat
                     .observations
                     .consommateur
-                    .store(self.fins[0].checked_add(1)?, SeqCst);
+                    .store(rang % 256, SeqCst);
                 self.cause = 0x8000;
             } else {
                 (page.r64(8) == 64 | (11 << 24)).then_some(())?;
-                self.traduire(self.adresse(false)?, 16, 2)?.w8(12, 1);
+                self.traduire(case, 16, 2)?.w8(12, 1);
                 self.cause = 1;
             }
         }
-        self.fins[i] = 1;
+        self.fins[i] = rang;
         self.etat
             .observations
             .cause
@@ -665,7 +686,11 @@ impl ActivitePersistante<'static, u64> for Regie {
                 (!self.revoque && o.prises() == 1 && o.arme.load(SeqCst) == 1).then_some(())
             }
             BorneActive::Fin(e) => {
-                (o.prises() == 1 && self.cause == 0 && o.comptes() == [1; 6]).then_some(())?;
+                (o.prises() == 1
+                    && self.cause == 0
+                    && self.concordent(b)
+                    && o.comptes() == self.soldes_attendus())
+                .then_some(())?;
                 if matches!(
                     e,
                     Drainage
@@ -733,10 +758,7 @@ impl ActivitePersistante<'static, u64> for Regie {
             && self.masque
             && self.revoque
             && self.cause == 0
-            && self.fins == [1, 1]
-            && [b.tx, b.rx]
-                .iter()
-                .all(|x| x.depots == 1 && x.termines == 1 && x.soldes == 1))
+            && self.concordent(b))
         .then_some(())?;
         self.etat
             .observations
@@ -836,10 +858,10 @@ impl Autorite<u64> for Regie {
     }
     fn drainer(&mut self, k: &u64) -> Option<()> {
         self.repos_actif(k)?;
-        (self.etat.observations.comptes() == [1; 6]
+        (self.etat.observations.comptes() == self.soldes_attendus()
             && self.etat.observations.arme.load(SeqCst) == 0
             && self.cause == 0
-            && self.fins == [1, 1])
+            && self.fins.iter().all(|n| *n != 0))
         .then_some(())?;
         // Débrancher les pointeurs consommés du moteur RAM. La mémoire des
         // registres demeure disponible pour les relectures de prise.
@@ -877,7 +899,8 @@ impl Autorite<u64> for Regie {
         avant: &Self::Constat,
         _: &acquits::Fin<[u16; 1]>,
     ) -> Option<()> {
-        (self.ferme && self.corroborer(k)? == *avant && *avant == [1; 6]).then_some(())?;
+        (self.ferme && self.corroborer(k)? == *avant && *avant == self.soldes_attendus())
+            .then_some(())?;
         self.solde = true;
         Some(())
     }
@@ -1010,13 +1033,13 @@ impl Recu {
     pub(crate) fn plan_ram(&self, mots: PlanAnneaux) -> Proposition {
         Proposition(self.cible, mots)
     }
-    pub(crate) fn geste_ram(&self, geste: Geste, rx: bool) -> DemandeActive {
+    pub(crate) fn geste_ram(&self, geste: Geste, rx: bool, rang: u64, index: u8) -> DemandeActive {
         DemandeActive {
             cible: self.cible,
             geste,
             rx,
-            rang: u64::from(!matches!(geste, Geste::Armer | Geste::Fermer)),
-            index: 0,
+            rang,
+            index,
         }
     }
     // Après la récolte vérifiée par Flux. Copie CPU privée et bornée, sans
@@ -1045,8 +1068,13 @@ impl Recu {
         } else {
             1
         };
-        d.pages.get(page)?.mem.bytes(0, &mut w[32..48]);
-        tampon(d, alx, rx, 0)?.0.bytes(0, &mut w[48..112]);
+        let index = w[2];
+        d.pages
+            .get(page)?
+            .mem
+            .bytes(usize::from(index) * 16, &mut w[32..48]);
+        let (p, off, _) = tampon(d, alx, rx, index)?;
+        p.bytes(off, &mut w[48..112]);
         Some(())
     }
 }
