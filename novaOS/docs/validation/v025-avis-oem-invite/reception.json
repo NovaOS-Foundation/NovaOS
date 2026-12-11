@@ -1,0 +1,62 @@
+{
+  "NovaOS": "45244a61543952a24e9535060d686760e6ace2af",
+  "net4_execute": {
+    "produits/aarch64-unknown-none-softfloat/acteur.elf": {
+      "octets_charges": {
+        "localisation_meme_source": 53
+      },
+      "sha256": "6c3b6da48dfc9ec83309f326d3a9923a21d1b342b800aeceec254ff5aaede238"
+    },
+    "produits/aarch64-unknown-none-softfloat/novaos": {
+      "octets_charges": {
+        "acteur_incorpore": 53,
+        "localisation_meme_source": 795
+      },
+      "sha256": "1b2f0aff89e54dd053fc00bf1c1f9be906b2abcdf9dc5f194ce7a0e12017859c"
+    },
+    "produits/x86_64-unknown-none/acteur.elf": {
+      "octets_charges": {
+        "localisation_meme_source": 53
+      },
+      "sha256": "c2e8beea7c8a59759629338f9c1ba6d23e5d3c6550ac313154c51c7612a3b04c"
+    },
+    "produits/x86_64-unknown-none/novaos": {
+      "octets_charges": {
+        "acteur_incorpore": 53,
+        "localisation_meme_source": 802
+      },
+      "sha256": "cff605968fa37d94f8e8109fdbbf4209c3413d48c6c6b551ced3b5d5a4da511e"
+    }
+  },
+  "oem_execute": {
+    "NOVAOS.ELF": "22cbae647cd515645b1fbd5bab645e21417708dab9357c50f4460cf32ed33790",
+    "acteur.elf": "61c75f321ae1c980b99c981e430642cb9c8f635036e66dc6061e3e91478e167c",
+    "novaos": "feba0ed78cbe3d948f13662484771aff679a4bfdb080a6c4bd7253ec4ba3a815"
+  },
+  "ordinaires_compiles": {
+    "aarch64-unknown-none-softfloat": {
+      "ancien": "174d51c78cafc4a07af82a7bcd472af884bcb5131d4f15b7e79a548011f323d7",
+      "candidat": "94442c0d683d181b6f06f28bc5f4a39d49a6aeddfd73dc92fe7b237e8ff8da09",
+      "octets_charges": {
+        "localisation_meme_source": 59
+      }
+    },
+    "x86_64-unknown-none": {
+      "ancien": "6f1576b0134f9054dcaa7d2d7790d38e6986b698a00ef5557b0ff95a272a2cf5",
+      "candidat": "55af75c9b5143e9ea7ee11ecdf6e12ddd5eba24c4ec19062b1a032f677d20442",
+      "octets_charges": {
+        "localisation_meme_source": 64
+      }
+    }
+  },
+  "pieces": {
+    "comparaisons.json": "29b9296389018cc13987461d69f87b3d4b521a6f9bfd03c7765c089455349104",
+    "compatibilite.json": "87b37eab3956dd23dce0704491d9c5427d7d7651a3eccc7be18e3cf22ce7720d",
+    "localisations-meme-chemin.json": "d87522113ba0474ca20ea1d007637365e5547a0f2730d14a29baa722e460c679",
+    "localisations-net4.json": "4fb2ecb0600aa270fdae488e65b85c23e8ba946f01ba4838fc23b715b9dc6dd7",
+    "localisations.json": "85c58b54cbd51074f1a797b88aed72d13998fe7a8fafd34eb88cea4b46ae8280",
+    "resultats-avis.json": "9f73011cdd7187f554665832bd71e3e9072abb2a2fa3c48bdda96c47e02f3556",
+    "resultats-net4.json": "7554a2ce2d342021a5f27d4111d6872eb6f77a2aaf0a5da6f806be08d6dd592d"
+  },
+  "temoin": "0b681864b017acde293a547c31d47ed051f80dd2"
+}
