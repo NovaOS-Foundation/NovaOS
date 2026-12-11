@@ -519,6 +519,7 @@ fn cloture_sous_garde_sans_mutex_bloquant() {
 // Darwin. Aucune construction à partir d'un reçu, aucune opération de port.
 mod transition {
     include!("reservation_duree.rs");
+    include!("reservation_activite.rs");
     use super::super::super::{port_oem::retrait::Autorite, suivi_irq::Suivi};
     use super::*;
     use crate::hardware::block::io::{Panne, depots, simuler};
@@ -972,6 +973,9 @@ mod transition {
                 assert_eq!(t.bar.lire(0xf00), 32);
             }
             t.bar.poser(m.0 as usize, m.2);
+            if let Some(o) = self.activite() {
+                o.mots[i].store(t.bar.lire(m.0 as usize), SeqCst);
+            }
             t.ecrits.set(i + 1);
             if let Some(h) = &t.sonde {
                 h.ecrits.store(i + 1, SeqCst);
@@ -1108,7 +1112,8 @@ mod transition {
             *p = Some(port);
             if let Some(h) = &t.sonde {
                 assert_eq!(h.prises.fetch_add(1, SeqCst), 0);
-                h.adresse.store(std::ptr::from_ref(p.as_ref()?).addr(), SeqCst);
+                h.adresse
+                    .store(std::ptr::from_ref(p.as_ref()?).addr(), SeqCst);
             }
             t.actif.set(true);
             let res = action(p.as_mut()?);
@@ -1157,27 +1162,7 @@ mod transition {
             Some(port)
         }
         fn ranger_port(&mut self, port: Port<'static, u64>) -> Option<()> {
-            // Le déplacement est définitif. Même un échec du rangement
-            // normal laisse le port en propriété de la régie du dépôt.
-            let Some(t) = self.ram.as_mut() else {
-                self.secours = Some(port);
-                return None;
-            };
-            let actif = t.actif.replace(false);
-            if let Some(h) = &t.sonde {
-                h.historique.ranges.fetch_add(1, SeqCst);
-            }
-            if !actif || t.port.get_mut().is_some()
-                || (t.sonde.is_some() && self.ecart == Ecart::PerteAuRetour)
-            {
-                self.secours = Some(port);
-                return None;
-            }
-            *t.port.get_mut() = Some(port);
-            if self.ecart == Ecart::FermetureAuRetour {
-                ipc::fermeture();
-            }
-            (self.ecart != Ecart::PerteAuRetour).then_some(())
+            self.ranger_exclusif(port)
         }
         fn verifier_fin_programmee(
             &self,
@@ -1734,6 +1719,7 @@ mod transition {
     struct Regie {
         secours: Option<Port<'static, u64>>,
         ram: Option<Transport>,
+        reseau: Option<ActifRam>,
         ecart: Ecart,
         ordre: Cell<usize>,
         etapes: Cell<usize>,
@@ -1888,8 +1874,18 @@ mod transition {
         fn irq(&self) -> &Suivi {
             &self.suivi
         }
+        fn files(&self, cle: &u64, c: acquits::Cible) -> Option<Constat<acquits::Cible>> {
+            (*cle == 71).then_some(())?;
+            self.constat_actif(c)
+        }
+        fn repos_actif(&self, cle: &u64) -> Option<ReposActif> {
+            (*cle == 71).then_some(())?;
+            self.repos_modele()
+        }
         fn revoquer(&mut self, _: &u64) -> Option<()> {
-            if self.ram.is_some() {
+            if self.reseau.is_some() {
+                assert!(self.extraire_exclusif().is_none());
+            } else if self.ram.is_some() {
                 // Refus effectif d'un second prêt pendant le premier.
                 assert!(reservation::FinProgrammee::extraire_port(self).is_none());
             }
@@ -1914,6 +1910,9 @@ mod transition {
         }
         fn drainer(&mut self, _: &u64) -> Option<()> {
             self.point("drainer")?;
+            if let Some(o) = self.activite() {
+                (o.soldes() == [1; 6] && o.cause() == 0 && !o.arme.load(SeqCst)).then_some(())?;
+            }
             if let Some(t) = &self.ram {
                 assert_eq!(t.ordres.get(), if t.alx { 4 } else { 3 });
                 assert!(t.pointeurs.get());
@@ -1926,6 +1925,10 @@ mod transition {
             Some(())
         }
         fn purger_irq(&mut self, _: &u64) -> Option<()> {
+            if let Some(o) = self.activite() {
+                (o.cause() == 0 && !o.arme.load(SeqCst)).then_some(())?;
+                o.purges.fetch_add(1, SeqCst);
+            }
             self.point("purger")
         }
         fn unite(&mut self) -> impl acquits::File + '_ {
@@ -1948,6 +1951,10 @@ mod transition {
             Some(())
         }
         fn solder_prets(&mut self, _: &u64, _: &u8, _: &acquits::Fin<[u16; 1]>) -> Option<()> {
+            if self.reseau.is_some() {
+                self.constat_actif(self.transport().cible)?;
+                (!self.transport().source.get()).then_some(())?;
+            }
             self.point("solder")?;
             (!matches!(self.ecart, Ecart::DetteTx | Ecart::DetteRx)).then_some(())
         }
@@ -2018,6 +2025,7 @@ mod transition {
         Regie {
             secours: None,
             ram: None,
+            reseau: None,
             ecart: Ecart::Aucun,
             ordre: Cell::new(0),
             etapes: Cell::new(0),

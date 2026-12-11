@@ -408,3 +408,17 @@ pub(crate) fn mort_confirmee() {
     assert!(!APRES.get());
     with(|s| assert!(s.processes.slots[0].is_none()));
 }
+
+pub(crate) fn agir(q: depot_prive::DemandeActive) -> depot_prive::Issue {
+    depot_prive::activite_oem(&Child(PIL), KEY, q)
+}
+
+// Injection ordonnée avant le point de décision. Aucun appel de with ici.
+pub(crate) fn fermer_a_la_decision() {
+    RETOUR.set(1);
+}
+pub(crate) fn refuser_actif_etranger(q: depot_prive::DemandeActive) {
+    use depot_prive::*;
+    assert_eq!(activite_oem(&Child(AUTRE), KEY, q), Issue::Refus);
+    assert_eq!(activite_oem(&Child(PIL), KEY + 1, q), Issue::Refus);
+}

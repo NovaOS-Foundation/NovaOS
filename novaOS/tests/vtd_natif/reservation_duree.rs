@@ -573,24 +573,7 @@ fn programmation_entre_deux_reprises() {
 // indépendant des compteurs de file et des échantillons de la carte.
 impl reservation::FinPersistante<'static, u64> for Regie {
     fn extraire_port_pris(&mut self) -> Option<Port<'static, u64>> {
-        let t = self.transport();
-        let h = t.sonde.as_ref()?;
-        if t.actif.get()
-            || t.emprunts.get() != 1
-            || self.ecart == Ecart::PretOmis
-            || h.historique.extraits.load(SeqCst) != 0
-        {
-            return None;
-        }
-        let mut place = t.port.try_borrow_mut().ok()?;
-        let p = place.as_ref()?;
-        if std::ptr::from_ref(p).addr() != h.adresse.load(SeqCst) {
-            return None;
-        }
-        let port = place.take()?;
-        h.historique.extraits.fetch_add(1, SeqCst);
-        t.actif.set(true);
-        Some(port)
+        self.extraire_exclusif()
     }
     fn verifier_histoire(
         &self,
@@ -901,5 +884,52 @@ fn retrait_persistant_sans_activite() {
                 .join()
                 .unwrap();
         }
+    }
+}
+
+impl Regie {
+    fn extraire_exclusif(&mut self) -> Option<Port<'static, u64>> {
+        let t = self.transport();
+        let h = t.sonde.as_ref()?;
+        if t.actif.get()
+            || t.emprunts.get() != 1
+            || self.ecart == Ecart::PretOmis
+            || h.historique.extraits.load(SeqCst) != 0
+        {
+            return None;
+        }
+        let mut place = t.port.try_borrow_mut().ok()?;
+        let p = place.as_ref()?;
+        if std::ptr::from_ref(p).addr() != h.adresse.load(SeqCst) {
+            return None;
+        }
+        let port = place.take()?;
+        h.historique.extraits.fetch_add(1, SeqCst);
+        t.actif.set(true);
+        Some(port)
+    }
+    fn ranger_exclusif(&mut self, port: Port<'static, u64>) -> Option<()> {
+        // Le déplacement est définitif. Même un échec du rangement
+        // normal laisse le port en propriété de la régie du dépôt.
+        let Some(t) = self.ram.as_mut() else {
+            self.secours = Some(port);
+            return None;
+        };
+        let actif = t.actif.replace(false);
+        if let Some(h) = &t.sonde {
+            h.historique.ranges.fetch_add(1, SeqCst);
+        }
+        if !actif
+            || t.port.get_mut().is_some()
+            || (t.sonde.is_some() && self.ecart == Ecart::PerteAuRetour)
+        {
+            self.secours = Some(port);
+            return None;
+        }
+        *t.port.get_mut() = Some(port);
+        if self.ecart == Ecart::FermetureAuRetour {
+            ipc::fermeture();
+        }
+        (self.ecart != Ecart::PerteAuRetour).then_some(())
     }
 }

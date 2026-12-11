@@ -35,14 +35,14 @@ def module(dest):
         mods += f'#[path = {json.dumps(str(chemin))}] pub(crate) mod {nom};\n'
     modele = (ICI / "reservation_hote.rs").read_text()
     assert modele.count("// TYPES") == modele.count("// MODULES") == 1
-    # Conserver le corps du raccord et ses visibilités. Seules les dix-huit
+    # Conserver le corps du raccord et ses visibilités. Seules les dix-neuf
     # conditions de cible du fournisseur natif sont remplacées sur l'hôte.
     ipc = (HW.parent / "sched/process/ipc/mod.rs").read_text()
     debut = ipc.index("pub(super) mod depot_prive {")
     fin = ipc.index("\n}", debut) + 2
     depot = ipc[debut:fin]
     garde = '#[cfg(all(target_os = "none", target_arch = "x86_64"))]'
-    assert depot.count(garde) == 18
+    assert depot.count(garde) == 19
     print("depot_prive", hashlib.sha256(depot.encode()).hexdigest(), flush=True)
     fac = (ICI / "reservation_ipc.rs").read_text()
     assert fac.count("// DEPOT") == modele.count("// IPC") == 1
@@ -52,7 +52,7 @@ def module(dest):
     sonde = modele.replace("// IPC", "pub fn fermeture() { panic!() }").replace("// TYPES", types)
     sonde = sonde.replace("// MODULES", brut + """
     #[allow(unused_imports)]
-    use natif::{BorneRetrait, Cycle, Detention, Issue, Persistance, Phase, Proposition, Publication, RecuPrive};
+    use natif::{BorneRetrait, Cycle, DemandeActive, Detention, Issue, Persistance, Phase, Proposition, Publication, RecuPrive};
     #[cfg(intrus)]
     struct Intrus;
     #[cfg(sans_duree)]
@@ -75,6 +75,10 @@ def module(dest):
     fn sans_persistant<A: Persistance<u64> + natif::reservation::ProgrammationAnneaux<u64>>
       (a:A, l:A::Lot, t:A::Temoin) {
         let _ = Detention::<u64,A>::avec_anneaux(71,a,l,t);
+    }
+    #[cfg(sans_activite)]
+    fn sans_activite<A: natif::reservation::FinPersistante<'static,u64>>(a:A,l:A::Lot,t:A::Temoin) {
+        let _ = Detention::<u64,A>::avec_activite(71,a,l,t);
     }
     #[cfg(sans_fin)]
     fn sans_fin<A: natif::reservation::ProgrammationPersistante<u64>
@@ -142,7 +146,8 @@ fn conflit(t: self::physical_dma::Token,
         deps.mkdir()
         ext = ["-L", "dependency=" + str(deps)]
         for nom, src in (("ethernet_v1", NOVA / "tests/ethernet_v1/lib.rs"),
-                         ("ethernet_pci", NOVA / "user/ethernet-pci/lib.rs")):
+                         ("ethernet_pci", NOVA / "user/ethernet-pci/lib.rs"),
+                         ("oracle_nic", NOVA / "tests/ethernet_pci/modele.rs")):
             fichier = deps / ("lib" + nom + ".rlib")
             subprocess.run([*rust, "--crate-name", nom, "--crate-type=rlib",
                             *ext, src, "-o", fichier], check=True)
@@ -165,6 +170,7 @@ fn conflit(t: self::physical_dma::Token,
         for cfg, code, cause in (("sans_retrait","E0599","FinProgrammee"),
                                  ("double_port","E0382","port"),
                                  ("sans_fin","E0277","FinPersistante"),
+                                 ("sans_activite","E0277","ActivitePersistante"),
                                  ("sans_persistant","E0599","ProgrammationPersistante"),
                                  ("sans_duree","E0277","Persistance"),
                                  ("double_duree","E0382","objet"),
