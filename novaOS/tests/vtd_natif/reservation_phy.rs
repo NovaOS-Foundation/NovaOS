@@ -140,10 +140,8 @@ impl IdentificationPhy<u64> for Regie {
         } else {
             v.bar.0
         };
-        (*k == 71
-            && lot.cible == v.cible
+        (self.verifier_lot(k, lot, v.canal, v.cible, v.destination, v.cartes)? == v.bar
             && v.cible == m.cible
-            && v.canal == 71
             && registre == (bus + o as u64, m.bar.adresse() + o)
             && s.cas != CasPhy::SansTitre
             && t.historique.ruptures.load(SeqCst) == t.origine
