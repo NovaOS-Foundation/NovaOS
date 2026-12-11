@@ -1,0 +1,324 @@
+{
+  "composition": "c530cdaff6cd8c4cd1f13352a60d0daf41c1d1b7429f12bcce1bb8cac12b0e0c",
+  "elf": {
+    "NOVAOS.ELF": "22cbae647cd515645b1fbd5bab645e21417708dab9357c50f4460cf32ed33790",
+    "acteur.elf": "61c75f321ae1c980b99c981e430642cb9c8f635036e66dc6061e3e91478e167c",
+    "novaos": "feba0ed78cbe3d948f13662484771aff679a4bfdb080a6c4bd7253ec4ba3a815"
+  },
+  "essais": {
+    "257-alx": {
+      "canal": "4611686018427387905",
+      "cas": "257-alx",
+      "comptes": [
+        257,
+        257,
+        257,
+        257,
+        257,
+        257
+      ],
+      "empreintes": [
+        "c6cb09c8bd306e45",
+        "2a33fadcc7e7dc89"
+      ],
+      "envois": 514,
+      "epoque": "1",
+      "famille": "alx",
+      "image": "41cefccc970f3fcca6d0e89d8324c4c7310b6beb3d34a53f128ee0f38fb7ac07",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 514,
+      "retenues": 0,
+      "reveils": 1,
+      "serie": "6f19b47e9eea6a7825f18b23b93c55196bff08238ced3ca292727265f5349e9d"
+    },
+    "257-tgp": {
+      "canal": "4611686018427387905",
+      "cas": "257-tgp",
+      "comptes": [
+        257,
+        257,
+        257,
+        257,
+        257,
+        257
+      ],
+      "empreintes": [
+        "c6cb09c8bd306e45",
+        "2a33fadcc7e7dc89"
+      ],
+      "envois": 514,
+      "epoque": "1",
+      "famille": "tgp",
+      "image": "867b4cf362e41be5b09d1b2ff81e893896b475065d2af9d50388cd84f832cc9b",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 514,
+      "retenues": 0,
+      "reveils": 1,
+      "serie": "95084fccaec2654b2520f84c13c586f503e7e76a10e05632c4bfd94561f7d3b8"
+    },
+    "513-alx": {
+      "canal": "4611686018427387905",
+      "cas": "513-alx",
+      "comptes": [
+        513,
+        513,
+        513,
+        513,
+        513,
+        513
+      ],
+      "empreintes": [
+        "4e88d8ac37566e51",
+        "ad01f583ea0d8aad"
+      ],
+      "envois": 1026,
+      "epoque": "1",
+      "famille": "alx",
+      "image": "e6b01ab0513170ce4d10919f98b11b7ef3cdd3117e0738c161a2baeddb467236",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 1026,
+      "retenues": 0,
+      "reveils": 1,
+      "serie": "e31522f748ee01574a1a80d511f10768f833b44cdbfea32fa38d332744c77af7"
+    },
+    "513-tgp": {
+      "canal": "4611686018427387905",
+      "cas": "513-tgp",
+      "comptes": [
+        513,
+        513,
+        513,
+        513,
+        513,
+        513
+      ],
+      "empreintes": [
+        "4e88d8ac37566e51",
+        "ad01f583ea0d8aad"
+      ],
+      "envois": 1026,
+      "epoque": "1",
+      "famille": "tgp",
+      "image": "9b4129144257dcacd4bb342915d68b99a8b7ed4358a5c51eb650ab8045f7eac2",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 1026,
+      "retenues": 0,
+      "reveils": 1,
+      "serie": "1d3d28e381bbf238cb882ff10d701e083ce1cd78010570811df745c6c9dcf007"
+    },
+    "avis-alx": {
+      "canal": "4611686018427387905",
+      "cas": "avis-alx",
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "empreintes": [
+        "df5e44a522f9462e",
+        "59fa745b677abb3b"
+      ],
+      "envois": 4,
+      "epoque": "1",
+      "famille": "alx",
+      "image": "37e3d69c207d45d2753b38974df7cac3baffce529635400164a3ed591da8a4db",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 4,
+      "retenues": 0,
+      "reveils": 1,
+      "serie": "2735bd1456efb1fd193d7ede93a221f6ecad21d5c639fe35eadf99fe673daefd"
+    },
+    "avis-tgp": {
+      "canal": "4611686018427387905",
+      "cas": "avis-tgp",
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "empreintes": [
+        "df5e44a522f9462e",
+        "59fa745b677abb3b"
+      ],
+      "envois": 4,
+      "epoque": "1",
+      "famille": "tgp",
+      "image": "98d1fb1dcee239f16e14c15d2fc77062a4a0fce2e24eb7d81325cd7373a82413",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 4,
+      "retenues": 0,
+      "reveils": 1,
+      "serie": "4fb9b7e03d78adbce93bc943dd3d4dba9cd8d03d090ad065410677a47603a166"
+    },
+    "ferme-avis-alx": {
+      "canal": "4611686018427387905",
+      "cas": "ferme-avis-alx",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "empreintes": [
+        "f3ed41eee01b8e11",
+        "cbf29ce484222325"
+      ],
+      "envois": 1,
+      "epoque": "1",
+      "famille": "alx",
+      "image": "4b4dffbbf7662ca7f22ea9d51c814cf0c1cc4b5b6a81aa94412f4a6bdec3f3c3",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 1,
+      "retenues": 259,
+      "reveils": 0,
+      "serie": "6c19447060ea9361fd5b73e2f37bb6a6f8cb92af3e1c25f62dd6cc9c9aa05091"
+    },
+    "ferme-avis-tgp": {
+      "canal": "4611686018427387905",
+      "cas": "ferme-avis-tgp",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "empreintes": [
+        "f3ed41eee01b8e11",
+        "cbf29ce484222325"
+      ],
+      "envois": 1,
+      "epoque": "1",
+      "famille": "tgp",
+      "image": "ed548774a907cb65fbe3618b831f17c30df8ea6e20cfc19929450159584765e4",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 1,
+      "retenues": 258,
+      "reveils": 0,
+      "serie": "48b664e9046b02fb957408997fbed781297db3fd597f7390a76c4bf462d3abfe"
+    },
+    "mort-avis-alx": {
+      "canal": "4611686018427387905",
+      "cas": "mort-avis-alx",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "empreintes": [
+        "f3ed41eee01b8e11",
+        "cbf29ce484222325"
+      ],
+      "envois": 2,
+      "epoque": "1",
+      "famille": "alx",
+      "image": "47f920d96c8543efd4be0b9d3e8ac707e1f26e365789c8d69d1b4a0cfafdfab0",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 1,
+      "retenues": 259,
+      "reveils": 0,
+      "serie": "24d24f6bb37c95cfa4d08121374ab2d0abc02bf3dfe0c750d636f392afdd4399"
+    },
+    "mort-avis-tgp": {
+      "canal": "4611686018427387905",
+      "cas": "mort-avis-tgp",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "empreintes": [
+        "f3ed41eee01b8e11",
+        "cbf29ce484222325"
+      ],
+      "envois": 2,
+      "epoque": "1",
+      "famille": "tgp",
+      "image": "701e21b01a2590b0422b2b34a04d41a3c74a7310e4c372d781ca1ff95094a24e",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 1,
+      "retenues": 258,
+      "reveils": 0,
+      "serie": "b497ba5826c1e163e685a3e32bb9ce8878e5a2f0f35fb4a2d89815c974b87067"
+    },
+    "wait-avis-alx": {
+      "canal": "4611686018427387905",
+      "cas": "wait-avis-alx",
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "empreintes": [
+        "df5e44a522f9462e",
+        "59fa745b677abb3b"
+      ],
+      "envois": 4,
+      "epoque": "1",
+      "famille": "alx",
+      "image": "722307cf1764743d0ade7379786d03c8d4a552d4650907c3dc4abc54f1c6d11c",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 4,
+      "retenues": 259,
+      "reveils": 1,
+      "serie": "647badf7afe58f3914226fdfe1efb17044b4a732ce02d2717c37b87d767aa8fc"
+    },
+    "wait-avis-tgp": {
+      "canal": "4611686018427387905",
+      "cas": "wait-avis-tgp",
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "empreintes": [
+        "df5e44a522f9462e",
+        "59fa745b677abb3b"
+      ],
+      "envois": 4,
+      "epoque": "1",
+      "famille": "tgp",
+      "image": "2040bd066fce29ab9203cb63a6494d4baa1ae080a1bc1b7f3bd720bd44151f34",
+      "incarnation": "1",
+      "pid": "1",
+      "recoltes": 4,
+      "retenues": 258,
+      "reveils": 1,
+      "serie": "ed0079d3703c6ea5e17eeb77856703edfd85108b0ee55564405dda140a446d83"
+    }
+  },
+  "mutations_refusees": 9,
+  "revision": "45244a61543952a24e9535060d686760e6ace2af"
+}
