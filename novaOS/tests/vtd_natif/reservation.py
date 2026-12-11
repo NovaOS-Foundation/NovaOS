@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MIT
+"""Compile le module natif intégral et ses dépendances privées avec des entrées en RAM."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ICI = Path(__file__).resolve().parent
+NOVA = ICI.parents[1]
+HW = NOVA / "kernel/src/hardware"
+DMA = HW / "physical_dma"
+
+
+def module(dest):
+    types = (HW / "physical_dma.rs").read_text()
+    types = types[types.index("#[derive("):types.index("/// Réserve un domaine fermé")]
+    # Les tests enfants accèdent aux membres privés sans exposer un constructeur.
+    natif = (DMA / "natif.rs").read_bytes()
+    texte = natif + ('\n#[path = ' + json.dumps(str(ICI / "reservation_cas.rs")) +
+                     '] mod reservation_cas;\n').encode()
+    cible = dest / "natif.rs"
+    cible.write_bytes(texte)
+    assert cible.read_bytes()[:len(natif)] == natif
+    print("natif.rs", hashlib.sha256(natif).hexdigest(), flush=True)
+    mods = ""
+    for nom in ("tables", "suivi_irq", "port_oem", "natif"):
+        chemin = cible if nom == "natif" else DMA / (nom + ".rs")
+        # Avertissements historiques des modules frères importés seuls.
+        if nom == "suivi_irq":
+            mods += "#[allow(deprecated)]\n"
+        if nom == "port_oem":
+            mods += "#[allow(unused_imports)]\n"
+        mods += f'#[path = {json.dumps(str(chemin))}] pub(crate) mod {nom};\n'
+    modele = (ICI / "reservation_hote.rs").read_text()
+    assert modele.count("// TYPES") == modele.count("// MODULES") == 1
+    (dest / "banc.rs").write_text(modele.replace("// TYPES", types).replace("// MODULES", mods))
+
+
+def main(dest):
+    dest.mkdir(parents=True, exist_ok=False)
+    module(dest)
+    # Le même module doit refuser une annulation si sa vue est encore utilisée.
+    conflit = dest / "conflit.rs"
+    conflit.write_text((dest / "banc.rs").read_text().replace("mod hardware {", """mod hardware {
+fn conflit(t: self::physical_dma::Token,
+           mut r: self::physical_dma::natif::reservation::Recu) {
+    let (_, _, lot) = r.vue(t).unwrap();
+    self::physical_dma::natif::reservation::annuler(t, &mut r).unwrap();
+    std::hint::black_box(lot);
+}
+""", 1))
+    for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
+        rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
+                "-Dwarnings", "-Coverflow-checks=yes", "-O"]
+        lib = dest / ("libvtd_" + cpu + ".rlib")
+        out = dest / cpu
+        subprocess.run([*rust, "--crate-name", "novaos_vtd_multi", "--crate-type=rlib",
+                        NOVA / "boot/diagnostic-5u/lib.rs", "-o", lib], check=True)
+        subprocess.run([*rust, "--test", dest / "banc.rs", "--extern",
+                        "novaos_vtd_multi=" + str(lib), "-o", out], check=True)
+        refus = subprocess.run([*rust, "--test", conflit, "--extern",
+                                "novaos_vtd_multi=" + str(lib), "--emit=metadata",
+                                "--error-format=json", "-o", dest / "refus.rmeta"],
+                               stderr=subprocess.PIPE, text=True)
+        erreurs = [json.loads(ligne) for ligne in refus.stderr.splitlines()]
+        codes = [e["code"]["code"] for e in erreurs if e.get("code") and e["level"] == "error"]
+        if refus.returncode == 0 or codes != ["E0502"]:
+            raise RuntimeError(refus.stderr)
+        print(cpu, "E0502", flush=True)
+        subprocess.run(["lipo", "-verify_arch", mode, out], check=True)
+        print(cpu, hashlib.sha256(out.read_bytes()).hexdigest(), flush=True)
+        subprocess.run(["/usr/bin/arch", "-" + mode, out, "--test-threads=1"], check=True)
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]).resolve())
