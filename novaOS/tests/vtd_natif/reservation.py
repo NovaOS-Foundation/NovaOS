@@ -35,14 +35,14 @@ def module(dest):
         mods += f'#[path = {json.dumps(str(chemin))}] pub(crate) mod {nom};\n'
     modele = (ICI / "reservation_hote.rs").read_text()
     assert modele.count("// TYPES") == modele.count("// MODULES") == 1
-    # Conserver le corps du raccord et ses visibilités. Seules les dix-sept
+    # Conserver le corps du raccord et ses visibilités. Seules les dix-huit
     # conditions de cible du fournisseur natif sont remplacées sur l'hôte.
     ipc = (HW.parent / "sched/process/ipc/mod.rs").read_text()
     debut = ipc.index("pub(super) mod depot_prive {")
     fin = ipc.index("\n}", debut) + 2
     depot = ipc[debut:fin]
     garde = '#[cfg(all(target_os = "none", target_arch = "x86_64"))]'
-    assert depot.count(garde) == 17
+    assert depot.count(garde) == 18
     print("depot_prive", hashlib.sha256(depot.encode()).hexdigest(), flush=True)
     fac = (ICI / "reservation_ipc.rs").read_text()
     assert fac.count("// DEPOT") == modele.count("// IPC") == 1
@@ -75,6 +75,12 @@ def module(dest):
     fn sans_persistant<A: Persistance<u64> + natif::reservation::ProgrammationAnneaux<u64>>
       (a:A, l:A::Lot, t:A::Temoin) {
         let _ = Detention::<u64,A>::avec_anneaux(71,a,l,t);
+    }
+    #[cfg(sans_fin)]
+    fn sans_fin<A: natif::reservation::ProgrammationPersistante<u64>
+                  + natif::reservation::FinProgrammee<'static,u64>>
+      (a:A, l:A::Lot, t:A::Temoin) {
+        let _ = Detention::<u64,A>::avec_fin(71,a,l,t);
     }
     #[cfg(sans_mac)]
     fn sans_mac<A: Publication<u64>>(c:port_oem::acquits::Cible) {
@@ -158,6 +164,7 @@ fn conflit(t: self::physical_dma::Token,
             raise RuntimeError(simple.stderr)
         for cfg, code, cause in (("sans_retrait","E0599","FinProgrammee"),
                                  ("double_port","E0382","port"),
+                                 ("sans_fin","E0277","FinPersistante"),
                                  ("sans_persistant","E0599","ProgrammationPersistante"),
                                  ("sans_duree","E0277","Persistance"),
                                  ("double_duree","E0382","objet"),

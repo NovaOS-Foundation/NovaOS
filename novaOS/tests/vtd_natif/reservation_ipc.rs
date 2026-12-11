@@ -69,6 +69,7 @@ use std::sync::{Arc, Mutex};
 thread_local! {
     static CORE: RefCell<Arc<Mutex<Option<Core>>>> = RefCell::new(Arc::new(Mutex::new(None)));
     static RETOUR: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+    static APRES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static CONFLIT: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 thread_local! { static FERMER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
@@ -100,6 +101,17 @@ fn with<T>(f: impl FnOnce(&mut Core) -> T) -> T {
         }
     }
     let resultat = f(c);
+    // Fermeture ordonnée après la décision, avant le retour sous UNITES.
+    if APRES.get()
+        && c.ipc
+            .oem
+            .as_ref()
+            .is_some_and(|d| d.etat == depot_prive::EtatPrive::Controle)
+    {
+        APRES.set(false);
+        c.ipc.clore_prive(depot_prive::SignalPrive::Mort(PIL));
+        c.processes.slots[0] = None;
+    }
     // Ordre imposé après la prise exclusive, avant UNITES. Un second
     // thread reçoit le même dépôt, sans copie du reçu ou de l'autorité.
     let conflit = CONFLIT.take();
@@ -379,4 +391,20 @@ pub(crate) fn refuser_programme_etranger(plan: depot_prive::Proposition) {
 pub(crate) fn fermer_prochain_retour() {
     // Dernière décision sous UNITES puis remise au dépôt.
     RETOUR.set(2);
+}
+
+pub(crate) fn retirer_detenu() -> depot_prive::Issue {
+    depot_prive::retirer_programme_oem(&Child(PIL), KEY)
+}
+pub(crate) fn refuser_retrait_etranger() {
+    use depot_prive::*;
+    assert_eq!(retirer_programme_oem(&Child(AUTRE), KEY), Issue::Refus);
+    assert_eq!(retirer_programme_oem(&Child(PIL), KEY + 1), Issue::Refus);
+}
+pub(crate) fn mort_apres_decision() {
+    APRES.set(true);
+}
+pub(crate) fn mort_confirmee() {
+    assert!(!APRES.get());
+    with(|s| assert!(s.processes.slots[0].is_none()));
 }
