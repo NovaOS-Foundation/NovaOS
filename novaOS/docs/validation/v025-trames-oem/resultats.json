@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-11",
+  "revision_produits_invites": "3afeaf64265f7a1a2004d08d5a347b1a18cde6d9",
+  "revision_tests_hotes": "7e61612fe6fa73e8042128ff8fe96c042a6d1ec7",
+  "revision_lecteur": "032800d68925f9a86ac7d6747b639fd70781ef47",
+  "composants": {
+    "NovaKernel": "ba45f157fb7da7302505d59d39ea0185dd992b8f",
+    "NovaDrivers": "8db2c1e5fca721203515f8e5ac5c0508bd87a806",
+    "NovaNet": "2ec802c3eac30bafda509eaa32a383b2714567de"
+  },
+  "profils_hotes": {
+    "aarch64": {
+      "tests_reussis": 46,
+      "sha256_executable": "f50aefde2258d9265feb0eb5222d5e105905cda86e27a1973c1df9d1f6bf76f3"
+    },
+    "x86_64": {
+      "tests_reussis": 46,
+      "sha256_executable": "be4aac36fcc6bb19bc4f1e9268f84fd11188b8d4bb2eb1a455d27742b7ada675"
+    }
+  },
+  "encodeur_ipv4": {
+    "aarch64": {
+      "executable": "93882aff917dc32dc1ac371629cd06f4522c1794802952ab64def5f76fabf566",
+      "trames": [
+        {
+          "octets": 60,
+          "sha256": "14d5996534213a02f04ab104a8e19511dbbba6fc5511812bbb6dc4ad0aa5d46f"
+        },
+        {
+          "octets": 60,
+          "sha256": "f5974d8c2a0855f3b1fe16f655c11c7bac9b4539b8570529f26bc705030dce70"
+        },
+        {
+          "octets": 157,
+          "sha256": "b5d26b541e5f4e7b68e6cb4fe5a88a33351feeced8c5f60b612b6873160278ae"
+        },
+        {
+          "octets": 157,
+          "sha256": "a268ef8f5cf8ae15b684be5febd608c82ad222eec0b86bd405c79e1b31279b30"
+        }
+      ]
+    },
+    "x86_64": {
+      "executable": "f9be8f2f706192c0e9810cf9adf962c49c2be8325bb06a786a98846965ee9275",
+      "trames": [
+        {
+          "octets": 60,
+          "sha256": "14d5996534213a02f04ab104a8e19511dbbba6fc5511812bbb6dc4ad0aa5d46f"
+        },
+        {
+          "octets": 60,
+          "sha256": "f5974d8c2a0855f3b1fe16f655c11c7bac9b4539b8570529f26bc705030dce70"
+        },
+        {
+          "octets": 157,
+          "sha256": "b5d26b541e5f4e7b68e6cb4fe5a88a33351feeced8c5f60b612b6873160278ae"
+        },
+        {
+          "octets": 157,
+          "sha256": "a268ef8f5cf8ae15b684be5febd608c82ad222eec0b86bd405c79e1b31279b30"
+        }
+      ]
+    },
+    "source_ipv4": "67fe2d983ce8fee87d31934df04fcf88d1d2a0be9f38986ed3741f8e37ce7f91"
+  },
+  "elf_compiles": {
+    "acteur.elf": "ba33fb46cd64f0d4eb2b317e33076b5ca8d194e9fa8e28ab4234c12c33f785c9",
+    "novaos": "62e2752e1c1445091fc8654b2eec0c559242cf28a796c46bf47eb649d0ad8a9a",
+    "NOVAOS.ELF": "23dea67973abc9dde25eac7081fe82190b83c4a578c616b9846f479823ce8f80"
+  },
+  "octets_elf_charges_identiques_au_temoin": {
+    "acteur.elf": false,
+    "novaos": false,
+    "NOVAOS.ELF": false
+  },
+  "lecteur": {
+    "tests_selection": 2,
+    "verdicts_historiques_identiques": 12
+  },
+  "q35_384_mio": {
+    "trames-tgp": "non exécuté",
+    "trames-alx": "non exécuté",
+    "capacite-tgp": "non exécuté",
+    "capacite-alx": "non exécuté",
+    "longueur-tgp": "non exécuté",
+    "longueur-alx": "non exécuté",
+    "mort-trames-tgp": "non exécuté",
+    "mort-trames-alx": "non exécuté",
+    "avis-tgp": "non exécuté",
+    "avis-alx": "non exécuté"
+  },
+  "controles": {
+    "verrous": 9,
+    "abi_selecteurs": 48,
+    "registre_refus_historique": {
+      "TGP": 40,
+      "ALX": 30
+    }
+  },
+  "portee": "Darwin ARM64 et Rosetta. Aucune exécution Q35 pour cette révision."
+}
