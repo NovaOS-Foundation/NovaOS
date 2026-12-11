@@ -1,0 +1,118 @@
+{
+  "revision": "ba00dc035ca21c3e37a5894351b1c150c935054f",
+  "hotes": {
+    "aarch64": {
+      "sha256": "a427b86254a1117012b78abe287df9568ede4b1d12c076e63fe3e3e169418693",
+      "tests": 45,
+      "scenarios_phy": 30
+    },
+    "x86_64": {
+      "sha256": "2653009e156ec8eb449b1d9629d19838084b5f71c83aeb93c2b8d0d006e3660a",
+      "tests": 45,
+      "scenarios_phy": 30
+    }
+  },
+  "Q35": {
+    "avis-tgp": {
+      "cas": "avis-tgp",
+      "famille": "tgp",
+      "pid": "1",
+      "canal": "4611686018427387905",
+      "incarnation": "1",
+      "epoque": "1",
+      "envois": 4,
+      "recoltes": 4,
+      "reveils": 1,
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "retenues": 0,
+      "empreintes": [
+        "df5e44a522f9462e",
+        "59fa745b677abb3b"
+      ]
+    },
+    "avis-alx": {
+      "cas": "avis-alx",
+      "famille": "alx",
+      "pid": "1",
+      "canal": "4611686018427387905",
+      "incarnation": "1",
+      "epoque": "1",
+      "envois": 4,
+      "recoltes": 4,
+      "reveils": 1,
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "retenues": 0,
+      "empreintes": [
+        "df5e44a522f9462e",
+        "59fa745b677abb3b"
+      ]
+    },
+    "ferme-avis-tgp": {
+      "cas": "ferme-avis-tgp",
+      "famille": "tgp",
+      "pid": "1",
+      "canal": "4611686018427387905",
+      "incarnation": "1",
+      "epoque": "1",
+      "envois": 1,
+      "recoltes": 1,
+      "reveils": 0,
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "retenues": 258,
+      "empreintes": [
+        "f3ed41eee01b8e11",
+        "cbf29ce484222325"
+      ]
+    },
+    "ferme-avis-alx": {
+      "cas": "ferme-avis-alx",
+      "famille": "alx",
+      "pid": "1",
+      "canal": "4611686018427387905",
+      "incarnation": "1",
+      "epoque": "1",
+      "envois": 1,
+      "recoltes": 1,
+      "reveils": 0,
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "retenues": 259,
+      "empreintes": [
+        "f3ed41eee01b8e11",
+        "cbf29ce484222325"
+      ]
+    }
+  },
+  "produits": {
+    "acteur.elf": "61c75f321ae1c980b99c981e430642cb9c8f635036e66dc6061e3e91478e167c",
+    "novaos": "0be9ab442612c57b62a1a88023bd93a8a7816115143df53136c10b82b8bd3db4",
+    "NOVAOS.ELF": "e81b894d149835a082c630c3bc7ed2b83c769ee32a17db26e5c737b67c2455e9"
+  }
+}
