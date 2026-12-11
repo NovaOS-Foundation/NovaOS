@@ -73,7 +73,8 @@ def tester(s, niveau):
         ("garde=perdue rendus=0 retenus=259", "garde=perdue rendus=259 retenus=0"),
     ):
         refus(s.replace(avant, apres, 1))
-    refus(s + "\\nTIT solde g=9 duplique")
+    solde = next(x for x in s.splitlines(keepends=True) if x.startswith("TIT solde g=9 "))
+    refus(s.replace(solde, solde + solde, 1))
     print(nombre, "altérations refusées")
 
 
