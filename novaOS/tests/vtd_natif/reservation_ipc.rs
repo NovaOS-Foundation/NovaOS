@@ -367,3 +367,16 @@ pub(crate) fn revoquer() {
             .clore_prive(depot_prive::SignalPrive::Retrait(s.ipc.node.id))
     });
 }
+
+pub(crate) fn programmer_detenu(plan: depot_prive::Proposition) -> depot_prive::Issue {
+    depot_prive::programmer_oem(&Child(PIL), KEY, plan)
+}
+pub(crate) fn refuser_programme_etranger(plan: depot_prive::Proposition) {
+    use depot_prive::*;
+    assert_eq!(programmer_oem(&Child(AUTRE), KEY, plan), Issue::Refus);
+    assert_eq!(programmer_oem(&Child(PIL), KEY + 1, plan), Issue::Refus);
+}
+pub(crate) fn fermer_prochain_retour() {
+    // Dernière décision sous UNITES puis remise au dépôt.
+    RETOUR.set(2);
+}

@@ -46,11 +46,13 @@ impl Persistance<u64> for Regie {
         }
         let attendu =
             self.verifier_lot(cle, lot, vue.canal, vue.cible, vue.destination, vue.cartes)?;
+        if let Some(ram) = &self.ram {
+            ram.continuite(borne)?;
+        }
         (t.veto != Some(borne)
             && h.ruptures.load(SeqCst) == t.origine
             && attendu == vue.bar
             && self.alias == vue.cible.sid
-            && self.ram.is_none()
             && self.appels.get()
                 == if borne == BorneDetention::Annulation {
                     1
@@ -257,6 +259,305 @@ fn detention_persistante() {
             Historique,
         ] {
             std::thread::spawn(move || exercer_duree(alx, cas))
+                .join()
+                .unwrap();
+        }
+    }
+}
+
+// Cette sonde appartient uniquement à la régie de test. Le port reste
+// propriété du transport. Aucun accès de production par son adresse.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum CasPlan {
+    Nominal,
+    SansDroit,
+    Etranger,
+    DernierMot,
+    AvantFermeture,
+    Sortie,
+    RuptureAvant,
+    RuptureApres,
+    RupturePendant,
+    RuptureRetour,
+    PrisePerdue,
+    Omission,
+    FermerPendant,
+    Retour,
+    ConflitFerme,
+    PortVide,
+    Occupe,
+    Etat,
+    Feuille,
+    Sem,
+    Source,
+    Image,
+    ApresFermeture,
+}
+struct SondePlan {
+    cas: CasPlan,
+    historique: Arc<Observations>,
+    adresse: AtomicUsize,
+    prises: AtomicUsize,
+    controles: AtomicUsize,
+    ecrits: AtomicUsize,
+    lus: AtomicUsize,
+}
+impl reservation::ProgrammationPersistante<u64> for Regie {
+    fn consulter_port(&self, action: impl FnOnce(&Port<'_, u64>) -> Option<()>) -> Option<()> {
+        let t = self.transport();
+        let h = t.sonde.as_ref()?;
+        let i = h.controles.fetch_add(1, SeqCst);
+        if h.cas == CasPlan::Omission && i == 1 {
+            // Le fournisseur rapporte le succès sans avoir présenté le port.
+            return Some(());
+        }
+        let _occupe = if h.cas == CasPlan::Occupe && i == 1 {
+            Some(t.port.try_borrow_mut().ok()?)
+        } else {
+            None
+        };
+        let p = t.port.try_borrow().ok()?;
+        let port = p.as_ref()?;
+        assert_eq!(h.adresse.load(SeqCst), std::ptr::from_ref(port).addr());
+        assert_eq!(t.emprunts.get(), 1);
+        assert!(!t.actif.get());
+        action(port)
+    }
+}
+impl Transport {
+    fn continuite(&self, borne: BorneDetention) -> Option<()> {
+        use CasPlan::*;
+        let s = self.sonde.as_ref()?;
+        if borne == BorneDetention::Programmation(Etape::Acces(4)) && s.cas == RupturePendant {
+            s.historique.ruptures.fetch_add(1, SeqCst);
+        }
+        if borne == BorneDetention::Reprise && s.controles.load(SeqCst) == 1 {
+            // Injections du banc avant consultation, jamais dans le port.
+            match s.cas {
+                PrisePerdue => {
+                    if self.alx {
+                        self.cfg.poser(4, 0x80100002);
+                    } else {
+                        self.bar.poser(0xf00, 0);
+                    }
+                }
+                PortVide => {
+                    let p = self.port.try_borrow_mut().ok()?.take()?;
+                    assert!(self.ecarte.try_borrow_mut().ok()?.replace(p).is_none());
+                }
+                Etat => {
+                    let mut p = self.port.try_borrow_mut().ok()?;
+                    assert!(
+                        p.as_mut()?
+                            .appliquer(&72, super::super::super::port_oem::Ordre::Prendre, None)
+                            .is_none()
+                    );
+                }
+                _ => (),
+            }
+        }
+        if borne == BorneDetention::PortPris {
+            (self.cfg.lire(4) == 0x80100402 && self.ecrits.get() == 10 && self.emprunts.get() == 1)
+                .then_some(())?;
+            if self.alx {
+                (self.image.get()? == core::array::from_fn(|j| self.attendu()[j].2))
+                    .then_some(())?;
+            } else {
+                (self.bar.lire(0xf00) == 32).then_some(())?;
+            }
+            if s.cas == RuptureRetour && s.controles.load(SeqCst) == 1 {
+                s.historique.ruptures.fetch_add(1, SeqCst);
+            }
+            if s.cas == Retour && s.controles.load(SeqCst) == 1 {
+                ipc::fermer_prochain_retour();
+            }
+        }
+        Some(())
+    }
+}
+fn exercer_plan(alx: bool, cas: CasPlan) {
+    use CasPlan::*;
+    let (token, lot) = preparer(alx, Panne::Aucune);
+    let initial = bilan();
+    let n = if alx { 264 } else { 263 };
+    let c = lot.cible;
+    let (mut pilote, bail) = ouvrir_pilote(alx, &lot);
+    let h = Arc::new(SondePlan {
+        cas,
+        historique: Arc::default(),
+        adresse: 0.into(),
+        prises: 0.into(),
+        controles: 0.into(),
+        ecrits: 0.into(),
+        lus: 0.into(),
+    });
+    let faute = match cas {
+        FermerPendant => Faute::Fin(Etape::Acces(4)),
+        Feuille => Faute::FeuilleModifiee,
+        Sem => Faute::Sem,
+        Source => Faute::SansSource,
+        Image => Faute::Image,
+        _ => Faute::Aucune,
+    };
+    let mut r = regie(None);
+    let mut t = Transport::neuf(c, alx, faute);
+    let attendu = t.attendu();
+    t.sonde = Some(h.clone());
+    r.ram = Some(t);
+    let preuve = Intervalle {
+        origine: 0,
+        historique: h.historique.clone(),
+        veto: None,
+    };
+    let objet = if cas == SansDroit {
+        Detention::nouvelle(71, r, lot, preuve)
+    } else {
+        Detention::avec_anneaux(71, r, lot, preuve)
+    };
+    assert_eq!(ipc::installer(Box::new(objet)), Issue::Publie);
+    let cadres = || {
+        let slot = UNITES.lock();
+        let d = &slot[0].domaines[0];
+        assert!(!d.moteurs && !d.emprunt && d.did_present);
+        assert_eq!(d.token, Some(token));
+        assert_eq!(d.route, Some((0x56, 1)));
+        assert_eq!(d.irq, Some((6, 0x56)));
+        voisin(&slot[0]);
+        d.pages
+            .iter()
+            .chain(&d.arbre)
+            .map(|p| p.pa)
+            .collect::<Vec<_>>()
+    };
+    let originaux = cadres();
+    assert_eq!(originaux.len(), n);
+    assert_eq!(h.historique.visites.load(SeqCst), 3);
+    ipc::perimes();
+    let demande = reservation::Proposition(c, attendu);
+    ipc::refuser_programme_etranger(demande);
+    match cas {
+        AvantFermeture => ipc::fermeture(),
+        Sortie => ipc::perte_processus(),
+        RuptureAvant => {
+            h.historique.ruptures.fetch_add(1, SeqCst);
+        }
+        Nominal => ipc::conflit(false),
+        ConflitFerme => ipc::conflit(true),
+        _ => (),
+    }
+    let mut issue = None;
+    let accepte = pilote.soumettre_anneaux(bail, |mots| {
+        let mut plan = mots.map(|m| (m.offset, m.bits, m.valeur));
+        assert_eq!(plan, attendu);
+        let mut origine = c;
+        if cas == Etranger {
+            origine.incarnation += 1;
+        }
+        if cas == DernierMot {
+            plan[9].2 ^= 1;
+        }
+        let res = ipc::programmer_detenu(reservation::Proposition(origine, plan));
+        issue = Some(res);
+        res == Issue::Programme
+    });
+    let res = issue.unwrap();
+    let e = match cas {
+        SansDroit | Etranger | DernierMot | AvantFermeture | Sortie | RuptureAvant
+        | ConflitFerme | Source => 0,
+        Sem | Feuille | RupturePendant | FermerPendant => 1,
+        _ => 10,
+    };
+    assert_eq!(h.ecrits.load(SeqCst), e, "{alx} {cas:?} {res:?}");
+    assert_eq!(h.prises.load(SeqCst), usize::from(e > 0));
+    assert_eq!(accepte.is_ok(), res == Issue::Programme);
+    assert_eq!(cadres(), originaux);
+    let mut reprise = None;
+    match cas {
+        AvantFermeture | Sortie => assert_eq!(res, Issue::Refus),
+        SansDroit => {
+            assert_eq!(res, Issue::Refus);
+            assert_eq!(ipc::reprendre(), Issue::Maintenu);
+            ipc::fermeture();
+        }
+        Nominal | PortVide | Occupe | Etat | RuptureApres | ApresFermeture | PrisePerdue
+        | Omission => {
+            assert_eq!(res, Issue::Programme);
+            assert_eq!(h.lus.load(SeqCst), if alx { 18 } else { 20 });
+            assert_eq!(h.controles.load(SeqCst), 1);
+            if cas == RuptureApres {
+                h.historique.ruptures.fetch_add(1, SeqCst);
+            }
+            if cas == ApresFermeture {
+                ipc::fermeture();
+            }
+            let revu = ipc::reprendre();
+            reprise = Some(revu);
+            if cas == Nominal {
+                assert_eq!(revu, Issue::Maintenu);
+                assert_eq!(h.controles.load(SeqCst), 2);
+                ipc::perimes();
+                assert_eq!(ipc::programmer_detenu(demande), Issue::Refus);
+                assert_eq!(ipc::reprendre(), Issue::Maintenu);
+                assert_eq!(h.controles.load(SeqCst), 4);
+                ipc::fermeture();
+            } else if cas == ApresFermeture {
+                assert_eq!(revu, Issue::Refus);
+            } else {
+                assert!(matches!(revu, Issue::Conserve(_)));
+            }
+        }
+        _ => assert!(matches!(res, Issue::Conserve(_)), "{cas:?} {res:?}"),
+    }
+    assert_eq!(ipc::programmer_detenu(demande), Issue::Refus);
+    ipc::conserve(n - 5);
+    ipc::ancienne_annulation();
+    assert!(ouvrir(NIC, 8).is_err() && retirer_ferme(token).is_err());
+    assert_eq!(cadres(), originaux);
+    assert_eq!(bilan(), initial);
+    assert_eq!(h.ecrits.load(SeqCst), e);
+    assert_eq!(h.prises.load(SeqCst), usize::from(e > 0));
+    let qi: Vec<_> = depots().iter().filter(|x| x.0 == 4).map(|x| x.2).collect();
+    assert_eq!(qi, [48, 80]);
+    println!(
+        "OEM plan alx={alx} {cas:?} publication=ok programme={res:?} reprise={reprise:?} prises={} consultations={} ecrits={e} lus={} retenus={n} rendu=0 qi={qi:?} voisin=ok",
+        h.prises.load(SeqCst),
+        h.controles.load(SeqCst),
+        h.lus.load(SeqCst)
+    );
+}
+#[test]
+fn programmation_entre_deux_reprises() {
+    use CasPlan::*;
+    for alx in [false, true] {
+        for cas in [
+            Nominal,
+            SansDroit,
+            Etranger,
+            DernierMot,
+            AvantFermeture,
+            Sortie,
+            RuptureAvant,
+            RuptureApres,
+            RupturePendant,
+            RuptureRetour,
+            PrisePerdue,
+            Omission,
+            FermerPendant,
+            Retour,
+            ConflitFerme,
+            PortVide,
+            Occupe,
+            Etat,
+            Feuille,
+            Sem,
+            Source,
+            Image,
+            ApresFermeture,
+        ] {
+            if !alx && matches!(cas, Source | Image) {
+                continue;
+            }
+            std::thread::spawn(move || exercer_plan(alx, cas))
                 .join()
                 .unwrap();
         }

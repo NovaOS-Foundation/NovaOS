@@ -842,6 +842,8 @@ mod transition {
     // Seule l'instance de test crée les vues de RAM et l'autorité.
     // Les zones et le port restent détenus après le dernier contrôle.
     struct Transport {
+        sonde: Option<Arc<SondePlan>>,
+        ecarte: RefCell<Option<Port<'static, u64>>>,
         port: RefCell<Option<Port<'static, u64>>>,
         cfg: Box<RegionRam>,
         bar: Box<RegionRam>,
@@ -877,6 +879,8 @@ mod transition {
     impl Transport {
         fn neuf(cible: acquits::Cible, alx: bool, faute: Faute) -> Self {
             let t = Self {
+                sonde: None,
+                ecarte: RefCell::new(None),
                 port: RefCell::new(None),
                 cfg: Box::new(RegionRam(UnsafeCell::new([0; 32768]))),
                 bar: Box::new(RegionRam(UnsafeCell::new([0; 32768]))),
@@ -969,6 +973,9 @@ mod transition {
             }
             t.bar.poser(m.0 as usize, m.2);
             t.ecrits.set(i + 1);
+            if let Some(h) = &t.sonde {
+                h.ecrits.store(i + 1, SeqCst);
+            }
             if (!t.alx && i == 0) || (t.alx && i == 9) {
                 t.pointeurs.set(true);
             }
@@ -1003,6 +1010,9 @@ mod transition {
             let n = if t.alx { 9 } else { 10 };
             assert_eq!(o, t.attendu()[i % n].0);
             t.lus.set(i + 1);
+            if let Some(h) = &t.sonde {
+                h.lus.store(i + 1, SeqCst);
+            }
             let v = t.bar.lire(o as usize);
             Some(if t.faute == Faute::Relecture && i == 4 {
                 v ^ 1
@@ -1091,8 +1101,15 @@ mod transition {
         fn avec_port(&self, action: impl FnOnce(&mut Port<'_, u64>) -> Option<()>) -> Option<()> {
             let port = self.port_neuf()?;
             let t = self.transport();
-            let mut p = t.port.borrow_mut();
+            let mut p = t.port.try_borrow_mut().ok()?;
+            if p.is_some() {
+                return None;
+            }
             *p = Some(port);
+            if let Some(h) = &t.sonde {
+                assert_eq!(h.prises.fetch_add(1, SeqCst), 0);
+                h.adresse.store(std::ptr::from_ref(p.as_ref()?).addr(), SeqCst);
+            }
             t.actif.set(true);
             let res = action(p.as_mut()?);
             t.actif.set(false);
@@ -1103,7 +1120,9 @@ mod transition {
         fn port_neuf(&self) -> Option<Port<'static, u64>> {
             let t = self.transport();
             let (id, cr) = t.cible.pci;
-            assert!(!t.actif.get() && t.port.borrow().is_none());
+            if t.actif.get() || t.port.try_borrow().ok()?.is_some() || t.emprunts.get() != 0 {
+                return None;
+            }
             assert_eq!(t.emprunts.replace(1), 0);
             // RAM alignée exclusivement détenue par le banc, aucun MMIO physique.
             let port = unsafe {
