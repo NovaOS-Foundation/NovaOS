@@ -22,6 +22,9 @@ def trame(rang, rx):
     data = bytearray(adresses + bytes.fromhex("88b5") + rang.to_bytes(8, "little") + b"\x35"*42)
     if rx:
         data[-1] = 0x79
+        if rang % 2 == 0:
+            data[14:22] = (rang-1).to_bytes(8, "little")
+            data[22:30] = rang.to_bytes(8, "little")
     return data
 
 
@@ -46,7 +49,7 @@ def relire(texte, cas):
     unique(rf"OEM publication pid={pid} issue=Publie")
     tiers = unique(rf"OEM tiers pid=(\d+) titulaire={pid} sans_effet=1")
     verifier(pid != tiers, "tiers")
-    unique(rf"OEM perime pid={pid} avant_effet=1")
+    verifier(texte.splitlines().count(f"OEM perime pid={pid} avant_effet=1")==2, "ancienne incarnation, avant programmation et avec avis en attente")
     unique(rf"OEM armement pid={pid} issue=Maintenu prises=1")
     garde = mode in (7,8,9)
     interrompu = mode in (7,8)
@@ -58,7 +61,7 @@ def relire(texte, cas):
     sommes = [INITIAL]*2
     envois, recoltes = [], []
     for rang in range(1, n+1):
-        for i in range(2):
+        for i in ((0,1) if rang % 2 else (1,0)):
             rx = "true" if i else "false"
             cause = ((1,128) if famille=="tgp" else (0x8000,0x10000))[i]
             bord = rang in (1,2,255,256,257,511,512,513)
@@ -81,7 +84,7 @@ def relire(texte, cas):
         unique(rf"OEM mort avis pid={pid} code=125")
     if not interrompu:
         # TX est soldé pendant la dette RX au premier rang ; ordre inverse au second.
-        for rx, comptes in [(False,[1,1,1,1,0,0]),(True,[2,2,1,2,2,2])]:
+        for rx, comptes in [(False,[1,1,1,1,0,0]),(True,[2,1,1,2,2,2])]:
             unique(rf"OEM portal pid={pid} op=4 rx={str(rx).lower()} issue=Maintenu comptes={re.escape(str(comptes))}")
         issue = r"Conserve\(Retrait\(DmaAvant\)\)" if mode==9 else "Rendu"
         unique(rf"OEM portal pid={pid} op=8 rx=false issue={issue} comptes={re.escape(str(b))}")

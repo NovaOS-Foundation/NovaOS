@@ -315,6 +315,9 @@ pub(crate) struct Regie {
     // dès la neutralisation. Les tuples portent IOVA et droit exact.
     vues: Vec<(u64, u8, Region)>,
     fins: [u64; 2],
+    // Copie du dernier paquet arrivé au pair. Un RX ultérieur ne relit pas
+    // un tampon TX dont le crédit a déjà été restitué.
+    dernier_tx: Option<(u64, [u8; 64])>,
     cause: u32,
     fin: Option<Constat<C>>,
     revoque: bool,
@@ -597,10 +600,12 @@ impl Regie {
         let adresse = page.r64(if self.alx && !rx { 8 } else { 0 });
         let tampon = self.traduire(adresse, 64, if rx { 2 } else { 1 })?;
         if rx {
-            (adresse == RX + offset && self.fins[0] == rang).then_some(())?;
-            let source = self.traduire(TX + offset, 64, 1)?;
-            let mut retour = [0u8; 64];
-            source.bytes(0, &mut retour);
+            let (source, mut retour) = self.dernier_tx?;
+            (adresse == RX + offset && source == self.fins[0]).then_some(())?;
+            if source != rang {
+                (source.checked_add(1)? == rang).then_some(())?;
+                retour[22..30].copy_from_slice(&rang.to_le_bytes());
+            }
             retour[..12].rotate_left(6);
             retour[63] = 0x79;
             tampon.put(0, &retour);
@@ -642,6 +647,7 @@ impl Regie {
                 self.traduire(case, 16, 2)?.w8(12, 1);
                 self.cause = 1;
             }
+            self.dernier_tx = Some((rang, octets));
         }
         self.fins[i] = rang;
         self.etat
@@ -999,6 +1005,7 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         isole: false,
         vues,
         fins: [0; 2],
+        dernier_tx: None,
         cause: 0,
         fin: None,
         revoque: false,
