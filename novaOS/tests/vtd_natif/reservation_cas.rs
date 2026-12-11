@@ -529,7 +529,238 @@ mod transition {
         cible: acquits::Cible,
         pages: Vec<(u64, u64, u8)>,
     }
+    use reservation::BorneRetrait::{self as Borne, *};
+    const BORNES: [Borne; 12] = [
+        Entree, Revocation, Masque, Drainage, PurgeAvant, Iec, PurgeApres, DmaAvant, DmaApres,
+        Sources, Prets, Rendre,
+    ];
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum Ecart {
+        Aucun,
+        Origine,
+        Garde,
+        Agents,
+        Droit,
+        Inconnu,
+        ArmePuisArrete,
+        TraficSolde,
+        PretRendu,
+        DetteTx,
+        DetteRx,
+        Incident,
+        Contradiction,
+        Veto(Borne),
+        Fin(Borne),
+        Manque(usize),
+    }
+    impl Regie {
+        fn point(&self, nom: &str) -> Option<()> {
+            let i = self.ordre.get();
+            let (operation, commandes) = [
+                ("révoquer", 2),
+                ("masquer", 2),
+                ("drainer", 2),
+                ("purger", 2),
+                ("purger", 3),
+                ("corroborer", 5),
+                ("fermer", 5),
+                ("confirmer", 5),
+                ("solder", 5),
+                ("corroborer", 5),
+                ("confirmer", 5),
+            ][i];
+            assert_eq!(operation, nom);
+            assert_eq!(depots().iter().filter(|x| x.0 == 4).count(), commandes);
+            assert_eq!(self.initial, bilan());
+            self.ordre.set(i + 1);
+            (self.ecart != Ecart::Manque(i)).then_some(())
+        }
+    }
+    fn retrait(alx: bool, ecart: Ecart, panne: Panne, attendu: Issue, n: usize) {
+        std::thread::spawn(move || {
+            let (t,mut l)=preparer(alx,panne);
+            let avant=bilan();
+            let mut a=regie(None);
+            a.ecart=ecart;
+            let issue=ipc::cycle(&mut a,&mut l);
+            assert_eq!(issue,attendu,"{alx} {ecart:?} {panne:?}");
+            let coups=depots();
+            let qi: Vec<_>=coups.iter().filter(|x| x.0==4).map(|x| x.2).collect();
+            assert_eq!(qi,&[48,80,112,160,208][..n]);
+            let solde=bilan();
+            let rendu=solde.1-avant.1;
+            let nb=if alx {264} else {263};
+            assert_eq!(rendu,if issue==Issue::Rendu {nb} else {0});
+            assert_eq!(solde.0+rendu,avant.0);
+            {
+                let slot=UNITES.lock();
+                let u=&slot[0];
+                voisin(u);
+                let d=&u.domaines[0];
+                assert_eq!(d.route.is_some(),n==2);
+                assert_eq!(d.did_present,n<5);
+                assert!(!d.moteurs && !d.emprunt);
+                if issue==Issue::Rendu {
+                    assert!(d.irq.is_none() && d.token.is_none() && d.destination_privee.is_none());
+                    assert!(d.pages.is_empty() && d.arbre.is_empty() && !d.quarantaine);
+                    assert_eq!((u.queue,u.sequence),(208,5));
+                    u.verifier().unwrap();
+                    assert_eq!((a.ordre.get(),a.etapes.get()),(11,12));
+                    assert!(a.suivi.disponible_pour_prise() && !a.isole);
+                } else {
+                    assert!(d.quarantaine && d.token==Some(t) && d.destination_privee==Some(1));
+                    assert_eq!(d.irq,Some((6,0x56)));
+                    assert_eq!((d.pages.len(),d.arbre.len()),(nb-5,5));
+                    if matches!(issue,Issue::Conserve(Phase::Retrait(_))) {
+                        assert!(a.isole && a.suivi.incident());
+                    }
+                }
+            }
+            assert_eq!(ipc::cycle(&mut a,&mut l),Issue::Refus);
+            assert_eq!(ipc::lancer(Some((&mut a,&mut l)),71,false),Issue::Refus);
+            if issue==Issue::Rendu {
+                ipc::vide();
+                assert!(retirer_ferme(t).is_err());
+                let autre=ouvrir(NIC,8).unwrap();
+                assert_ne!(t.epoch,autre.epoch);
+                assert!(retirer_ferme(t).is_err());
+                assert_eq!(UNITES.lock()[0].domaines[0].token,Some(autre));
+                retirer_ferme(autre).unwrap();
+            } else {
+                ipc::expose(false);
+                ipc::ancienne_annulation();
+                assert!(ouvrir(NIC,8).is_err());
+                assert!(retirer_ferme(t).is_err());
+            }
+            assert_eq!(solde,bilan());
+            assert_eq!(coups,depots());
+            println!("CYCLE alx={alx} ecart={ecart:?} panne={panne:?} issue={issue:?} qi={n} rendu={rendu} reserve={}",nb-rendu);
+        }).join().unwrap();
+    }
+    fn refus(alx: bool, e: Ecart, p: Panne, b: Borne, n: usize) {
+        retrait(alx, e, p, Issue::Conserve(Phase::Retrait(b)), n);
+    }
+    #[test]
+    fn recu_ancien_sur_reservation_suivante() {
+        for alx in [false, true] {
+            let ancien = fixture(alx);
+            let mut r = demander(ancien, alx).unwrap();
+            annuler(ancien, &mut r).unwrap();
+            let t = ouvrir(NIC, 8).unwrap();
+            let suivant = demander(t, alx).unwrap();
+            let mut l = lot(alx, Panne::Aucune);
+            l.cible.epoque = t.epoch;
+            let avant = bilan();
+            assert!(!r.confirme(8) && !r.annuler_pour(8));
+            assert!(suivant.confirme(8));
+            ipc::rattacher(suivant, 3);
+            ipc::refuser_ancien(r);
+            assert_eq!(bilan(), avant);
+            assert!(depots().is_empty());
+            assert_eq!(ipc::cycle(&mut regie(None), &mut l), Issue::Rendu);
+            ipc::vide();
+            let n = if alx { 264 } else { 263 };
+            assert_eq!(bilan(), (avant.0 - n, avant.1 + n));
+            assert_eq!(t.epoch, ancien.epoch + 1);
+            // Le témoin privé antérieur exige une QI vierge. Ici les
+            // cinq WAIT ont été effectivement consommés sur la même unité.
+            let slot = UNITES.lock();
+            let u = &slot[0];
+            u.verifier().unwrap();
+            voisin(u);
+            assert_eq!((u.queue, u.sequence), (208, 5));
+            assert_eq!(u.service[1].mem.r64(8 * 16), 0);
+            assert_eq!(u.service[2].mem.r64(6 * 16), 0);
+            println!("EPOQUE alx={alx} ancienne=1 courante=2 refus=1 rendu={n} qi=5");
+        }
+    }
+    #[test]
+    fn immediat_une_seule_fois() {
+        for alx in [false, true] {
+            retrait(alx, Ecart::Aucun, Panne::Aucune, Issue::Rendu, 5);
+            retrait(
+                alx,
+                Ecart::Aucun,
+                Panne::Attente(1),
+                Issue::Conserve(Phase::Contextes),
+                1,
+            );
+            retrait(
+                alx,
+                Ecart::Aucun,
+                Panne::Attente(2),
+                Issue::Conserve(Phase::Route),
+                2,
+            );
+        }
+    }
+    #[test]
+    fn histoire_et_maitrise() {
+        for alx in [false, true] {
+            for e in [
+                Ecart::Origine,
+                Ecart::Garde,
+                Ecart::Agents,
+                Ecart::Droit,
+                Ecart::Inconnu,
+                Ecart::ArmePuisArrete,
+                Ecart::TraficSolde,
+                Ecart::PretRendu,
+            ] {
+                refus(alx, e, Panne::Aucune, Entree, 2);
+            }
+            for e in [Ecart::DetteTx, Ecart::DetteRx] {
+                refus(alx, e, Panne::Aucune, Prets, 5);
+            }
+            refus(alx, Ecart::Incident, Panne::Aucune, PurgeApres, 3);
+            refus(alx, Ecart::Contradiction, Panne::Aucune, Rendre, 5);
+        }
+    }
+    #[test]
+    fn fermeture_ou_perte_a_chaque_borne() {
+        for alx in [false, true] {
+            for (b, n) in BORNES.into_iter().zip([2, 2, 2, 2, 2, 3, 3, 4, 5, 5, 5, 5]) {
+                for e in [Ecart::Veto(b), Ecart::Fin(b)] {
+                    refus(alx, e, Panne::Aucune, b, n);
+                }
+            }
+        }
+    }
+    #[test]
+    fn preuves_et_acquittements_absents() {
+        for alx in [false, true] {
+            for (i, (b, n)) in [
+                (Revocation, 2),
+                (Masque, 2),
+                (Drainage, 2),
+                (PurgeAvant, 2),
+                (PurgeApres, 3),
+                (Sources, 5),
+                (Sources, 5),
+                (Sources, 5),
+                (Prets, 5),
+                (Rendre, 5),
+                (Rendre, 5),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                refus(alx, Ecart::Manque(i), Panne::Aucune, b, n);
+            }
+            for (s, b) in [(3, Iec), (4, DmaAvant), (5, DmaApres)] {
+                for p in [Panne::Attente(s), Panne::Relire(s), Panne::Fermeture(s)] {
+                    refus(alx, Ecart::Aucun, p, b, s as usize);
+                }
+            }
+        }
+    }
     struct Regie {
+        ecart: Ecart,
+        ordre: Cell<usize>,
+        etapes: Cell<usize>,
+        initial: (usize, usize),
+        isole: bool,
         suivi: Suivi,
         refus: Option<Phase>,
         appels: Cell<u8>,
@@ -554,8 +785,67 @@ mod transition {
                 [Phase::Avant, Phase::Contextes, Phase::Route][usize::from(i)]
             );
             self.appels.set(i + 1);
-            if Some(phase) == self.refus
-                || *cle != 71
+            if Some(phase) == self.refus {
+                return None;
+            }
+            self.verifier_lot(cle, lot, canal, c, dest, cartes)
+        }
+        fn verifier_retrait_non_arme(
+            &self,
+            cle: &u64,
+            lot: &Lot,
+            canal: u64,
+            c: acquits::Cible,
+            dest: u32,
+            cartes: &[Mapping],
+            bar: (u64, usize),
+            b: Borne,
+        ) -> Option<()> {
+            let i = self.etapes.get();
+            assert_eq!(BORNES[i], b);
+            self.etapes.set(i + 1);
+            assert_eq!(self.initial, bilan());
+            assert_eq!(self.appels.get(), 3);
+            assert!(!self.suivi.ouvert());
+            if self.ecart == Ecart::Fin(b) {
+                ipc::fermeture();
+            }
+            if self.ecart == Ecart::Incident && b == PurgeApres {
+                self.suivi.signaler(false);
+            }
+            if self.ecart == Ecart::Veto(b)
+                || self.ecart == Ecart::Droit
+                || self.ecart == Ecart::Origine
+                || self.ecart == Ecart::Garde
+                || self.ecart == Ecart::Agents
+            {
+                return None;
+            }
+            // Historique synthétique indépendant des compteurs finaux.
+            // Chaque couple ramène le solde de son activité à zéro.
+            let histoire: &[i8] = match self.ecart {
+                Ecart::Inconnu => return None,
+                Ecart::ArmePuisArrete => &[1, -1],
+                Ecart::TraficSolde => &[2, -2],
+                Ecart::PretRendu => &[3, -3],
+                _ => &[],
+            };
+            assert_eq!(histoire.iter().sum::<i8>(), 0);
+            (histoire.is_empty() && self.verifier_lot(cle, lot, canal, c, dest, cartes)? == bar)
+                .then_some(())
+        }
+    }
+    impl Regie {
+        fn verifier_lot(
+            &self,
+            cle: &u64,
+            lot: &Lot,
+            canal: u64,
+            c: acquits::Cible,
+            dest: u32,
+            cartes: &[Mapping],
+        ) -> Option<(u64, usize)> {
+            if *cle != 71
                 || canal != 43
                 || dest != self.destination
                 || c != lot.cible
@@ -598,7 +888,7 @@ mod transition {
     impl Autorite<u64> for Regie {
         type Lot = Lot;
         type Alias = [u16; 1];
-        type Constat = ();
+        type Constat = u8;
         fn alias(&self, _: &u64, _: &Lot) -> Option<Self::Alias> {
             Some([self.alias])
         }
@@ -612,37 +902,42 @@ mod transition {
             &self.suivi
         }
         fn revoquer(&mut self, _: &u64) -> Option<()> {
-            panic!()
+            self.point("révoquer")
         }
         fn masquer_irq(&mut self, _: &u64) -> Option<()> {
-            panic!()
+            self.point("masquer")
         }
         fn apres_ordre(&mut self, _: &u64, _: usize) -> Option<()> {
             panic!()
         }
         fn drainer(&mut self, _: &u64) -> Option<()> {
-            panic!()
+            self.point("drainer")
         }
         fn purger_irq(&mut self, _: &u64) -> Option<()> {
-            panic!()
+            self.point("purger")
         }
         fn unite(&mut self) -> impl acquits::File + '_ {
             &mut *self
         }
-        fn corroborer(&self, _: &u64) -> Option<()> {
-            panic!()
+        fn corroborer(&self, _: &u64) -> Option<u8> {
+            self.point("corroborer")?;
+            Some(u8::from(
+                self.ecart == Ecart::Contradiction && self.ordre.get() == 10,
+            ))
         }
         fn fermer_sources(&mut self, _: &u64) -> Option<()> {
-            panic!()
+            self.point("fermer")
         }
-        fn solder_prets(&mut self, _: &u64, _: &(), _: &acquits::Fin<[u16; 1]>) -> Option<()> {
-            panic!()
+        fn solder_prets(&mut self, _: &u64, _: &u8, _: &acquits::Fin<[u16; 1]>) -> Option<()> {
+            self.point("solder")?;
+            (!matches!(self.ecart, Ecart::DetteTx | Ecart::DetteRx)).then_some(())
         }
-        fn confirme_scellement(&self, _: &u64, _: &()) -> Option<()> {
-            panic!()
+        fn confirme_scellement(&self, _: &u64, _: &u8) -> Option<()> {
+            self.point("confirmer")
         }
         fn isoler(&mut self, _: &u64) {
-            panic!()
+            assert!(!self.isole);
+            self.isole = true;
         }
     }
 
@@ -699,6 +994,11 @@ mod transition {
     }
     fn regie(refus: Option<Phase>) -> Regie {
         Regie {
+            ecart: Ecart::Aucun,
+            ordre: Cell::new(0),
+            etapes: Cell::new(0),
+            initial: bilan(),
+            isole: false,
             suivi: Suivi::neuf(),
             refus,
             appels: Cell::new(0),
@@ -842,10 +1142,14 @@ mod transition {
         voisin(u);
         assert_eq!(bilan(), avant);
         assert_eq!(ipc::lancer(Some((&mut a, &mut l)), 71, false), Issue::Refus);
+        assert_eq!(ipc::cycle(&mut a, &mut l), Issue::Refus);
         ipc::expose(attendu == Issue::Publie);
         assert_eq!(bilan(), avant);
         assert_eq!(coups, depots());
-        println!("OEM alx={alx} panne={panne:?} veto={refus:?} issue={attendu:?} pages={} qi={commandes:?} rendu=0", d.pages.len());
+        println!(
+            "OEM alx={alx} panne={panne:?} veto={refus:?} issue={attendu:?} pages={} qi={commandes:?} rendu=0",
+            d.pages.len()
+        );
     }
     fn verifier(alx: bool, panne: Panne, refus: Option<Phase>, alt: bool, attendu: Issue) {
         // Une fixture isolée par cas terminal. Le thread est joint avant le suivant.

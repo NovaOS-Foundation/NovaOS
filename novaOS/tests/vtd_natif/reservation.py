@@ -52,7 +52,7 @@ def module(dest):
     sonde = modele.replace("// IPC", "pub fn fermeture() { panic!() }").replace("// TYPES", types)
     sonde = sonde.replace("// MODULES", brut + """
     #[allow(unused_imports)]
-    use natif::{Issue, Phase, Publication, RecuPrive};
+    use natif::{BorneRetrait, Cycle, Issue, Phase, Publication, RecuPrive};
     #[cfg(intrus)]
     struct Intrus;
     #[cfg(intrus)]
