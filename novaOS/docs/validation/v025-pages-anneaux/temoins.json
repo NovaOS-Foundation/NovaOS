@@ -1,0 +1,308 @@
+{
+  "noyau": "ac7d5e3a5a161f2a5fea4b4d67b69e90fd3cb52aac8c869f0849689f880a7245",
+  "profils": {
+    "delai": {
+      "controle": "c1aa38ba465b01ce9a25b8e32a24f0bf7bb567733e0b7c2f927901271586201a",
+      "cycles": [],
+      "serie": "e4e64e92d9140a85ebe2a1d4b1cdc8f17f1be7b15f27574e2f8ae85283b60dcc"
+    },
+    "icmp": {
+      "controle": "25d8ff690aef0d9e8ea20ec40f94155f465a196b6ddf36734797ede1702a2c92",
+      "cycles": [],
+      "serie": "a8713b29f99b9ca7de8a8e31ac4b5017cfc5a42ba8db671b6f12563ca8d452f0"
+    },
+    "irqinattendue": {
+      "controle": "fa7bccb6df6be47be707bb27dc5668193ab02e7f22287d203f101241622058be",
+      "cycles": [],
+      "serie": "f3a8a1c53005a624c4b45859ab7b8189c5362474465e489e26b914056b818586"
+    },
+    "multi-faute": {
+      "controle": "b153598e9cbc5e38626128b5f6f13f0d998af18031005397f7f7551e17fc62e3",
+      "cycles": [],
+      "serie": "a23363a46a89df885fe909b70af372702f34359c3caf81ee19a7163309a94779"
+    },
+    "multi-msi": {
+      "controle": "bdb19a544a1d41204b394db9383917526db15ac29f7219604d3c8fcf24d04d99",
+      "cycles": [
+        {
+          "cadres_rendus": 8,
+          "incarnation": 1,
+          "irq_invite": 2,
+          "remappages": 2
+        },
+        {
+          "cadres_rendus": 8,
+          "incarnation": 2,
+          "irq_invite": 4,
+          "remappages": 4
+        }
+      ],
+      "serie": "16247456154d9833d28c474d3b5f08b41e794d5866ad97775e3cb528aa84e43c"
+    },
+    "multi-msix": {
+      "controle": "3688f35621f27249cc9f1091208d3c83356dacaafaa7af6a45711a664cad5c5f",
+      "cycles": [
+        {
+          "cadres_rendus": 8,
+          "incarnation": 1,
+          "irq_invite": 4,
+          "remappages": 4
+        },
+        {
+          "cadres_rendus": 8,
+          "incarnation": 2,
+          "irq_invite": 4,
+          "remappages": 4
+        }
+      ],
+      "serie": "089bf8266419c4a29c19337156c430e79b2eae4d897942ba86c43f0eb92c744f"
+    },
+    "multi-neuf": {
+      "controle": "c8758a1688d50cba1d7ae8580a4d2f8a7db5929eed8a6bd199f5f97e9eb2fccc",
+      "cycles": [
+        {
+          "cadres_rendus": 8,
+          "incarnation": 1,
+          "irq_invite": 2,
+          "remappages": 2
+        },
+        {
+          "cadres_rendus": 8,
+          "incarnation": 2,
+          "irq_invite": 2,
+          "remappages": 2
+        }
+      ],
+      "serie": "43dc2212cbdae8cef29b1b8952f8b843245959aed9de41751f9781bd0498690c"
+    },
+    "multi-piloteperdu": {
+      "controle": "1448b8211024afa267f62fc132bebed7c549ed6fcb2a063e256272098c8b8b8b",
+      "cycles": [],
+      "serie": "b393e2dc6ee1674dd945ed4715e422b858f9ed26758df6cf74d24af576007809"
+    },
+    "multi-reprise": {
+      "controle": "4f231fc4b3b4202bf55a10310c9c2546031627cd82952a9712b57c9b51641c55",
+      "cycles": [
+        {
+          "cadres_rendus": 8,
+          "incarnation": 1,
+          "irq_invite": 2,
+          "remappages": 2
+        },
+        {
+          "cadres_rendus": 8,
+          "incarnation": 2,
+          "irq_invite": 2,
+          "remappages": 2
+        }
+      ],
+      "serie": "d85dcb13a85529b2ef3f309abaa7a4f79b2ed6b5bfe860a59fbb00bb4a353736"
+    },
+    "retard": {
+      "controle": "e99a93f3e4a2c2262d0d178d217692ffe138e30d9922ad55eb868cf1cf304499",
+      "cycles": [],
+      "serie": "96283d2f28eb76b456f4c1c279e30df24028c446f15eccf8580ee81fb9d762f0"
+    },
+    "suite": {
+      "controle": "b1ab4d560540ecb92d6bef8e327445072533a64a6fd947739dc7deb39069ef23",
+      "cycles": [],
+      "serie": "c5ef6f9150044dfb4a3cd5ec033f94729c6848c99a5fba23757ebd9e2343d217"
+    },
+    "udp4": {
+      "controle": "54e8dc789f991b34a06763b46948498d9ed7ec57a6329615c4e915ace1af19fb",
+      "cycles": [],
+      "serie": "e01ea7dcc2bb8eeb493f61c8b712dbae7d9a1ec7c712c6c1287e78c760bb03fc"
+    }
+  },
+  "recu": "f33c771b923079c734e5b7018cd01fac2903d9d253efa3e1ec15ab7669deadfa",
+  "revision": "1f4961b3ebfb762e209aab41d3193f0fd9019887",
+  "stockage": {
+    "ahci": [
+      {
+        "cas": "n",
+        "efi": 3,
+        "irq": 2,
+        "lectures_acceptees": 2,
+        "libere": 0,
+        "mio": 384,
+        "mode": "ahci",
+        "negatifs": 27,
+        "remappages": 2,
+        "verdict": "Lu"
+      },
+      {
+        "cas": "e",
+        "efi": 3,
+        "irq": 2,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "ahci",
+        "negatifs": 27,
+        "remappages": 3,
+        "verdict": "Erreur"
+      },
+      {
+        "cas": "m",
+        "efi": 3,
+        "irq": 1,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "ahci",
+        "negatifs": 27,
+        "remappages": 1,
+        "verdict": "IrqAbsente"
+      },
+      {
+        "cas": "d",
+        "efi": 3,
+        "irq": 1,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "ahci",
+        "negatifs": 29,
+        "remappages": 1,
+        "verdict": "Delai"
+      },
+      {
+        "cas": "s",
+        "efi": 3,
+        "irq": 2,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "ahci",
+        "negatifs": 27,
+        "remappages": 2,
+        "verdict": "Interrompu"
+      },
+      {
+        "cas": "c",
+        "efi": 3,
+        "irq": 2,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "ahci",
+        "negatifs": 27,
+        "remappages": 2,
+        "verdict": "Contenu"
+      },
+      {
+        "cas": "-",
+        "efi": 11,
+        "lectures_acceptees": 0,
+        "mio": 384,
+        "mode": "ahci",
+        "verdict": "refus EFI"
+      },
+      {
+        "cas": "-",
+        "efi": 15,
+        "lectures_acceptees": 0,
+        "mio": 384,
+        "mode": "ahci",
+        "verdict": "refus EFI"
+      }
+    ],
+    "nvme": [
+      {
+        "cas": "n",
+        "efi": 3,
+        "irq": 4,
+        "lectures_acceptees": 2,
+        "libere": 0,
+        "mio": 384,
+        "mode": "nvme",
+        "negatifs": 27,
+        "remappages": 4,
+        "verdict": "Lu"
+      },
+      {
+        "cas": "e",
+        "efi": 3,
+        "irq": 4,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "nvme",
+        "negatifs": 27,
+        "remappages": 4,
+        "verdict": "Erreur"
+      },
+      {
+        "cas": "m",
+        "efi": 3,
+        "irq": 3,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "nvme",
+        "negatifs": 27,
+        "remappages": 3,
+        "verdict": "IrqAbsente"
+      },
+      {
+        "cas": "d",
+        "efi": 3,
+        "irq": 3,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "nvme",
+        "negatifs": 29,
+        "remappages": 3,
+        "verdict": "Delai"
+      },
+      {
+        "cas": "s",
+        "efi": 3,
+        "irq": 4,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "nvme",
+        "negatifs": 27,
+        "remappages": 4,
+        "verdict": "Interrompu"
+      },
+      {
+        "cas": "c",
+        "efi": 3,
+        "irq": 4,
+        "lectures_acceptees": 1,
+        "libere": 0,
+        "mio": 384,
+        "mode": "nvme",
+        "negatifs": 27,
+        "remappages": 4,
+        "verdict": "Contenu"
+      },
+      {
+        "cas": "-",
+        "efi": 11,
+        "lectures_acceptees": 0,
+        "mio": 384,
+        "mode": "nvme",
+        "verdict": "refus EFI"
+      },
+      {
+        "cas": "-",
+        "efi": 15,
+        "lectures_acceptees": 0,
+        "mio": 384,
+        "mode": "nvme",
+        "verdict": "refus EFI"
+      }
+    ]
+  },
+  "suite": {
+    "capture": "e9b527aaa6b2e9532e1da74f435c9f1a8ab3fb99796ad1a90103d3fed4e4527f",
+    "livraison": "7ce0e5ef3f8862121fc657e2b4b983fd5918271c4c80c26c74abb65ffa5328c4",
+    "livrees": 608,
+    "rx": 319,
+    "tx": 611
+  }
+}
