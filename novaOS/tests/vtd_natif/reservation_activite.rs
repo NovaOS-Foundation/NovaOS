@@ -304,6 +304,7 @@ impl ActivitePersistante<'static, u64> for Regie {
         Some(EtatCarte {
             cible: self.transport().cible,
             fins: core::array::from_fn(|i| o.fins[i].load(SeqCst)),
+            longueurs: core::array::from_fn(|i| if o.fins[i].load(SeqCst) == 0 { 0 } else { 64 }),
             indices: [
                 u8::try_from(o.indices[0].load(SeqCst)).ok()?,
                 u8::try_from(o.indices[1].load(SeqCst)).ok()?,
@@ -504,7 +505,7 @@ fn echanger(
                 geste: Deposer {
                     descripteur: d.octets,
                     largeur: d.longueur,
-                    charge,
+                    charge: if reception { &[] } else { &charge },
                 },
             };
             if rang == 257 {
@@ -850,7 +851,7 @@ fn exercer_actif(alx: bool, cas: ActCas) {
                 geste: Deposer {
                     descripteur: mot,
                     largeur: longueur,
-                    charge: if reception { [0; 64] } else { charge },
+                    charge: if reception { &[] } else { &charge },
                 },
             };
             if !reception {

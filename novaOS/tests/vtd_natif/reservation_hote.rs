@@ -212,6 +212,22 @@ mod hardware {
                         crate::sched::process::ipc::fermeture();
                     }
                 }
+                pub fn bytes(self, off: usize, out: &mut [u8]) {
+                    assert!(off.checked_add(out.len()).is_some_and(|end| end <= 4096));
+                    for (i, v) in out.iter_mut().enumerate() { *v = self.r8(off + i); }
+                }
+                pub fn put(self, off: usize, input: &[u8]) {
+                    assert!(off.checked_add(input.len()).is_some_and(|end| end <= 4096));
+                    RAM.with_borrow_mut(|r| {
+                        assert!(self.0 >= r.proteges);
+                        for (i, &v) in input.iter().enumerate() {
+                            let j = off + i;
+                            let mot = &mut r.pages[self.0][j / 8];
+                            let shift = (j % 8) * 8;
+                            *mot = (*mot & !(255u64 << shift)) | (u64::from(v) << shift);
+                        }
+                    })
+                }
                 pub fn w32(self, i: usize, v: u32) {
                     assert_eq!(i % 4, 0);
                     let n = (i % 8) * 8;

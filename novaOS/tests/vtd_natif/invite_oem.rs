@@ -3,7 +3,9 @@
 // par le seul profil ethernet-oem-ram. Aucune découverte ou écriture PCI.
 // Une unité, une tentative, un encours par sens et 256 cases par anneau.
 use super::super::super::{port_oem::retrait::ReposActif, suivi_irq::Suivi};
-pub(crate) use super::Geste as ActionRam;
+pub(crate) use super::{Geste as ActionRam, TRAME_MAX as MAX_OCTETS};
+#[path = "../../user/ethernet/ipv4.rs"]
+mod ipv4;
 use super::*;
 use crate::hal;
 use crate::sched::process::ipc::thread_probe::ethernet::Lancement;
@@ -317,7 +319,9 @@ pub(crate) struct Regie {
     fins: [u64; 2],
     // Copie du dernier paquet arrivé au pair. Un RX ultérieur ne relit pas
     // un tampon TX dont le crédit a déjà été restitué.
-    dernier_tx: Option<(u64, [u8; 64])>,
+    dernier_tx: Option<(u64, [u8; TRAME_MAX])>,
+    longueurs: [u16; 2],
+    mode: u64,
     cause: u32,
     fin: Option<Constat<C>>,
     revoque: bool,
@@ -598,44 +602,72 @@ impl Regie {
         let page = self.traduire(case, pas as usize, 1)?;
         let offset = index * 2048;
         let adresse = page.r64(if self.alx && !rx { 8 } else { 0 });
-        let tampon = self.traduire(adresse, 64, if rx { 2 } else { 1 })?;
+        let variable = self.mode >= 10;
+        let n = if rx {
+            usize::from(self.longueurs[0])
+        } else {
+            usize::from(page.r16(if self.alx { 0 } else { 8 }))
+        };
+        (60..=TRAME_MAX).contains(&n).then_some(())?;
+        let tampon = self.traduire(adresse, n, if rx { 2 } else { 1 })?;
+        let source_len = u16::try_from(n).ok()?;
         if rx {
-            let (source, mut retour) = self.dernier_tx?;
-            (adresse == RX + offset && source == self.fins[0]).then_some(())?;
-            if source != rang {
-                (source.checked_add(1)? == rang).then_some(())?;
-                retour[22..30].copy_from_slice(&rang.to_le_bytes());
+            let (source, dernier) = self.dernier_tx.as_ref()?;
+            (adresse == RX + offset && *source == self.fins[0]).then_some(())?;
+            let mut retour = [0; TRAME_MAX];
+            if variable {
+                (*source == rang).then_some(())?;
+                let demande = ipv4::decode_between(&dernier[..n], [2;6], [4;6], ipv4::LOCAL_IP, ipv4::PEER_IP)?;
+                let reponse = ipv4::Message {kind: ipv4::Kind::Reply, ..demande};
+                (ipv4::encode_between(&reponse, &mut retour, [4;6], [2;6], ipv4::PEER_IP, ipv4::LOCAL_IP)? == n).then_some(())?;
+            } else {
+                (n == 64).then_some(())?;
+                retour[..n].copy_from_slice(&dernier[..n]);
+                if *source != rang {
+                    (source.checked_add(1)? == rang).then_some(())?;
+                    retour[22..30].copy_from_slice(&rang.to_le_bytes());
+                }
+                retour[..12].rotate_left(6);
+                retour[63] = 0x79;
             }
-            retour[..12].rotate_left(6);
-            retour[63] = 0x79;
-            tampon.put(0, &retour);
+            tampon.put(0, &retour[..n]);
+            // Contre-épreuve : la carte a transféré n octets mais décrit n+1.
+            let annonce = if self.mode == 12 { source_len.checked_add(1)? } else { source_len };
             if self.alx {
                 let image = self.image.get()?;
                 let a = (u64::from(image[3]) << 32) | u64::from(image[7]);
                 let rrd = self.traduire(a.checked_add(16 * index)?, 16, 2)?;
                 (rrd.r64(0) == 0 && rrd.r64(8) == 0).then_some(())?;
                 rrd.w32(0, (1 + 16 * index as u32) << 16);
-                rrd.w32(12, 0x80000044);
+                rrd.w32(12, 0x80000000 | (u32::from(annonce) + 4));
                 self.cause = 0x10000;
             } else {
                 let d = self.traduire(case, 16, 2)?;
                 d.w64(0, 0);
-                d.w64(8, 3 | (64 << 32));
+                d.w64(8, 3 | (u64::from(annonce) << 32));
                 self.cause = 128;
             }
         } else {
-            let mut octets = [0u8; 64];
-            tampon.bytes(0, &mut octets);
-            (adresse == TX + offset
-                && octets[..6] == [4; 6]
-                && octets[6..12] == [2; 6]
-                && octets[12..14] == [0x88, 0xb5]
-                && (rang == 1 && octets[14..22] == [0x35; 8]
-                    || octets[14..22] == rang.to_le_bytes())
-                && octets[22..] == [0x35; 42])
-                .then_some(())?;
+            (adresse == TX + offset).then_some(())?;
+            let mut octets = [0; TRAME_MAX];
+            tampon.bytes(0, &mut octets[..n]);
+            if variable {
+                let seq = u16::try_from(rang).ok()?;
+                let utiles = match rang { 1 => 5, 2 => 115, _ => return None };
+                let motif = core::array::from_fn::<_,115,_>(|j| (j as u8).wrapping_add(seq as u8));
+                let demande = ipv4::Message { kind: ipv4::Kind::Request, id: 0x2511, seq, data: &motif[..utiles] };
+                let mut attendu = [0; TRAME_MAX];
+                let taille = ipv4::encode_between(&demande, &mut attendu, [2;6], [4;6], ipv4::LOCAL_IP, ipv4::PEER_IP)?;
+                (taille == n && octets[..n] == attendu[..taille]).then_some(())?;
+                hal::log(format_args!("OEM pair TX rang={rang} deposes={n} octets_exacts=true"));
+            } else {
+                (n == 64 && octets[..6] == [4;6] && octets[6..12] == [2;6]
+                    && octets[12..14] == [0x88,0xb5]
+                    && (rang == 1 && octets[14..22] == [0x35;8] || octets[14..22] == rang.to_le_bytes())
+                    && octets[22..n] == [0x35;42]).then_some(())?;
+            }
             if self.alx {
-                (page.r64(0) == 64 | (1u64 << 63)).then_some(())?;
+                (page.r64(0) == u64::from(source_len) | (1u64 << 63)).then_some(())?;
 
                 self.etat
                     .observations
@@ -643,13 +675,14 @@ impl Regie {
                     .store(rang % 256, SeqCst);
                 self.cause = 0x8000;
             } else {
-                (page.r64(8) == 64 | (11 << 24)).then_some(())?;
+                (page.r64(8) == u64::from(source_len) | (11 << 24)).then_some(())?;
                 self.traduire(case, 16, 2)?.w8(12, 1);
                 self.cause = 1;
             }
             self.dernier_tx = Some((rang, octets));
         }
         self.fins[i] = rang;
+        self.longueurs[i] = source_len;
         self.etat
             .observations
             .cause
@@ -745,6 +778,7 @@ impl ActivitePersistante<'static, u64> for Regie {
         (!self.isole).then_some(EtatCarte {
             cible: self.etat.c,
             fins: self.fins,
+            longueurs: self.longueurs,
             indices: self.fins.map(|x| x as u8),
             causes: self.cause,
         })
@@ -966,6 +1000,13 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         );
         for (p, f) in d.pages.iter().zip(&d.feuilles) {
             assert_eq!(p.pa, f.cadre);
+            if l.mode() >= 10 && matches!(f.iova, TX | RX) {
+                for (j, n) in [60, 157].into_iter().enumerate() {
+                    let debut = j * 2048;
+                    p.mem.w8(debut + n, 0xd7);
+                    p.mem.w8(debut + 2047, 0xae);
+                }
+            }
             vues.push((f.iova, f.droits, p.mem));
             pages.push((f.iova, p.pa, f.droits));
         }
@@ -1006,6 +1047,8 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         vues,
         fins: [0; 2],
         dernier_tx: None,
+        longueurs: [0; 2],
+        mode: l.mode(),
         cause: 0,
         fin: None,
         revoque: false,
@@ -1040,7 +1083,7 @@ impl Recu {
     pub(crate) fn plan_ram(&self, mots: PlanAnneaux) -> Proposition {
         Proposition(self.cible, mots)
     }
-    pub(crate) fn geste_ram(&self, geste: Geste, rx: bool, rang: u64, index: u8) -> DemandeActive {
+    pub(crate) fn geste_ram<'a>(&self, geste: Geste<'a>, rx: bool, rang: u64, index: u8) -> DemandeActive<'a> {
         DemandeActive {
             cible: self.cible,
             geste,
@@ -1051,7 +1094,7 @@ impl Recu {
     }
     // Après la récolte vérifiée par Flux. Copie CPU privée et bornée, sans
     // emprunt de table ni de mémoire utilisateur pendant l'accès à UNITES.
-    pub(crate) fn lire_ram(&self, rx: bool, w: &mut [u8; 128]) -> Option<()> {
+    pub(crate) fn lire_ram(&self, rx: bool, w: &mut [u8; 128], sortie: &mut [u8]) -> Option<()> {
         let mut slot = UNITES.lock();
         let u = slot.first_mut()?;
         u.laboratoire.as_ref()?;
@@ -1081,7 +1124,28 @@ impl Recu {
             .mem
             .bytes(usize::from(index) * 16, &mut w[32..48]);
         let (p, off, _) = tampon(d, alx, rx, index)?;
-        p.bytes(off, &mut w[48..112]);
+        let rang = u64::from_le_bytes(w[24..32].try_into().ok()?);
+        let trame = self.detention.as_ref()?.recolte(rx, rang)?;
+        let n = trame.deposee;
+        let n16 = u16::try_from(n).ok()?;
+        let (_, _, iova) = tampon(d, alx, rx, index)?;
+        let attendu = if rx { retour_rx(alx, index, n16) } else {
+            let mut mot = description(alx, false, iova, n16);
+            if !alx { mot[12] = 1; }
+            mot
+        };
+        (w[32..48] == attendu && trame.conforme(p, off)).then_some(())?;
+        if sortie.is_empty() {
+            (n == 64).then_some(())?;
+            w[48..112].copy_from_slice(trame.donnees());
+        } else {
+            let dst = sortie.get_mut(..n)?;
+            (p.r8(off + n) == 0xd7 && p.r8(off + 2047) == 0xae).then_some(())?;
+            dst.copy_from_slice(trame.donnees());
+            w[4..6].copy_from_slice(&u16::try_from(trame.utile).ok()?.to_le_bytes());
+            w[6..8].copy_from_slice(&n16.to_le_bytes());
+            hal::log(format_args!("OEM plage rang={rang} rx={rx} utile={} observes={n} bords=intacts", trame.utile));
+        }
         Some(())
     }
 }
