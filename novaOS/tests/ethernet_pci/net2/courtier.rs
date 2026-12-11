@@ -134,7 +134,18 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
                 assert_eq!(c.exact::<1>(), [11]);
             }
         }
-        donner(23, s, m, d, &[]).unwrap();
+        // La deuxième complétion attend un vrai RECEIVE endormi.
+        let mut essais = 0;
+        loop {
+            match donner(23, s, m, d, &[]) {
+                Ok(()) => break,
+                Err(rt::WOULD_BLOCK) if s == 2 && essais < 4096 => {
+                    essais += 1;
+                    rt::call(rt::THREAD_YIELD, 0, 0, 0);
+                }
+                _ => panic!("complétion TX refusée"),
+            }
+        }
         c.envoyer(&(m as u16).to_le_bytes());
         if m > 0 {
             assert_eq!(c.exact::<1>(), [5]);
@@ -196,7 +207,21 @@ impl Lien for Poste<'_> {
         self.station.mesure(debut)
     }
 }
+// Source de laboratoire privée. La cause oriente la lecture, jamais le crédit.
+fn notification(p: &mut Port, b: Binding, intel: bool, tx: bool, recus: &mut u64) {
+    let m = rt::receive_for(rt::config(11), 2500).unwrap();
+    assert!(m.kind == 2 && m.len == 0 && m.tag == 0 && m.handle == 0 && m.payload == [0; 128]);
+    let cause = u32::try_from(m.aux).unwrap();
+    let irq = p.irq(b, cause).unwrap();
+    assert!(irq.tx == tx && irq.rx != tx && !irq.lien);
+    assert_eq!(irq.acquitter, (!intel).then_some(cause));
+    *recus += 1;
+}
 fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
+    let (mut recus, mut delais) = (0u64, 0u64);
+    let cle = rt::config(11);
+    assert!(cle != 0);
+    assert_eq!(rt::send_for(cle, 0, &[1], 1), Err(rt::DENIED));
     let mut fil = Canal::neuf(5);
     let b = Binding {
         boot: *b"NET2-ISOLATION01",
@@ -331,7 +356,22 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
             assert_eq!(p.en_vol_ram(), [1, 0]);
             fil.envoyer(&[11]);
         }
+        if s == 2 {
+            notification(&mut p, b, intel, true, &mut recus);
+        }
         let m = u16::from_le_bytes(fil.exact()) as usize;
+        if s == 3 {
+            // Le premier examen trouve une cause encore masquée, sans crédit.
+            assert_eq!(donner(24, s, m, [0; 16], &[]), Err(rt::WOULD_BLOCK));
+            assert_eq!(p.en_vol_ram(), [1, 0]);
+        }
+        if s == 4 {
+            assert!(matches!(rt::receive_for(cle, 2), Err(rt::TIMED_OUT)));
+            assert_eq!(p.en_vol_ram(), [1, 0]);
+            delais += 1;
+        } else if s != 2 {
+            notification(&mut p, b, intel, true, &mut recus);
+        }
         let dd = lire(24, s, m, &mut []);
         let credit = if intel {
             p.dd_intel(b, d.index, d.serie, &dd)
@@ -345,20 +385,20 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
             assert_eq!(donner(32, s, 0, [0; 16], &[]), Err(rt::REFUSED));
         }
         credits += 1;
-        let cause = match (intel, m > 0) {
-            (true, true) => 0x81,
-            (true, false) => 1,
-            (false, true) => 0x18000,
-            (false, false) => 0x8000,
-        };
-        let irq = p.irq(b, cause).unwrap();
-        assert!(irq.tx && irq.rx == (m > 0));
+        if s == 5 {
+            // Notification répétée après solde, sans nouvelle complétion.
+            notification(&mut p, b, intel, true, &mut recus);
+            assert_eq!(p.en_vol_ram(), [0, 0]);
+            assert_eq!(donner(32, s, 0, [0; 16], &[]), Err(rt::REFUSED));
+            assert!(matches!(rt::receive_for(cle, 2), Err(rt::TIMED_OUT)));
+        }
         if m > 0 {
             let pret = p.preter_rx(b).unwrap();
             assert_eq!(pret.serie, retours + 1);
             donner(25, s, 0, pret.octets, &[]).unwrap();
             fil.envoyer(&[5]);
             assert_eq!(fil.exact::<1>(), [6]);
+            notification(&mut p, b, intel, false, &mut recus);
             let retour = lire(28, s, m, &mut t[..m]);
             assert_eq!(
                 p.recevoir(b, pret.index, pret.serie, &retour, &t[..m]),
@@ -376,6 +416,8 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
         assert_eq!(p.en_vol_ram(), [0, 0]);
         c.envoyer(&t[..m]);
     }
+    publier(32, recus);
+    publier(33, delais);
     let perte = u64::from(incident());
     for (i, x) in [
         credits,
