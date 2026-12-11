@@ -1,0 +1,448 @@
+{
+  "NovaKernel": "4899b67aaf4d8aebdb90a8504d49dcb56fc392b1",
+  "NovaOS": "653ba30dd3d71415811cbe7c5ec70d9dce998197",
+  "charge": "aefcc6e1f52160ed0839d9a03a14f89c8a5ec8f11d4db9e0ed4b69a077fa63e1",
+  "complet": {
+    "cas": {
+      "delai": {
+        "mio": 384,
+        "rx_dd": false,
+        "tx_dd": true,
+        "wait": 6
+      },
+      "icmp": {
+        "mio": 384,
+        "wait": 8
+      },
+      "irqinattendue": {
+        "mio": 384
+      },
+      "multi-faute": {
+        "lectures": [
+          0,
+          2,
+          2,
+          5,
+          5,
+          5
+        ],
+        "mio": 384
+      },
+      "multi-msi": {
+        "communs": 0,
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          137,
+          140,
+          140,
+          269,
+          271,
+          273,
+          273,
+          273
+        ],
+        "mio": 384,
+        "nouveaux": 8
+      },
+      "multi-msix": {
+        "communs": 0,
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          137,
+          140,
+          140,
+          269,
+          273,
+          275,
+          275,
+          275
+        ],
+        "mio": 384,
+        "nouveaux": 8
+      },
+      "multi-neuf": {
+        "communs": 0,
+        "lectures": [
+          0,
+          2,
+          2,
+          112,
+          116,
+          119,
+          119,
+          248,
+          251,
+          253,
+          253,
+          253
+        ],
+        "mio": 384,
+        "nouveaux": 8
+      },
+      "multi-piloteperdu": {
+        "conserves": 8,
+        "lectures": [
+          0,
+          2,
+          2,
+          131,
+          133,
+          133,
+          133
+        ],
+        "mio": 384,
+        "rendus": 0,
+        "wait_iec": 8
+      },
+      "multi-reprise": {
+        "communs": 8,
+        "lectures": [
+          0,
+          2,
+          3,
+          133,
+          135,
+          138,
+          138,
+          267,
+          270,
+          272,
+          272,
+          272
+        ],
+        "mio": 384,
+        "nouveaux": 0
+      },
+      "retard": {
+        "conserves": 8,
+        "lectures": [
+          0,
+          2,
+          2,
+          130,
+          133,
+          133,
+          133
+        ],
+        "mio": 384,
+        "rendus": 0,
+        "wait_iec": 8
+      },
+      "suite": {
+        "livrees": 608,
+        "mio": 384,
+        "wait": 8
+      },
+      "udp4": {
+        "mio": 384,
+        "wait": 8
+      }
+    },
+    "retrait": "c0b1857792dd5baf8e749e3749f24c5c8a4e8f55e8515fe0586090cb9c1e4bc9"
+  },
+  "controles": {
+    "abi": "3fbdb5f38d63147effd7523760d6a35262ec361f77f4769f630fec73aaa36cfe",
+    "chaine": "93fb401b338def02e645d1e9eaf52cb91a4cb33f2d78735a5f6cd3cd6e33a03f",
+    "dmar": "82eed8096d2516e16311d5e04ea9a0223332151100a3bc2568516edb7f2d0238",
+    "host.log": "8ba5f1e730b7fb34a41d956e17b06ee7afe65a19a6170fbe9beada49a9e22d84",
+    "passif-aarch64": "676e7bb9fa27e3ef73a82ee1fe94996b736c7f2ab32efe2699307a9b10ab7069",
+    "passif-x86_64": "74ffdaae7c92c73cb5fb1602de9976f1ed8dfcf592d9c718da211484d6fd7e26",
+    "prise-aarch64": "0764ca412a6688d3aad524d39d2211861e4991bc1c1b03a20ea6fc6f17afd70a",
+    "prise-x86_64": "ec547c666e416c10824c1ac73feea338cafe47e6aa775321c19c2d8e37d364ec",
+    "reservations": "8de2fadd16bd877d87915e448a11c30005ba3cb032084fd8a3da3d2139afd6bc",
+    "trajets.json": "414d8b4334cc053f7590b1f5943b27896a2f3d941409dedbfd2ee02f10076091",
+    "vtd-aarch64.log": "59dade21372a841614af154246248a93db5323a1375c24dd5a73e7e9c33c065e",
+    "vtd-x86_64.log": "916d0ecd5c19639ae67bbe8748259e0edcead702b98ee94b7d8a11253927d743"
+  },
+  "elf": "878e513e6928e80a23a5e5d3ec19ff3bea4c0d8ce7e0783e13e779167629032b",
+  "lectures": {
+    "avis.json": "57fba24cd9e0aef552d4bfebfe5a27e1fe75309186b9fe36c088156289fa2cd9",
+    "negatifs5": "2140ee03562dada4fe16be292bc8c1afe8df2e1320214e65a9ea8bf9b534f57b",
+    "negatifs6": "958860c07cbe5d9ff084d0647fe94ada11ab88b047387f59ffc16f139a10be22",
+    "resultats.json": "be17e4cdcedc3e0da06c2ff8de1b6cc958adac72c7ad4d201c2deb6afde20655"
+  },
+  "matrice": {
+    "cas": {
+      "multi-neuf-131072": {
+        "communs": 0,
+        "lectures": [
+          0,
+          2,
+          2,
+          130,
+          134,
+          137,
+          137,
+          265,
+          268,
+          270,
+          270,
+          270
+        ],
+        "mio": 131072,
+        "nouveaux": 8
+      },
+      "multi-neuf-16384": {
+        "communs": 0,
+        "lectures": [
+          0,
+          2,
+          2,
+          131,
+          134,
+          137,
+          137,
+          265,
+          267,
+          269,
+          269,
+          269
+        ],
+        "mio": 16384,
+        "nouveaux": 8
+      },
+      "multi-neuf-32768": {
+        "communs": 0,
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          135,
+          137,
+          137,
+          266,
+          268,
+          270,
+          270,
+          270
+        ],
+        "mio": 32768,
+        "nouveaux": 8
+      },
+      "multi-neuf-4096": {
+        "communs": 0,
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          137,
+          140,
+          140,
+          269,
+          272,
+          274,
+          274,
+          274
+        ],
+        "mio": 4096,
+        "nouveaux": 8
+      },
+      "multi-neuf-65536": {
+        "communs": 0,
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          137,
+          139,
+          139,
+          267,
+          269,
+          271,
+          271,
+          271
+        ],
+        "mio": 65536,
+        "nouveaux": 8
+      },
+      "multi-reprise-131072": {
+        "communs": 8,
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          136,
+          139,
+          139,
+          268,
+          270,
+          272,
+          272,
+          272
+        ],
+        "mio": 131072,
+        "nouveaux": 0
+      },
+      "multi-reprise-16384": {
+        "communs": 8,
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          135,
+          138,
+          138,
+          267,
+          270,
+          272,
+          272,
+          272
+        ],
+        "mio": 16384,
+        "nouveaux": 0
+      },
+      "multi-reprise-32768": {
+        "communs": 8,
+        "lectures": [
+          0,
+          2,
+          2,
+          131,
+          135,
+          138,
+          138,
+          267,
+          269,
+          271,
+          271,
+          271
+        ],
+        "mio": 32768,
+        "nouveaux": 0
+      },
+      "multi-reprise-4096": {
+        "communs": 8,
+        "lectures": [
+          0,
+          2,
+          2,
+          131,
+          134,
+          136,
+          137,
+          265,
+          267,
+          269,
+          269,
+          269
+        ],
+        "mio": 4096,
+        "nouveaux": 0
+      },
+      "multi-reprise-65536": {
+        "communs": 8,
+        "lectures": [
+          0,
+          2,
+          3,
+          133,
+          136,
+          138,
+          138,
+          267,
+          269,
+          271,
+          271,
+          271
+        ],
+        "mio": 65536,
+        "nouveaux": 0
+      }
+    },
+    "retrait": "539bdbd9ee96666a20921ab7cf9a596705345d39d65ff2e415bb2bc2c66759c6"
+  },
+  "natif": "c526115c2c1b2cba67ee6d12c5fc3dd131b37bbe74fb2089ae4e8f535c31def5",
+  "pilote": "d832fa3fbdbbbb6656bf5ee32ef2dbf10a64a613fcfd7dc7f310222d186b2814",
+  "recu": "59ec991157e8cc95aeacfdc2d4e8c65d4bd6926fec517cfe803cd6755b6beb04",
+  "tardif": {
+    "cas": {
+      "multi-attente": {
+        "lectures": [
+          0,
+          2,
+          2,
+          130,
+          133,
+          133,
+          133
+        ],
+        "mio": 384,
+        "rendus": 0,
+        "retenus": 8,
+        "wait": [
+          7,
+          7,
+          7,
+          7,
+          8,
+          11
+        ]
+      },
+      "multi-pendant-msix": {
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          136,
+          136,
+          136,
+          138,
+          138,
+          138
+        ],
+        "mio": 384,
+        "rendus": 0,
+        "retenus": 8,
+        "wait": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          8,
+          11
+        ]
+      },
+      "multi-scelle": {
+        "lectures": [
+          0,
+          2,
+          3,
+          133,
+          136,
+          136,
+          136,
+          138,
+          138,
+          138
+        ],
+        "mio": 384,
+        "rendus": 0,
+        "retenus": 8,
+        "wait": [
+          7,
+          7,
+          8,
+          10,
+          10,
+          10,
+          13
+        ]
+      }
+    },
+    "retrait": "4bbf59d68a1e8136cdf2369aa0254bcf1bcba538783b817662c50f52a328e0a4"
+  },
+  "verrou": "cd28a5e8876258ae48dab73a3450da43e731ffd7997a30754e4a21d174faa78b"
+}
