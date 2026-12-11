@@ -35,6 +35,18 @@ def module(dest):
         mods += f'#[path = {json.dumps(str(chemin))}] pub(crate) mod {nom};\n'
     modele = (ICI / "reservation_hote.rs").read_text()
     assert modele.count("// TYPES") == modele.count("// MODULES") == 1
+    # Conserver le corps du raccord et ses visibilités. Seules les quatre
+    # conditions de cible du fournisseur natif sont remplacées sur l'hôte.
+    ipc = (HW.parent / "sched/process/ipc/mod.rs").read_text()
+    debut = ipc.index("pub(super) mod depot_prive {")
+    fin = ipc.index("\n}", debut) + 2
+    depot = ipc[debut:fin]
+    garde = '#[cfg(all(target_os = "none", target_arch = "x86_64"))]'
+    assert depot.count(garde) == 4
+    print("depot_prive", hashlib.sha256(depot.encode()).hexdigest(), flush=True)
+    fac = (ICI / "reservation_ipc.rs").read_text()
+    assert fac.count("// DEPOT") == modele.count("// IPC") == 1
+    modele = modele.replace("// IPC", fac.replace("// DEPOT", depot.replace(garde, "#[cfg(test)]")))
     (dest / "banc.rs").write_text(modele.replace("// TYPES", types).replace("// MODULES", mods))
 
 

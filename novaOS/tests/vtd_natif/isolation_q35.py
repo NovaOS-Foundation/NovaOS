@@ -16,7 +16,7 @@ from mesure_foundation import empreinte, exiger, original_inactif
 
 def relire(texte, niveau="Ring3"):
     exiger(niveau in ("Ring3", "EL0"), "Niveau inconnu")
-    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "SMP arret ", "NET2 ", "NET3 ", "NET4 "))]
+    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "TIT ", "SMP arret ", "NET2 ", "NET3 ", "NET4 "))]
     def prendre():
         exiger(bool(lignes), "Trace incomplète")
         return lignes.pop(0)
@@ -79,6 +79,32 @@ def relire(texte, niveau="Ring3"):
             exiger(not sorties, "Processus sans sortie")
     exiger(prendre() == "BAIL termine cycles=9 retenus=7", "Fin BAIL")
     bilan = dict(cycles=g, processus=len(vus), restitues=g-retenus, retenus=retenus)
+    if any(x.startswith("NET4 ") for x in lignes):
+        # Le pilote forcé n'exécute pas EXIT. Son code vient de join et
+        # de l'état de mort observé dans la section critique de stop_process.
+        cles = set()
+        def attendu(x):
+            exiger(prendre() == x, x)
+        for g in range(2, 10):
+            n = 258 + g % 2
+            m = re.fullmatch(rf"TIT reserve g={g} pid=(\d+),(\d+),(\d+) cle=([1-9]\d*) n={n}",
+                             prendre())
+            exiger(m and len(set(m.groups()[:3]) | vus) == len(vus) + 3 and m[4] not in cles,
+                   "Identité de réservation")
+            st, pil, pair, cle = m.groups()
+            vus.update((st, pil, pair))
+            cles.add(cle)
+            attendu(f"TIT refus g={g} pid={st} origine={g}")
+            attendu(f"TIT refus g={g} pid={pil} origine={g-2}")
+            attendu(f"TIT portal g={g} pid={pil} inhibe=1 depots=0")
+            force = g in (6, 7)
+            motif = "Demande" if g < 4 else "Revocation" if g >= 8 else "Sortie"
+            etat = "Ouvert" if g in (4, 5) else f"Attente({motif})"
+            attendu(f"TIT borne g={g} pid={pil} etat={etat} mort={str(force).lower()}")
+            for pid in ((st, pair) if force else (pil, st, pair)):
+                exiger(re.fullmatch(rf"PROC pid={pid} niveau={niveau} pc=0x[0-9a-f]+ sortie=0", prendre()),
+                       "Sortie d'un acteur privé")
+            attendu(f"TIT solde g={g} pid={pil} sortie={125 if force else 0} motif={motif} rendus={n+1} retenus=0")
     if lignes and lignes[0].startswith(("NET2 ", "NET4 ")):
         from lire_net2 import cycle
         commun = any(x.startswith("NET3 ") for x in lignes)
@@ -99,9 +125,17 @@ def relire(texte, niveau="Ring3"):
                 exiger(len(annonces)==27 and texte.count("ANX terminal reserves=27 voisins=4 plein=refuse")==1,"fin des injections")
                 for g,(numero,faute,st,pil,pair) in enumerate(annonces,20):
                     exiger(int(numero)==g and int(faute)==(1+(g-20)//2 if g<=34 else 9+(g-35)//2),"ordre des injections")
+                    if g in (20, 21):
+                        n = 258 + g % 2
+                        m = re.fullmatch(rf"TIT reserve g={g} pid={st},{pil},{pair} cle=([1-9]\d*) n={n}", prendre())
+                        exiger(m and m[1] not in cles, "Capacité avant perte de garde")
+                        cles.add(m[1])
                     for pid in (pil,st,pair):
                         exiger(pid not in vus and re.fullmatch(rf"PROC pid={pid} niveau={niveau} pc=0x[0-9a-f]+ sortie=0",prendre()),"sortie du témoin terminal")
                         vus.add(pid)
+                    if g in (20, 21):
+                        attendu(f"TIT solde g={g} garde=perdue rendus=0 retenus={n+1}")
+                bilan["prives"] = len(cles)
         elif commun:
             exiger(prendre()=="NET3 fin retenus=4 anciens=7","Rétention finale")
     exiger(lignes == ["SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
