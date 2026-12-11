@@ -55,6 +55,10 @@ def module(dest):
     use natif::{BorneRetrait, Cycle, Issue, Phase, Publication, RecuPrive};
     #[cfg(intrus)]
     struct Intrus;
+    #[cfg(sans_mac)]
+    fn sans_mac<A: Publication<u64>>(c:port_oem::acquits::Cible) {
+        let _ = Cycle::<u64,A>::anneaux(c, [(0,32,0);10]);
+    }
     #[cfg(intrus)]
     impl natif::reservation::sceau::Exclusif for Intrus {}
     #[cfg(intrus)]
@@ -95,6 +99,17 @@ fn conflit(t: self::physical_dma::Token,
         out = dest / cpu
         subprocess.run([*rust, "--crate-name", "novaos_vtd_multi", "--crate-type=rlib",
                         NOVA / "boot/diagnostic-5u/lib.rs", "-o", lib], check=True)
+        # Lier le vrai producteur du plan depuis l'assemblage contrôlé.
+        deps = dest / ("deps-" + cpu)
+        deps.mkdir()
+        ext = ["-L", "dependency=" + str(deps)]
+        for nom, src in (("ethernet_v1", NOVA / "tests/ethernet_v1/lib.rs"),
+                         ("ethernet_pci", NOVA / "user/ethernet-pci/lib.rs")):
+            fichier = deps / ("lib" + nom + ".rlib")
+            subprocess.run([*rust, "--crate-name", nom, "--crate-type=rlib",
+                            *ext, src, "-o", fichier], check=True)
+            ext.extend(["--extern", nom + "=" + str(fichier)])
+        rust.extend(ext)
         sceau = [*rust, "--crate-type=lib", dest / "sceau.rs", "--extern",
                  "novaos_vtd_multi=" + str(lib), "--emit=metadata", "--error-format=json",
                  "-o", dest / "sceau.rmeta"]
@@ -104,6 +119,12 @@ fn conflit(t: self::physical_dma::Token,
         erreurs = sorted(e["code"]["code"] for e in diagnostics if e.get("code") and e["level"] == "error")
         if intrus.returncode == 0 or erreurs != ["E0405", "E0603"]:
             raise RuntimeError(intrus.stderr)
+        simple = subprocess.run([*sceau, "--cfg", "sans_mac"], stderr=subprocess.PIPE, text=True)
+        erreurs = [json.loads(l) for l in simple.stderr.splitlines()]
+        codes = [e["code"]["code"] for e in erreurs if e.get("code") and e["level"] == "error"]
+        if simple.returncode == 0 or codes != ["E0599"] or "ProgrammationAnneaux" not in simple.stderr:
+            raise RuntimeError(simple.stderr)
+        print(cpu, "publication seule E0599", flush=True)
         print(cpu, "sceau E0405 E0603", flush=True)
         subprocess.run([*rust, "--test", dest / "banc.rs", "--extern",
                         "novaos_vtd_multi=" + str(lib), "-o", out], check=True)
