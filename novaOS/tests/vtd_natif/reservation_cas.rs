@@ -518,6 +518,7 @@ fn cloture_sous_garde_sans_mutex_bloquant() {
 // Les seuls détenteurs de cette autorité de test vivent dans le binaire
 // Darwin. Aucune construction à partir d'un reçu, aucune opération de port.
 mod transition {
+    include!("reservation_duree.rs");
     use super::super::super::{port_oem::retrait::Autorite, suivi_irq::Suivi};
     use super::*;
     use crate::hardware::block::io::{Panne, depots, simuler};
