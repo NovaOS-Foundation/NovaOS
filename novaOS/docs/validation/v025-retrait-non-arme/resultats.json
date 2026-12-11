@@ -1,0 +1,96 @@
+{
+  "NovaKernel": "ecffd2ac6f36e5bd0c86c276f683efe614f26202",
+  "NovaOS": "4c040d120710fff9a0dc04d2aa9a077cc9e3e7cd",
+  "controles": {
+    "abi": "172b6da5db1542b7c784138d8ead18e2ecaed7a4253d7172af8029698b52ad0a",
+    "chaine": "b8cb3fedb08a8834933b283dd8b15abd1c092dc7a37194b54bcf20ee4a70fddd",
+    "dmar": "82eed8096d2516e16311d5e04ea9a0223332151100a3bc2568516edb7f2d0238",
+    "host.log": "81bde85e18c8b0b614e6ed7a43dcbef150f65f7b82b09e41ce7ef626f6c9e657",
+    "passif-aarch64": "43726ec1d49f13c45c7ef7d652de8a94849ac5add1acfdac56a3a54780eea9e8",
+    "passif-x86_64": "08eb4d58a1df223bd372aee09985612f156ea19d4c7a02576560e3e19946825e",
+    "prise-aarch64": "0764ca412a6688d3aad524d39d2211861e4991bc1c1b03a20ea6fc6f17afd70a",
+    "prise-x86_64": "ec547c666e416c10824c1ac73feea338cafe47e6aa775321c19c2d8e37d364ec",
+    "reservations": "db1d7b2261bd84ef3d50f2fbc2bdc14128238bf8d1200b950ee3161cc47edd60",
+    "trajets.json": "414d8b4334cc053f7590b1f5943b27896a2f3d941409dedbfd2ee02f10076091",
+    "vtd-aarch64.log": "d0a8d7f20fc809476c9dd9b4d77012b7182a4c8328251bc5912294246157a863",
+    "vtd-x86_64.log": "f0ca4a7522b5fccaee3d5bd2f97e1b7c6712bf48841a972a1d124d5d9281cbb2"
+  },
+  "cycles": {
+    "aarch64": {
+      "anciennes": 2,
+      "cycles": 118,
+      "observations": "34a25411da43f2b134275d1bf617b33cde4e2bce9426b99f9117864d199345a2"
+    },
+    "x86_64": {
+      "anciennes": 2,
+      "cycles": 118,
+      "observations": "34a25411da43f2b134275d1bf617b33cde4e2bce9426b99f9117864d199345a2"
+    }
+  },
+  "natif": "f7a0215fd75cba3ca8784e7a9e1e0b69441533526ce7bfe3623156c1f0b1c7ca",
+  "portee": {
+    "depot": "f2d6a67178bf8eb667a6495c91b9b5518d4e8bcc7c0a7a4af8113a3b71b06a69",
+    "hors_raccord": {
+      "novaOS/kernel/src/hardware/physical_dma/natif.rs": [
+        "d575d02ca8a712b8d99fa9ff5a6f5bf2cc3370ebf84c6bd367f2f23e643af215",
+        "85550f3e7165b5c860f871216c9854a0f18e9c4ed0c7d9a858f99d07e48793a1"
+      ],
+      "novaOS/kernel/src/sched/process/ipc/mod.rs": [
+        "19b27336149245f2e5bcfaeaf342043192a578bbc34766d765ca3e37f2f4e9c7",
+        "738db1d1121e4d04283b64ca4fdc9a20f40fd6645092aac1a94298b07ecd232f"
+      ]
+    }
+  },
+  "produits": {
+    "OS-build/passif/live-admission-a8": {
+      "candidat": "882c476c0d03927d544ab0c0daa2b7188b1680d1b9d16522df8f3353184e6840",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "d6265d630b609acccf2a1aa29bf3040100862db18d5681fcada9c5429d3dfa3a",
+      "sha_temoin": "c358417968eced65f29085b38acb8301ecea5e12ad539489f9850edab5269fee",
+      "temoin": "b9ba7352ddd47dfc29881bd9ee9e9335a634a3de4dbd70e45595286c810034a7"
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "candidat": "9cf7d790c41a8a9e1b8434c21a19f6b6b6346a1e8f4910e2fb3799703a8ea8d9",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "f3c8578567091be3735010e8b97bdfe3cfede5c4823857c131f8fac28a5913e7",
+      "sha_temoin": "3972d06f3e37544aae4a8211235d466dfb92a6e90fe71bef505a3cc7733fd295",
+      "temoin": "4a876e760586acd2e88c15e47c16af75d645d622dfc67f7d24606d0934ba1590"
+    },
+    "products/arm": {
+      "candidat": "7f1865fa089af9776b2e6cc8e2896d5920b84df6ec4339a9555e8c6b99a4b929",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "a8133962cf3ef740e5f46d703710e036757e6fb059df040cbd7d5192faacf3ee",
+      "sha_temoin": "b57b3a1844390611bf08a7d1bb552039264a03d06fdc7bca27e9c84a349cbaa3",
+      "temoin": "77eebdce51e1a633d6cb7073272fcadbabfef459199ca30c778026b110bea42a"
+    },
+    "products/modele.elf": {
+      "candidat": "c1d56ef688e54a683562edf710fab43d60d1aa3da19f26b8ba5803c9e2e59e96",
+      "sans_symboles": true,
+      "segments": true,
+      "sha_candidat": "c1d56ef688e54a683562edf710fab43d60d1aa3da19f26b8ba5803c9e2e59e96",
+      "sha_temoin": "c1d56ef688e54a683562edf710fab43d60d1aa3da19f26b8ba5803c9e2e59e96",
+      "temoin": "c1d56ef688e54a683562edf710fab43d60d1aa3da19f26b8ba5803c9e2e59e96"
+    },
+    "products/q35": {
+      "candidat": "66d138d721af86b69675e7532771d874ce90dc31bc84f67971b20fe63e77b8e5",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "4297f7ee5edda5eabd5a9dce9e52fda3d95eb3c4cebaa8407a011ca7d50f0870",
+      "sha_temoin": "4bb4f91934d63b19a73ead965834b9cb75561f2a89fa1ba0ec1e2ced447a0ed0",
+      "temoin": "1a743b98626218893a2cbe1db2cbd0317ef283f35ae86f799602910e86146953"
+    },
+    "products/x86": {
+      "candidat": "05228bd3d8ea42c0125fe154b70353a85122fe5cbf6babfe3f3521241f078c9a",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "c1c8474dbcf045108cc7ca8728eab9b49ec4aefac9d8c20103b2ffaef72ff724",
+      "sha_temoin": "2869b74cb5727d79378343bf0a8f9dc2c809693f6b99cbbf2363a9d588f50a92",
+      "temoin": "29662e50c5e302ad0167b292b8d952ea6d39cbb01c626b87411791472aaf70ce"
+    }
+  },
+  "recu": "2c7ae76c27180d810a59c68a51882c42905c81d4f80553f8c6211f45c6b77d0c",
+  "verrou": "145a497c500f11479c68711824e43cd6102c685746ccbb04e6923e66249f3312"
+}
