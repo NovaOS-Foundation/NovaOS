@@ -1,0 +1,206 @@
+{
+  "NET4": {
+    "produits/aarch64-unknown-none-softfloat/acteur.elf": {
+      "PT_LOAD": [
+        [
+          0,
+          []
+        ],
+        [
+          37,
+          []
+        ]
+      ],
+      "details": {
+        "localisation_meme_source": 37
+      },
+      "entree_identique": true,
+      "sha256_apres": "5131d10a01f8ad606cecacf56ef6c7b1b27202420f46c21c6df81e2ff96daba9",
+      "sha256_avant": "e6a1b3fe820401d52fa7008d1e2463daf45da1b01d7dfc36efc1977c5c5665e7"
+    },
+    "produits/aarch64-unknown-none-softfloat/novaos": {
+      "PT_LOAD": [
+        [
+          0,
+          []
+        ],
+        [
+          0,
+          []
+        ],
+        [
+          852,
+          []
+        ],
+        [
+          0,
+          []
+        ]
+      ],
+      "details": {
+        "acteur_incorpore": 37,
+        "localisation_meme_source": 815
+      },
+      "entree_identique": true,
+      "sha256_apres": "a36caa9b7ae2e033778fd4ce9a8997992913b44b3950cd8c1e94077b4754fbc4",
+      "sha256_avant": "af188b7a4d4e61af9be6b5d5261b62f72858e17203946b2f520d8658b237a1f3"
+    },
+    "produits/x86_64-unknown-none/acteur.elf": {
+      "PT_LOAD": [
+        [
+          0,
+          []
+        ],
+        [
+          37,
+          []
+        ]
+      ],
+      "details": {
+        "localisation_meme_source": 37
+      },
+      "entree_identique": true,
+      "sha256_apres": "4721bd4ab36f1153cc5cadc8094581d47af32f104800be8aaa894f298f65f307",
+      "sha256_avant": "cf22ab9aa0d6c9ba583b9caccd39c786a667f198e89c6296ed6dd5c4e40e6f2a"
+    },
+    "produits/x86_64-unknown-none/novaos": {
+      "PT_LOAD": [
+        [
+          0,
+          []
+        ],
+        [
+          0,
+          []
+        ],
+        [
+          863,
+          []
+        ],
+        [
+          0,
+          []
+        ]
+      ],
+      "details": {
+        "acteur_incorpore": 37,
+        "localisation_meme_source": 826
+      },
+      "entree_identique": true,
+      "sha256_apres": "b4d69886537c931d7aede55c87498d00afcf796b23c6e8a94c08ea8a8e0a83a8",
+      "sha256_avant": "d2a96760443428ca57c78c0b43f1859d98a17ce94dbf7a4bbe5807fffb307b92"
+    }
+  },
+  "ordinaires": {
+    "arm": {
+      "ELF_incorpores_differents": 12,
+      "archive_autre_chemin": {
+        "PT_LOAD": [
+          [
+            0,
+            []
+          ],
+          [
+            0,
+            []
+          ],
+          [
+            244591,
+            []
+          ],
+          [
+            0,
+            []
+          ]
+        ],
+        "entree_identique": true,
+        "sha256_apres": "975beeeab8bf5cd61d9a518ad38227377ea32d73771374976406e774133f0308",
+        "sha256_avant": "36cbe68b9ae709074935a588cb9dd121afe6c8209c1d4ebdd3e24585c3756fec"
+      },
+      "localisations": {
+        "localisation_meme_source": 77
+      },
+      "temoin_chemin_identique": {
+        "PT_LOAD": [
+          [
+            0,
+            []
+          ],
+          [
+            0,
+            []
+          ],
+          [
+            77,
+            []
+          ],
+          [
+            0,
+            []
+          ]
+        ],
+        "entree_identique": true,
+        "sha256_apres": "975beeeab8bf5cd61d9a518ad38227377ea32d73771374976406e774133f0308",
+        "sha256_avant": "d4e77554e95bb7906f0d9d79cd8ac5ced57c218f9377194c45959b6cd16412f0"
+      }
+    },
+    "x86": {
+      "ELF_incorpores_differents": 12,
+      "archive_autre_chemin": {
+        "PT_LOAD": [
+          [
+            0,
+            []
+          ],
+          [
+            0,
+            []
+          ],
+          [
+            341957,
+            []
+          ],
+          [
+            0,
+            []
+          ]
+        ],
+        "entree_identique": true,
+        "sha256_apres": "77e013dd15392a3ae1246c14f0130cf30b8b7b120f9d6a95a6fb03c07c8904ce",
+        "sha256_avant": "800ca493a1bea1a09af32c71b98ffd9d1042def4497b1375d4ce954da707a648"
+      },
+      "localisations": {
+        "localisation_meme_source": 86
+      },
+      "temoin_chemin_identique": {
+        "PT_LOAD": [
+          [
+            0,
+            []
+          ],
+          [
+            0,
+            []
+          ],
+          [
+            86,
+            []
+          ],
+          [
+            0,
+            []
+          ]
+        ],
+        "entree_identique": true,
+        "sha256_apres": "77e013dd15392a3ae1246c14f0130cf30b8b7b120f9d6a95a6fb03c07c8904ce",
+        "sha256_avant": "6ea63177213fc6cc3a84c2a202185d30844074480ebaa5f11df2f1079ea51d7a"
+      }
+    }
+  },
+  "repos": {
+    "drivers": "6c4c30c88b3c60188f9d1cdad379912e702d40a3",
+    "kernel": "b875773a98f89410f4a0f82b3e9fa98a225d428d",
+    "net": "2ec802c3eac30bafda509eaa32a383b2714567de",
+    "novaos_mesure": "57ad0e6eca9bd0fb18dbbf95b9eff5a6badb1bef"
+  }
+}
