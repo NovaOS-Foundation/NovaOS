@@ -1,0 +1,50 @@
+PRISE I219Tgp Absente refus avant publication pages=258 voisin=ok
+PRISE I219Tgp Demarrage refus avant publication pages=258 voisin=ok
+PRISE I219Tgp Perimetre refus avant publication pages=258 voisin=ok
+PRISE I219Tgp Carte refus avant publication pages=258 voisin=ok
+PRISE I219Tgp Generation refus avant publication pages=258 voisin=ok
+PRISE I219Tgp Incarnation refus avant publication pages=258 voisin=ok
+PRISE I219Tgp Barre refus avant publication pages=258 voisin=ok
+PRISE I219Tgp Page refus avant publication pages=258 voisin=ok
+AVANT I219Tgp Route controles=1 swflag=0
+PRISE I219Tgp Route quarantaine controles=1 pages=258 voisin=ok
+AVANT I219Tgp DrainageIrq controles=0 swflag=0
+PRISE I219Tgp DrainageIrq quarantaine controles=0 pages=258 voisin=ok
+AVANT I219Tgp Destination controles=2 swflag=0
+PRISE I219Tgp Destination quarantaine controles=2 pages=258 voisin=ok
+RETRAIT I219Tgp vues=2 journal=["isolement"]
+PRISE I219Tgp DestinationRetrait quarantaine pages=258 voisin=ok
+AVANT I219Tgp PerteAvantOrdre controles=3 swflag=0
+PRISE I219Tgp PerteAvantOrdre quarantaine controles=3 pages=258 voisin=ok
+AVANT I219Tgp PerteApresOrdre controles=4 swflag=32
+PRISE I219Tgp PerteApresOrdre quarantaine controles=4 pages=258 voisin=ok
+FILES7 phase=engagement inc=5 e=6 tx=1,0,0 rx=1,0,0 nic=Some(([1, 0], [1, 0], [1, 0])) cause=1 acquits=0 notifications=0 sondages=0 livrees=0 pression=1 lectures=0 anciens=0
+FILES7 phase=revocation inc=5 e=6 tx=1,1,1 rx=2,1,1 nic=Some(([1, 1], [1, 1], [1, 1])) cause=0 acquits=1 notifications=0 sondages=1 livrees=1 pression=1 lectures=0 anciens=0
+FILES7 phase=decision inc=5 e=6 tx=1,1,1 rx=2,1,1 nic=Some(([1, 1], [1, 1], [1, 1])) cause=0 acquits=1 notifications=0 sondages=1 livrees=1 pression=1 lectures=4 anciens=0
+COURT I219Tgp 384 Aucune tx=1 rx=1 pret=true inc=5 e=6 origine=true cases=512 mutations=5 causes=1 notifications=0 lectures=4 tx_obs=1,1,1 rx_obs=2,1,1 pages=258 conservees=0 reserve=false voisin=ok
+ANNEAUX I219Tgp Aucune inc=5 e=6 depots=10 lectures=20 charges=0 arme=true reserve=false voisin=ok
+PRISE AlxB0 Absente refus avant publication pages=259 voisin=ok
+PRISE AlxB0 Demarrage refus avant publication pages=259 voisin=ok
+PRISE AlxB0 Perimetre refus avant publication pages=259 voisin=ok
+PRISE AlxB0 Carte refus avant publication pages=259 voisin=ok
+PRISE AlxB0 Generation refus avant publication pages=259 voisin=ok
+PRISE AlxB0 Incarnation refus avant publication pages=259 voisin=ok
+PRISE AlxB0 Barre refus avant publication pages=259 voisin=ok
+PRISE AlxB0 Page refus avant publication pages=259 voisin=ok
+AVANT AlxB0 Route controles=1 swflag=0
+PRISE AlxB0 Route quarantaine controles=1 pages=259 voisin=ok
+AVANT AlxB0 DrainageIrq controles=0 swflag=0
+PRISE AlxB0 DrainageIrq quarantaine controles=0 pages=259 voisin=ok
+AVANT AlxB0 Destination controles=2 swflag=0
+PRISE AlxB0 Destination quarantaine controles=2 pages=259 voisin=ok
+RETRAIT AlxB0 vues=2 journal=["isolement"]
+PRISE AlxB0 DestinationRetrait quarantaine pages=259 voisin=ok
+AVANT AlxB0 PerteAvantOrdre controles=3 swflag=0
+PRISE AlxB0 PerteAvantOrdre quarantaine controles=3 pages=259 voisin=ok
+AVANT AlxB0 PerteApresOrdre controles=4 swflag=0
+PRISE AlxB0 PerteApresOrdre quarantaine controles=4 pages=259 voisin=ok
+FILES7 phase=engagement inc=5 e=6 tx=1,0,0 rx=1,0,0 nic=Some(([1, 0], [1, 0], [1, 1])) cause=32768 acquits=0 notifications=0 sondages=0 livrees=0 pression=1 lectures=0 anciens=0
+FILES7 phase=revocation inc=5 e=6 tx=1,1,1 rx=2,1,1 nic=Some(([1, 1], [1, 1], [1, 2])) cause=0 acquits=1 notifications=1 sondages=0 livrees=1 pression=1 lectures=0 anciens=0
+FILES7 phase=decision inc=5 e=6 tx=1,1,1 rx=2,1,1 nic=Some(([1, 1], [1, 1], [1, 2])) cause=0 acquits=1 notifications=1 sondages=0 livrees=1 pression=1 lectures=4 anciens=0
+COURT AlxB0 384 Aucune tx=1 rx=1 pret=true inc=5 e=6 origine=true cases=768 mutations=5 causes=1 notifications=1 lectures=4 tx_obs=1,1,1 rx_obs=2,1,1 pages=259 conservees=0 reserve=false voisin=ok
+ANNEAUX AlxB0 Aucune inc=5 e=6 depots=10 lectures=18 charges=1 arme=true reserve=false voisin=ok
