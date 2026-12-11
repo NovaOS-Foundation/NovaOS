@@ -1,0 +1,111 @@
+{
+  "cas": {
+    "ALX": {
+      "detention": {
+        "AnnulationIncertaine": "avant=(274, 0) apres=(274, 0) visites=2 retenus=264 rendu=0 qi=[] voisin=ok",
+        "DernierePage": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "DeuxReprises": "avant=(274, 0) apres=(274, 0) visites=5 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Epoque": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "FermetureAuRetour": "avant=(274, 0) apres=(274, 0) visites=5 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "FermetureAvant": "avant=(274, 0) apres=(10, 264) rendu=264 qi=[]",
+        "FermetureEnCours": "avant=(274, 0) apres=(274, 0) visites=5 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "FermetureIntercalee": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Historique": "avant=(274, 0) apres=(274, 0) visites=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Identite": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "OrigineAbsente": "avant=(274, 0) apres=(274, 0) visites=1 retenus=264 rendu=0 qi=[] voisin=ok",
+        "Partiel": "avant=(274, 0) apres=(274, 0) visites=1 retenus=264 rendu=0 qi=[48] voisin=ok",
+        "Remplacement": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Revocation": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Route": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "RuptureReparee": "avant=(274, 0) apres=(274, 0) visites=5 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Sortie": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok"
+      },
+      "plans": {
+        "ApresFermeture": "publication=ok programme=Programme reprise=Some(Refus) prises=1 consultations=1 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "AvantFermeture": "publication=ok programme=Refus reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "ConflitFerme": "publication=ok programme=Conserve(Reprise) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "DernierMot": "publication=ok programme=Conserve(Reprise) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Etat": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=2 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Etranger": "publication=ok programme=Conserve(Reprise) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "FermerPendant": "publication=ok programme=Conserve(Programmation(Acces(4))) reprise=None prises=1 consultations=0 ecrits=1 lus=1 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Feuille": "publication=ok programme=Conserve(Programmation(Acces(3))) reprise=None prises=1 consultations=0 ecrits=1 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Image": "publication=ok programme=Conserve(Programmation(Acces(30))) reprise=None prises=1 consultations=0 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Nominal": "publication=ok programme=Programme reprise=Some(Maintenu) prises=1 consultations=4 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Occupe": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=2 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Omission": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=2 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "PortVide": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=2 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "PrisePerdue": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=1 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Retour": "publication=ok programme=Conserve(Route) reprise=None prises=1 consultations=1 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "RuptureApres": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=1 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "RuptureAvant": "publication=ok programme=Conserve(Reprise) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "RupturePendant": "publication=ok programme=Conserve(Programmation(Acces(4))) reprise=None prises=1 consultations=0 ecrits=1 lus=1 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "RuptureRetour": "publication=ok programme=Conserve(Programmation(Retour)) reprise=None prises=1 consultations=1 ecrits=10 lus=18 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "SansDroit": "publication=ok programme=Refus reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Sem": "publication=ok programme=Conserve(Programmation(Acces(4))) reprise=None prises=1 consultations=0 ecrits=1 lus=1 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Sortie": "publication=ok programme=Refus reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+        "Source": "publication=ok programme=Conserve(Programmation(Plan)) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok"
+      }
+    },
+    "TGP": {
+      "detention": {
+        "AnnulationIncertaine": "avant=(273, 0) apres=(273, 0) visites=2 retenus=263 rendu=0 qi=[] voisin=ok",
+        "DernierePage": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "DeuxReprises": "avant=(273, 0) apres=(273, 0) visites=5 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Epoque": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "FermetureAuRetour": "avant=(273, 0) apres=(273, 0) visites=5 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "FermetureAvant": "avant=(273, 0) apres=(10, 263) rendu=263 qi=[]",
+        "FermetureEnCours": "avant=(273, 0) apres=(273, 0) visites=5 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "FermetureIntercalee": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Historique": "avant=(273, 0) apres=(273, 0) visites=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Identite": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "OrigineAbsente": "avant=(273, 0) apres=(273, 0) visites=1 retenus=263 rendu=0 qi=[] voisin=ok",
+        "Partiel": "avant=(273, 0) apres=(273, 0) visites=1 retenus=263 rendu=0 qi=[48] voisin=ok",
+        "Remplacement": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Revocation": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Route": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "RuptureReparee": "avant=(273, 0) apres=(273, 0) visites=5 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Sortie": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok"
+      },
+      "plans": {
+        "ApresFermeture": "publication=ok programme=Programme reprise=Some(Refus) prises=1 consultations=1 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "AvantFermeture": "publication=ok programme=Refus reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "ConflitFerme": "publication=ok programme=Conserve(Reprise) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "DernierMot": "publication=ok programme=Conserve(Reprise) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Etat": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=2 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Etranger": "publication=ok programme=Conserve(Reprise) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "FermerPendant": "publication=ok programme=Conserve(Programmation(Acces(4))) reprise=None prises=1 consultations=0 ecrits=1 lus=1 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Feuille": "publication=ok programme=Conserve(Programmation(Acces(3))) reprise=None prises=1 consultations=0 ecrits=1 lus=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Nominal": "publication=ok programme=Programme reprise=Some(Maintenu) prises=1 consultations=4 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Occupe": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=2 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Omission": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=2 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "PortVide": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=2 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "PrisePerdue": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=1 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Retour": "publication=ok programme=Conserve(Route) reprise=None prises=1 consultations=1 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "RuptureApres": "publication=ok programme=Programme reprise=Some(Conserve(Reprise)) prises=1 consultations=1 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "RuptureAvant": "publication=ok programme=Conserve(Reprise) reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "RupturePendant": "publication=ok programme=Conserve(Programmation(Acces(4))) reprise=None prises=1 consultations=0 ecrits=1 lus=1 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "RuptureRetour": "publication=ok programme=Conserve(Programmation(Retour)) reprise=None prises=1 consultations=1 ecrits=10 lus=20 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "SansDroit": "publication=ok programme=Refus reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Sem": "publication=ok programme=Conserve(Programmation(Acces(4))) reprise=None prises=1 consultations=0 ecrits=1 lus=1 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+        "Sortie": "publication=ok programme=Refus reprise=None prises=0 consultations=0 ecrits=0 lus=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok"
+      }
+    }
+  },
+  "fichiers": {
+    "abi": "0a594d134381cf1ef498ad80d73de299a8e55b3cd3d6bd56fc717ee7644ad3b9",
+    "build-apres": "d585102ca30de7f5ccb4a2c4eade36e217cda76598a7779ac06b4e4a3f1f69ac",
+    "build-avant": "d1d5067938f8f15b3074d64377c5691448d0322166015263c485364c1c6d8479",
+    "recu.json": "c6cc8e95f9c2df09dfb297327b53d060c226f098a8719081dcba2eaff603c726",
+    "reservations": "ad725bd113210dd585c6e26f87123ea082fbc986229831fdad0f78437fc13a00",
+    "successeurs": "7e442633395982486f4d598658647d96d487c60409d7caaf478ac9cc5f6582ed",
+    "trajets.json": "414d8b4334cc053f7590b1f5943b27896a2f3d941409dedbfd2ee02f10076091",
+    "verrous-apres": "f140838cc36f3d77d61983de89a31e04a574fabd7b44be8126d689f80d3746d0",
+    "verrous-avant": "215d4c52eb1056c5bb2497bb7a1095913a2f342ce14778360d00d2eca3001d8d"
+  },
+  "hotes": {
+    "aarch64": "5d83d8c18653c5c1c65cdb80230648ae00cb7ccabaa52c4ad4935e628119398a",
+    "x86_64": "b80cd779dde42a3f26223b7eb9761f608a0a10cc957c2f5214b89725b1664414"
+  },
+  "novaKernel": "2d121dcda3b81e55fe573969e2e2aa922a904873",
+  "novaOS": "ddd85c890cac15b3358a59343728e9d5495f3c40"
+}
