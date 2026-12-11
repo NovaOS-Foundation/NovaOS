@@ -1,0 +1,2899 @@
+{
+  "NovaDrivers": "e166f119f2294446e3767ccb8ce14d7d8847be97",
+  "NovaKernel": "a419c3b953520d7e4a10a2dd74a0ae15193342de",
+  "NovaNet": "2ec802c3eac30bafda509eaa32a383b2714567de",
+  "NovaOS": "ef834e2ea041f020f3eba5ad908b073146604091",
+  "avis.json": "1fbfd508f5dce8158b3180faf93b4cb27889c14b0eef9500f516e86fdce6f757",
+  "complet": {
+    "cas": {
+      "delai": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 1,
+            "generation": 1,
+            "index": 5,
+            "irq": 1,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 0,
+            "soumissions": 1
+          }
+        ],
+        "disque": {
+          "flush_operations": 0,
+          "rd_bytes": 0,
+          "rd_operations": 0,
+          "wr_bytes": 0,
+          "wr_operations": 0
+        },
+        "mio": 384,
+        "profil": "delai",
+        "remappages": 2,
+        "rx_dd": false,
+        "sources": {
+          "controle.json": "4981585ace3f65e04e9046260d9710479c5899330cf970d00c0e3dbbab4902cd",
+          "entrees.json": "369725259a3f848735e122f8d5a01ebafd642cc3d08fd4cbd04bdec03c7affe0",
+          "ethernet.pcap": "eaf2141a54729bc631f8a1abae78c39fa0f1535d27fff3baf50a843b7c8afa01",
+          "qemu.log": "225624ef10c83ac026f9c5aaccb491d18b7b7a8a5c8acfe8f0449f28991fef19",
+          "serie.log": "e6d7c4398ed49ff8349ce75e09f26188af989089d8f3f3480302706440861af0"
+        },
+        "trames": 1,
+        "tx_dd": true,
+        "wait": 6
+      },
+      "icmp": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 5,
+            "irq": 1,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1
+          }
+        ],
+        "disque": {
+          "flush_operations": 0,
+          "rd_bytes": 0,
+          "rd_operations": 0,
+          "wr_bytes": 0,
+          "wr_operations": 0
+        },
+        "mio": 384,
+        "profil": "icmp",
+        "remappages": 3,
+        "sources": {
+          "controle.json": "ebeabe78e9f34b3b36af0514007710545859068bae244e5dfeb9ec1d6fed430e",
+          "entrees.json": "07cf1ed294a26427ea2bd5a679a5c922e15f34d2cf483eb2cc824f4cd82ae8fb",
+          "ethernet.pcap": "546e2e9784080e973402f0ff2bd0cc6d8c1c969ee2236dc44905dea6f8fb549c",
+          "qemu.log": "f2b5b2df6b00206f305ccf2277a902e34622c559141034dcf173b221d653e5d3",
+          "serie.log": "4a61551be90d2033456fd454a78067062fbdfe809af6fa31216c6c1bdb1398fa"
+        },
+        "trames": 2,
+        "wait": 8
+      },
+      "irqinattendue": {
+        "avis": [],
+        "mio": 384,
+        "profil": "irqinattendue",
+        "sources": {
+          "controle.json": "ad387f9fc5ed507abafd510461bc8f329df2ebd168bdac67c54dfd9f75dc3b61",
+          "entrees.json": "d554e8c3bac4ea7afe5a8814cc5facfcea67a0951f2f3983557185f806c64b82",
+          "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+          "qemu.log": "0808d66fd5e59b19feb9985eda74d8fe611e2b1eac7cbf4ae8ef3e757555e67d",
+          "serie.log": "9a2d050d68f7ec50045eb0c996cb63e049f1e9ee13e952fa42a2782ba25fded8"
+        },
+        "trames": 0
+      },
+      "multi-faute": {
+        "avis": [],
+        "lectures": [
+          0,
+          2,
+          2,
+          5,
+          5,
+          5
+        ],
+        "mio": 384,
+        "profil": "multi-faute",
+        "sources": {
+          "controle.json": "eb6bffd8d97013b0074a564950c7376a1c7ec38ef8dd5a1dbf3d759a01a75532",
+          "entrees.json": "35c04c23c7cce32429a928e3611173d86a948b0ba0a05045ef5c1de9b52937f2",
+          "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+          "qemu.log": "8e190e5602cee2ceadd320c6170e8682a5a93773228406e9fe0dbb9fc0ffefcb",
+          "serie.log": "5366742ffc11b88bce27536c1bf1c4012e2f1f8026f9ad0d4b15f48cdb612207"
+        }
+      },
+      "multi-msi": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 4,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 4
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 4,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 6,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 6,
+              "avant": 6,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "6d87afc5f8185b8d12c847ec46fbb03f2f3c42fc42b07b604e5596138b974a54",
+              "98b56b99cf6544e7f6f6ebbd091734dd24c99a78ec8cace51b27cb8863da0f38"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "6d87afc5f8185b8d12c847ec46fbb03f2f3c42fc42b07b604e5596138b974a54",
+              "98b56b99cf6544e7f6f6ebbd091734dd24c99a78ec8cace51b27cb8863da0f38"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          134,
+          136,
+          136,
+          265,
+          267,
+          269,
+          269,
+          269
+        ],
+        "mio": 384,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-msi",
+        "sources": {
+          "controle.json": "a92cdcb5d655026edf3f725b3645f019d297adac75256bc6248921e862529c39",
+          "entrees.json": "a94e4f6b66064b2c4e71d0d424ec92a73c6ca4ec429cc5b6c6d20a0f4ba98936",
+          "ethernet.pcap": "1a12bed3e09fc1bc27cb0e0181e30fb36b7a93e6ab9bfd352ce0add306ca0d5e",
+          "qemu.log": "9c40f9bd74766b81e8d9a478143bed20941c1c73b9c6bfdae60b97c83a71cdc2",
+          "serie.log": "a55cf68a7e12715c2bff3beb92532930df093a78066a34aabeabc28fed1daea2"
+        }
+      },
+      "multi-msix": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 1,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 4,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 6,
+            "pid": 2,
+            "reveils": 1,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 6,
+              "avant": 6,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "04afb3c74b943f6fb99e92960377a94f9029422837ff7e32dfc24b62817433b0",
+              "884325e677861e9e459f996f3fdb37624fb4cf3142101f70519219f2b67cff0f"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 8,
+              "sortie": 8
+            },
+            "trames": [
+              "04afb3c74b943f6fb99e92960377a94f9029422837ff7e32dfc24b62817433b0",
+              "884325e677861e9e459f996f3fdb37624fb4cf3142101f70519219f2b67cff0f"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          3,
+          133,
+          138,
+          141,
+          141,
+          270,
+          274,
+          276,
+          276,
+          276
+        ],
+        "mio": 384,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-msix",
+        "sources": {
+          "controle.json": "66273dd16dd9d268004bcc0e4413ba81e3a0530f184eb5bf623d40135783b304",
+          "entrees.json": "04ca4a00056b99f0f0ac6ef32d95a9ee4dec7ee1be4939ccf30a7715532da5b0",
+          "ethernet.pcap": "057b883a10764bf5ea49c6d518208184ae831f0f87556e23a3f2b6307f5a44db",
+          "qemu.log": "a72e22f9e07aa77e22859f35dab75a675af4eea6b912b4e4ce3ec5edaa23ce97",
+          "serie.log": "d4e94780b5c1e8b172e2c882ee76ceda0314a4b769830be8e2f79c9a1020d201"
+        }
+      },
+      "multi-neuf": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 4,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 4
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 4,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 6,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 6,
+              "avant": 6,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "117b8fd0688ea97f7f641f15037d4b60745a46da12b017aa5b92b3f47848628a",
+              "406e682b64fb91e7c90c8ba425ce83aa3776646ca4ff207905766f39c7c92184"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "117b8fd0688ea97f7f641f15037d4b60745a46da12b017aa5b92b3f47848628a",
+              "406e682b64fb91e7c90c8ba425ce83aa3776646ca4ff207905766f39c7c92184"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          135,
+          138,
+          138,
+          267,
+          270,
+          272,
+          272,
+          272
+        ],
+        "mio": 384,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "621567e54f74f1a2fe477f0d692fbea0bc86817cc6117bc3310cf17cac282a71",
+          "entrees.json": "f210b526edf28194435308059e9ad6c1daed5d056268d0f11a87644ccfed457a",
+          "ethernet.pcap": "f57443cde241e9f7b7214d5a9b2240beddc7a57d9ba5405e544a8c30d44699ad",
+          "qemu.log": "a927e2972faed227ac53146f3a283741fa89d9a83f975213564d38d9277c535b",
+          "serie.log": "b64774d880c59146db2543588e1e27d55f627a12f370244cebab94192759810b"
+        }
+      },
+      "multi-piloteperdu": {
+        "avis": [
+          {
+            "attente_purgee": 1,
+            "base": 0,
+            "dette": 1,
+            "generation": 1,
+            "index": 6,
+            "irq": 4,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 0,
+            "soumissions": 1
+          }
+        ],
+        "compteurs": [
+          0,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "conserves": 8,
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          135,
+          135,
+          135
+        ],
+        "mio": 384,
+        "profil": "multi-piloteperdu",
+        "rendus": 0,
+        "sources": {
+          "controle.json": "4652c2c62f67920f78d00183c2ec0c3687fd2a86aa7b3b267252d73c79c570a3",
+          "entrees.json": "857505a487fe92914df0cd0bbf3620221415d7a1a8fa43f434cae55456b3ffc4",
+          "ethernet.pcap": "c448165da4e67d78744e1f5a8284dba398131c6e2530cd9a5e3e87e45df13615",
+          "qemu.log": "a8d09a78dd8de32f07aa84b622003b50b3f42f9452e472628394dd6cd9c68ea5",
+          "serie.log": "443c41eb9f5d6be2bb56b0085f24d4e959d5e3803db9b7f577da2296f781ecb5"
+        },
+        "wait_iec": 8
+      },
+      "multi-reprise": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 4,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "d1b184125a29e3e8a72f1623ec90e5fcf108eed5ce536737bbcc350933e79aa8",
+              "e35cdd0f081a146f011ef64a4384fc112cfc491571766d1b662d88b688e41048"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "d1b184125a29e3e8a72f1623ec90e5fcf108eed5ce536737bbcc350933e79aa8",
+              "e35cdd0f081a146f011ef64a4384fc112cfc491571766d1b662d88b688e41048"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          137,
+          140,
+          140,
+          269,
+          271,
+          273,
+          273,
+          273
+        ],
+        "mio": 384,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "9c8d496219cd02e37d094d5d757936e3daa582aa87741e9d66ba7382c8344d21",
+          "entrees.json": "32c05ac9b1930139c96522f40fbe8d86ab80865140ae5b88a1931379a21fe68b",
+          "ethernet.pcap": "1d5ef155a12c794347e0e1d1af59d9e8575a9688dd8a33ca3896b0e95aa452a2",
+          "qemu.log": "ca28eaf004888060ee564961e721dfc505e609d1b52732d1ef8c60080a070a0f",
+          "serie.log": "bc7f34d652947ae595f5027dd04d5db05653ca8f555116d75ff3a87c6897b355"
+        }
+      },
+      "retard": {
+        "avis": [
+          {
+            "attente_purgee": 1,
+            "base": 0,
+            "dette": 1,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 0,
+            "soumissions": 1
+          }
+        ],
+        "compteurs": [
+          0,
+          2,
+          2,
+          3,
+          3,
+          3
+        ],
+        "conserves": 8,
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          135,
+          135,
+          135
+        ],
+        "mio": 384,
+        "profil": "retard",
+        "rendus": 0,
+        "sources": {
+          "controle.json": "1e8de3e7675511c9dba20df019f920017a42a9ebd51cf9de2d948168753c6fab",
+          "entrees.json": "857505a487fe92914df0cd0bbf3620221415d7a1a8fa43f434cae55456b3ffc4",
+          "ethernet.pcap": "87ea99edcb65f2fe4c8e18827d4462e34718cfb3bc4e6c9d721fc10cd0d5c35b",
+          "qemu.log": "9d7530294eac7aa2208be0c5db9619bcfc738b8c019e7a0bc5d75e444a2b0990",
+          "serie.log": "4f48604609938077debab3ae43250885f3b99fd75a364fde6031e4af8fa5dc89"
+        },
+        "wait_iec": 8
+      },
+      "suite": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 5,
+            "irq": 1135,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 319,
+            "soldes": 611,
+            "soumissions": 611
+          }
+        ],
+        "disque": {
+          "flush_operations": 0,
+          "rd_bytes": 0,
+          "rd_operations": 0,
+          "wr_bytes": 0,
+          "wr_operations": 0
+        },
+        "livrees": 608,
+        "mio": 384,
+        "profil": "suite",
+        "rangs_perdus": [
+          7,
+          8,
+          25
+        ],
+        "remappages": 1137,
+        "sources": {
+          "controle.json": "4280b7b1a2dcc61b646e9884d395318559676eb17379c96663b80a657e45fa16",
+          "entrees.json": "b93c04f989a858a013bc62e56aff7567331c1f361f59719f4ad4a1546546fcc8",
+          "ethernet.pcap": "f44adb5385962aa56584474e10ca949794957606e3cccdcbfd55d13ed8d40cde",
+          "livraison.pcap": "47b9c329b424a319b13da847b1482ef7a260226c8acd7c17a0ac0120a802fdc0",
+          "qemu.log": "a06ccbab1d9d86dd62e08a33beeb390582794a5425eb4d67aaa7a81fd58e1a2d",
+          "serie.log": "6f111a4851a804d9f28c34244571ce024d715351edcb09065e66d012663d1eb4"
+        },
+        "trames": 930,
+        "wait": 8
+      },
+      "udp4": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 5,
+            "irq": 1,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1
+          }
+        ],
+        "disque": {
+          "flush_operations": 0,
+          "rd_bytes": 0,
+          "rd_operations": 0,
+          "wr_bytes": 0,
+          "wr_operations": 0
+        },
+        "mio": 384,
+        "profil": "udp4",
+        "remappages": 3,
+        "sources": {
+          "controle.json": "b1d2640c890acffc3796667fd738fddc6ba27816927f29bbcc97858a2c4cc312",
+          "entrees.json": "ab0d355a9e17bf873b672372640ad1ff7ae4cdb26e0f40bf2d479df73326b30e",
+          "ethernet.pcap": "d4636e30e073cd79e6275a017560f62347d133e9432352976d653700f6f51039",
+          "qemu.log": "3bc70837df0d96b191600aaf64c815cd931cd6f0032bd874163d296ad21568c5",
+          "serie.log": "c0348cc1a7a89822d0801dcd3364f016253198cb00d01f1f57d119427834ef17"
+        },
+        "trames": 2,
+        "wait": 8
+      }
+    },
+    "charge": "c3c3589af5ed6a810e221f80e6c6e4e1a9c19dc75ce3c39964a0e78a76a4af58",
+    "provenance": {
+      "elf": "f822512bb236eeb4c6bad6b47787cd6a406be93c29f3e98dc239912c36dd7358",
+      "images": {
+        "delai": "cdd5f9b9a41cc3a7538acf0bdef08eff707de5e071ba4002f575f8593a5f8b3b",
+        "icmp": "450d5cf5c3844e365e116f451803f0e0964a7f6e271799f72f133e9e3ec66e37",
+        "irqinattendue": "ffec3a4a513ba070ff6f49317f83b08e7039e2766f917d9d3db6280d580e6519",
+        "multi-faute": "5dcc0679df710344ad50a1cea6f54ad04401ee90f6d3406f03cc71e1c2792db8",
+        "multi-msi": "0bb83454b31f03f228dbd9cef357e95e2611e75c6adebc384095459fb95d2138",
+        "multi-msix": "8745ed0ba11bbbf1b6aa6b46b2fa11801d91f827a05fc819e089ca89c42a1c1a",
+        "multi-neuf": "e13dfcd79f74f093c6e6ed9d0ef25721f394dcdd4bb8f65ebf585f6d167607e3",
+        "multi-piloteperdu": "f031e728f0b854e170ab80dad92c59ffd4002ec90281b4b002c533a1dfc8226f",
+        "multi-reprise": "7fbfb5dcd2e9b0bad8e302e55921008657d73db24e0e4154479b8de349415469",
+        "retard": "f031e728f0b854e170ab80dad92c59ffd4002ec90281b4b002c533a1dfc8226f",
+        "suite": "ad2eb089b1aa687bf01a30e9228be600218f6c8de3107c953f80a5d33c618f93",
+        "udp4": "24659c1a367a748b24158d7d172024d229a6f5d1fbe5e5778c31427a06069ea4"
+      },
+      "pilote": "d832fa3fbdbbbb6656bf5ee32ef2dbf10a64a613fcfd7dc7f310222d186b2814",
+      "profils": [
+        "multi-reprise",
+        "retard",
+        "multi-neuf",
+        "multi-msi",
+        "multi-msix",
+        "multi-faute",
+        "multi-piloteperdu",
+        "irqinattendue",
+        "icmp",
+        "udp4",
+        "suite",
+        "delai"
+      ],
+      "recu": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
+      "revision": "ef834e2ea041f020f3eba5ad908b073146604091"
+    },
+    "retrait": "c0b1857792dd5baf8e749e3749f24c5c8a4e8f55e8515fe0586090cb9c1e4bc9"
+  },
+  "controles": {
+    "abi": "0998c229eae3126d116513e78ac2ebc424d4172d1ebe053a36bad0a0f555da61",
+    "chaine": "aec20a480566ac1b30f855f6d02f1437919c5c7c5c59ebe648af612749bd47b0",
+    "dmar": "6fb7b14059e054e95d16f53fe0aba0929c72c5d8a754e87173baf9aa71b8e6f3",
+    "host.log": "ab3fcbbe6268cb8c19b62b18db8f3980e41ce5f92db9fca0a0dde54a3a1ce6d0",
+    "tech.json": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
+    "trajets.json": "414d8b4334cc053f7590b1f5943b27896a2f3d941409dedbfd2ee02f10076091"
+  },
+  "hotes": {
+    "cas": [
+      [
+        "I219Tgp",
+        "Aucune",
+        10,
+        20,
+        0,
+        true,
+        0
+      ],
+      [
+        "I219Tgp",
+        "SansGardeAnneaux",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "SansTitreAnneaux",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "AncienPlan",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "LargeurAnneau",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "OrdreAnneaux",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "AdresseVoisine",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "DernierMot",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "PerteGardeAnneaux",
+        3,
+        2,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "EcritureIncertaine",
+        4,
+        3,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "LectureAnneau",
+        2,
+        2,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "DeriveAnneaux",
+        10,
+        11,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "PerteReponse",
+        10,
+        20,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "CauseFinale",
+        10,
+        20,
+        0,
+        true,
+        258
+      ],
+      [
+        "I219Tgp",
+        "PretExterne",
+        10,
+        20,
+        0,
+        true,
+        258
+      ],
+      [
+        "I219Tgp",
+        "TardApresRetour",
+        10,
+        20,
+        0,
+        true,
+        258
+      ],
+      [
+        "I219Tgp",
+        "PertePilote",
+        10,
+        20,
+        0,
+        true,
+        258
+      ],
+      [
+        "AlxB0",
+        "Aucune",
+        10,
+        18,
+        1,
+        true,
+        0
+      ],
+      [
+        "AlxB0",
+        "SansGardeAnneaux",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "SansTitreAnneaux",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "AncienPlan",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "LargeurAnneau",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "OrdreAnneaux",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "AdresseVoisine",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "DernierMot",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "PerteGardeAnneaux",
+        3,
+        2,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "EcritureIncertaine",
+        4,
+        3,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "LectureAnneau",
+        2,
+        2,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "DeriveAnneaux",
+        9,
+        11,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "PerteReponse",
+        10,
+        18,
+        1,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "CauseFinale",
+        10,
+        18,
+        1,
+        true,
+        259
+      ],
+      [
+        "AlxB0",
+        "PretExterne",
+        10,
+        18,
+        1,
+        true,
+        259
+      ],
+      [
+        "AlxB0",
+        "TardApresRetour",
+        10,
+        18,
+        1,
+        true,
+        259
+      ],
+      [
+        "AlxB0",
+        "PertePilote",
+        10,
+        18,
+        1,
+        true,
+        259
+      ],
+      [
+        "AlxB0",
+        "SansCharge",
+        10,
+        18,
+        1,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "ChargeEtrangere",
+        10,
+        18,
+        1,
+        false,
+        259
+      ]
+    ],
+    "colonnes": "profil faute dépôts_tentés lectures_tentées images_demandées armé pages_conservées",
+    "courts": 76,
+    "historiques": 103,
+    "hotes": {
+      "aarch64": {
+        "ancien": {
+          "exe": "3c94680beabec0277b4fed38b879c66dcc4f21276bbdb98985ca08a6560584d1",
+          "journal": "ddd7547686337cc9abab309edeb494c550a78087be2689f3c88d59f3ce6c6fd6",
+          "refus_lecture": 13
+        },
+        "anneaux": "8fad80eddc79931e2a8efcfbe220c35c97a93dc75fe56ed198ee28284307a1d6",
+        "court": "2954e909e04b57dee6eb50a576a100292713f57373392d25295325b40441ff2c",
+        "negatifs": 14,
+        "negatifs_court": 21
+      },
+      "x86_64": {
+        "ancien": {
+          "exe": "6977169a226de7a5701d30e815c43072dfcff6eb59836691139e2cf428764cba",
+          "journal": "c2a22b7e5536f823705d6b7cec6dcab25e01007e49732214a65962df3b0fe0ca",
+          "refus_lecture": 13
+        },
+        "anneaux": "ad411e87c97dfe28c84de40914880099c946c7927325fd82d6ea7c22232b637b",
+        "court": "66ceff2089cc271ada3c13643badd407a1262578cbeae50a6702f4c75caed39e",
+        "negatifs": 14,
+        "negatifs_court": 21
+      }
+    },
+    "recu": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
+    "revision": "ef834e2ea041f020f3eba5ad908b073146604091"
+  },
+  "matrice": {
+    "cas": {
+      "multi-neuf-131072": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 4,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "c31c032e379a050c583bebe1768b9bf5fe484cc8cf1c98b7957ffbf99224985c",
+              "654529ccb772495eeb45223d8bdc207925df9871e00bd349056db00d526a189f"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "c31c032e379a050c583bebe1768b9bf5fe484cc8cf1c98b7957ffbf99224985c",
+              "654529ccb772495eeb45223d8bdc207925df9871e00bd349056db00d526a189f"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          131,
+          135,
+          138,
+          138,
+          267,
+          270,
+          272,
+          272,
+          272
+        ],
+        "mio": 131072,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "d4797fd1594befe1447700df5943f47dfb5bc0aa1b046cddf2c9bbac02694cd7",
+          "entrees.json": "f210b526edf28194435308059e9ad6c1daed5d056268d0f11a87644ccfed457a",
+          "ethernet.pcap": "459729aaaaac371e2b568106a70138b447d486a26501205abf4a432354342bf8",
+          "qemu.log": "16c2837e493da788e7f55d1cfeaacdced1e82867590945357fddb1218f8921f5",
+          "serie.log": "8180472659fe3dfd12c6ffe1cde75ea71bffe728a0eab12a8364c35623788281"
+        }
+      },
+      "multi-neuf-16384": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 4,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "ba9effeffce4f0c5dc78ee81ddcf2b4d0c1b3151993467bc20544d7e88c287c2",
+              "a97bee5fae538e12a747e553f6a94a0f2a483771c9d034d6609c0573ff91ba0c"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "ba9effeffce4f0c5dc78ee81ddcf2b4d0c1b3151993467bc20544d7e88c287c2",
+              "a97bee5fae538e12a747e553f6a94a0f2a483771c9d034d6609c0573ff91ba0c"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          3,
+          133,
+          137,
+          140,
+          140,
+          269,
+          272,
+          274,
+          274,
+          274
+        ],
+        "mio": 16384,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "8faac1f9d55712a646b76fa37e6a8da34edbe4cb124982707c44c7f2ebc96e39",
+          "entrees.json": "f210b526edf28194435308059e9ad6c1daed5d056268d0f11a87644ccfed457a",
+          "ethernet.pcap": "7028af7a6de7300c73cd047732a8e4b41914b792c7d210ce38011416cdbb526b",
+          "qemu.log": "1e0e9d6954f6288cd2fe1bf36c085a65ec2b332221312e179f942e206b5b0a76",
+          "serie.log": "8086ac7f0917aa24fe906131abe1b99eaf04ad8b9c76f93c11e47901a1d19caa"
+        }
+      },
+      "multi-neuf-32768": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 4,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "65afa155e2d2910566063fcc98b6a3df20c1038760c108131f57a674ad1e2e3c",
+              "878115459db427db6e45224e003947e499a338284de3304d9bb37cb0f289a1d0"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "65afa155e2d2910566063fcc98b6a3df20c1038760c108131f57a674ad1e2e3c",
+              "878115459db427db6e45224e003947e499a338284de3304d9bb37cb0f289a1d0"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          137,
+          140,
+          140,
+          269,
+          271,
+          273,
+          273,
+          273
+        ],
+        "mio": 32768,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "902a2bd4207847bf6eda9fc8c7b51f6ff1230c92b239870accc077620d94ddcc",
+          "entrees.json": "f210b526edf28194435308059e9ad6c1daed5d056268d0f11a87644ccfed457a",
+          "ethernet.pcap": "c7c4ec3ba3f0ca36e0375642263b7865eaf1e906d7dfbf99d29d4955d2976a78",
+          "qemu.log": "b6e5adbd92d6f31b409dec15db503c8c8be5f22b090d8324de5da43a2015af48",
+          "serie.log": "f03ae3bbeb3c2925467d7983b600c65cd194a3465fdfbf50af611c79f2984bc7"
+        }
+      },
+      "multi-neuf-4096": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 4,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 4
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 4,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 6,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 6,
+              "avant": 6,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "3d671c7d4433648e10a61c2e5b787f10f20ec33e0d95603195ca217c1e6e5bff",
+              "4e478c7fea16581c24111468d8c70e0bab2147fc96d925c528cb8ac155cda37a"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "3d671c7d4433648e10a61c2e5b787f10f20ec33e0d95603195ca217c1e6e5bff",
+              "4e478c7fea16581c24111468d8c70e0bab2147fc96d925c528cb8ac155cda37a"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          3,
+          129,
+          132,
+          135,
+          135,
+          264,
+          267,
+          269,
+          269,
+          269
+        ],
+        "mio": 4096,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "99926813e1b66865e3f6b9ea6b64028d6ed70477eba50684e24864cdf25dc733",
+          "entrees.json": "f210b526edf28194435308059e9ad6c1daed5d056268d0f11a87644ccfed457a",
+          "ethernet.pcap": "5bbf39fc7c5256fbe603da2f63f6d4f63abfcbe9a3a512afae9ca6bccac09327",
+          "qemu.log": "f98d1905107bbabd50f767e2e02eeebe96280328d5d74a767c584a29ce82a0ae",
+          "serie.log": "0a19b7e7ac7f4e72b2f44c328fc6339e602b0d822c785c23e6ca37bce8ad1934"
+        }
+      },
+      "multi-neuf-65536": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 4,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 0,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "646beef5dfd8562657a2cc6ef22a09b23c5450e430bc459a2a3c03c5a28d6ab8",
+              "5fc3315079edbb2a8a598d8ddb113c44b9a91c2e5de023f229d6397953036d89"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "646beef5dfd8562657a2cc6ef22a09b23c5450e430bc459a2a3c03c5a28d6ab8",
+              "5fc3315079edbb2a8a598d8ddb113c44b9a91c2e5de023f229d6397953036d89"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          136,
+          139,
+          139,
+          268,
+          271,
+          273,
+          273,
+          273
+        ],
+        "mio": 65536,
+        "nouveaux": 8,
+        "pages_donnees_communes": 0,
+        "profil": "multi-neuf",
+        "sources": {
+          "controle.json": "c025075a38088dc3d008cd5685472aa74570fde8e807aa35a08656f2783a1a79",
+          "entrees.json": "f210b526edf28194435308059e9ad6c1daed5d056268d0f11a87644ccfed457a",
+          "ethernet.pcap": "61e9058b752585648f82d66314c63757d0ff516d2cec306d3637aef78cca119e",
+          "qemu.log": "b6e7169fee4abf4c97fbb06a042f7dde9292c6151294b2da681388913415d942",
+          "serie.log": "77169cfac4c7f35290ac3c175a9325b040499019f8a277e410e5b6a0b3823b01"
+        }
+      },
+      "multi-reprise-131072": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 4,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "f2d89f086c44690b6de1943d03f46b6e8d33e72611f9cef1f99c074cefaf59e6",
+              "c10bc9f7d4390a47633c4c2df40d1fffb51b4291662aa16d4d8c408182aed10a"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 2,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "f2d89f086c44690b6de1943d03f46b6e8d33e72611f9cef1f99c074cefaf59e6",
+              "c10bc9f7d4390a47633c4c2df40d1fffb51b4291662aa16d4d8c408182aed10a"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          137,
+          139,
+          139,
+          268,
+          271,
+          273,
+          273,
+          273
+        ],
+        "mio": 131072,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "8575745aad87439aa22e77d4e8e2aba053f33fa7fb80fadfbecc2116c6b05ade",
+          "entrees.json": "32c05ac9b1930139c96522f40fbe8d86ab80865140ae5b88a1931379a21fe68b",
+          "ethernet.pcap": "1fac8f97648b637a5fe42fdbf299d2fac1cc962365b810e3e008a1b0e95f901b",
+          "qemu.log": "fe168b12d8c02f7e91e92648406aa5191659888501742df079137bc3824ca952",
+          "serie.log": "58ba7cf8058ed21959945f04f501db3880eb66c066bd9512ee4a61f4f4c09224"
+        }
+      },
+      "multi-reprise-16384": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 4,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 4,
+              "avant": 4,
+              "remappages_au_retour": 4
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 4,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 6,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 6,
+              "avant": 6,
+              "remappages_au_retour": 2
+            }
+          }
+        ],
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 4,
+              "avant": 0,
+              "gel": 4,
+              "sortie": 4
+            },
+            "trames": [
+              "508844bd92d50006171ab3b565a252580c95218dfc28cf60a5acbde7f579b04e",
+              "f417aeae769d4818da4a2f77f39c18876c1156954ef3d58039e53e2b3ab56454"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 4,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "508844bd92d50006171ab3b565a252580c95218dfc28cf60a5acbde7f579b04e",
+              "f417aeae769d4818da4a2f77f39c18876c1156954ef3d58039e53e2b3ab56454"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          135,
+          137,
+          137,
+          266,
+          269,
+          271,
+          271,
+          271
+        ],
+        "mio": 16384,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "a9029f135eb5138f824139a2fdf83c1abf6924ef1a87d8b7b962b82323b1aa3f",
+          "entrees.json": "32c05ac9b1930139c96522f40fbe8d86ab80865140ae5b88a1931379a21fe68b",
+          "ethernet.pcap": "fccdad7f1a449e0c397d21b54ad7a6a289ad796181552bc348bbdb4a3e8ada43",
+          "qemu.log": "b11f112a3f2ac1de0aebf0c0037485737c58202bcfb2ef718c42019f233db1a2",
+          "serie.log": "e45cf1d4895c94014452aef41f5c6cb18a3c10a9da024a224df2da826be629cd"
+        }
+      },
+      "multi-reprise-32768": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 6,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 6,
+              "avant": 6,
+              "remappages_au_retour": 4
+            }
+          }
+        ],
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "0416595c015e75179887ed99396d325ab8821c773881924e97983b663597ac34",
+              "822c0dc8bcfc6cf8888a42db1799dd110eeaa385154310ec29736599aab58ffe"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 2,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "0416595c015e75179887ed99396d325ab8821c773881924e97983b663597ac34",
+              "822c0dc8bcfc6cf8888a42db1799dd110eeaa385154310ec29736599aab58ffe"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          136,
+          138,
+          139,
+          267,
+          269,
+          271,
+          271,
+          271
+        ],
+        "mio": 32768,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "7eb55d33c53711006091f0b3d803b9e78e21d3ec03165862e2395b33e4213547",
+          "entrees.json": "32c05ac9b1930139c96522f40fbe8d86ab80865140ae5b88a1931379a21fe68b",
+          "ethernet.pcap": "1f749dea745fcdc9255173bfc91b59f00aa2c9f52fec539b38dd0c16d50e5696",
+          "qemu.log": "87f0c21677b411f124b3c285800456d96442d87a9250493c857c2d17f441a604",
+          "serie.log": "a9d3e35f06d79b9c6f6b61f1c224ab08362b13352c35f260470ef055e2581c2d"
+        }
+      },
+      "multi-reprise-4096": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 6,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 6,
+              "avant": 6,
+              "remappages_au_retour": 4
+            }
+          }
+        ],
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "a601ed5fe5801723e4251afb6354e91f531efdb6ef02f09fb9b0bccea436333c",
+              "66dfa7fdaae2ced88f1a9f2f24590e0cb1f1801bb9bee7e2d8a50df7b72f7d15"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 2,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "a601ed5fe5801723e4251afb6354e91f531efdb6ef02f09fb9b0bccea436333c",
+              "66dfa7fdaae2ced88f1a9f2f24590e0cb1f1801bb9bee7e2d8a50df7b72f7d15"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          136,
+          139,
+          139,
+          268,
+          270,
+          272,
+          272,
+          272
+        ],
+        "mio": 4096,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "cac6a68de6fbcb6fd20f3cee34938a8be90268a500e6d6f82240a3ddee8e343e",
+          "entrees.json": "32c05ac9b1930139c96522f40fbe8d86ab80865140ae5b88a1931379a21fe68b",
+          "ethernet.pcap": "35adb954ecc3842090458bc7ae71611829fa6854455771bb1fc916614b17953e",
+          "qemu.log": "12cfa700df77684290f3deec147655bf763d5be47cfe1674c3d248198f3e0985",
+          "serie.log": "fe099f1c55a3de9d565f4eae8aec3a511bcf9f5ba0d8c98e912680f524c9d178"
+        }
+      },
+      "multi-reprise-65536": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 2,
+              "avant": 2,
+              "remappages_au_retour": 2
+            }
+          },
+          {
+            "attente_purgee": 0,
+            "base": 2,
+            "dette": 0,
+            "generation": 2,
+            "index": 6,
+            "irq": 6,
+            "pid": 2,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1,
+            "tcg": {
+              "ancien": 5,
+              "apres": 6,
+              "avant": 6,
+              "remappages_au_retour": 4
+            }
+          }
+        ],
+        "communs": 8,
+        "cycles": [
+          {
+            "acquits": {
+              "contexte_present": 9,
+              "contexte_retire": 10,
+              "did": 1,
+              "epoque": 2,
+              "iec": 8,
+              "incarnation": 1
+            },
+            "cadres_rendus": 8,
+            "did": 1,
+            "drainage": [],
+            "epoque": 2,
+            "incarnation": 1,
+            "index_irq": 6,
+            "irq_invite": 2,
+            "pid": 1,
+            "rappel": 10,
+            "remappages": 2,
+            "remappages_au_jalon_actif": 2,
+            "retour": 0,
+            "suivi": {
+              "actif": 2,
+              "avant": 0,
+              "gel": 2,
+              "sortie": 2
+            },
+            "trames": [
+              "2fadbdbe936c09800e0920ea24f24b1174dd0f7502a6e8f940e96702c2145802",
+              "a49eb7143f0993d55ed74ad54fa5ec43d750380b030a26a84ff846c555f9e29f"
+            ],
+            "wait_apres": 10,
+            "wait_avant": 7
+          },
+          {
+            "acquits": {
+              "contexte_present": 16,
+              "contexte_retire": 17,
+              "did": 3,
+              "epoque": 4,
+              "iec": 15,
+              "incarnation": 2
+            },
+            "cadres_rendus": 8,
+            "did": 3,
+            "drainage": [],
+            "epoque": 4,
+            "incarnation": 2,
+            "index_irq": 6,
+            "irq_invite": 4,
+            "pid": 2,
+            "rappel": 10,
+            "remappages": 4,
+            "remappages_au_jalon_actif": 4,
+            "retour": 0,
+            "suivi": {
+              "actif": 6,
+              "avant": 2,
+              "gel": 6,
+              "sortie": 6
+            },
+            "trames": [
+              "2fadbdbe936c09800e0920ea24f24b1174dd0f7502a6e8f940e96702c2145802",
+              "a49eb7143f0993d55ed74ad54fa5ec43d750380b030a26a84ff846c555f9e29f"
+            ],
+            "wait_apres": 17,
+            "wait_avant": 14
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          130,
+          133,
+          136,
+          136,
+          265,
+          268,
+          270,
+          270,
+          270
+        ],
+        "mio": 65536,
+        "nouveaux": 0,
+        "pages_donnees_communes": 4,
+        "profil": "multi-reprise",
+        "sources": {
+          "controle.json": "9df61c973c87539f2f46c2afb82b141f0a1c6b0c467401ef7de515d8570fffdd",
+          "entrees.json": "32c05ac9b1930139c96522f40fbe8d86ab80865140ae5b88a1931379a21fe68b",
+          "ethernet.pcap": "ce83656e37ff3f1e534009b9ba18e5de28b06ee73ee889903576fa761f3f3c5d",
+          "qemu.log": "6d23d90a9d68928ca3cc76a33fc6080acf8cd5c2914e0d3c75f1e4065a06416f",
+          "serie.log": "44744119fda10385fc1c2b293ea2e87e7f53a87ca9eaa6fccbd6b060b84e9f43"
+        }
+      }
+    },
+    "charge": "c3c3589af5ed6a810e221f80e6c6e4e1a9c19dc75ce3c39964a0e78a76a4af58",
+    "provenance": {
+      "elf": "f822512bb236eeb4c6bad6b47787cd6a406be93c29f3e98dc239912c36dd7358",
+      "images": {
+        "multi-neuf-131072": "e13dfcd79f74f093c6e6ed9d0ef25721f394dcdd4bb8f65ebf585f6d167607e3",
+        "multi-neuf-16384": "e13dfcd79f74f093c6e6ed9d0ef25721f394dcdd4bb8f65ebf585f6d167607e3",
+        "multi-neuf-32768": "e13dfcd79f74f093c6e6ed9d0ef25721f394dcdd4bb8f65ebf585f6d167607e3",
+        "multi-neuf-4096": "e13dfcd79f74f093c6e6ed9d0ef25721f394dcdd4bb8f65ebf585f6d167607e3",
+        "multi-neuf-65536": "e13dfcd79f74f093c6e6ed9d0ef25721f394dcdd4bb8f65ebf585f6d167607e3",
+        "multi-reprise-131072": "7fbfb5dcd2e9b0bad8e302e55921008657d73db24e0e4154479b8de349415469",
+        "multi-reprise-16384": "7fbfb5dcd2e9b0bad8e302e55921008657d73db24e0e4154479b8de349415469",
+        "multi-reprise-32768": "7fbfb5dcd2e9b0bad8e302e55921008657d73db24e0e4154479b8de349415469",
+        "multi-reprise-4096": "7fbfb5dcd2e9b0bad8e302e55921008657d73db24e0e4154479b8de349415469",
+        "multi-reprise-65536": "7fbfb5dcd2e9b0bad8e302e55921008657d73db24e0e4154479b8de349415469"
+      },
+      "pilote": "d832fa3fbdbbbb6656bf5ee32ef2dbf10a64a613fcfd7dc7f310222d186b2814",
+      "profils": [
+        "multi-reprise-4096",
+        "multi-neuf-4096",
+        "multi-reprise-16384",
+        "multi-neuf-16384",
+        "multi-reprise-32768",
+        "multi-neuf-32768",
+        "multi-reprise-65536",
+        "multi-neuf-65536",
+        "multi-reprise-131072",
+        "multi-neuf-131072"
+      ],
+      "recu": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
+      "revision": "ef834e2ea041f020f3eba5ad908b073146604091"
+    },
+    "retrait": "539bdbd9ee96666a20921ab7cf9a596705345d39d65ff2e415bb2bc2c66759c6"
+  },
+  "negatifs5": "2140ee03562dada4fe16be292bc8c1afe8df2e1320214e65a9ea8bf9b534f57b",
+  "negatifs6": "958860c07cbe5d9ff084d0647fe94ada11ab88b047387f59ffc16f139a10be22",
+  "refus_hors_vm": [
+    "source",
+    "incarnation",
+    "titulaire",
+    "progression",
+    "ancien",
+    "double",
+    "DD",
+    "réveil",
+    "purge",
+    "dette",
+    "collecte anticipée",
+    "solde perdu",
+    "appel",
+    "privilège",
+    "bit",
+    "retour",
+    "vecteur",
+    "site",
+    "racine périmée",
+    "retard",
+    "préfixe intercycle",
+    "route",
+    "retard",
+    "multi-piloteperdu"
+  ],
+  "resultats.json": "799e234286670fdaa22f33fe8562ab07b30f8fcbcc37b7f26f192704ca273882",
+  "tardif": {
+    "cas": {
+      "multi-attente": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": null,
+            "dette": 1,
+            "generation": 1,
+            "index": 6,
+            "irq": null,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 0,
+            "soumissions": 1
+          }
+        ],
+        "compteurs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          129,
+          132,
+          132,
+          132
+        ],
+        "mio": 384,
+        "profil": "multi-attente",
+        "rendus": 0,
+        "retenus": 8,
+        "sources": {
+          "controle.json": "f291e58d8e50561ef7bbdf4f8088fc0b8958e62e9768e7cb57c0276ebe9353c2",
+          "entrees.json": "0b797285b69dbd87331706426481a6934b8d7cdb6f552a35c1971b447aac9052",
+          "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+          "qemu.log": "d7851685861748f03e8785d78d859674010889cfc372e0180ecf267f7c90f0e4",
+          "serie.log": "73bf8b21ae69e0994d48aa448ee559d781598c6c40188cebe300948e06f3e6b8"
+        },
+        "trames": 0,
+        "wait": [
+          7,
+          7,
+          7,
+          7,
+          8,
+          11
+        ]
+      },
+      "multi-pendant-msix": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 1,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1
+          }
+        ],
+        "compteurs": [
+          0,
+          2,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          136,
+          136,
+          136,
+          138,
+          138,
+          138
+        ],
+        "mio": 384,
+        "profil": "multi-pendant-msix",
+        "rendus": 0,
+        "retenus": 8,
+        "sources": {
+          "controle.json": "47bc631a2eb442de9c8acd6618831c1ee5492b5610512e530a1d31d57489fafe",
+          "entrees.json": "64ecfdf6c00c45fefc1430912bb4980f871174f817ab008bc295ee55d8fc4577",
+          "ethernet.pcap": "0ae0fe6539eb5b49cf804aa9328d6236a5cef959204f3e690d11f5a76921d12b",
+          "qemu.log": "f31adcd2a9bccb1aff3ff07000eb4b2c5a62e624e32fc1073965272971d46dbb",
+          "serie.log": "94c62cf7fbb01053279ac2ab4754106b24e72324b6056a17797b1423298a53d3"
+        },
+        "trames": 2,
+        "wait": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          8,
+          11
+        ]
+      },
+      "multi-scelle": {
+        "avis": [
+          {
+            "attente_purgee": 0,
+            "base": 0,
+            "dette": 0,
+            "generation": 1,
+            "index": 6,
+            "irq": 2,
+            "pid": 1,
+            "reveils": 0,
+            "rx_separes": 0,
+            "soldes": 1,
+            "soumissions": 1
+          }
+        ],
+        "compteurs": [
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          130,
+          132,
+          132,
+          132,
+          134,
+          134,
+          134
+        ],
+        "mio": 384,
+        "profil": "multi-scelle",
+        "rendus": 0,
+        "retenus": 8,
+        "sources": {
+          "controle.json": "3b759518ed392acc41b79a5de829156c9473bfcfb99abcfb4f5f2e30271fe9be",
+          "entrees.json": "cef68ef40cdb6d3009d30d1f7e101e2f40a582b97abb1393d0b3d64bb423cdb1",
+          "ethernet.pcap": "3d1a531c737fa933412ab0d1f29ff6d46a15ff32c91b953b072edf27d6625ee8",
+          "qemu.log": "fbe299bf60e6b54328c67a46372b8ad9e97e70de57f5ab44a36d50747164a55a",
+          "serie.log": "3bb1752e00bafa56743e244a6c77d2fd6dd3b2f96a8f7d7fc280586ee35fd3a2"
+        },
+        "trames": 3,
+        "wait": [
+          7,
+          7,
+          8,
+          10,
+          10,
+          10,
+          13
+        ]
+      }
+    },
+    "charge": "c3c3589af5ed6a810e221f80e6c6e4e1a9c19dc75ce3c39964a0e78a76a4af58",
+    "provenance": {
+      "elf": "f822512bb236eeb4c6bad6b47787cd6a406be93c29f3e98dc239912c36dd7358",
+      "images": {
+        "multi-attente": "02dd92f842449ac6b3be942e49bc85fae3305953653908820a10fc807250485b",
+        "multi-pendant-msix": "592c0684467ae7982630287e7f91fab56ae4a7464379d5c018a87a3740b94027",
+        "multi-scelle": "7c4e8bd953d7781dd5f86db95f89aa2246c6d39dc96b702a06381555f377a17d"
+      },
+      "pilote": "d832fa3fbdbbbb6656bf5ee32ef2dbf10a64a613fcfd7dc7f310222d186b2814",
+      "profils": [
+        "multi-attente",
+        "multi-scelle",
+        "multi-pendant-msix"
+      ],
+      "recu": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
+      "revision": "ef834e2ea041f020f3eba5ad908b073146604091"
+    },
+    "retrait": "4bbf59d68a1e8136cdf2369aa0254bcf1bcba538783b817662c50f52a328e0a4"
+  }
+}
