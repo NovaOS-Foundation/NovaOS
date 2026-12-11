@@ -73,6 +73,10 @@ thread_local! {
     static CONFLIT: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
 thread_local! { static FERMER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+// Injecter la fermeture au retour dans le dépôt après la deuxième donnée MDIO.
+pub(crate) fn fermer_au_retour_phy() {
+    RETOUR.set(4);
+}
 pub(crate) fn programmer_fermeture() {
     FERMER.set(true);
 }
@@ -378,6 +382,20 @@ pub(crate) fn revoquer() {
         s.ipc
             .clore_prive(depot_prive::SignalPrive::Retrait(s.ipc.node.id))
     });
+}
+
+pub(crate) fn identifier_phy() -> depot_prive::Issue {
+    depot_prive::identifier_phy_oem(&Child(PIL), KEY)
+}
+pub(crate) fn refuser_phy_etranger() {
+    assert_eq!(
+        depot_prive::identifier_phy_oem(&Child(AUTRE), KEY),
+        depot_prive::Issue::Refus
+    );
+    assert_eq!(
+        depot_prive::identifier_phy_oem(&Child(PIL), KEY + 1),
+        depot_prive::Issue::Refus
+    );
 }
 
 pub(crate) fn programmer_detenu(plan: depot_prive::Proposition) -> depot_prive::Issue {

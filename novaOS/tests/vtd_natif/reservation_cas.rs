@@ -519,6 +519,7 @@ fn cloture_sous_garde_sans_mutex_bloquant() {
 // Darwin. Aucune construction à partir d'un reçu, aucune opération de port.
 mod transition {
     include!("reservation_duree.rs");
+    include!("reservation_phy.rs");
     include!("reservation_activite.rs");
     use super::super::super::{port_oem::retrait::Autorite, suivi_irq::Suivi};
     use super::*;
@@ -1719,6 +1720,7 @@ mod transition {
     struct Regie {
         secours: Option<Port<'static, u64>>,
         ram: Option<Transport>,
+        phy: Option<Arc<SondePhy>>,
         reseau: Option<ActifRam>,
         ecart: Ecart,
         ordre: Cell<usize>,
@@ -2028,6 +2030,7 @@ mod transition {
         Regie {
             secours: None,
             ram: None,
+            phy: None,
             reseau: None,
             ecart: Ecart::Aucun,
             ordre: Cell::new(0),
