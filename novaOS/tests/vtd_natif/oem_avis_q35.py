@@ -5,9 +5,12 @@ import os
 from pathlib import Path
 import re
 import sys
+import struct
 
 MODES = {"avis": (4, 2), "257": (5, 257), "513": (6, 513),
          "mort-avis": (7, 1), "ferme-avis": (8, 1), "wait-avis": (9, 2)}
+MODES.update({"trames": (10, 2), "capacite": (11, 1),
+              "longueur": (12, 1), "mort-trames": (13, 1)})
 CAS = [f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")]
 INITIAL = 0xcbf29ce484222325
 
@@ -34,6 +37,59 @@ def empreinte(precedente, data):
     return precedente
 
 
+def echo_ipv4(rang, rx):
+    """Octets attendus, calculés hors invité depuis les en-têtes IPv4/ICMP."""
+    def checksum(data):
+        data += bytes(len(data) % 2)
+        total = sum(v[0] for v in struct.iter_unpack("!H", data))
+        while total >> 16:
+            total = (total & 65535) + (total >> 16)
+        return (~total) & 65535
+    donnee = bytes((j + rang) % 256 for j in range(5 if rang == 1 else 115))
+    a, b = (2, 1) if rx else (1, 2)
+    src, dst = (bytes([192, 0, 2, k]) for k in (a, b))
+    icmp = struct.pack("!BBHHH", 0 if rx else 8, 0, 0, 0x2511, rang) + donnee
+    icmp = icmp[:2] + struct.pack("!H", checksum(icmp)) + icmp[4:]
+    ip = struct.pack("!BBHHHBBH4s4s", 0x45, 0, 20 + len(icmp), rang, 0x4000, 64, 1, 0, src, dst)
+    ip = ip[:10] + struct.pack("!H", checksum(ip)) + ip[12:]
+    mac = bytes([2 if rx else 4])*6 + bytes([4 if rx else 2])*6
+    return (mac + bytes.fromhex("0800") + ip + icmp).ljust(60, bytes(1))
+
+
+def longueurs(texte, unique, cas, mode, pid, tiers, pages, unite, inc, ep):
+    nominal = mode == 10
+    unique("OEM longueur TX refusee avant depot utile=2049")
+    sommes = [INITIAL, INITIAL]
+    for rang in range(1, 3 if nominal else 2):
+        n = len(echo_ipv4(rang, False))
+        unique(f"OEM pair TX rang={rang} deposes={n} octets_exacts=true")
+        for i in range(2 if nominal else 1):
+            rx = "true" if i else "false"
+            utile = 47 if i == 0 and rang == 1 else n
+            unique(f"OEM plage rang={rang} rx={rx} utile={utile} observes={n} bords=intacts")
+            sommes[i] = empreinte(sommes[i], echo_ipv4(rang, i))
+            unique(f"OEM IPC recolte pid={pid} rang={rang} index={rang-1} rx={rx} empreinte={sommes[i]:016x}")
+    if not nominal:
+        verifier("OEM IPC recolte pid="+pid+" rang=1 index=0 rx=true" not in texte, "récolte RX indue")
+    comptes = [2]*6 if nominal else [1,1,1,1,int(mode == 11),0]
+    unique(rf"OEM collecte pid={pid} resultat=Exit\({125 if mode==13 else 0}\) comptes={re.escape(str(comptes))} prises=1")
+    if mode == 13:
+        unique(rf"OEM mort avis pid={pid} code=125")
+    else:
+        unique(rf"PROC pid={pid} niveau=Ring3 pc=0x[0-9a-f]+ sortie=0")
+    unique(rf"PROC pid={tiers} niveau=Ring3 pc=0x[0-9a-f]+ sortie=0")
+    if nominal:
+        unique(rf"OEM portal pid={pid} op=8 rx=false issue=Rendu comptes={re.escape(str(comptes))}")
+        unique(rf"OEM bilan pid={pid} unite={unite} pages=0 tables=0 index=None contexte=false route=false seq=5 voisin=true rendu=true")
+    else:
+        unique(rf"OEM bilan pid={pid} unite={unite} pages={pages} tables=5 index=Some\(\(6, 86\)\) contexte=true route=true seq=2 voisin=true rendu=false")
+        unique(rf"OEM readmission refusee pid={pid}")
+    unique(rf"OEM fin cas={mode}")
+    unique(r"SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0")
+    return dict(cas=cas, pid=pid, incarnation=inc, epoque=ep, comptes=comptes, rendu=nominal,
+                retenues=0 if nominal else pages, empreintes=[f"{x:016x}" for x in sommes])
+
+
 def relire(texte, cas):
     profil, famille = cas.rsplit("-", 1)
     mode, n = MODES[profil]
@@ -49,6 +105,9 @@ def relire(texte, cas):
     unique(rf"OEM publication pid={pid} issue=Publie")
     tiers = unique(rf"OEM tiers pid=(\d+) titulaire={pid} sans_effet=1")
     verifier(pid != tiers, "tiers")
+    if mode >= 10:
+        unique(rf"OEM armement pid={pid} issue=Maintenu prises=1")
+        return longueurs(texte, unique, cas, mode, pid, tiers, pages, unite, inc, ep)
     verifier(texte.splitlines().count(f"OEM perime pid={pid} avant_effet=1")==2, "ancienne incarnation, avant programmation et avec avis en attente")
     unique(rf"OEM armement pid={pid} issue=Maintenu prises=1")
     garde = mode in (7,8,9)
