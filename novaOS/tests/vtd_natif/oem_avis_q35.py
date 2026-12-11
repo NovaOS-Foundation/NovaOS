@@ -96,7 +96,12 @@ def relire(texte, cas):
     unique(rf"OEM fin cas={mode}")
     unique(r"SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0")
     sorties = re.findall(r"^PROC pid=(\d+) niveau=Ring3 pc=0x[0-9a-f]+ sortie=(\d+)$",texte,re.M)
-    verifier(sorties == [(tiers,"0")] + ([] if mode==7 else [(pid,"0")]), "sorties Ring 3")
+    attendues = [(tiers,"0")] + ([] if mode==7 else [(pid,"0")])
+    if interrompu:
+        nouveau, _, _ = unique(rf"OEM IPC tiers apres purge pid=(\d+) ancien={pid} racine_meme_case=(true|false) endpoint_meme_case=(true|false) reception=vide")
+        verifier(nouveau not in (tiers,pid), "identité du nouveau processus")
+        attendues.append((nouveau,"0"))
+    verifier(sorties == attendues, "sorties Ring 3")
     return dict(cas=cas, famille=famille, pid=pid, canal=canal, incarnation=inc, epoque=ep,
                 envois=2*n-int(mode==8), recoltes=2*n-int(interrompu), reveils=int(not interrompu),
                 comptes=b, retenues=pages if garde else 0, empreintes=[f"{x:016x}" for x in sommes])
