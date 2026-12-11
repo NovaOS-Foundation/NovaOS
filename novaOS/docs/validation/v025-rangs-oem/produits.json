@@ -1,0 +1,50 @@
+{
+  "OS-build/passif/live-admission-a8": {
+    "candidat": "ea2fd3856adfc408f121addbe139466715402b96f76dddd7c0607b1ccfebac13",
+    "sans_symboles": false,
+    "segments": false,
+    "sha_candidat": "3a7f375c6f85f17a60c01f370dac482458d29e2ac5f2bb92252c33ab2c021f28",
+    "sha_temoin": "b1df1fe0731c16c2fb2d5e8c17ba77cc450a1f9c9fa4ce49e50d0f3ae67513d2",
+    "temoin": "0ffe0febd4c4456f318efc1fa105801a06d15cdd66088f53a6f3e668f4c1a391"
+  },
+  "OS-build/passif/photo-decodeurs": {
+    "candidat": "8bb6ef47d76549d2d9fee1e6ac965f17ddd4507067cf7ddeac77b878baea7fe6",
+    "sans_symboles": false,
+    "segments": false,
+    "sha_candidat": "559696b97abffa56b9aa1a60a8ab1bdf9804df0f9764c7f4e00b5477aa8c9c8d",
+    "sha_temoin": "1ad8482b4e12cfe448e6acba56fd1f1e0ceffa4aad2b59eb90c6a50afb8ce568",
+    "temoin": "e4e8a50ab6edf619aac96277725ab8323fd572a9afe5c08bd9be638e2cc9a800"
+  },
+  "products/arm": {
+    "candidat": "36cbe68b9ae709074935a588cb9dd121afe6c8209c1d4ebdd3e24585c3756fec",
+    "sans_symboles": true,
+    "segments": true,
+    "sha_candidat": "3ea09efbca78c25d0ba71fbbde21febee2bcf9f4849f667a7f5d35ff3f66298a",
+    "sha_temoin": "3ea09efbca78c25d0ba71fbbde21febee2bcf9f4849f667a7f5d35ff3f66298a",
+    "temoin": "36cbe68b9ae709074935a588cb9dd121afe6c8209c1d4ebdd3e24585c3756fec"
+  },
+  "products/modele.elf": {
+    "candidat": "4ef78eff481a9482ce07221f16270d7898031f674520271e4321ce368ca17ff8",
+    "sans_symboles": true,
+    "segments": true,
+    "sha_candidat": "4ef78eff481a9482ce07221f16270d7898031f674520271e4321ce368ca17ff8",
+    "sha_temoin": "4ef78eff481a9482ce07221f16270d7898031f674520271e4321ce368ca17ff8",
+    "temoin": "4ef78eff481a9482ce07221f16270d7898031f674520271e4321ce368ca17ff8"
+  },
+  "products/q35": {
+    "candidat": "f252be5d2311c81a0faf3522f615d77116ae8657d32389c333809150643a9b5a",
+    "sans_symboles": false,
+    "segments": false,
+    "sha_candidat": "41b6f23c2d9f886d09f9ba6b4d6a64606823c05993e5e9724675a78cbc82b717",
+    "sha_temoin": "a7d594fede899c17eb04c0ae0b7f44494d5b8ad5c3d3a31472918ad12a4cad9b",
+    "temoin": "d86dadd77102f8bf7e38d7cbf3e75e935412865e8bd79e6ed1f9006b6c7f4a4e"
+  },
+  "products/x86": {
+    "candidat": "800ca493a1bea1a09af32c71b98ffd9d1042def4497b1375d4ce954da707a648",
+    "sans_symboles": false,
+    "segments": false,
+    "sha_candidat": "e14c4f6e5e0d37b6bd412280e64562e8d72a22ac61174d3bee841dca95b4843e",
+    "sha_temoin": "f62b1981973086d269b353929e64773d60f8c09820a8a14f131cbae4e3d22c9b",
+    "temoin": "0ea16081b089249223d169eece12d13e36bbff1e588728c8d30dc468b40ce840"
+  }
+}
