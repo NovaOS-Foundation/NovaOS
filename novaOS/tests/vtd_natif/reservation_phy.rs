@@ -9,6 +9,8 @@ enum CasPhy {
     SansBranche,
     SansTitre,
     PageEtrangere,
+    AgentsInconnus,
+    FinInitialeInconnue,
     MoteurOccupe,
     SansFin,
     RetourAncien,
@@ -22,6 +24,9 @@ enum CasPhy {
 
 struct SondePhy {
     cas: CasPhy,
+    // Pièces du modèle établies au transfert, indépendantes du mot MDIO.
+    exclusif: Option<acquits::Cible>,
+    derniere_transaction_remise: Option<u64>,
     commandes: AtomicUsize,
     lectures: AtomicUsize,
     ruptures: AtomicUsize,
@@ -142,6 +147,7 @@ impl IdentificationPhy<u64> for Regie {
         };
         (self.verifier_lot(k, lot, v.canal, v.cible, v.destination, v.cartes)? == v.bar
             && v.cible == m.cible
+            && s.exclusif == Some(v.cible)
             && registre == (bus + o as u64, m.bar.adresse() + o)
             && s.cas != CasPhy::SansTitre
             && t.historique.ruptures.load(SeqCst) == t.origine
@@ -163,7 +169,7 @@ impl IdentificationPhy<u64> for Regie {
             sonde: s,
             offset: o,
             en_cours: None,
-            dernier: 0,
+            dernier: s.derniere_transaction_remise?,
             tours: 0,
         })
     }
@@ -176,6 +182,8 @@ fn exercer_identification(alx: bool, cas: CasPhy) {
     let c = lot.cible;
     let s = Arc::new(SondePhy {
         cas,
+        exclusif: (cas != AgentsInconnus).then_some(c),
+        derniere_transaction_remise: (cas != FinInitialeInconnue).then_some(0),
         commandes: 0.into(),
         lectures: 0.into(),
         ruptures: 0.into(),
@@ -220,7 +228,8 @@ fn exercer_identification(alx: bool, cas: CasPhy) {
     let issue = ipc::identifier_phy();
     let (cmd, lectures) = (s.commandes.load(SeqCst), s.lectures.load(SeqCst));
     let attendu = match cas {
-        SansBranche | SansTitre | PageEtrangere | MoteurOccupe => (0, 0),
+        SansBranche | SansTitre | PageEtrangere | AgentsInconnus | FinInitialeInconnue
+        | MoteurOccupe => (0, 0),
         SansFin => (1, 4),
         RetourAncien | EchoDiscordant | Erreur | FinPrecedenteDiscordante | Rupture => (1, 2),
         Nominal | IdentiteVide | FermetureRetour => (2, 4),
@@ -272,6 +281,8 @@ fn identification_phy_sous_detention() {
             SansBranche,
             SansTitre,
             PageEtrangere,
+            AgentsInconnus,
+            FinInitialeInconnue,
             MoteurOccupe,
             SansFin,
             RetourAncien,
