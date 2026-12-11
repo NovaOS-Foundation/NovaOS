@@ -145,7 +145,8 @@ def relire(texte, niveau="Ring3"):
 def image(b, dossier, *, oem=None):
     cmdline = "ethernet-bail-ram"
     if oem is not None:
-        exiger(oem in ("tgp", "alx", "perte-tgp", "perte-alx", "wait", "revocation"),
+        exiger(oem in ("tgp", "alx", "perte-tgp", "perte-alx", "wait", "revocation")
+               or re.fullmatch(r"(avis|257|513|mort-avis|ferme-avis|wait-avis)-(tgp|alx)", oem),
                "Scénario OEM RAM inconnu")
         cmdline = "ethernet-oem-ram-" + oem
     stage = dossier / "stage"
@@ -220,7 +221,7 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False,
                         args, cwd=dossier, stdin=sp.DEVNULL, stdout=log, stderr=log,
                         pass_fds=(lecture.fileno(), fd.fileno())) as vm:
                     try:
-                        fin = time.monotonic() + 150
+                        fin = time.monotonic() + (600 if dossier.name.startswith(("257-", "513-")) else 150)
                         while vm.poll() is None and time.monotonic() < fin:
                             texte = serie.read_text(errors="replace") if serie.exists() else ""
                             if any(x in texte for x in ("SMP arret motif=", "Panique", "Erreur fatale")):
