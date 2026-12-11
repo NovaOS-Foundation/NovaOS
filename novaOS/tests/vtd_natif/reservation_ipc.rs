@@ -257,3 +257,11 @@ pub(crate) fn ancienne_annulation() {
 pub(crate) fn refuser_ancien(r: RecuPrive) {
     assert!(depot_prive::confier_oem(&Child(PIL), KEY, r).is_err());
 }
+
+pub(crate) fn programmer<A: depot_prive::Publication<u64>>(
+    a: &mut A,
+    l: &mut A::Lot,
+    cycle: depot_prive::Cycle<u64, A>,
+) -> depot_prive::Issue {
+    depot_prive::publier_oem(&Child(PIL), KEY, &71, Some((a, l)), cycle)
+}

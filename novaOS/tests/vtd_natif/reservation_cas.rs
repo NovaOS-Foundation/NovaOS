@@ -755,7 +755,520 @@ mod transition {
             }
         }
     }
+    use super::super::super::{
+        port_oem::Port,
+        suivi_irq::files::anneaux::{CanalAnneaux, MotAnneau, PlanAnneaux},
+    };
+    use reservation::{BorneProgrammation as Etape, ProgrammationAnneaux, VuePubliee};
+    use std::cell::{RefCell, UnsafeCell};
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum Faute {
+        Aucune,
+        Epoque,
+        Autre,
+        DernierMot,
+        BaseAnneau,
+        FermeturePage,
+        Largeur,
+        DerniereBase,
+        DroitFinal,
+        FeuilleModifiee,
+        TitrePrise,
+        Page,
+        Bme,
+        Moteur,
+        Agents,
+        Heritage,
+        Initialisation,
+        Sem,
+        Relecture,
+        AncienMot,
+        SansSource,
+        SourcePerdue,
+        SansImage,
+        Image,
+        Veto(Etape),
+        Fin(Etape),
+    }
+    #[repr(align(4096))]
+    struct RegionRam(UnsafeCell<[u32; 32768]>);
+    impl RegionRam {
+        fn adresse(&self) -> usize {
+            self.0.get().cast::<u32>() as usize
+        }
+        fn lire(&self, o: usize) -> u32 {
+            assert!(o % 4 == 0 && o < 131072);
+            unsafe { self.0.get().cast::<u32>().add(o / 4).read_volatile() }
+        }
+        fn poser(&self, o: usize, v: u32) {
+            assert!(o % 4 == 0 && o < 131072);
+            unsafe { self.0.get().cast::<u32>().add(o / 4).write_volatile(v) }
+        }
+    }
+    // Seule l'instance de test crée les vues de RAM et l'autorité.
+    // Les zones et le port restent détenus après le dernier contrôle.
+    struct Transport {
+        port: RefCell<Option<Port<'static, u64>>>,
+        cfg: Box<RegionRam>,
+        bar: Box<RegionRam>,
+        cible: acquits::Cible,
+        alx: bool,
+        faute: Faute,
+        ecrits: Cell<usize>,
+        lus: Cell<usize>,
+        image: Cell<Option<[u32; 9]>>,
+        etape: Cell<Etape>,
+        actif: Cell<bool>,
+        pages: Cell<usize>,
+        derniere: (Region, usize),
+    }
+    const fn titres(id: u32, cr: u32) -> [(u16, u32); 7] {
+        [
+            (0, id),
+            (4, 0x80100402),
+            (8, cr),
+            (12, 0),
+            (16, 0x80000000),
+            (52, 128),
+            (128, 0x30001),
+        ]
+    }
+    const TGP: [(u16, u32); 7] = titres(0x15fc8086, 0x02000020);
+    const ALX: [(u16, u32); 7] = titres(0xe0a11969, 0x02000010);
+    impl Transport {
+        fn neuf(cible: acquits::Cible, alx: bool, faute: Faute) -> Self {
+            let t = Self {
+                port: RefCell::new(None),
+                cfg: Box::new(RegionRam(UnsafeCell::new([0; 32768]))),
+                bar: Box::new(RegionRam(UnsafeCell::new([0; 32768]))),
+                cible,
+                alx,
+                faute,
+                ecrits: Cell::new(0),
+                lus: Cell::new(0),
+                image: Cell::new(None),
+                etape: Cell::new(Etape::Plan),
+                actif: Cell::new(false),
+                pages: Cell::new(0),
+                derniere: {
+                    let slot = UNITES.lock();
+                    let d = &slot[0].domaines[0];
+                    let a = RX + 127 * 4096;
+                    let mut table = d.arbre[0];
+                    for shift in [39, 30, 21] {
+                        let mot = table.mem.r64(((a >> shift) & 511) as usize * 8);
+                        table = *d.arbre.iter().find(|f| f.pa == mot & !4095).unwrap();
+                    }
+                    (table.mem, ((a >> 12) & 511) as usize * 8)
+                },
+            };
+            for (o, v) in if alx { ALX } else { TGP } {
+                t.cfg.poser(o as usize, v);
+            }
+            if !alx {
+                t.bar.poser(0x5f04, 4096);
+            }
+            t
+        }
+        // Attendu indépendant du pilote et de la prescription du noyau.
+        fn attendu(&self) -> PlanAnneaux {
+            let mots = if self.alx {
+                [
+                    (0x1544, 0),
+                    (0x1580, 4096),
+                    (0x1584, 256),
+                    (0x1540, 0),
+                    (0x1550, 8192),
+                    (0x1560, 256),
+                    (0x1564, 2048),
+                    (0x1568, 12288),
+                    (0x1578, 256),
+                    (0x1534, 1),
+                ]
+            } else {
+                [
+                    (0x3800, 4096),
+                    (0x3804, 0),
+                    (0x3808, 4096),
+                    (0x3810, 0),
+                    (0x3818, 0),
+                    (0x2800, 8192),
+                    (0x2804, 0),
+                    (0x2808, 4096),
+                    (0x2810, 0),
+                    (0x2818, 0),
+                ]
+            };
+            mots.map(|(o, v)| (o, 32, v))
+        }
+    }
+    impl Regie {
+        fn transport(&self) -> &Transport {
+            self.ram.as_ref().unwrap()
+        }
+    }
+    impl CanalAnneaux<acquits::Cible> for Regie {
+        fn bases(&self, c: acquits::Cible) -> Option<Bases> {
+            let t = self.transport();
+            (c == t.cible).then_some(bases(t.alx))
+        }
+        fn deposer(&self, c: acquits::Cible, m: MotAnneau) -> Option<()> {
+            let t = self.transport();
+            assert!(t.actif.get() && c == t.cible && self.suivi.ouvert());
+            let i = t.ecrits.get();
+            let plan = t.attendu();
+            assert_eq!(m, plan[i]);
+            assert_eq!(t.pages.get(), if t.alx { 1 } else { 6 });
+            assert_eq!(t.cfg.lire(4), 0x80100402);
+            if !t.alx {
+                assert_eq!(t.bar.lire(0xf00), 32);
+            }
+            t.bar.poser(m.0 as usize, m.2);
+            t.ecrits.set(i + 1);
+            if i == 0 && t.faute == Faute::FeuilleModifiee {
+                // Inversion de permission dans la dernière feuille RX représentée.
+                // Le reçu et les observations de la régie restent inchangés.
+                let (table, o) = t.derniere;
+                let mot = table.r64(o);
+                assert_eq!(mot & 3, 2);
+                table.w64(o, mot ^ 3);
+            }
+            if i == 4 && t.faute == Faute::AncienMot {
+                t.bar.poser(plan[0].0 as usize, 42);
+            }
+            if t.alx && i == 9 {
+                assert_eq!(t.lus.get(), 18);
+                // Le modèle capture neuf registres, indépendamment de l'écho de l'impulsion.
+                let mut copie = core::array::from_fn(|j| t.bar.lire(plan[j].0 as usize));
+                if t.faute == Faute::Image {
+                    copie[8] ^= 1;
+                }
+                if t.faute != Faute::SansImage {
+                    t.image.set(Some(copie));
+                }
+            }
+            Some(())
+        }
+        fn observer(&self, c: acquits::Cible, o: u16) -> Option<u32> {
+            let t = self.transport();
+            assert!(t.actif.get() && c == t.cible);
+            let i = t.lus.get();
+            let n = if t.alx { 9 } else { 10 };
+            assert_eq!(o, t.attendu()[i % n].0);
+            t.lus.set(i + 1);
+            let v = t.bar.lire(o as usize);
+            Some(if t.faute == Faute::Relecture && i == 4 {
+                v ^ 1
+            } else {
+                v
+            })
+        }
+        fn charge_alx(&self, c: acquits::Cible) -> Option<[u32; 9]> {
+            let t = self.transport();
+            assert!(t.actif.get() && c == t.cible && t.alx && t.ecrits.get() == 10);
+            t.image.get()
+        }
+    }
+    impl ProgrammationAnneaux<u64> for Regie {
+        fn verifier_programmation(
+            &self,
+            cle: &u64,
+            lot: &Lot,
+            v: &VuePubliee<'_>,
+            _: &PlanAnneaux,
+            b: Etape,
+        ) -> Option<()> {
+            let t = self.transport();
+            t.etape.set(b);
+            assert_eq!(v.cible, t.cible);
+            assert_eq!(bilan(), self.initial);
+            (self.verifier_lot(cle, lot, v.canal, v.cible, v.destination, v.cartes)? == v.bar)
+                .then_some(())?;
+            if t.faute == Faute::Fin(b) {
+                ipc::fermeture();
+            }
+            if b == Etape::Acces(4) && t.faute == Faute::Sem {
+                if t.alx {
+                    t.cfg.poser(4, 0x80100002);
+                } else {
+                    t.bar.poser(0xf00, 0);
+                }
+            }
+            let dernier = v.cartes.last()?.traduction;
+            (t.faute != Faute::Veto(b)
+                && !matches!(
+                    t.faute,
+                    Faute::Agents | Faute::Heritage | Faute::Initialisation
+                )
+                && dernier.iova
+                    == RX
+                        + 127 * 4096
+                        + if t.faute == Faute::DerniereBase {
+                            4096
+                        } else {
+                            0
+                        }
+                && dernier.droits
+                    == if t.faute == Faute::DroitFinal {
+                        Droits::Lecture
+                    } else {
+                        Droits::Ecriture
+                    })
+            .then_some(())
+        }
+        fn verifier_prise(&self, _: &u64, _: &Lot, _: &VuePubliee<'_>) -> Option<()> {
+            (self.transport().faute != Faute::TitrePrise).then_some(())
+        }
+        fn page_active(&self, bus: u64, va: usize) -> Option<()> {
+            let t = self.transport();
+            if t.faute == Faute::FermeturePage && t.etape.get() == Etape::Acces(4) {
+                ipc::fermeture();
+            }
+            let p = va.checked_sub(t.bar.adresse())?;
+            assert!(if t.alx {
+                p == 4096
+            } else {
+                matches!(p, 8192 | 12288)
+            });
+            assert_eq!(bus, 0x80000000 + p as u64);
+            t.pages.set(t.pages.get() | (1 << (p / 4096 - 1)));
+            (t.faute != Faute::Page || (!t.alx && p == 8192)).then_some(())
+        }
+        fn observation_charge_disponible(&self, c: acquits::Cible) -> Option<()> {
+            let t = self.transport();
+            assert!(t.alx && c == t.cible);
+            (t.faute != Faute::SansSource
+                && !(t.faute == Faute::SourcePerdue && t.etape.get() == Etape::Acces(29)))
+            .then_some(())
+        }
+        fn avec_port(&self, action: impl FnOnce(&mut Port<'_, u64>) -> Option<()>) -> Option<()> {
+            let t = self.transport();
+            let (id, cr) = t.cible.pci;
+            let mut p = t.port.borrow_mut();
+            assert!(p.is_none());
+            // RAM alignée exclusivement détenue par le banc, aucun MMIO physique.
+            *p = Some(unsafe {
+                Port::lier(
+                    71,
+                    t.cfg.adresse(),
+                    t.bar.adresse(),
+                    131072,
+                    0x80000000,
+                    id,
+                    cr,
+                    if t.alx { &ALX } else { &TGP },
+                )?
+            });
+            if t.faute == Faute::Bme {
+                t.cfg.poser(4, 0x80100406);
+            }
+            if t.faute == Faute::Moteur {
+                t.bar.poser(if t.alx { 0x1480 } else { 0x100 }, 2);
+            }
+            t.actif.set(true);
+            let res = action(p.as_mut()?);
+            t.actif.set(false);
+            res
+        }
+    }
+    fn programme(alx: bool, f: Faute, depots_attendus: usize) {
+        std::thread::spawn(move || {
+            use ethernet_pci::{
+                domaine::{Carte, Region, Sens::*},
+                port,
+                selection::Profil,
+            };
+            let (token, mut l) = preparer(alx, Panne::Aucune);
+            let ancien = bilan();
+            let mut r = regie(None);
+            r.ram = Some(Transport::neuf(l.cible, alx, f));
+            let c = l.cible;
+            let bail = ethernet_v1::Binding {
+                boot: c.boot,
+                port: 71,
+                owner: c.titulaire,
+                incarnation: c.incarnation,
+                channel: 43,
+                epoch: c.epoque,
+            };
+            let profil = if alx { Profil::AlxB0 } else { Profil::I219Tgp };
+            let sens = if alx { Lire } else { DescripteurMixte };
+            let carte = Carte {
+                tx: Region {
+                    base: 4096,
+                    pages: 1,
+                    sens,
+                },
+                rx: Region {
+                    base: 8192,
+                    pages: 1,
+                    sens,
+                },
+                retours: alx.then_some(Region {
+                    base: 12288,
+                    pages: 1,
+                    sens: Ecrire,
+                }),
+                donnees_tx: Region {
+                    base: TX,
+                    pages: 128,
+                    sens: Lire,
+                },
+                donnees_rx: Region {
+                    base: RX,
+                    pages: 128,
+                    sens: Ecrire,
+                },
+            };
+            carte
+                .correspond(
+                    profil,
+                    l.pages.iter().map(|&(i, _, d)| {
+                        (
+                            i,
+                            match d {
+                                1 => Lire,
+                                2 => Ecrire,
+                                3 => DescripteurMixte,
+                                _ => panic!(),
+                            },
+                        )
+                    }),
+                )
+                .unwrap();
+            let mut pilote =
+                port::Port::ouvrir(profil, bail, carte, [2; 6], [4; 6], 0x88b5).unwrap();
+            let mut issue = Issue::Refus;
+            let transmis = pilote.soumettre_anneaux(bail, |lot| {
+                let mut plan = lot.map(|m| (m.offset, m.bits, m.valeur));
+                assert_eq!(plan, r.transport().attendu());
+                let mut origine = c;
+                match f {
+                    Faute::Autre => origine.titulaire += 1,
+                    Faute::Epoque => origine.epoque += 1,
+                    Faute::DernierMot => plan[9].2 ^= 1,
+                    Faute::BaseAnneau => plan[if alx { 7 } else { 5 }].2 = 0x4000,
+                    Faute::Largeur => plan[9].1 = 16,
+                    _ => (),
+                }
+                issue = ipc::programmer(&mut r, &mut l, reservation::Cycle::anneaux(origine, plan));
+                issue == Issue::Programme
+            });
+            assert_eq!(
+                transmis.is_ok(),
+                f == Faute::Aucune,
+                "{alx} {f:?} {issue:?}"
+            );
+            assert!(
+                pilote
+                    .soumettre_anneaux(bail, |_| panic!("second dépôt"))
+                    .is_err()
+            );
+            if f == Faute::Aucune {
+                assert_eq!(issue, Issue::Programme);
+                assert_eq!(r.transport().lus.get(), if alx { 18 } else { 20 });
+                assert_eq!(r.transport().etape.get(), Etape::Retour);
+            } else {
+                assert!(matches!(issue, Issue::Conserve(_)) && r.suivi.incident() && r.isole);
+            }
+            let e = r.transport().ecrits.get();
+            assert_eq!(e, depots_attendus, "{alx} {f:?} {issue:?}");
+            let plan = r.transport().attendu();
+            assert_eq!(
+                ipc::programmer(&mut r, &mut l, reservation::Cycle::anneaux(c, plan)),
+                Issue::Refus
+            );
+            assert_eq!(ipc::cycle(&mut r, &mut l), Issue::Refus);
+            ipc::ancienne_annulation();
+            ipc::expose(f == Faute::Aucune);
+            assert_eq!(r.transport().ecrits.get(), e);
+            assert_eq!(bilan(), ancien);
+            let slot = UNITES.lock();
+            let u = &slot[0];
+            voisin(u);
+            let d = &u.domaines[0];
+            assert_eq!(d.token, Some(token));
+            assert_eq!((u.queue, u.sequence), (80, 2));
+            assert!(d.quarantaine && d.did_present && !d.moteurs && !d.emprunt);
+            assert_eq!(d.route, Some((0x56, 1)));
+            assert_eq!(
+                (d.pages.len(), d.arbre.len()),
+                (if alx { 259 } else { 258 }, 5)
+            );
+            println!(
+                "PROG alx={alx} cas={f:?} ecrits={e} lus={} reserve={} rendu=0 qi=2 voisin=1",
+                r.transport().lus.get(),
+                d.pages.len() + 5
+            );
+        })
+        .join()
+        .unwrap();
+    }
+
+    #[test]
+    fn programmation_privee_et_exclusion_du_retrait() {
+        use self::Faute::*;
+        for alx in [false, true] {
+            programme(alx, Aucune, 10);
+            for f in [
+                Epoque,
+                Autre,
+                DernierMot,
+                BaseAnneau,
+                Largeur,
+                DerniereBase,
+                DroitFinal,
+                TitrePrise,
+                Page,
+                Bme,
+                Moteur,
+                Agents,
+                Heritage,
+                Initialisation,
+            ] {
+                programme(alx, f, 0);
+            }
+            programme(alx, FermeturePage, 1);
+            programme(alx, FeuilleModifiee, 1);
+            programme(alx, Sem, 1);
+            programme(alx, Relecture, 5);
+            programme(alx, AncienMot, if alx { 9 } else { 10 });
+            if alx {
+                programme(true, SansSource, 0);
+                programme(true, SourcePerdue, 9);
+                programme(true, SansImage, 10);
+                programme(true, Image, 10);
+            }
+        }
+    }
+
+    #[test]
+    fn perte_a_chaque_borne() {
+        use Etape::*;
+        for alx in [false, true] {
+            for panne in [Faute::Veto, Faute::Fin] {
+                for b in [Plan, Prise, Detention, Fin, Retour] {
+                    programme(
+                        alx,
+                        panne(b),
+                        if matches!(b, Fin | Retour) { 10 } else { 0 },
+                    );
+                }
+                for i in 1..=if alx { 31 } else { 32 } {
+                    let n = if alx && i >= 30 {
+                        10
+                    } else {
+                        ((i - 1) / 2).min(if alx { 9 } else { 10 })
+                    };
+                    programme(alx, panne(Acces(i)), n as usize);
+                }
+            }
+        }
+    }
+
     struct Regie {
+        ram: Option<Transport>,
         ecart: Ecart,
         ordre: Cell<usize>,
         etapes: Cell<usize>,
@@ -994,6 +1507,7 @@ mod transition {
     }
     fn regie(refus: Option<Phase>) -> Regie {
         Regie {
+            ram: None,
             ecart: Ecart::Aucun,
             ordre: Cell::new(0),
             etapes: Cell::new(0),
@@ -1143,6 +1657,8 @@ mod transition {
         assert_eq!(bilan(), avant);
         assert_eq!(ipc::lancer(Some((&mut a, &mut l)), 71, false), Issue::Refus);
         assert_eq!(ipc::cycle(&mut a, &mut l), Issue::Refus);
+        let proposition = reservation::Cycle::anneaux(l.cible, [(0, 32, 0); 10]);
+        assert_eq!(ipc::programmer(&mut a, &mut l, proposition), Issue::Refus);
         ipc::expose(attendu == Issue::Publie);
         assert_eq!(bilan(), avant);
         assert_eq!(coups, depots());
