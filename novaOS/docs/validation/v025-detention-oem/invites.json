@@ -1,0 +1,382 @@
+{
+  "autres": {
+    "reprise/arm": {
+      "controles": {
+        "contre-valides": "81e22112f2bf61234551e370743fc45a45c316d37aa4d543c21333f512822d5b",
+        "negatifs-valides": "a51e16a9cf4ffd62a603e1d5a4e29c45898eaedd8492e7b857f740a6b3e3e7b0",
+        "pages-valides": "f661e279686b20ddf0fd3b0c8af5794853e11208b3ddc60b345bee439fedffb8"
+      },
+      "elf_charge": "66552880a5d022217315339fe2d8b0c91f32b37a9e8fc9991240ef653a348ede",
+      "notifications": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "fec2e48186e52b5498afacd5a08a139972f62fc274efafbe3ee547f9be01c794"
+      },
+      "serie": "fec2e48186e52b5498afacd5a08a139972f62fc274efafbe3ee547f9be01c794"
+    },
+    "reprise/q35": {
+      "controles": {
+        "contre-valides": "81e22112f2bf61234551e370743fc45a45c316d37aa4d543c21333f512822d5b",
+        "negatifs-valides": "38484d8b2ee5355d77d989fbf999d788c2c9274cf57f33235cc2e3323cdb9132",
+        "pages-valides": "cb07a91ffab7733dacdc095162aca0d02ec865399a8a84a87e3f2e1a86c48198"
+      },
+      "elf_charge": "67e49b4ae1b852f8277c72acc8bc3c6c3e74baacb52f14dc4b706d3fcacf1f7d",
+      "notifications": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "16c2fb6435d469766a3314f3b451949f2aa5cc7844a1f1ff51d91a96a98e3f7c"
+      },
+      "serie": "16c2fb6435d469766a3314f3b451949f2aa5cc7844a1f1ff51d91a96a98e3f7c"
+    },
+    "smp/arm": {
+      "elf_charge": "8d01077ec6ddade33e5ca365d388a6b0e38170d7c323d2e2a8b8e78aacd19320",
+      "serie": "7ec01659481a27094ddfa846fd0dea9de556d2024a070189e882d268b40ab2ba",
+      "smp": {
+        "cpu": 1,
+        "scenario": "smp-test",
+        "ticks": 36,
+        "tours": 1000
+      }
+    },
+    "smp/q35": {
+      "elf_charge": "a3feb404c8b55f137dba55612e5d94d3cb04c946b81c7329b67f95b0a7d74d42",
+      "serie": "da7d9427266918c230d893abf58d8dcf5c9e8264075eb68fa3b67d5b8cb87f0a",
+      "smp": {
+        "cpu": 1,
+        "scenario": "smp-test",
+        "ticks": 110,
+        "tours": 1000
+      }
+    }
+  },
+  "magasins": {
+    "net4/arm": {
+      "controles": 1,
+      "copie_retiree": true,
+      "sha256": "de5d237e2f6e9d69aefb8b5a94779d7570da4eb32f15f9810ef0af5f0210c033",
+      "verrou_libere": true
+    },
+    "net4/q35": {
+      "controles": 1,
+      "copie_retiree": true,
+      "sha256": "0d0936d7cd500f657c81a0dab09fc8f73bc69ba3812bcba20d00f68b7c835570",
+      "verrou_libere": true
+    },
+    "smp/arm": {
+      "controles": 1,
+      "copie_retiree": true,
+      "sha256": "f67f29904ed0ef643dc7ab085157a59dafb9e4882ef59f519f8864b229176d05",
+      "verrou_libere": true
+    },
+    "smp/q35": {
+      "controles": 1,
+      "copie_retiree": true,
+      "sha256": "0d0936d7cd500f657c81a0dab09fc8f73bc69ba3812bcba20d00f68b7c835570",
+      "verrou_libere": true
+    },
+    "temoin82574/preuves": {
+      "controles": 5,
+      "copie_retiree": true,
+      "sha256": "546d266cb448c43121b267ac49478b55d378e2a8eacc2c5d05a90e1bfd4bff79",
+      "verrou_libere": true
+    }
+  },
+  "q35": {
+    "multi-msi": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 2,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 4,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "bilan": "deux retraits de huit cadres, aucun prêt restant",
+      "controle": "46ec6d1c028224ba137e1b763ef687e63b536a056fa9d86b3134c32e4512a6bf",
+      "image": "e42e503dab55a8759b109345f66f2edf4d0078e1773022d299f02a893931feb6",
+      "lectures": [
+        0,
+        2,
+        3,
+        123,
+        129,
+        131,
+        132,
+        255,
+        259,
+        262,
+        262,
+        262
+      ],
+      "pcap": "fad96c3fe628400d322fd24157e342d9a8646dc293b8850fcc61361934531c28",
+      "profil": "multi-msi",
+      "serie": "fde90c2f96b5de485d41e425fadb9ea6c2f09432057cd66bbf72c8dcfe816a0d"
+    },
+    "multi-msix": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 1,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 4,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 6,
+          "pid": 2,
+          "reveils": 1,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 6,
+            "avant": 6,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "bilan": "deux retraits de huit cadres, aucun prêt restant",
+      "controle": "af83a4bc8e75bb21de23c9afeb9842becd6cba39821bd029d026af7c6089be95",
+      "image": "e048b1a6dc377a41395b34a6a19738540ebf28b58078f86c978f02c376d2a5f8",
+      "lectures": [
+        0,
+        2,
+        2,
+        133,
+        138,
+        141,
+        141,
+        270,
+        275,
+        277,
+        277,
+        277
+      ],
+      "pcap": "33ba5a0937dab4e930ef178e691e8001d8f7d4c1912c73bc39a70d8a323024c3",
+      "profil": "multi-msix",
+      "serie": "7878bda6f35836443911a3e471f85ef788c927ec20da6b11d55bff7c6d635360"
+    },
+    "multi-neuf": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 2,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 4,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "bilan": "deux retraits de huit cadres, aucun prêt restant",
+      "controle": "2b776db0f5616563c6d36f1a6fd224003673f78066fc917b43f665e28a7a8350",
+      "image": "4b6a483c1a8345de5faec42ec4dacc358b3afe60d9ef280410125e9fe67a8601",
+      "lectures": [
+        0,
+        2,
+        3,
+        134,
+        138,
+        141,
+        142,
+        270,
+        273,
+        275,
+        275,
+        275
+      ],
+      "pcap": "32c40c740d4419679e778620d6a344c311ba938cd223b6099f45ca9e9cb50566",
+      "profil": "multi-neuf",
+      "serie": "e5e4bfd993bdb788ab3cc2bac4197c302c2a67e5260f57f24ff9633a775bd9c2"
+    },
+    "multi-reprise": {
+      "avis": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 4,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 4
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 4,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 6,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 6,
+            "avant": 6,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "bilan": "deux retraits de huit cadres, aucun prêt restant",
+      "controle": "0aa1f48bafec84de86ed9d73438b858001870a32fc3aa01abe6de5f7dc93205a",
+      "image": "e66166d1251d60696b228a84a4a81087ccc28b4d5aa80d87aa62285b24f1d3bf",
+      "lectures": [
+        0,
+        2,
+        2,
+        132,
+        137,
+        140,
+        141,
+        270,
+        272,
+        275,
+        275,
+        275
+      ],
+      "pcap": "74145a201b04b32d90d3560e89364023c10ad72885417863e310d540aba2158b",
+      "profil": "multi-reprise",
+      "serie": "65bc2f73dac3ce629879962ee3f8b8bd2d5e7e71337c77f7112e547fc9d14d7b"
+    },
+    "retard": {
+      "avis": [
+        {
+          "attente_purgee": 1,
+          "base": 0,
+          "dette": 1,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 0,
+          "soumissions": 1
+        }
+      ],
+      "bilan": "TX soumis sans collecte, RX offert sans livraison, aucune nouvelle admission",
+      "controle": "37341e9ba62c2b3c82d7caaac08424b950abdd96c25ed04d7bb0d1f525d034ba",
+      "image": "254c53c9c19f48419125ab1c75fe9892fa7077c8d5202085c5133f54cc73d20e",
+      "lectures": [
+        0,
+        2,
+        2,
+        132,
+        134,
+        134,
+        134
+      ],
+      "pcap": "057bad96636c73d79cbd2348f1e35516ffa8cb5fa148143c65c2c53598487aad",
+      "profil": "multi-piloteperdu",
+      "serie": "2017287c76875296f90e2b30acf88f2bb142aee76af93908595467a65acddc9f"
+    }
+  },
+  "sha256": {
+    "produits.json": "eaaa240ac3790b20d865f10e1136d4c0850fcd84f4b1af3838b236dc5c394e6d",
+    "recu.json": "ca3f09289d002c5213cab3180df64c9df2bcb0a058bc71b92a0f0c875c57ca83",
+    "resultats-net4.json": "65bdf4a1e6bd69ce10df90f00fa148b9ee5353133748149a3bd6a4881c362aff",
+    "segments.json": "6d35971174e00925bf7c147602359f9528d680abc8a0689961f3930c5105512d",
+    "tech-avant.json": "4a2684e0f93a2df6c93424f50ea8f927b5f8c1f2062213e62760831dcf629645",
+    "temoin82574/resultats.json": "90ce69718ad329eb262eaad218317b059cbb0f5bb5e6b4595b143a338a45a829"
+  }
+}

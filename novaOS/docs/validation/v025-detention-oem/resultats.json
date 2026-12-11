@@ -1,0 +1,59 @@
+{
+  "cas": {
+    "ALX": {
+      "AnnulationIncertaine": "avant=(274, 0) apres=(274, 0) visites=2 retenus=264 rendu=0 qi=[] voisin=ok",
+      "DernierePage": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "DeuxReprises": "avant=(274, 0) apres=(274, 0) visites=5 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "Epoque": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "FermetureAuRetour": "avant=(274, 0) apres=(274, 0) visites=5 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "FermetureAvant": "avant=(274, 0) apres=(10, 264) rendu=264 qi=[]",
+      "FermetureEnCours": "avant=(274, 0) apres=(274, 0) visites=5 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "FermetureIntercalee": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "Historique": "avant=(274, 0) apres=(274, 0) visites=0 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "Identite": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "OrigineAbsente": "avant=(274, 0) apres=(274, 0) visites=1 retenus=264 rendu=0 qi=[] voisin=ok",
+      "Partiel": "avant=(274, 0) apres=(274, 0) visites=1 retenus=264 rendu=0 qi=[48] voisin=ok",
+      "Remplacement": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "Revocation": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "Route": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "RuptureReparee": "avant=(274, 0) apres=(274, 0) visites=5 retenus=264 rendu=0 qi=[48, 80] voisin=ok",
+      "Sortie": "avant=(274, 0) apres=(274, 0) visites=4 retenus=264 rendu=0 qi=[48, 80] voisin=ok"
+    },
+    "TGP": {
+      "AnnulationIncertaine": "avant=(273, 0) apres=(273, 0) visites=2 retenus=263 rendu=0 qi=[] voisin=ok",
+      "DernierePage": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "DeuxReprises": "avant=(273, 0) apres=(273, 0) visites=5 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "Epoque": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "FermetureAuRetour": "avant=(273, 0) apres=(273, 0) visites=5 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "FermetureAvant": "avant=(273, 0) apres=(10, 263) rendu=263 qi=[]",
+      "FermetureEnCours": "avant=(273, 0) apres=(273, 0) visites=5 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "FermetureIntercalee": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "Historique": "avant=(273, 0) apres=(273, 0) visites=0 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "Identite": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "OrigineAbsente": "avant=(273, 0) apres=(273, 0) visites=1 retenus=263 rendu=0 qi=[] voisin=ok",
+      "Partiel": "avant=(273, 0) apres=(273, 0) visites=1 retenus=263 rendu=0 qi=[48] voisin=ok",
+      "Remplacement": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "Revocation": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "Route": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "RuptureReparee": "avant=(273, 0) apres=(273, 0) visites=5 retenus=263 rendu=0 qi=[48, 80] voisin=ok",
+      "Sortie": "avant=(273, 0) apres=(273, 0) visites=4 retenus=263 rendu=0 qi=[48, 80] voisin=ok"
+    }
+  },
+  "fichiers": {
+    "abi": "13b380789d7bac25a89438e94eba84ceda38da63a5ea2f56c40790590e8f1e53",
+    "build-apres": "d1d5067938f8f15b3074d64377c5691448d0322166015263c485364c1c6d8479",
+    "build-avant": "8c20b9fb7eb81f52e016777c92e9ab3101b87584fa766774bc56b8bbf7127150",
+    "recu.json": "ca3f09289d002c5213cab3180df64c9df2bcb0a058bc71b92a0f0c875c57ca83",
+    "reservations": "484e9a6f0573fb606c35beba5e86e4cb10d6c911dfbdf60a2b39deeeb618a8f0",
+    "successeurs": "495eafa44e29433985a359c165a79d1ff62893e864fbb2e2886ac29be290abaf",
+    "trajets.json": "414d8b4334cc053f7590b1f5943b27896a2f3d941409dedbfd2ee02f10076091",
+    "verrous-apres": "215d4c52eb1056c5bb2497bb7a1095913a2f342ce14778360d00d2eca3001d8d",
+    "verrous-avant": "44d0c2f1faa0dcc14cb43e4decac0ea759706fdf75788ea80be4672bb07c16af"
+  },
+  "hotes": {
+    "aarch64": "fdae94e64cd166a59b9416456116c2c002f414efb8bcff323756659b40bb855f",
+    "x86_64": "d25a823e4b4df3cb09a46b1378f049d19c1ccac73f615d9e567aafa6414644c6"
+  },
+  "novaKernel": "ab0d48c2ff556ef5ee64ac26bc9908c06abd9750",
+  "novaOS": "bdbe260888219a49b7abcd0253e05e34c3985df9"
+}
