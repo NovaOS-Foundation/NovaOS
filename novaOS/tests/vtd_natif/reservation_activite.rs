@@ -114,7 +114,16 @@ impl Observateur {
                 self.offres[i].load(SeqCst) as u64 + u64::from(!alx)
             );
             self.fins[i].store(fins[i], SeqCst);
-            assert_eq!(publications[i].1, Some(u32::from(alx || i == 0)));
+            let n = self.offres[i].load(SeqCst);
+            let queue = if i == 1 && !alx && n != 0 { n - 1 } else { n };
+            assert_eq!(
+                publications[i].1,
+                if n == 0 && alx {
+                    None
+                } else {
+                    Some((queue % 256) as u32)
+                }
+            );
             self.indices[i].store(indices[i].into(), SeqCst);
         }
         // Lecture ICR destructive TGP et W1C ALX dans l'oracle NovaDrivers.
@@ -150,7 +159,7 @@ impl Regie {
             (x.soldes == x.depots
                 && x.termines == o.fins[i].load(SeqCst)
                 && x.depots == o.offres[i].load(SeqCst) as u64
-                && x.soldes == o.indices[i].load(SeqCst) as u64)
+                && x.soldes % 256 == o.indices[i].load(SeqCst) as u64)
                 .then_some(())?;
         }
         Some(fin)
@@ -281,10 +290,13 @@ impl ActivitePersistante<'static, u64> for Regie {
     }
     fn exposer_case(&mut self, c: acquits::Cible, rx: bool) -> Option<()> {
         let o = self.activite()?;
-        (c == self.transport().cible
-            && o.arme.load(SeqCst)
-            && o.offres[usize::from(rx)].fetch_add(1, SeqCst) == 0)
-            .then_some(())
+        (c == self.transport().cible && o.arme.load(SeqCst)).then_some(())?;
+        let i = usize::from(rx);
+        let fin = usize::try_from(o.fins[i].load(SeqCst)).ok()?;
+        o.offres[i]
+            .compare_exchange(fin, fin.checked_add(1)?, SeqCst, SeqCst)
+            .ok()?;
+        Some(())
     }
     fn carte(&self) -> Option<EtatCarte> {
         let o = self.activite()?;
@@ -321,7 +333,9 @@ impl ActivitePersistante<'static, u64> for Regie {
             .then_some(())?;
         let b = fin.pour(&c)?;
         for (i, x) in [b.tx, b.rx].iter().enumerate() {
-            (o.offres[i].load(SeqCst) == 1 && o.fins[i].load(SeqCst) == x.soldes && x.soldes == 1)
+            (o.offres[i].load(SeqCst) as u64 == x.soldes
+                && o.fins[i].load(SeqCst) == x.soldes
+                && x.soldes > 0)
                 .then_some(())?;
         }
         if t.alx {
@@ -350,6 +364,7 @@ impl ActivitePersistante<'static, u64> for Regie {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ActCas {
+    Tours(Serie),
     TxPuisRx,
     RxPuisTx,
     DecisionPuisMort,
@@ -383,11 +398,317 @@ enum ActCas {
     Relecture(u32),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Serie {
+    PremierRetour,
+    DeuxRetours,
+    Asymetrique,
+    AncienneFin,
+    FinPrematuree,
+    Occupee,
+    Absente,
+    Rupture,
+    Perte,
+    Cause,
+    SansWait,
+}
+impl Serie {
+    fn rendu(self) -> bool {
+        matches!(
+            self,
+            Self::PremierRetour | Self::DeuxRetours | Self::Asymetrique
+        )
+    }
+    fn attendus(self) -> [u64; 6] {
+        match self {
+            Self::PremierRetour => [257; 6],
+            Self::DeuxRetours => [513; 6],
+            Self::Asymetrique => [257, 257, 257, 3, 3, 3],
+            Self::Occupee | Self::Rupture => [1, 1, 1, 256, 256, 256],
+            Self::Cause | Self::SansWait => [1, 1, 1, 257, 257, 257],
+            _ => [1, 1, 1, 257, 256, 256],
+        }
+    }
+}
+
+fn motif(rang: u64, rx: bool) -> [u8; 64] {
+    let mut m = [0; 64];
+    m[..6].fill(if rx { 2 } else { 4 });
+    m[6..12].fill(if rx { 4 } else { 2 });
+    m[12..14].copy_from_slice(&[0x88, 0xb5]);
+    m[14] = if rx { 0xa5 } else { 0x5a };
+    for (i, p) in m[15..].iter_mut().enumerate() {
+        *p = rang.to_le_bytes()[i % 8] ^ i as u8 ^ if rx { 0x55 } else { 0xaa };
+    }
+    m
+}
+
+// Les offres passent par le port et le dépôt, les fins par la carte
+// NovaDrivers sur les mêmes cadres. Les fautes sont imposées en série.
+fn echanger(
+    serie: Serie,
+    alx: bool,
+    c: acquits::Cible,
+    mut pilote: ethernet_pci::port::Port,
+    bail: ethernet_v1::Binding,
+    nic: &mut Nic,
+    bus: &mut BusDuLot,
+    o: &Observateur,
+    h: &SondePlan,
+    cadres: impl Fn() -> Vec<u64>,
+    debut: &[u64],
+) -> Issue {
+    use Geste::*;
+    use Serie::*;
+    use ethernet_pci::selection::Profil;
+    let profil = if alx { Profil::AlxB0 } else { Profil::I219Tgp };
+    let mut compte = [0u64; 6];
+    let mut sommes = [0xcbf29ce484222325u64; 2];
+    let mut rangs = [0u64; 2];
+    let fin = if serie == DeuxRetours { 513 } else { 257 };
+    let fermeture = DemandeActive {
+        cible: c,
+        rx: false,
+        rang: 0,
+        index: 0,
+        geste: Fermer,
+    };
+    for n in 1..=fin {
+        let tx = serie.rendu() || n == 1;
+        let rx = serie != Asymetrique || matches!(n, 1 | 256 | 257);
+        let mut demandes = [None; 2];
+        for i in 0..2 {
+            if ![tx, rx][i] {
+                continue;
+            }
+            let reception = i == 1;
+            let k = 3 * i;
+            let rang = rangs[i].checked_add(1).unwrap();
+            let index = ((rang - 1) % 256) as u8;
+            let mut charge = [0; 64];
+            let d = if reception {
+                pilote.preter_rx(bail).unwrap()
+            } else {
+                pilote
+                    .emettre(bail, 0, &motif(rang, false), &mut charge)
+                    .unwrap()
+            };
+            assert_eq!((d.index, d.serie), (index, rang));
+            let pas = if alx && reception { 8 } else { 16 };
+            assert_eq!(d.longueur, pas);
+            let q = DemandeActive {
+                cible: c,
+                rx: reception,
+                rang,
+                index,
+                geste: Deposer {
+                    descripteur: d.octets,
+                    largeur: d.longueur,
+                    charge,
+                },
+            };
+            if rang == 257 {
+                match serie {
+                    Occupee => {
+                        // Un ancien RRD réapparu ou un writeback TGP altéré.
+                        bus.cpu(if alx { 0x300f } else { 0x2008 }, &[0x80]);
+                        return ipc::agir(q);
+                    }
+                    Rupture => {
+                        h.historique.couvert.store(false, SeqCst);
+                        h.historique.ruptures.fetch_add(1, SeqCst);
+                        h.historique.couvert.store(true, SeqCst);
+                        return ipc::agir(q);
+                    }
+                    _ => (),
+                }
+            }
+            if matches!(rang, 1 | 257 | 513) {
+                for (r, j) in [(0, 0), (u64::MAX, 254), (rang, 1)] {
+                    assert_eq!(
+                        ipc::agir(DemandeActive {
+                            rang: r,
+                            index: j,
+                            ..q
+                        }),
+                        Issue::Refus
+                    );
+                }
+            }
+            assert_eq!(ipc::agir(q), Issue::Maintenu);
+            compte[k] += 1;
+            assert_eq!(o.soldes(), compte);
+            let a = (if reception { 8192 } else { 4096 }) + u64::from(pas) * u64::from(index);
+            assert_eq!(
+                bus.lecture_cpu(a, usize::from(pas)),
+                &d.octets[..usize::from(pas)]
+            );
+            if alx && reception {
+                assert_eq!(bus.lecture_cpu(0x3000 + 16 * u64::from(index), 16), [0; 16]);
+            }
+            if matches!(rang,255..=257|511..=513) {
+                assert_eq!(ipc::agir(q), Issue::Refus);
+                assert_eq!(
+                    ipc::agir(DemandeActive {
+                        rang: rang + 1,
+                        index: index.wrapping_add(1),
+                        ..q
+                    }),
+                    Issue::Refus
+                );
+                if rang > 256 {
+                    for geste in [Avis, Observer, Solder] {
+                        assert_eq!(
+                            ipc::agir(DemandeActive {
+                                rang: rang - 256,
+                                geste,
+                                ..q
+                            }),
+                            Issue::Refus
+                        );
+                    }
+                }
+                assert_eq!(o.soldes(), compte);
+            }
+            let w = ethernet_pci::registres::producteur(profil, !reception, d.index);
+            nic.ecrire(w.offset, w.bits, w.valeur);
+            demandes[i] = Some(q);
+        }
+        if n == 257 && serie == FinPrematuree {
+            // Le retour du rang 1 réapparaît sans progression de la carte.
+            let mut mot = [0; 16];
+            if alx {
+                mot[2] = 1;
+                mot[12] = 68;
+                mot[15] = 128;
+            } else {
+                mot[8] = 3;
+                mot[12] = 64;
+            }
+            bus.cpu(if alx { 0x3000 } else { 0x2000 }, &mot);
+            let q = demandes[1].unwrap();
+            return ipc::agir(DemandeActive {
+                geste: Observer,
+                ..q
+            });
+        }
+        if n == 257 && serie == Perte {
+            ipc::perte_processus();
+            return ipc::agir(fermeture);
+        }
+        let premier = (n % 2) as usize;
+        for i in [premier, 1 - premier] {
+            let Some(q) = demandes[i] else { continue };
+            let k = 3 * i;
+            let rang = q.rang;
+            let index = q.index;
+            let p = |geste| ipc::agir(DemandeActive { geste, ..q });
+            let m = motif(rang, q.rx);
+            let addr = (if q.rx { RX } else { TX }) + 2048 * u64::from(index);
+            if q.rx {
+                nic.injecter(bus, &m);
+            } else {
+                assert_eq!(nic.transmettre(bus), m);
+            }
+            let cause = o.prendre(nic, alx);
+            if n == 257 {
+                if serie == Absente {
+                    o.manque.store(true, SeqCst);
+                    return p(Avis);
+                }
+                if serie == AncienneFin {
+                    // Même indice et même forme de retour, ancienne fin absolue.
+                    assert_eq!(o.indices[1].load(SeqCst), 1);
+                    o.fins[1].store(1, SeqCst);
+                    return p(Avis);
+                }
+            }
+            assert_eq!(p(Avis), Issue::Maintenu);
+            assert_eq!(o.soldes(), compte);
+            let irq = pilote.irq(bail, cause).unwrap();
+            assert_eq!((irq.rx, irq.tx), (q.rx, !q.rx));
+            if rang > 256 && index == 0 {
+                for geste in [Avis, Observer, Solder] {
+                    assert_eq!(
+                        ipc::agir(DemandeActive {
+                            rang: rang - 256,
+                            geste,
+                            ..q
+                        }),
+                        Issue::Refus
+                    );
+                }
+                assert_eq!(p(Avis), Issue::Refus);
+                assert_eq!(o.soldes(), compte);
+            }
+            assert_eq!(p(Observer), Issue::Maintenu);
+            compte[k + 1] += 1;
+            let octets = bus.lecture_cpu(addr, 64);
+            assert_eq!(octets, m);
+            if q.rx {
+                let fin = bus
+                    .lecture_cpu((if alx { 12288 } else { 8192 }) + 16 * u64::from(index), 16)
+                    .try_into()
+                    .unwrap();
+                assert_eq!(
+                    pilote.recevoir(bail, index, rang, &fin, &octets).unwrap(),
+                    ethernet_pci::silicium::Rx::Trame(64)
+                );
+            } else if alx {
+                assert_eq!(
+                    pilote.cons_alx(bail, nic.consommateur_alx(), rang).unwrap(),
+                    1
+                );
+            } else {
+                let fin = bus
+                    .lecture_cpu(4096 + 16 * u64::from(index), 16)
+                    .try_into()
+                    .unwrap();
+                assert_eq!(pilote.dd_intel(bail, index, rang, &fin).unwrap(), 1);
+            }
+            if index == 0 {
+                assert_eq!(p(Observer), Issue::Refus);
+                assert_eq!(o.soldes(), compte);
+            }
+            assert_eq!(p(Solder), Issue::Maintenu);
+            compte[k + 2] += 1;
+            if index == 0 {
+                assert_eq!(p(Solder), Issue::Refus);
+            }
+            assert_eq!(o.soldes(), compte);
+            if alx && q.rx {
+                assert_eq!(bus.lecture_cpu(0x3000 + 16 * u64::from(index), 16), [0; 16]);
+            }
+            rangs[i] = rang;
+            for x in octets {
+                sommes[i] = (sommes[i] ^ u64::from(x)).wrapping_mul(0x100000001b3);
+            }
+            if matches!(rang,255..=257|511..=513) {
+                assert_eq!(cadres(), debut);
+                println!(
+                    "OEM borne alx={alx} serie={serie:?} rx={} rang={rang} index={index} tampon={addr} fin={} prochain={} journal={compte:?} cumul={:016x}",
+                    q.rx,
+                    o.fins[i].load(SeqCst),
+                    o.indices[i].load(SeqCst),
+                    sommes[i]
+                );
+            }
+        }
+    }
+    assert_eq!(pilote.sceller_rx(bail), Some([rangs[1]; 2]));
+    assert_eq!(o.soldes(), serie.attendus());
+    if serie == Cause {
+        o.reste.store(if alx { 0x10000 } else { 128 }, SeqCst);
+    }
+    ipc::agir(fermeture)
+}
+
 fn exercer_actif(alx: bool, cas: ActCas) {
     use ActCas as F;
     use Geste::*;
     use ethernet_pci::selection::Profil;
     let panne = match cas {
+        F::Tours(Serie::SansWait) => Panne::Attente(5),
         F::Attente(i) => Panne::Attente(i),
         F::Relecture(i) => Panne::Relire(i),
         _ => Panne::Aucune,
@@ -503,6 +824,11 @@ fn exercer_actif(alx: bool, cas: ActCas) {
             .lien(bail, [0x24; 2], if alx { 0xa800 } else { 0x83 })
             .unwrap();
         o.lien.store(true, SeqCst);
+        if let F::Tours(serie) = cas {
+            return echanger(
+                serie, alx, c, pilote, bail, &mut nic, &mut bus, &o, &h, cadres, &debut,
+            );
+        }
         let mut charge = [0; 64];
         let tx = pilote.emettre(bail, 0, &trame, &mut charge).unwrap();
         let rx = pilote.preter_rx(bail).unwrap();
@@ -688,10 +1014,12 @@ fn exercer_actif(alx: bool, cas: ActCas) {
         }
         agir(false, Fermer)
     })();
-    let ok = matches!(cas, F::TxPuisRx | F::RxPuisTx | F::DecisionPuisMort);
+    let ok = matches!(cas, F::TxPuisRx | F::RxPuisTx | F::DecisionPuisMort)
+        || matches!(cas,F::Tours(s) if s.rendu());
     assert_eq!(o.prises.load(SeqCst), usize::from(cas != F::AvantArmement));
     assert_eq!(suivi.extraits.load(SeqCst), suivi.ranges.load(SeqCst));
     let comptes = match cas {
+        F::Tours(s) => s.attendus(),
         F::AvantArmement
         | F::ActivationIncertaine
         | F::FermetureEnCours
@@ -760,7 +1088,11 @@ fn exercer_actif(alx: bool, cas: ActCas) {
         assert_eq!(cadres(), debut);
         if matches!(
             cas,
-            F::AvantArmement | F::Revocation | F::MortEncours | F::MortAvecCause
+            F::Tours(Serie::Perte)
+                | F::AvantArmement
+                | F::Revocation
+                | F::MortEncours
+                | F::MortAvecCause
         ) {
             assert_eq!(issue, Issue::Refus);
         } else {
@@ -790,8 +1122,13 @@ fn exercer_actif(alx: bool, cas: ActCas) {
     assert!(retirer_ferme(token).is_err());
     assert_eq!(depots(), coups);
     assert_eq!(bilan(), solde);
+    let prefixe = if matches!(cas, F::Tours(_)) {
+        "tours"
+    } else {
+        "actif"
+    };
     println!(
-        "OEM actif alx={alx} cas={cas:?} issue={issue:?} armements={} partiel={partiel:?} journal={:?} avis={acquittes} fins={fins:?} indices={indices:?} incarnation={} did={} index={} pages={n} prises={} ranges={} purges={} qi={qi:?} rendu={rendu} reserve={} voisin=ok double=refus",
+        "OEM {prefixe} alx={alx} cas={cas:?} issue={issue:?} armements={} partiel={partiel:?} journal={:?} avis={acquittes} fins={fins:?} indices={indices:?} incarnation={} did={} index={} pages={n} prises={} ranges={} purges={} qi={qi:?} rendu={rendu} reserve={} voisin=ok double=refus",
         o.prises.load(SeqCst),
         o.soldes(),
         c.incarnation,
@@ -843,6 +1180,17 @@ fn retrait_actif_persistant() {
             F::Relecture(3),
             F::Relecture(4),
             F::Relecture(5),
+            F::Tours(Serie::PremierRetour),
+            F::Tours(Serie::DeuxRetours),
+            F::Tours(Serie::Asymetrique),
+            F::Tours(Serie::AncienneFin),
+            F::Tours(Serie::FinPrematuree),
+            F::Tours(Serie::Occupee),
+            F::Tours(Serie::Absente),
+            F::Tours(Serie::Rupture),
+            F::Tours(Serie::Perte),
+            F::Tours(Serie::Cause),
+            F::Tours(Serie::SansWait),
         ] {
             std::thread::spawn(move || exercer_actif(alx, cas))
                 .join()

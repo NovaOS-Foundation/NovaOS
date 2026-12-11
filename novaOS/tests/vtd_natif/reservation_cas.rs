@@ -1911,7 +1911,10 @@ mod transition {
         fn drainer(&mut self, _: &u64) -> Option<()> {
             self.point("drainer")?;
             if let Some(o) = self.activite() {
-                (o.soldes() == [1; 6] && o.cause() == 0 && !o.arme.load(SeqCst)).then_some(())?;
+                let [tx, ft, st, rx, fr, sr] = o.soldes();
+                (tx > 0 && rx > 0 && tx == ft && ft == st && rx == fr && fr == sr
+                    && o.cause() == 0 && !o.arme.load(SeqCst))
+                    .then_some(())?;
             }
             if let Some(t) = &self.ram {
                 assert_eq!(t.ordres.get(), if t.alx { 4 } else { 3 });
