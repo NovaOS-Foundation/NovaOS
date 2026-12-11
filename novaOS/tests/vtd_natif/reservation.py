@@ -35,14 +35,14 @@ def module(dest):
         mods += f'#[path = {json.dumps(str(chemin))}] pub(crate) mod {nom};\n'
     modele = (ICI / "reservation_hote.rs").read_text()
     assert modele.count("// TYPES") == modele.count("// MODULES") == 1
-    # Conserver le corps du raccord et ses visibilités. Seules les dix
+    # Conserver le corps du raccord et ses visibilités. Seules les seize
     # conditions de cible du fournisseur natif sont remplacées sur l'hôte.
     ipc = (HW.parent / "sched/process/ipc/mod.rs").read_text()
     debut = ipc.index("pub(super) mod depot_prive {")
     fin = ipc.index("\n}", debut) + 2
     depot = ipc[debut:fin]
     garde = '#[cfg(all(target_os = "none", target_arch = "x86_64"))]'
-    assert depot.count(garde) == 10
+    assert depot.count(garde) == 16
     print("depot_prive", hashlib.sha256(depot.encode()).hexdigest(), flush=True)
     fac = (ICI / "reservation_ipc.rs").read_text()
     assert fac.count("// DEPOT") == modele.count("// IPC") == 1
@@ -52,9 +52,25 @@ def module(dest):
     sonde = modele.replace("// IPC", "pub fn fermeture() { panic!() }").replace("// TYPES", types)
     sonde = sonde.replace("// MODULES", brut + """
     #[allow(unused_imports)]
-    use natif::{BorneRetrait, Cycle, Issue, Phase, Publication, RecuPrive};
+    use natif::{BorneRetrait, Cycle, Detention, Issue, Persistance, Phase, Publication, RecuPrive};
     #[cfg(intrus)]
     struct Intrus;
+    #[cfg(sans_duree)]
+    fn sans_duree<A: Publication<u64>>() {
+        fn exige<B: Persistance<u64>>() {}
+        exige::<A>();
+    }
+    #[cfg(double_duree)]
+    fn double_duree<A: Persistance<u64>>(objet: Box<Detention<u64,A>>) {
+        drop(objet);
+        drop(objet);
+    }
+    #[cfg(alias_duree)]
+    fn alias_duree<A: Persistance<u64>>(objet: &mut Detention<u64,A>) {
+        let premier = &mut *objet;
+        let second = &mut *objet;
+        std::hint::black_box((premier,second));
+    }
     #[cfg(sans_mac)]
     fn sans_mac<A: Publication<u64>>(c:port_oem::acquits::Cible) {
         let _ = Cycle::<u64,A>::anneaux(c, [(0,32,0);10]);
@@ -136,7 +152,10 @@ fn conflit(t: self::physical_dma::Token,
         if simple.returncode == 0 or codes != ["E0599"] or "ProgrammationAnneaux" not in simple.stderr:
             raise RuntimeError(simple.stderr)
         for cfg, code, cause in (("sans_retrait","E0599","FinProgrammee"),
-                                 ("double_port","E0382","port")):
+                                 ("double_port","E0382","port"),
+                                 ("sans_duree","E0277","Persistance"),
+                                 ("double_duree","E0382","objet"),
+                                 ("alias_duree","E0499","objet")):
             sonde = subprocess.run([*sceau,"--cfg",cfg], stderr=subprocess.PIPE, text=True)
             traces = [json.loads(l) for l in sonde.stderr.splitlines()]
             codes = [e["code"]["code"] for e in traces if e.get("code") and e["level"]=="error"]

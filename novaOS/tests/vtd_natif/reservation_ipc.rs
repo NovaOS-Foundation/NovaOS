@@ -4,7 +4,7 @@ use crate::hardware::physical_dma::natif::RecuPrive;
 use std::cell::RefCell;
 const SEND: u32 = 1;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-struct Pid {
+pub(super) struct Pid {
     slot: usize,
     number: u64,
 }
@@ -65,25 +65,63 @@ impl Domain {
             .ok_or(())
     }
 }
-thread_local! { static CORE: RefCell<Option<Core>> = const { RefCell::new(None) }; }
+use std::sync::{Arc, Mutex};
+thread_local! {
+    static CORE: RefCell<Arc<Mutex<Option<Core>>>> = RefCell::new(Arc::new(Mutex::new(None)));
+    static RETOUR: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+    static CONFLIT: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+}
 thread_local! { static FERMER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
 pub(crate) fn programmer_fermeture() {
     FERMER.set(true);
 }
 fn with<T>(f: impl FnOnce(&mut Core) -> T) -> T {
-    CORE.with_borrow_mut(|s| {
-        let c = s.as_mut().unwrap();
-        if FERMER.get()
-            && c.ipc
-                .oem
-                .as_ref()
-                .is_some_and(|d| d.etat == depot_prive::EtatPrive::Verification)
-        {
-            FERMER.set(false);
+    let partage = CORE.with_borrow(Arc::clone);
+    let mut s = partage.try_lock().expect("garde imbriquée");
+    let c = s.as_mut().unwrap();
+    if FERMER.get()
+        && c.ipc
+            .oem
+            .as_ref()
+            .is_some_and(|d| d.etat == depot_prive::EtatPrive::Verification)
+    {
+        FERMER.set(false);
+        c.ipc.clore_prive(depot_prive::SignalPrive::Mort(PIL));
+    }
+    let r = RETOUR.get();
+    if r > 0 {
+        RETOUR.set(r - 1);
+        if r == 1 {
+            assert_eq!(
+                c.ipc.oem.as_ref().unwrap().etat,
+                depot_prive::EtatPrive::Exposition
+            );
             c.ipc.clore_prive(depot_prive::SignalPrive::Mort(PIL));
         }
-        f(c)
-    })
+    }
+    let resultat = f(c);
+    // Ordre imposé après la prise exclusive, avant UNITES. Un second
+    // thread reçoit le même dépôt, sans copie du reçu ou de l'autorité.
+    let conflit = CONFLIT.take();
+    if conflit.is_some() {
+        assert_eq!(
+            c.ipc.oem.as_ref().unwrap().etat,
+            depot_prive::EtatPrive::Exposition
+        );
+    }
+    drop(s);
+    if let Some(fermer) = conflit {
+        std::thread::spawn(move || {
+            CORE.set(partage);
+            assert_eq!(reprendre(), depot_prive::Issue::Refus);
+            if fermer {
+                fermeture();
+            }
+        })
+        .join()
+        .unwrap();
+    }
+    resultat
 }
 mod hal {
     pub mod interrupts {
@@ -110,7 +148,8 @@ pub(crate) fn rattacher(mut r: RecuPrive, cas: u8) {
     use depot_prive::*;
     let id = Reference(258);
     let endpoint = Reference(257);
-    CORE.with_borrow_mut(|s| {
+    CORE.with_borrow(|partage| {
+        let mut s = partage.try_lock().unwrap();
         assert!(s.as_ref().is_none_or(|c| c.ipc.oem.is_none()));
         *s = Some(Core {
             processes: Table {
@@ -264,4 +303,67 @@ pub(crate) fn programmer<A: depot_prive::Publication<u64>>(
     cycle: depot_prive::Cycle<u64, A>,
 ) -> depot_prive::Issue {
     depot_prive::publier_oem(&Child(PIL), KEY, &71, Some((a, l)), cycle)
+}
+
+pub(crate) fn installer<A>(objet: Box<depot_prive::Detention<u64, A>>) -> depot_prive::Issue
+where
+    A: depot_prive::Persistance<u64> + Send + 'static,
+    A::Lot: Send + 'static,
+    A::Temoin: Send + 'static,
+{
+    depot_prive::installer_oem(&Child(PIL), KEY, objet)
+}
+pub(crate) fn reprendre() -> depot_prive::Issue {
+    depot_prive::reprendre_oem(&Child(PIL), KEY)
+}
+pub(crate) fn conflit(fermer: bool) {
+    CONFLIT.set(Some(fermer));
+}
+pub(crate) fn perimes() {
+    use depot_prive::*;
+    assert_eq!(reprendre_oem(&Child(AUTRE), KEY), Issue::Refus);
+    assert_eq!(reprendre_oem(&Child(PIL), KEY + 1), Issue::Refus);
+    with(|s| {
+        let d = &mut s.ipc;
+        d.node.id.0 += 256;
+        d.ends.0.root = d.node.id;
+    });
+    assert_eq!(reprendre(), Issue::Refus);
+    with(|s| {
+        let d = &mut s.ipc;
+        d.node.id.0 -= 256;
+        d.ends.0.root = d.node.id;
+        assert_eq!(d.oem.as_ref().unwrap().etat, EtatPrive::Detenu);
+    });
+}
+pub(crate) fn perte_processus() {
+    with(|s| {
+        s.ipc.clore_prive(depot_prive::SignalPrive::Mort(PIL));
+        s.processes.slots[0] = None;
+    });
+}
+pub(crate) fn remplacer_processus() {
+    with(|s| s.processes.slots[0].as_mut().unwrap().pid = AUTRE);
+}
+pub(crate) fn conserve(pages: usize) {
+    for _ in 0..2 {
+        assert_eq!(depot_prive::retenu_oem(), Some((PIL, pages)));
+        assert_eq!(reprendre(), depot_prive::Issue::Refus);
+        assert_eq!(depot_prive::solder_oem(&Child(PIL)), None);
+        with(|s| {
+            let d = s.ipc.oem.as_ref().unwrap();
+            assert_eq!(d.etat, depot_prive::EtatPrive::Conserve);
+        });
+    }
+}
+
+pub(crate) fn fermer_au_retour() {
+    // Extraction, borne sous UNITES, puis restitution de l'objet au dépôt.
+    RETOUR.set(3);
+}
+pub(crate) fn revoquer() {
+    with(|s| {
+        s.ipc
+            .clore_prive(depot_prive::SignalPrive::Retrait(s.ipc.node.id))
+    });
 }
