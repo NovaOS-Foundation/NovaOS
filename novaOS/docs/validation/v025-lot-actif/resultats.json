@@ -1,0 +1,159 @@
+{
+  "NovaOS": "c3adc7ca2f104fa8e3f8c357883d04838ca05a6e",
+  "assemblage": "222078433442f4e6bb363e6eaa10ee231697066b9bc3a598ce29dcb8c7a924bc",
+  "q35": {
+    "produits": {
+      "novaos": "32e15e37e5aae8022150be6d49f5370a6a332c9426ff1c40582a7bbcc4f0eca3",
+      "novaos.stripped": "80c448646bb65df8e7f7fa7f54e9998ee4580248b81fe60c2c74cc9a4e9a0c02",
+      "acteur.elf": "cf22ab9aa0d6c9ba583b9caccd39c786a667f198e89c6296ed6dd5c4e40e6f2a"
+    },
+    "série": "96efb92ee625c54902b1b5d1c0d323759a251654dc8f11519693a163a17ae155",
+    "bilan": "467afef6f575d74ef202975baf07b5b0949112fcc663b41d6d30cd54892202f8",
+    "totaux": {
+      "inhibés": {
+        "lots": 8,
+        "rendus": 2076,
+        "retenus": 0
+      },
+      "actifs": {
+        "lots": 10,
+        "rendus": 1557,
+        "retenus": 1038
+      },
+      "refus": {
+        "lots": 27,
+        "rendus": 0,
+        "retenus": 7007
+      },
+      "tx": {
+        "engagés": 4104,
+        "soldés": 4100,
+        "dus": 4
+      },
+      "rx": {
+        "engagés": 4044,
+        "soldés": 4040,
+        "dus": 4
+      }
+    },
+    "actifs": {
+      "TGP": {
+        "soldés": [
+          2050,
+          2020
+        ],
+        "dettes_par_sens": 2,
+        "rendus": [
+          10,
+          14,
+          18
+        ],
+        "conservés": [
+          12,
+          16
+        ]
+      },
+      "ALX": {
+        "soldés": [
+          2050,
+          2020
+        ],
+        "dettes_par_sens": 2,
+        "rendus": [
+          11,
+          15,
+          19
+        ],
+        "conservés": [
+          13,
+          17
+        ]
+      }
+    },
+    "avis": {
+      "purges": 37,
+      "réveils": 10,
+      "délais": 10,
+      "doublons": 12,
+      "récoltes": 8140
+    },
+    "refus_lot": 24
+  },
+  "arm": {
+    "produits": {
+      "novaos": "a0bca309e22b308b27a298c261bdac9863d434ea936cf6747ffeea75d91cfb7e",
+      "acteur.elf": "e6a1b3fe820401d52fa7008d1e2463daf45da1b01d7dfc36efc1977c5c5665e7"
+    },
+    "série": "31266360ef46c65f16a0209d065ece4342432190ffa1464b74c46744b4fa717a",
+    "bilan": "ac67ba6b13706276f6961323e42ac77058ebda857a970ef63405f9204bf470a1",
+    "totaux": {
+      "inhibés": {
+        "lots": 8,
+        "rendus": 2076,
+        "retenus": 0
+      },
+      "actifs": {
+        "lots": 10,
+        "rendus": 1557,
+        "retenus": 1038
+      },
+      "refus": {
+        "lots": 27,
+        "rendus": 0,
+        "retenus": 7007
+      },
+      "tx": {
+        "engagés": 4104,
+        "soldés": 4100,
+        "dus": 4
+      },
+      "rx": {
+        "engagés": 4044,
+        "soldés": 4040,
+        "dus": 4
+      }
+    },
+    "actifs": {
+      "TGP": {
+        "soldés": [
+          2050,
+          2020
+        ],
+        "dettes_par_sens": 2,
+        "rendus": [
+          10,
+          14,
+          18
+        ],
+        "conservés": [
+          12,
+          16
+        ]
+      },
+      "ALX": {
+        "soldés": [
+          2050,
+          2020
+        ],
+        "dettes_par_sens": 2,
+        "rendus": [
+          11,
+          15,
+          19
+        ],
+        "conservés": [
+          13,
+          17
+        ]
+      }
+    },
+    "avis": {
+      "purges": 37,
+      "réveils": 10,
+      "délais": 10,
+      "doublons": 12,
+      "récoltes": 8140
+    },
+    "refus_lot": 24
+  }
+}
