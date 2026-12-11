@@ -30,6 +30,7 @@ use vtd::{
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Panne {
+    Prise(DefautPrise),
     SansGardeAnneaux,
     SansTitreAnneaux,
     AncienPlan,
@@ -828,6 +829,21 @@ impl Trafic {
         }
     }
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DefautPrise {
+    Absente,
+    Demarrage,
+    Perimetre,
+    Carte,
+    Generation,
+    Incarnation,
+    Barre,
+    Page,
+    Route,
+    PerteAvantOrdre,
+    PerteApresOrdre,
+}
+
 struct Reprise {
     pages: Option<crate::modele::Reserve>,
     adresses: Vec<(u64, usize)>,
@@ -1041,12 +1057,13 @@ fn sequence(
     impl<P: p::Surveillance> Origine<'_, P> {
         fn verifier(
             &mut self,
+            lien: Option<remise::Liaison>,
             b: p::Bail,
             lot: &[Mapping],
         ) -> core::result::Result<(), vtd::Refus> {
             match self {
-                Self::Historique(g) => g.verifier(b, lot),
-                Self::Cooperative(g) => g.verifier(b, lot),
+                Self::Historique(g) => g.verifier_pour(lien, b, lot),
+                Self::Cooperative(g) => g.verifier_pour(lien, b, lot),
             }
         }
     }
@@ -1072,8 +1089,54 @@ fn sequence(
                 .unwrap(),
         )
     });
+    // Contrôle avant publication des traductions du banc. Les défauts
+    // portent sur la demande du courtier, pas sur la source du journal.
+    use DefautPrise::*;
+    let mut demande = l;
+    let mut candidat = titre;
+    let mut lot = pages.as_slice();
+    match panne {
+        Panne::Prise(Demarrage) => demande.boot[31] ^= 1,
+        Panne::Prise(Perimetre) => demande.perimetre[0] ^= 1,
+        Panne::Prise(Carte) => demande.carte_finale[0] ^= 1,
+        Panne::Prise(Generation) => demande.generation += 1,
+        Panne::Prise(Incarnation) => candidat.incarnation += 1,
+        Panne::Prise(Barre) => candidat.bar.octets -= 4096,
+        Panne::Prise(Page) => lot = &pages[..pages.len() - 1],
+        _ => (),
+    }
+    let accord = garde.borrow_mut().verifier(
+        (panne != Panne::Prise(Absente)).then_some(demande),
+        candidat,
+        lot,
+    );
+    if let Panne::Prise(defaut) = panne
+        && !matches!(defaut, Route | PerteAvantOrdre | PerteApresOrdre)
+    {
+        assert_eq!(accord, Err(vtd::Refus::Continuite));
+        assert!(garde.borrow_mut().verifier(Some(l), titre, &pages).is_err());
+        assert_eq!(poste.vue(), Some((None, false)));
+        assert!(t.reserve() && !bus.bme && !t.irq.ouvert());
+        poste.verifier_parc();
+        println!(
+            "PRISE {profil:?} {defaut:?} refus avant publication pages={} voisin=ok",
+            pages.len()
+        );
+        return;
+    }
+    accord.unwrap();
     poste.armer(&mut bus).unwrap();
+    let controles = Cell::new(0);
     let controle = |c: qi::Cible| {
+        let i = controles.get() + 1;
+        controles.set(i);
+        let mut courant = l;
+        if matches!(
+            (panne, i),
+            (Panne::Prise(PerteAvantOrdre), 3) | (Panne::Prise(PerteApresOrdre), 4)
+        ) {
+            courant.generation += 1;
+        }
         let attendu = p::Bail {
             source: Adresse {
                 segment: c.segment,
@@ -1095,7 +1158,10 @@ fn sequence(
         };
         c.unite == l.unite
             && t.lignes.get()[1] == Some(VOISIN)
-            && garde.borrow_mut().verifier(attendu, &pages).is_ok()
+            && garde
+                .borrow_mut()
+                .verifier(Some(courant), attendu, &pages)
+                .is_ok()
     };
     let actif = Actif {
         cle,
@@ -1119,23 +1185,9 @@ fn sequence(
     };
     // Le matériel et les acquittements sont synthétiques. Le Port lit
     // uniquement les pages alignées du banc sous exclusion de ce fil.
-    let mut port = unsafe {
-        Port::lier(
-            b,
-            t.cfg.adresse(),
-            t.bar.adresse(),
-            32768,
-            LOCAL.bar,
-            id,
-            cr,
-            &titres,
-        )
+    if panne == Panne::Prise(Route) {
+        poste.incident(Panne::Route);
     }
-    .unwrap();
-    let (transition, _) = transition_initiale(&port).unwrap();
-    port.appliquer(&b, Ordre::Prendre, Some(transition))
-        .unwrap();
-    assert!(t.irq.ouvrir());
     let cas = match panne {
         Panne::Attente => Cas::Delai(2),
         Panne::Generation => Cas::Generation,
@@ -1168,7 +1220,46 @@ fn sequence(
         pages.len(),
         precedent.is_some()
     );
-    let mut retenue = Retenue::lier(port, regie, Titre { b, lot: LOCAL });
+    let prise = unsafe {
+        Retenue::prendre(
+            b,
+            regie,
+            Titre { b, lot: LOCAL },
+            (id, cr),
+            (LOCAL.bar, b.taille as usize),
+            t.cfg.adresse(),
+            t.bar.adresse(),
+            &titres,
+        )
+    };
+    if let Panne::Prise(defaut) = panne {
+        assert!(matches!(prise, Err(Refus::Quarantaine)));
+        assert!(t.isole.get() && t.irq.incident() && !t.cpu.get() && !t.route.get());
+        assert!(t.reserve() && !t.disponible(LOCAL) && !t.invalide.get());
+        assert!(actif.observations.borrow().is_none() && !actif.arme.get());
+        assert_eq!((actif.ecrits.get(), actif.echanges.get()), (0, 0));
+        let mut bus = actif.bus.borrow_mut();
+        assert_eq!(bus.quarantaine, pages.len());
+        assert!(!bus.bme && !bus.retirer(true, true));
+        assert_eq!(
+            t.bar.lire(0xf00) & 32,
+            if intel && defaut == PerteApresOrdre {
+                32
+            } else {
+                0
+            }
+        );
+        assert_eq!(t.cfg.lire(4) & 0x407, 0x402);
+        assert!((0..1024).all(|i| t.temoin.lire(i * 4) == 0x195a));
+        poste.verifier_parc();
+        println!(
+            "PRISE {profil:?} {defaut:?} quarantaine controles={} pages={} voisin=ok",
+            controles.get(),
+            bus.quarantaine
+        );
+        return;
+    }
+    let mut retenue = prise.unwrap();
     let mut perime = b;
     perime.ids[3] -= 1;
     assert!(matches!(retenue.cycle_modele(&perime), Err(Refus::Perime)));
@@ -1208,7 +1299,7 @@ fn sequence(
         );
         assert_eq!(t.cfg.lire(4), 0x80100402);
         assert_eq!(t.bar.lire(0xf00), 0x12340000);
-        garde.borrow_mut().verifier(titre, &pages).unwrap();
+        garde.borrow_mut().verifier(Some(l), titre, &pages).unwrap();
         let invalide = t.invalide.get() && t.irq_invalidee.get();
         if let Some(r) = reprise.as_mut() {
             r.adresses = bus.allocations();
@@ -1236,6 +1327,7 @@ fn sequence(
         assert_eq!(bus.quarantaine, pages.len());
         let journal = t.journal.borrow();
         match panne {
+            Panne::Prise(_) => unreachable!(),
             Panne::Route => assert!(t.draine.get() && !journal.contains(&"retrait IRQ")),
             Panne::Fin => assert!(t.invalide.get() && t.irq.incident()),
             Panne::Pret | Panne::Tx => assert!(t.invalide.get() && journal.contains(&"profil")),
@@ -1440,6 +1532,29 @@ fn sequence(
     // Même après restitution du seul lot, aucun transfert de racine.
     assert!(ancien.reserve && ancien.ferme && ancien.rang == 11);
 }
+#[test]
+fn prise_sous_remise() {
+    use DefautPrise::*;
+    for profil in [Profil::I219Tgp, Profil::AlxB0] {
+        for defaut in [
+            Absente,
+            Demarrage,
+            Perimetre,
+            Carte,
+            Generation,
+            Incarnation,
+            Barre,
+            Page,
+            Route,
+            PerteAvantOrdre,
+            PerteApresOrdre,
+        ] {
+            parcours_actif(profil, 384, Panne::Prise(defaut))
+        }
+        sequence(profil, 384, Panne::Aucune, None, None, Trafic::paires(1));
+    }
+}
+
 #[test]
 fn programmation_sous_bail() {
     for p in [Profil::I219Tgp, Profil::AlxB0] {
