@@ -46,7 +46,7 @@ def retenir(nom, o, f, vues):
     b.pression(vues[0], 1)
     if nom == ATTENTE:
         intervalle = serie(vues[2])[len(serie(vues[1])):]
-        exiger(re.search(r"^PROC pid=1 niveau=Ring3 pc=0x1001b45 faute=#UD ", intervalle, re.M)
+        exiger(re.search(rf"^PROC pid=1 niveau=Ring3 pc={b.implantation.PC_FAUTE:#x} faute=#UD ", intervalle, re.M)
                and "VTDM port pid=1 op=2 resultat=Ok(())" in intervalle
                and not re.search(r"^VTDM port .*op=[346] ", texte, re.M), "Mort effective avant collecte")
     else:

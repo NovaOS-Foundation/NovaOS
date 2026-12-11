@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 
+import observer_retrait as implantation
 import bail_q35 as banc
 import memoire_bail as ram
 import relire_acquits as qi
@@ -167,7 +168,7 @@ def perte(nom, o, f):
     texte = serie(f)
     pression(v[0], 1)
     exiger("VTDM admission incarnation=1 epoque=2" in serie(v[0])
-           and re.findall(r"^PROC pid=1 niveau=Ring3 pc=0x1001b45 faute=#UD .*",
+           and re.findall(rf"^PROC pid=1 niveau=Ring3 pc={implantation.PC_FAUTE:#x} faute=#UD .*",
                           serie(v[2])[len(serie(v[1])):], re.M)
            and "VTDM port pid=1 op=2 resultat=Ok(())" in serie(v[2])
            and not re.search(r"^VTDM port .*op=[346] ", texte, re.M), "Mort ou collecte du pilote")
@@ -260,7 +261,8 @@ def campagne(root, matrice=False, *, supplement=None):
     if supplement is not None:
         exiger(not matrice, "Profils incompatibles")
         noms, verifier = supplement
-    exiger(PILOTE == PROFILS["bail5"] == p["pilote"] and tuple(p["profils"]) == noms
+    exiger(implantation.PROFIL in ("bail5", "irq82574")
+           and PILOTE == PROFILS[implantation.PROFIL] == p["pilote"] and tuple(p["profils"]) == noms
            and set(p["images"]) == set(noms), "Pilote ou campagne")
     exiger(r["copie_supprimee"] and r["verrou_libere"] and not r["avant_ouverture"]
            and {"PK", "KEK", "db", "dbx"} <= r["bases"].keys()
