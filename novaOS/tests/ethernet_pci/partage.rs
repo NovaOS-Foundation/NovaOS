@@ -560,7 +560,7 @@ impl Simulation for Actif<'_> {
                 obs.tx(&bus, seq, d.index)?;
                 let w = registres::producteur(p, true, d.index);
                 nic.ecrire(w.offset, w.bits, w.valeur);
-                assert_eq!(nic.transmettre(&mut bus), tx);
+                assert_eq!(nic.transmettre(&mut *bus), tx);
                 obs.emis(&bus, index)?;
             }
             self.verifier(cible)?;
@@ -594,7 +594,7 @@ impl Simulation for Actif<'_> {
             }
             let recue = if reception {
                 let rx = trame(false, 1514, i);
-                let retour = nic.injecter(&mut bus, &rx);
+                let retour = nic.injecter(&mut *bus, &rx);
                 let copie = bus.copie(0x200000 + 2048 * j, rx.len());
                 assert_eq!(copie, rx);
                 Some((retour, copie))
