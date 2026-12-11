@@ -1,0 +1,156 @@
+{
+  "composition": "d0a2311294a0f2cfe4bba38ef5d2bfe00d4dba8e3fff9cdae786391e3b97e61d",
+  "elf": {
+    "NOVAOS.ELF": "7d0689a55587f4086bd64ec95a8e20077760a239afae0926fdd4fe7449c4809b",
+    "acteur.elf": "6f9711dd0bfd00105e704b88d0b2899e9bb418f1e68e8f5ac1550dbc35e25112",
+    "novaos": "daf60e995f765f2baf9e69c5d7bcdcbc0df0625e97f0fc2c46e96051de490af7"
+  },
+  "essais": {
+    "alx": {
+      "canal": "4611686018427387905",
+      "cas": "alx",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "efi": "1cfca1ad6fc6d2b992755fd2b89121dfa5e80684209c29d5b91680aa249505ff",
+      "epoque": "1",
+      "famille": "ALX",
+      "image": "3bb613918aa2cef9a0b881650ff9bd7d4a67e4a89e3e76501fe660e1f224fbe6",
+      "incarnation": "1",
+      "pages": 259,
+      "pid": "1",
+      "retenues": 0,
+      "sequence": 5,
+      "serie": "e377d6483a44c52a7d5cbfdb2cd5ddad96036086243728c54e7f6a38a4a99568",
+      "tiers": "3",
+      "unite": "13f45000"
+    },
+    "perte-alx": {
+      "canal": "4611686018427387905",
+      "cas": "perte-alx",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "efi": "7af9901a6f02d14e1ae95f1a983a99a82d0f75340e8180ec845561f0b0564067",
+      "epoque": "1",
+      "famille": "ALX",
+      "image": "fa4ecb40aca78933ef117cd7fe2576c9469a0ba042aa24b868854d6f53f9c141",
+      "incarnation": "1",
+      "pages": 259,
+      "pid": "1",
+      "retenues": 259,
+      "sequence": 2,
+      "serie": "91a9681271690c02b635411229896e87750472cb2518a03d84f69b5beb4f10c4",
+      "tiers": "3",
+      "unite": "13f45000"
+    },
+    "perte-tgp": {
+      "canal": "4611686018427387905",
+      "cas": "perte-tgp",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "efi": "e110b6179d359cfd79dcb4056951968d24d22ad24b38431c996651f84384c37f",
+      "epoque": "1",
+      "famille": "TGP",
+      "image": "9f7c7c0dbc4e4254152faf37587a118fcfc3e2117c21796273e73c652327b386",
+      "incarnation": "1",
+      "pages": 258,
+      "pid": "1",
+      "retenues": 258,
+      "sequence": 2,
+      "serie": "af02d464c0925f908b844dee529b5768ede95014b2352aeafc2cf6b2f0c4f423",
+      "tiers": "3",
+      "unite": "13f45000"
+    },
+    "revocation": {
+      "canal": "4611686018427387905",
+      "cas": "revocation",
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "efi": "7a54f02826245a84c53e6da5334e09e36a7fba674e7dfaead61ed49bf40df5b1",
+      "epoque": "1",
+      "famille": "ALX",
+      "image": "da64c03a085ec408605f36289fd9907e70ff2899b6bb151bd00cfebbb43a294e",
+      "incarnation": "1",
+      "pages": 259,
+      "pid": "1",
+      "retenues": 259,
+      "sequence": 2,
+      "serie": "d27c66d62d338c5727750dd01e4fe5f1c784e65c005407032664125a67e4159b",
+      "tiers": "3",
+      "unite": "13f45000"
+    },
+    "tgp": {
+      "canal": "4611686018427387905",
+      "cas": "tgp",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "efi": "47256394e84e6d7f74fad60be46bf900a23e5a941ec88d95ee26a9e601d496b2",
+      "epoque": "1",
+      "famille": "TGP",
+      "image": "67c56f0f99a4f75dc39d72cdcfebfe1642a46decdecd1549443663ae0a5e3949",
+      "incarnation": "1",
+      "pages": 258,
+      "pid": "1",
+      "retenues": 0,
+      "sequence": 5,
+      "serie": "901b136406853f09adce54ef9bc1b9889a7185d6d8a1b8e41f506ea88a3b7423",
+      "tiers": "3",
+      "unite": "13f45000"
+    },
+    "wait": {
+      "canal": "4611686018427387905",
+      "cas": "wait",
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "efi": "016d18d92021c1805dda2e334489694a17462850cec11753b6d3715a2e2c3e84",
+      "epoque": "1",
+      "famille": "TGP",
+      "image": "38772026c35c14619c336c189ac570251816ac9d29c0e1bd4cc58834acec01be",
+      "incarnation": "1",
+      "pages": 258,
+      "pid": "1",
+      "retenues": 258,
+      "sequence": 5,
+      "serie": "1bc9187fd768dd6c9c9837fbf55b6ea31faf9fd09b7ccaaf70092b2907820baf",
+      "tiers": "3",
+      "unite": "13f45000"
+    }
+  },
+  "mutations_refusees": 7,
+  "revision": "57ad0e6eca9bd0fb18dbbf95b9eff5a6badb1bef"
+}
