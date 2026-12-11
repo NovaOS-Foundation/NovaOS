@@ -1,0 +1,360 @@
+{
+  "82574": {
+    "elf": "61b2cd60ad68f974f486ecb297a7078297eef5c285389f97ff6fe5b1cc1a30fb",
+    "rapport": "873a4cae5cbd8897baeb8bbab9d3d39a711f2d4ce270dfc7b84f0b5287d9d69b"
+  },
+  "NovaKernel": "dd632951787999f6e22e8fa43697f442184bf9d7",
+  "NovaOS": "6c0ad44b7c6ac0fcff7b9998f15c605532efe723",
+  "controles": {
+    "abi": "a7d3d71084fb599c630974200e3fe6b2ab83eb1540a291590f26bf6fb672c389",
+    "chaine": "5dc60032bb86285f00a92ec8e2f10aca0025bf77be9060521b3a5e94fe2c8e29",
+    "dmar": "82eed8096d2516e16311d5e04ea9a0223332151100a3bc2568516edb7f2d0238",
+    "host.log": "0c25218e9758fcf1e8bcc0fc11f1180208f5157e8ffbef6f1e9a789dc730bf58",
+    "passif-aarch64": "f50371618ae84fb45603f8eab67fecdecdaa28037839dbb5b04bb77ac925b284",
+    "passif-x86_64": "942921bfc824011f9d61dd8e5c2305aa3b852416d4103fe614a0d44dde14ecd8",
+    "prise-aarch64": "0764ca412a6688d3aad524d39d2211861e4991bc1c1b03a20ea6fc6f17afd70a",
+    "prise-x86_64": "ec547c666e416c10824c1ac73feea338cafe47e6aa775321c19c2d8e37d364ec",
+    "reservations": "8148228e6c0c10b5f0504ead88b6e9ff26b0f035efaa7e4371082505002e10d9",
+    "trajets.json": "414d8b4334cc053f7590b1f5943b27896a2f3d941409dedbfd2ee02f10076091",
+    "vtd-aarch64.log": "d0a8d7f20fc809476c9dd9b4d77012b7182a4c8328251bc5912294246157a863",
+    "vtd-x86_64.log": "8eafbe3bf0e256fe2d471345c66c3c38c7d5bc6421f6d3dddfd4e4b781afc0b3"
+  },
+  "invites": {
+    "arm": {
+      "acteur": "e6a1b3fe820401d52fa7008d1e2463daf45da1b01d7dfc36efc1977c5c5665e7",
+      "controle": "f7e9f30b207602352ec63d02b1ec7441da1f433cdaa352760abaa1b5eda7ba9c",
+      "niveau": "EL0",
+      "noyau": "6149d0991a8f5f1acace95e3606c64e48eeb8128c20aad5fae90f3371c4ca2e7",
+      "reseau": [
+        [
+          10,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          11,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          12,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          13,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          14,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          15,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          16,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          17,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          18,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          19,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ]
+      ],
+      "serie": "c8682bb0320e83b73c1a26dbca078af50557f4eed22ac1954fb04c688c55609a",
+      "soldes": [
+        {
+          "g": 2,
+          "motif": "Demande",
+          "pid": 20,
+          "profil": "TGP",
+          "rendus": 259,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 3,
+          "motif": "Demande",
+          "pid": 23,
+          "profil": "ALX",
+          "rendus": 260,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 4,
+          "motif": "Sortie",
+          "pid": 26,
+          "profil": "TGP",
+          "rendus": 259,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 5,
+          "motif": "Sortie",
+          "pid": 29,
+          "profil": "ALX",
+          "rendus": 260,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 6,
+          "motif": "Sortie",
+          "pid": 32,
+          "profil": "TGP",
+          "rendus": 259,
+          "retenus": 0,
+          "sortie": 125
+        },
+        {
+          "g": 7,
+          "motif": "Sortie",
+          "pid": 35,
+          "profil": "ALX",
+          "rendus": 260,
+          "retenus": 0,
+          "sortie": 125
+        },
+        {
+          "g": 8,
+          "motif": "Revocation",
+          "pid": 38,
+          "profil": "TGP",
+          "rendus": 259,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 9,
+          "motif": "Revocation",
+          "pid": 41,
+          "profil": "ALX",
+          "rendus": 260,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 20,
+          "motif": "perte",
+          "pid": null,
+          "profil": "TGP",
+          "rendus": 0,
+          "retenus": 259,
+          "sortie": null
+        },
+        {
+          "g": 21,
+          "motif": "perte",
+          "pid": null,
+          "profil": "ALX",
+          "rendus": 0,
+          "retenus": 260,
+          "sortie": null
+        }
+      ]
+    },
+    "q35": {
+      "acteur": "cf22ab9aa0d6c9ba583b9caccd39c786a667f198e89c6296ed6dd5c4e40e6f2a",
+      "controle": "5dabbc7bf7c32f6341e4fdb670b37da6c71bed15105e9fdb203c24140e207a8e",
+      "niveau": "Ring3",
+      "noyau": "bad3c420cf2d7e3b3cccf6bab12162812508c8bd50f90ed90d3376962c034c6c",
+      "reseau": [
+        [
+          10,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          11,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          12,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          13,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          14,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          15,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          16,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          17,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          18,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ],
+        [
+          19,
+          "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c"
+        ]
+      ],
+      "serie": "cb64f4a06b2c6416f8ebf79c17822cc6516b469e8eff779ee6c63a65031afc74",
+      "soldes": [
+        {
+          "g": 2,
+          "motif": "Demande",
+          "pid": 20,
+          "profil": "TGP",
+          "rendus": 259,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 3,
+          "motif": "Demande",
+          "pid": 23,
+          "profil": "ALX",
+          "rendus": 260,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 4,
+          "motif": "Sortie",
+          "pid": 26,
+          "profil": "TGP",
+          "rendus": 259,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 5,
+          "motif": "Sortie",
+          "pid": 29,
+          "profil": "ALX",
+          "rendus": 260,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 6,
+          "motif": "Sortie",
+          "pid": 32,
+          "profil": "TGP",
+          "rendus": 259,
+          "retenus": 0,
+          "sortie": 125
+        },
+        {
+          "g": 7,
+          "motif": "Sortie",
+          "pid": 35,
+          "profil": "ALX",
+          "rendus": 260,
+          "retenus": 0,
+          "sortie": 125
+        },
+        {
+          "g": 8,
+          "motif": "Revocation",
+          "pid": 38,
+          "profil": "TGP",
+          "rendus": 259,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 9,
+          "motif": "Revocation",
+          "pid": 41,
+          "profil": "ALX",
+          "rendus": 260,
+          "retenus": 0,
+          "sortie": 0
+        },
+        {
+          "g": 20,
+          "motif": "perte",
+          "pid": null,
+          "profil": "TGP",
+          "rendus": 0,
+          "retenus": 259,
+          "sortie": null
+        },
+        {
+          "g": 21,
+          "motif": "perte",
+          "pid": null,
+          "profil": "ALX",
+          "rendus": 0,
+          "retenus": 260,
+          "sortie": null
+        }
+      ]
+    }
+  },
+  "lecteur": "7ec372bb7e8cf02f14d13d43acd55b6d105bd7ec",
+  "natif": "b42736cc877db14193d1d745da50d828defee56d45c699a5006dfdbf99a7b42b",
+  "produits": {
+    "OS-build/passif/live-admission-a8": {
+      "candidat": "d48d27e6da466527572aa73815ea729a7340b6b55cb8a211b34a6d2413ce802d",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "49bb557d2084524e66a64809291233a3d877da2b8469144d398b5b437064e979",
+      "sha_temoin": "68e463b249d782fd120627ab462177e241a8e0c8c54b56241512c17847d09038",
+      "temoin": "4d8408f75cb49514b30f37e3936457f919b8f37a8e733de927763bfbc8911c34"
+    },
+    "OS-build/passif/photo-decodeurs": {
+      "candidat": "756f93247b7979e95741f43b677c652df4dbb494dd7db2538248c3759d07aee9",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "43b2c2cba102d028957a6acf98072fa5e007cfbd4af1b38b816bfbb6f361d7ca",
+      "sha_temoin": "e0e565f8cfadae128b44f2ed70eff6318afc2d5598988ea393ee8d9dd6dc0284",
+      "temoin": "839b5155967663a913a089601c6ac36a46ac743f89226c3ddb3c2ba9a1f01f34"
+    },
+    "products/arm": {
+      "candidat": "bd5eb084118fcd9cf04a4939d187bd92d1335f25f92131ca80f89bd85154753a",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "2de4bbe3791fc1f1c93c1b2e6791f4b26f7c93d430d77736931ff7af26c9bf7f",
+      "sha_temoin": "96678f26a31b137cafd093fce093ec45d6bc3c5d5102a825e6f99d41375403c8",
+      "temoin": "1ad273184b10254219b3206529472af558e49723a46fc839f609d150cad50fd1"
+    },
+    "products/modele.elf": {
+      "candidat": "4672728d2f299f5d55a1f21bc2cab4bcbf7d2be1cc7ffeae785ef8c0b881a0cf",
+      "sans_symboles": true,
+      "segments": true,
+      "sha_candidat": "4672728d2f299f5d55a1f21bc2cab4bcbf7d2be1cc7ffeae785ef8c0b881a0cf",
+      "sha_temoin": "4672728d2f299f5d55a1f21bc2cab4bcbf7d2be1cc7ffeae785ef8c0b881a0cf",
+      "temoin": "4672728d2f299f5d55a1f21bc2cab4bcbf7d2be1cc7ffeae785ef8c0b881a0cf"
+    },
+    "products/q35": {
+      "candidat": "6869921f8aae2a7c3b4fe7f773f90cf0a9f2d96d9a3f9bc20887fd280ff85cb4",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "0b9311bddf33ea6064157a608a6252bde4bd6476173c332a50cfe6a254d9d8f5",
+      "sha_temoin": "691abb8019d265f24c191b3636e0a661658f77588959ea85a3e8b831ee37506d",
+      "temoin": "dae6afe55c8a4aad71aa7ae8c3c9dac70a332a9ef63164a6b9ed4f9e1d55712f"
+    },
+    "products/x86": {
+      "candidat": "0897519f9b15981b04a13c47cf6b2a055b72b6dc460d60c7a3544db87bb67026",
+      "sans_symboles": false,
+      "segments": false,
+      "sha_candidat": "9d16a0fa277414d8e83ead83be9724d73a3cf7cca89d8f51231c90450cf5c6ce",
+      "sha_temoin": "19c850500ba383aafc82b7da4cb06e12490f78aac5fd9980d7fa1856e5aaecdd",
+      "temoin": "8ae6090624aa9ce62ca6b455dacbfb0a4318ccbacb4ef145074d639efb598920"
+    }
+  },
+  "recu": "fdeb123819398a40f2d19b4829259aa2fbadeb4af0f0b9670be56c0c8cc4d195",
+  "verrou": "d0e56be67f398cb0434631ded306420caf002115d92f6e730220cad4fc92ac46"
+}
