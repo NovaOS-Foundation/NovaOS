@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: MIT
+"""Relire les avis livrés au pilote OEM Q35 et les octets récoltés dans le lot."""
+import json
+import os
+from pathlib import Path
+import re
+import sys
+
+MODES = {"avis": (4, 2), "257": (5, 257), "513": (6, 513),
+         "mort-avis": (7, 1), "ferme-avis": (8, 1), "wait-avis": (9, 2)}
+CAS = [f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")]
+INITIAL = 0xcbf29ce484222325
+
+
+def verifier(ok, raison):
+    if not ok:
+        raise ValueError(raison)
+
+
+def trame(rang, rx):
+    adresses = bytes([2 if rx else 4])*6 + bytes([4 if rx else 2])*6
+    data = bytearray(adresses + bytes.fromhex("88b5") + rang.to_bytes(8, "little") + b"\x35"*42)
+    if rx:
+        data[-1] = 0x79
+    return data
+
+
+def empreinte(precedente, data):
+    for octet in data:
+        precedente = ((precedente ^ octet)*0x100000001b3) & 0xffffffffffffffff
+    return precedente
+
+
+def relire(texte, cas):
+    profil, famille = cas.rsplit("-", 1)
+    mode, n = MODES[profil]
+    texte = texte.replace("\r", "")
+    verifier(not re.search(r"Panique|Erreur fatale|ABORT adresse=|Exception noyau|ASSERT \[BdsDxe\]", texte), "faute invitée")
+    def unique(motif):
+        lignes = re.findall("^" + motif + "$", texte, re.M)
+        verifier(len(lignes) == 1, (motif, lignes[:3]))
+        return lignes[0]
+    pid, canal = unique(rf"OEM debut famille={famille.upper()} cas={mode} pid=(\d+) canal=(\d+) droits=SEND")
+    pages = 258 + int(famille == "alx")
+    unite, inc, ep = unique(rf"OEM reserve pid={pid} canal={canal} unite=([0-9a-f]+) incarnation=(\d+) epoque=(\d+) did=1 index=6 pages={pages} tables=5 premier=[0-9a-f]+ dernier=[0-9a-f]+")
+    unique(rf"OEM publication pid={pid} issue=Publie")
+    tiers = unique(rf"OEM tiers pid=(\d+) titulaire={pid} sans_effet=1")
+    verifier(pid != tiers, "tiers")
+    unique(rf"OEM perime pid={pid} avant_effet=1")
+    unique(rf"OEM armement pid={pid} issue=Maintenu prises=1")
+    garde = mode in (7,8,9)
+    interrompu = mode in (7,8)
+    q = re.findall(r"^OEM QI n=(\d+) tete=(\d+) fin=(\d+) op=([0-9a-f]+) suivant=([0-9a-f]+) retour=(\d+)$", texte, re.M)
+    attendus = [(0,48,"800000031","100e2"),(48,80,"600000014","0"),(80,112,"600000014","0"),
+                (112,160,"800010031","100e2"),(160,208,"800010031","100e2")]
+    verifier(q == [(str(j),str(a),str(b),c,d,str(0 if mode==9 and j==5 else j))
+                   for j,(a,b,c,d) in enumerate(attendus[:2 if interrompu else 5],1)], "file d'invalidation RAM")
+    sommes = [INITIAL]*2
+    envois, recoltes = [], []
+    for rang in range(1, n+1):
+        for i in range(2):
+            rx = "true" if i else "false"
+            cause = ((1,128) if famille=="tgp" else (0x8000,0x10000))[i]
+            bord = rang in (1,2,255,256,257,511,512,513)
+            if bord and not (i and mode==8):
+                bloque = "true" if i and rang==1 and not interrompu else "false"
+                envois.append((str(rang),rx,str(cause),bloque))
+            if i and interrompu:
+                continue
+            sommes[i] = empreinte(sommes[i],trame(rang,i))
+            if bord:
+                recoltes.append((str(rang),str((rang-1)%256),rx,f"{sommes[i]:016x}"))
+    verifier(re.findall(rf"^OEM IPC envoi pid={pid} rang=(\d+) rx=(\w+) cause=(\d+) bloque_pret=(\w+)$", texte, re.M)==envois, "livraisons et réveils")
+    verifier(re.findall(rf"^OEM IPC recolte pid={pid} rang=(\d+) index=(\d+) rx=(\w+) empreinte=([0-9a-f]{{16}})$",texte,re.M)==recoltes, "rangs, cases et octets")
+    b = [n]*6 if not interrompu else [1,1,1,1,0,0]
+    unique(rf"OEM collecte pid={pid} resultat=Exit\({125 if mode==7 else 0}\) comptes={re.escape(str(b))} prises=1")
+    unique(rf"OEM IPC purge pid={pid} attente={str(interrompu).lower()} bits={((128 if famille=='tgp' else 65536) if mode==7 else 0)} attentes={int(mode==8)} envois={2*n-int(mode==8)} recus={2*n-int(interrompu)} reveils={int(not interrompu)} tx={sommes[0]:016x} rx={sommes[1]:016x}")
+    if mode==8:
+        unique("OEM remise perimee refusee avant ajout")
+    if mode==7:
+        unique(rf"OEM mort avis pid={pid} code=125")
+    if not interrompu:
+        # TX est soldé pendant la dette RX au premier rang ; ordre inverse au second.
+        for rx, comptes in [(False,[1,1,1,1,0,0]),(True,[2,2,1,2,2,2])]:
+            unique(rf"OEM portal pid={pid} op=4 rx={str(rx).lower()} issue=Maintenu comptes={re.escape(str(comptes))}")
+        issue = r"Conserve\(Retrait\(DmaAvant\)\)" if mode==9 else "Rendu"
+        unique(rf"OEM portal pid={pid} op=8 rx=false issue={issue} comptes={re.escape(str(b))}")
+    index = r"Some\(\(6, 86\)\)" if garde else "None"
+    present = str(interrompu).lower()
+    unique(rf"OEM bilan pid={pid} unite={unite} pages={pages if garde else 0} tables={5 if garde else 0} index={index} contexte={present} route={present} seq={2 if interrompu else 5} voisin=true rendu={str(not garde).lower()}")
+    if garde:
+        unique(rf"OEM readmission refusee pid={pid}")
+    unique(rf"OEM fin cas={mode}")
+    unique(r"SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0")
+    sorties = re.findall(r"^PROC pid=(\d+) niveau=Ring3 pc=0x[0-9a-f]+ sortie=(\d+)$",texte,re.M)
+    verifier(sorties == [(tiers,"0")] + ([] if mode==7 else [(pid,"0")]), "sorties Ring 3")
+    return dict(cas=cas, famille=famille, pid=pid, canal=canal, incarnation=inc, epoque=ep,
+                envois=2*n-int(mode==8), recoltes=2*n-int(interrompu), reveils=int(not interrompu),
+                comptes=b, retenues=pages if garde else 0, empreintes=[f"{x:016x}" for x in sommes])
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    if sys.argv[1:2] == ["relire"] and len(sys.argv)==3:
+        p = Path(sys.argv[2])
+        print(json.dumps(relire(p.read_text(errors="replace"),p.parent.name)))
+    else:
+        sys.path.insert(0,str(Path.cwd()/"novaOS/tests/vtd_natif"))
+        import isolation_q35 as q
+        import oem_q35
+        if sys.argv[1:2]==["campagne"]:
+            cas = sys.argv[2:] or CAS
+            verifier(set(cas)<=set(CAS) and len(cas)==len(set(cas)), "sélection des scénarios")
+            oem_q35.campagne(q, cas, str(Path(__file__).resolve()))
+        elif len(sys.argv)==5 and sys.argv[1]=="boot" and sys.argv[2] in CAS:
+            q.demarrer(q.f.charger(False),q.f.R/sys.argv[2],sys.argv[4],sys.argv[3],lecteur=Path(__file__).resolve())
+        else:
+            raise SystemExit("campagne [scénarios] | relire série")

@@ -98,23 +98,23 @@ def relire(texte, cas):
                 incarnation=inc, epoque=ep, pages=pages, retenues=nb, comptes=b, sequence=seq)
 
 
-def campagne(q):
+def campagne(q, cas_exerces=CAS, lecteur=__file__):
     b = q.f.charger(True)
     from mmio import accord
     racine = q.f.R
     images = {}
-    for cas in CAS:
+    for cas in cas_exerces:
         dst = racine / cas
         dst.mkdir(mode=0o700)
         images[cas] = q.image(b, dst, oem=cas)
     precedent = b.OFF
-    q.f.creer(b, images["tgp"])
+    q.f.creer(b, next(iter(images.values())))
     try:
         for cas, sha in images.items():
             dst = racine / cas
             accord(racine, "initialisation-ovmf-a8", fichier=precedent,
                    firmware=b.FW_SHA, image=sha, essai=str(dst))
-            sp.run([sys.executable, "-B", __file__, "boot", cas, precedent, sha], check=True)
+            sp.run([sys.executable, "-B", lecteur, "boot", cas, precedent, sha], check=True)
             j = json.loads((dst / "controle.json").read_text())
             f = j["ovmf"]
             exiger(j["verrou_libere"] and f["avant"]["fichier"] == precedent
