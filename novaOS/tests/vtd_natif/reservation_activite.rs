@@ -573,7 +573,9 @@ fn echanger(
             }
             let w = ethernet_pci::registres::producteur(profil, !reception, d.index);
             nic.ecrire(w.offset, w.bits, w.valeur);
-            demandes[i] = Some(q);
+            // La charge a été consommée au dépôt. Les étapes suivantes
+            // conservent uniquement l'identité de cette opération.
+            demandes[i] = Some(DemandeActive { cible: c, rx: reception, rang, index, geste: Avis });
         }
         if n == 257 && serie == FinPrematuree {
             // Le retour du rang 1 réapparaît sans progression de la carte.
