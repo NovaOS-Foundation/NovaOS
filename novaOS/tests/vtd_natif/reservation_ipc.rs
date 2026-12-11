@@ -66,8 +66,24 @@ impl Domain {
     }
 }
 thread_local! { static CORE: RefCell<Option<Core>> = const { RefCell::new(None) }; }
+thread_local! { static FERMER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+pub(crate) fn programmer_fermeture() {
+    FERMER.set(true);
+}
 fn with<T>(f: impl FnOnce(&mut Core) -> T) -> T {
-    CORE.with_borrow_mut(|s| f(s.as_mut().unwrap()))
+    CORE.with_borrow_mut(|s| {
+        let c = s.as_mut().unwrap();
+        if FERMER.get()
+            && c.ipc
+                .oem
+                .as_ref()
+                .is_some_and(|d| d.etat == depot_prive::EtatPrive::Verification)
+        {
+            FERMER.set(false);
+            c.ipc.clore_prive(depot_prive::SignalPrive::Mort(PIL));
+        }
+        f(c)
+    })
 }
 mod hal {
     pub mod interrupts {
@@ -147,6 +163,9 @@ pub(crate) fn rattacher(mut r: RecuPrive, cas: u8) {
         assert!(d.oem.as_ref().unwrap().courant(titre).is_some());
     });
     assert_eq!(solder_oem(&Child(PIL)), None);
+    if cas == 3 {
+        return;
+    }
     with(|s| {
         let d = &mut s.ipc;
         let t = d.titre_prive(PIL, KEY).unwrap();
@@ -184,4 +203,35 @@ pub(crate) fn traiter(certain: bool) {
             assert!(d.reprendre().is_none());
         }
     })
+}
+
+pub(crate) fn fermeture() {
+    with(|s| {
+        let t = s.ipc.titre_prive(PIL, KEY).unwrap();
+        s.ipc.clore_prive(depot_prive::SignalPrive::Fermeture(t));
+    });
+}
+pub(crate) fn lancer<A: depot_prive::Publication<u64>>(
+    a: Option<(&mut A, &mut A::Lot)>,
+    cle: u64,
+    tiers: bool,
+) -> depot_prive::Issue {
+    depot_prive::publier_oem(&Child(if tiers { AUTRE } else { PIL }), KEY, &cle, a)
+}
+pub(crate) fn expose(publie: bool) {
+    use depot_prive::EtatPrive::*;
+    with(|s| {
+        let d = s.ipc.oem.as_ref().unwrap();
+        assert_eq!(d.etat, if publie { Publie } else { Conserve });
+    });
+    fermeture();
+    assert_eq!(depot_prive::solder_oem(&Child(PIL)), None);
+    with(|s| assert_eq!(s.ipc.oem.as_ref().unwrap().etat, Conserve));
+}
+pub(crate) fn vide() {
+    with(|s| assert!(s.ipc.oem.is_none()));
+}
+
+pub(crate) fn ancienne_annulation() {
+    depot_prive::tenter_annulation();
 }

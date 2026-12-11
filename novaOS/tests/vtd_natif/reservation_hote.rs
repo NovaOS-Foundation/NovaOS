@@ -49,8 +49,79 @@ mod hardware {
                 proteges: usize,
                 limite: Option<usize>,
                 rendus: usize,
+                unite: Option<UniteTest>,
             }
             thread_local! {static RAM:RefCell<Ram>=RefCell::new(Ram::default());}
+            // Seulement pour la transition OEM. Interdire toute autre écriture
+            // sur les pages de service, les voisins et les vues PCI.
+            struct UniteTest {
+                pages: [usize; 6],
+                panne: Panne,
+                depots: Vec<(usize, usize, u64)>,
+            }
+            #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+            pub enum Panne {
+                Aucune,
+                Attente(u32),
+                Relire(u32),
+                Fermeture(u32),
+            }
+            pub fn simuler(pages: [Region; 6], panne: Panne) {
+                RAM.with_borrow_mut(|r| {
+                    assert!(r.unite.is_none());
+                    r.unite = Some(UniteTest {
+                        pages: pages.map(|v| v.0),
+                        panne,
+                        depots: Vec::new(),
+                    });
+                })
+            }
+            pub fn depots() -> Vec<(usize, usize, u64)> {
+                RAM.with_borrow(|r| r.unite.as_ref().unwrap().depots.clone())
+            }
+            impl Ram {
+                fn service(&mut self, p: usize, i: usize, v: u64) -> bool {
+                    let u = self.unite.as_mut().expect("écriture publiée ou voisine");
+                    let [ctx, ir, qi, statut, reg, _racine] = u.pages;
+                    let role = u.pages.iter().position(|&x| x == p).expect("voisin ou PCI");
+                    assert!(matches!(
+                        (role, i),
+                        (0, 128 | 136) | (1, 96 | 104) | (2, 0..=72) | (3, 0) | (4, 136)
+                    ));
+                    u.depots.push((role, i, v));
+                    self.pages[p][i / 8] = v;
+                    if p != reg {
+                        return false;
+                    }
+                    // File du SID 8, DID 1, index 6. Le double ne complète
+                    // que les commandes exactes suivies d'un WAIT frais.
+                    let q = &self.pages[qi];
+                    let seq: u32 = match (self.pages[reg][16], v) {
+                        (0, 48) => {
+                            assert_eq!(&q[..4], &[(8 << 32) | 0x31, 0, (1 << 16) | 0xe2, 0]);
+                            1
+                        }
+                        (48, 80) => {
+                            assert_eq!(&q[6..8], &[(6 << 32) | 0x14, 0]);
+                            2
+                        }
+                        _ => panic!("progression QI"),
+                    };
+                    let j = v as usize / 8;
+                    assert_eq!(q[j - 2], (u64::from(seq) << 32) | 0x65);
+                    assert_eq!(q[j - 1], (statut as u64 + 1) * 4096);
+                    assert_eq!(self.pages[statut][0], 0);
+                    if u.panne != Panne::Attente(seq) {
+                        self.pages[reg][16] = v;
+                        self.pages[statut][0] = u64::from(seq);
+                    }
+                    if u.panne == Panne::Relire(seq) {
+                        let (page, mot) = if seq == 1 { (ctx, 17) } else { (ir, 13) };
+                        self.pages[page][mot] ^= 1;
+                    }
+                    u.panne == Panne::Fermeture(seq)
+                }
+            }
             pub fn initialiser() {
                 RAM.with_borrow_mut(|r| *r = Ram::default());
             }
@@ -108,10 +179,16 @@ mod hardware {
                 }
                 pub fn w64(self, i: usize, v: u64) {
                     assert_eq!(i % 8, 0);
-                    RAM.with_borrow_mut(|r| {
-                        assert!(self.0 >= r.proteges, "écriture publiée ou voisine");
+                    let fermer = RAM.with_borrow_mut(|r| {
+                        if self.0 < r.proteges {
+                            return r.service(self.0, i, v);
+                        }
                         r.pages[self.0][i / 8] = v;
-                    })
+                        false
+                    });
+                    if fermer {
+                        crate::sched::process::ipc::fermeture();
+                    }
                 }
                 pub fn w32(self, i: usize, v: u32) {
                     assert_eq!(i % 4, 0);
@@ -148,8 +225,9 @@ mod hardware {
             pub fn barrier() {
                 std::sync::atomic::fence(std::sync::atomic::Ordering::SeqCst)
             }
-            pub fn wait(_: impl FnMut() -> bool) -> Result<(), ()> {
-                panic!("attente matérielle")
+            pub fn wait(mut pret: impl FnMut() -> bool) -> Result<(), ()> {
+                RAM.with_borrow(|r| assert!(r.unite.is_some(), "attente matérielle"));
+                pret().then_some(()).ok_or(())
             }
         }
     }
