@@ -216,7 +216,25 @@ pub(crate) fn lancer<A: depot_prive::Publication<u64>>(
     cle: u64,
     tiers: bool,
 ) -> depot_prive::Issue {
-    depot_prive::publier_oem(&Child(if tiers { AUTRE } else { PIL }), KEY, &cle, a)
+    depot_prive::publier_oem(
+        &Child(if tiers { AUTRE } else { PIL }),
+        KEY,
+        &cle,
+        a,
+        depot_prive::Cycle::PublicationSeule,
+    )
+}
+pub(crate) fn cycle<A: depot_prive::Publication<u64>>(
+    a: &mut A,
+    l: &mut A::Lot,
+) -> depot_prive::Issue {
+    depot_prive::publier_oem(
+        &Child(PIL),
+        KEY,
+        &71,
+        Some((a, l)),
+        depot_prive::Cycle::Immediat,
+    )
 }
 pub(crate) fn expose(publie: bool) {
     use depot_prive::EtatPrive::*;
@@ -234,4 +252,8 @@ pub(crate) fn vide() {
 
 pub(crate) fn ancienne_annulation() {
     depot_prive::tenter_annulation();
+}
+
+pub(crate) fn refuser_ancien(r: RecuPrive) {
+    assert!(depot_prive::confier_oem(&Child(PIL), KEY, r).is_err());
 }

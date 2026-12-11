@@ -86,7 +86,7 @@ mod hardware {
                     let role = u.pages.iter().position(|&x| x == p).expect("voisin ou PCI");
                     assert!(matches!(
                         (role, i),
-                        (0, 128 | 136) | (1, 96 | 104) | (2, 0..=72) | (3, 0) | (4, 136)
+                        (0, 128 | 136) | (1, 96 | 104) | (2, 0..=200) | (3, 0) | (4, 136)
                     ));
                     u.depots.push((role, i, v));
                     self.pages[p][i / 8] = v;
@@ -105,6 +105,24 @@ mod hardware {
                             assert_eq!(&q[6..8], &[(6 << 32) | 0x14, 0]);
                             2
                         }
+                        // Retrait : IRTE nulle avant IEC, contexte encore
+                        // présent pour le premier drainage, nul au suivant.
+                        (80, 112) => {
+                            assert_eq!(&q[10..12], &[(6 << 32) | 0x14, 0]);
+                            assert_eq!(&self.pages[ir][12..14], &[0, 0]);
+                            assert_eq!(self.pages[ctx][16] & 1, 1);
+                            3
+                        }
+                        (112, 160) | (160, 208) => {
+                            let j = if v == 160 { 14 } else { 20 };
+                            assert_eq!(&self.pages[ir][12..14], &[0, 0]);
+                            assert_eq!(self.pages[ctx][16] & 1, u64::from(v == 160));
+                            assert_eq!(
+                                &q[j..j + 4],
+                                &[(8 << 32) | (1 << 16) | 0x31, 0, (1 << 16) | 0xe2, 0]
+                            );
+                            if v == 160 { 4 } else { 5 }
+                        }
                         _ => panic!("progression QI"),
                     };
                     let j = v as usize / 8;
@@ -116,7 +134,11 @@ mod hardware {
                         self.pages[statut][0] = u64::from(seq);
                     }
                     if u.panne == Panne::Relire(seq) {
-                        let (page, mot) = if seq == 1 { (ctx, 17) } else { (ir, 13) };
+                        let (page, mot) = if matches!(seq, 2 | 3) {
+                            (ir, 13)
+                        } else {
+                            (ctx, 17)
+                        };
                         self.pages[page][mot] ^= 1;
                     }
                     u.panne == Panne::Fermeture(seq)
