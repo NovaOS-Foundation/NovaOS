@@ -1157,8 +1157,23 @@ mod transition {
             Some(port)
         }
         fn ranger_port(&mut self, port: Port<'static, u64>) -> Option<()> {
-            let t = self.transport();
-            assert!(t.actif.replace(false) && t.port.borrow_mut().replace(port).is_none());
+            // Le déplacement est définitif. Même un échec du rangement
+            // normal laisse le port en propriété de la régie du dépôt.
+            let Some(t) = self.ram.as_mut() else {
+                self.secours = Some(port);
+                return None;
+            };
+            let actif = t.actif.replace(false);
+            if let Some(h) = &t.sonde {
+                h.historique.ranges.fetch_add(1, SeqCst);
+            }
+            if !actif || t.port.get_mut().is_some()
+                || (t.sonde.is_some() && self.ecart == Ecart::PerteAuRetour)
+            {
+                self.secours = Some(port);
+                return None;
+            }
+            *t.port.get_mut() = Some(port);
             if self.ecart == Ecart::FermetureAuRetour {
                 ipc::fermeture();
             }
@@ -1717,6 +1732,7 @@ mod transition {
     }
 
     struct Regie {
+        secours: Option<Port<'static, u64>>,
         ram: Option<Transport>,
         ecart: Ecart,
         ordre: Cell<usize>,
@@ -1939,6 +1955,9 @@ mod transition {
             self.point("confirmer")
         }
         fn isoler(&mut self, _: &u64) {
+            if self.ecart == Ecart::PerteAuRetour && self.transport().sonde.is_some() {
+                assert!(self.secours.is_some() && self.transport().port.borrow().is_none());
+            }
             assert!(!self.isole);
             self.isole = true;
         }
@@ -1997,6 +2016,7 @@ mod transition {
     }
     fn regie(refus: Option<Phase>) -> Regie {
         Regie {
+            secours: None,
             ram: None,
             ecart: Ecart::Aucun,
             ordre: Cell::new(0),

@@ -6,6 +6,11 @@ use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 
 #[derive(Default)]
 struct Observations {
+    extraits: AtomicUsize,
+    ranges: AtomicUsize,
+    scelles: AtomicUsize,
+    activites: AtomicUsize,
+    couvert: std::sync::atomic::AtomicBool,
     ruptures: AtomicUsize,
     visites: AtomicUsize,
     positions: [AtomicUsize; 5],
@@ -558,6 +563,341 @@ fn programmation_entre_deux_reprises() {
                 continue;
             }
             std::thread::spawn(move || exercer_plan(alx, cas))
+                .join()
+                .unwrap();
+        }
+    }
+}
+
+// Seul fournisseur de fin persistante. Le journal d'activité est
+// indépendant des compteurs de file et des échantillons de la carte.
+impl reservation::FinPersistante<'static, u64> for Regie {
+    fn extraire_port_pris(&mut self) -> Option<Port<'static, u64>> {
+        let t = self.transport();
+        let h = t.sonde.as_ref()?;
+        if t.actif.get()
+            || t.emprunts.get() != 1
+            || self.ecart == Ecart::PretOmis
+            || h.historique.extraits.load(SeqCst) != 0
+        {
+            return None;
+        }
+        let mut place = t.port.try_borrow_mut().ok()?;
+        let p = place.as_ref()?;
+        if std::ptr::from_ref(p).addr() != h.adresse.load(SeqCst) {
+            return None;
+        }
+        let port = place.take()?;
+        h.historique.extraits.fetch_add(1, SeqCst);
+        t.actif.set(true);
+        Some(port)
+    }
+    fn verifier_histoire(
+        &self,
+        cle: &u64,
+        lot: &Lot,
+        temoin: &Intervalle,
+        v: &VuePubliee<'_>,
+        plan: &PlanAnneaux,
+        borne: Borne,
+    ) -> Option<()> {
+        let t = self.transport();
+        let h = t.sonde.as_ref()?;
+        let suivi = &temoin.historique;
+        assert_eq!(bilan(), self.initial);
+        assert!(Arc::ptr_eq(&h.historique, suivi));
+        for (case, p) in suivi.positions.iter().zip([
+            std::ptr::from_ref(self).addr(),
+            std::ptr::from_ref(lot).addr(),
+            std::ptr::from_ref(temoin).addr(),
+            lot.pages.as_ptr().addr(),
+            v.cartes.as_ptr().addr(),
+        ]) {
+            assert_eq!(case.load(SeqCst), p);
+        }
+        let mut charge = t.attendu();
+        if self.ecart == Ecart::PlanEtranger {
+            charge[9].2 ^= 1;
+        }
+        if self.ecart == Ecart::Droit
+            || !suivi.couvert.load(SeqCst)
+            || suivi.ruptures.load(SeqCst) != temoin.origine
+            || suivi.activites.load(SeqCst) != 0
+            || *plan != charge
+            || t.cible != v.cible
+            || self.alias != v.cible.sid
+            || self.verifier_lot(cle, lot, v.canal, v.cible, v.destination, v.cartes)? != v.bar
+        {
+            return None;
+        }
+        if borne == Rendre {
+            assert_eq!(suivi.ranges.load(SeqCst), 1);
+            assert!(!t.pointeurs.get() && !t.source.get());
+            assert_eq!(t.ordres.get(), if t.alx { 4 } else { 3 });
+            assert_eq!(self.ordre.get(), 11);
+            // Après RetourPort, seules les observations épinglées subsistent.
+            assert_eq!(
+                t.derniere_borne.get(),
+                Some(if self.etapes.get() == bornes(t.alx).count() {
+                    Rendre
+                } else {
+                    RetourPort
+                })
+            );
+            suivi.scelles.fetch_add(1, SeqCst);
+        }
+        Some(())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum FinCas {
+    Nominal,
+    SansFin,
+    FermeAvant,
+    Mort,
+    Conflit,
+    DecisionPuisMort,
+    Rupture,
+    Inconnu,
+    Activite,
+    Mapping,
+    Identite,
+    Indisponible,
+    Ecart(Ecart),
+    Panne(Panne),
+}
+
+fn exercer_fin(alx: bool, cas: FinCas) {
+    use FinCas as F;
+    let panne = if let F::Panne(p) = cas {
+        p
+    } else {
+        Panne::Aucune
+    };
+    let (token, lot) = preparer(alx, panne);
+    let initial = bilan();
+    let n = if alx { 264 } else { 263 };
+    let c = lot.cible;
+    let (mut pilote, bail) = ouvrir_pilote(alx, &lot);
+    let h = Arc::new(SondePlan {
+        cas: if cas == F::Indisponible {
+            CasPlan::Occupe
+        } else {
+            CasPlan::Nominal
+        },
+        historique: Arc::default(),
+        adresse: 0.into(),
+        prises: 0.into(),
+        controles: 0.into(),
+        ecrits: 0.into(),
+        lus: 0.into(),
+    });
+    let mut r = regie(None);
+    if let F::Ecart(e) = cas {
+        r.ecart = e;
+    }
+    let mut t = Transport::neuf(c, alx, Faute::Aucune);
+    let attendu = t.attendu();
+    t.sonde = Some(h.clone());
+    r.ram = Some(t);
+    let suivi = &h.historique;
+    suivi.couvert.store(true, SeqCst);
+    let preuve = Intervalle {
+        origine: 0,
+        historique: suivi.clone(),
+        veto: None,
+    };
+    let objet = if cas == F::SansFin {
+        Detention::avec_anneaux(71, r, lot, preuve)
+    } else {
+        Detention::avec_fin(71, r, lot, preuve)
+    };
+    assert_eq!(ipc::installer(Box::new(objet)), Issue::Publie);
+    let cadres = || {
+        let slot = UNITES.lock();
+        voisin(&slot[0]);
+        let d = &slot[0].domaines[0];
+        assert!(!d.moteurs && !d.emprunt);
+        assert_eq!(d.token, Some(token));
+        assert_eq!(d.irq, Some((6, 0x56)));
+        assert_eq!(d.destination_privee, Some(1));
+        d.pages
+            .iter()
+            .chain(&d.arbre)
+            .map(|p| p.pa)
+            .collect::<Vec<_>>()
+    };
+    let debut = cadres();
+    assert_eq!(debut.len(), n);
+    assert_eq!(ipc::retirer_detenu(), Issue::Refus);
+    pilote
+        .soumettre_anneaux(bail, |mots| {
+            let p = mots.map(|m| (m.offset, m.bits, m.valeur));
+            assert_eq!(p, attendu);
+            ipc::programmer_detenu(reservation::Proposition(c, p)) == Issue::Programme
+        })
+        .unwrap();
+    assert_eq!(cadres(), debut);
+    assert_eq!(h.controles.load(SeqCst), 1);
+    ipc::refuser_retrait_etranger();
+    match cas {
+        F::FermeAvant => ipc::fermeture(),
+        F::Mort => ipc::perte_processus(),
+        F::Conflit => ipc::conflit(true),
+        F::Nominal => ipc::conflit(false),
+        F::DecisionPuisMort => ipc::mort_apres_decision(),
+        F::Rupture => {
+            suivi.ruptures.fetch_add(1, SeqCst);
+        }
+        F::Inconnu => suivi.couvert.store(false, SeqCst),
+        F::Activite => {
+            let mut dette = 0;
+            for evenement in [1, -1] {
+                dette += evenement;
+                suivi.activites.fetch_add(1, SeqCst);
+            }
+            assert_eq!(dette, 0);
+        }
+        F::Mapping => UNITES.lock()[0].domaines[0]
+            .arbre
+            .last()
+            .unwrap()
+            .mem
+            .w64(4088, 1),
+        F::Identite => UNITES.lock()[0].domaines[0].incarnation += 1,
+        _ => (),
+    }
+    let issue = ipc::retirer_detenu();
+    let ok = matches!(cas, F::Nominal | F::DecisionPuisMort);
+    let rendu = if ok { n } else { 0 };
+    let solde = bilan();
+    assert_eq!(solde, (initial.0 - rendu, initial.1 + rendu));
+    let coups = depots();
+    let qi: Vec<_> = coups.iter().filter(|x| x.0 == 4).map(|x| x.2).collect();
+    let prets = suivi.extraits.load(SeqCst);
+    assert_eq!(prets, suivi.ranges.load(SeqCst));
+    let transfert = matches!(cas, F::Nominal | F::DecisionPuisMort | F::Panne(_))
+        || matches!(cas,F::Ecart(e) if !matches!(e,Ecart::Droit | Ecart::PretOmis | Ecart::PlanEtranger));
+    assert_eq!(prets, usize::from(transfert));
+    let commandes = match cas {
+        F::Panne(Panne::Attente(i) | Panne::Relire(i)) => i as usize,
+        F::Nominal
+        | F::DecisionPuisMort
+        | F::Ecart(
+            Ecart::TraitementTardif
+            | Ecart::SourcesOuvertes
+            | Ecart::PerteAuRetour
+            | Ecart::FermetureAuRetour
+            | Ecart::Fin(Rendre)
+            | Ecart::Veto(Rendre)
+            | Ecart::FeuilleFinale,
+        ) => 5,
+        _ => 2,
+    };
+    assert_eq!(qi, &[48, 80, 112, 160, 208][..commandes]);
+    assert_eq!(h.prises.load(SeqCst), 1);
+    assert_eq!(h.ecrits.load(SeqCst), 10);
+    assert_eq!(h.lus.load(SeqCst), if alx { 18 } else { 20 });
+    if ok {
+        assert_eq!(issue, Issue::Rendu);
+        assert_eq!(qi, [48, 80, 112, 160, 208]);
+        assert_eq!(prets, 1);
+        assert_eq!(suivi.scelles.load(SeqCst), 2);
+        ipc::vide();
+        if cas == F::DecisionPuisMort {
+            ipc::mort_confirmee();
+        }
+        let slot = UNITES.lock();
+        let u = &slot[0];
+        voisin(u);
+        let d = &u.domaines[0];
+        assert!(d.token.is_none() && d.pages.is_empty() && d.arbre.is_empty());
+        assert!(
+            !d.quarantaine
+                && !d.did_present
+                && d.route.is_none()
+                && d.irq.is_none()
+                && d.destination_privee.is_none()
+        );
+        assert_eq!((u.queue, u.sequence), (208, 5));
+        u.verifier().unwrap();
+    } else {
+        if matches!(cas, F::FermeAvant | F::Mort | F::SansFin) {
+            assert_eq!(issue, Issue::Refus);
+            if cas == F::SansFin {
+                ipc::fermeture();
+            }
+        } else {
+            assert!(matches!(issue, Issue::Conserve(_)), "{cas:?} {issue:?}");
+        }
+        assert_eq!(cadres(), debut);
+        ipc::conserve(n - 5);
+        ipc::ancienne_annulation();
+        assert!(ouvrir(NIC, 8).is_err());
+    }
+    assert_eq!(ipc::retirer_detenu(), Issue::Refus);
+    assert_eq!(ipc::reprendre(), Issue::Refus);
+    assert!(retirer_ferme(token).is_err());
+    assert_eq!(depots(), coups);
+    assert_eq!(bilan(), solde);
+    println!(
+        "OEM fin alx={alx} cas={cas:?} issue={issue:?} prises=1 ecrits=10 transfert={prets} ranges={} qi={qi:?} rendu={rendu} reserve={} voisin=ok double=refus",
+        suivi.ranges.load(SeqCst),
+        n - rendu
+    );
+}
+
+#[test]
+fn retrait_persistant_sans_activite() {
+    use FinCas as F;
+    for alx in [false, true] {
+        let mut cas = vec![
+            F::Nominal,
+            F::SansFin,
+            F::FermeAvant,
+            F::Mort,
+            F::Conflit,
+            F::DecisionPuisMort,
+            F::Rupture,
+            F::Inconnu,
+            F::Activite,
+            F::Mapping,
+            F::Identite,
+            F::Indisponible,
+        ];
+        for e in [
+            Ecart::Droit,
+            Ecart::PretOmis,
+            Ecart::PlanEtranger,
+            Ecart::Pointeurs,
+            Ecart::Cause,
+            Ecart::TraitementTardif,
+            Ecart::SourcesOuvertes,
+            Ecart::PerteAuRetour,
+            Ecart::FermetureAuRetour,
+            Ecart::Fin(Drainage),
+            Ecart::Fin(Rendre),
+            Ecart::Veto(Rendre),
+            Ecart::FeuilleFinale,
+            Ecart::ActiviteBme,
+            Ecart::ArmePuisArrete,
+            Ecart::TraficSolde,
+            Ecart::PretRendu,
+        ] {
+            cas.push(F::Ecart(e));
+        }
+        if alx {
+            cas.extend([
+                F::Ecart(Ecart::ImageAbsente),
+                F::Ecart(Ecart::ImageDivergente),
+            ]);
+        }
+        for i in 3..=5 {
+            cas.extend([F::Panne(Panne::Attente(i)), F::Panne(Panne::Relire(i))]);
+        }
+        for c in cas {
+            std::thread::spawn(move || exercer_fin(alx, c))
                 .join()
                 .unwrap();
         }
