@@ -1,0 +1,1120 @@
+{
+  "drivers": "a06e57caa4de18776c406208b76339e7399a2721",
+  "hotes": {
+    "cas": [
+      [
+        "I219Tgp",
+        "Aucune",
+        10,
+        20,
+        0,
+        true,
+        0
+      ],
+      [
+        "I219Tgp",
+        "SansGardeAnneaux",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "SansTitreAnneaux",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "AncienPlan",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "LargeurAnneau",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "OrdreAnneaux",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "AdresseVoisine",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "DernierMot",
+        0,
+        0,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "PerteGardeAnneaux",
+        3,
+        2,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "EcritureIncertaine",
+        4,
+        3,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "LectureAnneau",
+        2,
+        2,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "DeriveAnneaux",
+        10,
+        11,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "PerteReponse",
+        10,
+        20,
+        0,
+        false,
+        258
+      ],
+      [
+        "I219Tgp",
+        "CauseFinale",
+        10,
+        20,
+        0,
+        true,
+        258
+      ],
+      [
+        "I219Tgp",
+        "PretExterne",
+        10,
+        20,
+        0,
+        true,
+        258
+      ],
+      [
+        "I219Tgp",
+        "TardApresRetour",
+        10,
+        20,
+        0,
+        true,
+        258
+      ],
+      [
+        "I219Tgp",
+        "PertePilote",
+        10,
+        20,
+        0,
+        true,
+        258
+      ],
+      [
+        "AlxB0",
+        "Aucune",
+        10,
+        18,
+        1,
+        true,
+        0
+      ],
+      [
+        "AlxB0",
+        "SansGardeAnneaux",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "SansTitreAnneaux",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "AncienPlan",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "LargeurAnneau",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "OrdreAnneaux",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "AdresseVoisine",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "DernierMot",
+        0,
+        0,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "PerteGardeAnneaux",
+        3,
+        2,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "EcritureIncertaine",
+        4,
+        3,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "LectureAnneau",
+        2,
+        2,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "DeriveAnneaux",
+        9,
+        11,
+        0,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "PerteReponse",
+        10,
+        18,
+        1,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "CauseFinale",
+        10,
+        18,
+        1,
+        true,
+        259
+      ],
+      [
+        "AlxB0",
+        "PretExterne",
+        10,
+        18,
+        1,
+        true,
+        259
+      ],
+      [
+        "AlxB0",
+        "TardApresRetour",
+        10,
+        18,
+        1,
+        true,
+        259
+      ],
+      [
+        "AlxB0",
+        "PertePilote",
+        10,
+        18,
+        1,
+        true,
+        259
+      ],
+      [
+        "AlxB0",
+        "SansCharge",
+        10,
+        18,
+        1,
+        false,
+        259
+      ],
+      [
+        "AlxB0",
+        "ChargeEtrangere",
+        10,
+        18,
+        1,
+        false,
+        259
+      ]
+    ],
+    "colonnes": "profil faute dépôts_tentés lectures_tentées images_demandées armé pages_conservées",
+    "courts": 76,
+    "historiques": 103,
+    "hotes": {
+      "aarch64": {
+        "ancien": {
+          "exe": "95aaf28ced314d995b698a8ca57aca90b606144f6daac8fb632fe222c9fcd08f",
+          "journal": "afc2336a5bafda62db2fffb5a29193d13b4f9d6cef685ed4af7bfa9fbfb4b7ea",
+          "refus_lecture": 13
+        },
+        "anneaux": "30b3266a4f93aa50082ee89634c136c5b2fffc1a39e3aa03b381749909c6b4af",
+        "court": "9d5533776e05b6bf3a0ce8c384b8de54793d24ab4522af206aeab96d8db6168f",
+        "negatifs": 14,
+        "negatifs_court": 21
+      },
+      "x86_64": {
+        "ancien": {
+          "exe": "8cc5fc5ce29bef003d3b9cc46c93c76318f45ec98e99f53ffeb87f31ae3800f1",
+          "journal": "ce6c4d63c884f2aca334c162045c440a19abc0adbdf63d0b61a005450a5c4659",
+          "refus_lecture": 13
+        },
+        "anneaux": "fb8ea87a8d13b8524060e152c23470c7174e36b3e7d05409dbc3388c1db2ad47",
+        "court": "8c189733f44fea944e9d30896c3d0f1c8c5169ac3c7740719701ab5b4c8b886f",
+        "negatifs": 14,
+        "negatifs_court": 21
+      }
+    },
+    "recu": "6ee52aff93d1ab98b651c6e8e07bc1ec5d2ebf16fa01a1c068bbd1de6652feef",
+    "revision": "09317c4ddbd169ec624d6ac748b81a4d459782ab"
+  },
+  "kernel": "db59f6da6b7187e3448488669130d39ebae37146",
+  "net": "2ec802c3eac30bafda509eaa32a383b2714567de",
+  "net3": [
+    {
+      "MiB": 384,
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "build": {
+        ".novacoreutils.json": "6ee52aff93d1ab98b651c6e8e07bc1ec5d2ebf16fa01a1c068bbd1de6652feef",
+        "acteur.elf": "6673a597b3bc4ef877c6e1870b22e025deeb339f995d3a7d98a8204dc8ab52f0",
+        "novaos": "757eeabe9d0babdac3c034bc0fa43c1ddfd3d4d596837b22726e8d28d7972c88"
+      },
+      "dialogue": 196,
+      "image": "fd8cfc53efa06827d730fbd13d382486bc50169a6f3c41423023a4f8e909963f",
+      "isolation": 30,
+      "niveau": "Ring3",
+      "notifications": {
+        "doublons": 4,
+        "délais": 4,
+        "purges": 12,
+        "refus_hors_ligne": 20,
+        "récoltes": 3270,
+        "réveils": 6,
+        "sha256": "891ae4b991d2824b3aa8f2722fc8fb6f90b5951c93a86d0817f7cbf25f210807"
+      },
+      "ordre": 12,
+      "profil": "net3",
+      "refus_hors_ligne": 31,
+      "sha256": "891ae4b991d2824b3aa8f2722fc8fb6f90b5951c93a86d0817f7cbf25f210807"
+    },
+    {
+      "MiB": 384,
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "build": {
+        ".novacoreutils.json": "6ee52aff93d1ab98b651c6e8e07bc1ec5d2ebf16fa01a1c068bbd1de6652feef",
+        "acteur.elf": "df10501ef2524be1bce71ed387fc4385f63a9c553f8d5bc27c8bf55113ee2de7",
+        "novaos": "e28e4de5cbdda136379138bdb4992e979b95613a17e8f7a44101a54958895d32"
+      },
+      "dialogue": 196,
+      "image": "c3b4f6d70b220887c52dc9199142a937e8174a989787cf038f5df1021d44272f",
+      "isolation": 30,
+      "niveau": "EL0",
+      "notifications": {
+        "doublons": 4,
+        "délais": 4,
+        "purges": 12,
+        "refus_hors_ligne": 20,
+        "récoltes": 3270,
+        "réveils": 6,
+        "sha256": "5b27a1bfbb2faea0fb812442cb2a31c178531c300fc495c929d872b90a81c326"
+      },
+      "ordre": 12,
+      "profil": "net3",
+      "refus_hors_ligne": 31,
+      "sha256": "5b27a1bfbb2faea0fb812442cb2a31c178531c300fc495c929d872b90a81c326"
+    }
+  ],
+  "net4": [
+    {
+      "MiB": 384,
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "build": {
+        ".novacoreutils.json": "6ee52aff93d1ab98b651c6e8e07bc1ec5d2ebf16fa01a1c068bbd1de6652feef",
+        "acteur.elf": "a610aafbf32fe4b95b6baae8909dd3f2b96d995edac1a2dc820fffea3a1f3f38",
+        "novaos": "076f137c780464f57e4d8e71ee4b2676fef58df3c4ffc0f2bcba65242f2adf94"
+      },
+      "dialogue": 783,
+      "image": "fb3963c2128607fd379885e34aa448f692e1b127f85b5a8d0a4c0f1ab22d431c",
+      "isolation": 30,
+      "niveau": "Ring3",
+      "notifications": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "96fab92128862718ceca1907a0fe3f4a67b0b6caa60905c23db9685a2e181302"
+      },
+      "ordre": 10,
+      "profil": "net4",
+      "refus_hors_ligne": 54,
+      "sha256": "96fab92128862718ceca1907a0fe3f4a67b0b6caa60905c23db9685a2e181302"
+    },
+    {
+      "MiB": 384,
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "build": {
+        ".novacoreutils.json": "6ee52aff93d1ab98b651c6e8e07bc1ec5d2ebf16fa01a1c068bbd1de6652feef",
+        "acteur.elf": "466adcee28f419196781d4102c9c26db22e2eab6b131b1ae8893e72b7fe63805",
+        "novaos": "8a3924022e3210de2886c4dc82c751a426c82b28d7518bdabefcb295538d7a45"
+      },
+      "dialogue": 783,
+      "image": "1b2c13ce320dd24428d9004bc68680d1cca32c2991108b90f42aac65e7ea8a33",
+      "isolation": 30,
+      "niveau": "EL0",
+      "notifications": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "d7d3a9cd5694e09941f406288cbb4a16d1c781e1e526112fd10a4c8d71d34682"
+      },
+      "ordre": 10,
+      "profil": "net4",
+      "refus_hors_ligne": 54,
+      "sha256": "d7d3a9cd5694e09941f406288cbb4a16d1c781e1e526112fd10a4c8d71d34682"
+    }
+  ],
+  "paire": [
+    {
+      "MiB": 4096,
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "build": {
+        ".novacoreutils.json": "6ee52aff93d1ab98b651c6e8e07bc1ec5d2ebf16fa01a1c068bbd1de6652feef",
+        "acteur.elf": "a610aafbf32fe4b95b6baae8909dd3f2b96d995edac1a2dc820fffea3a1f3f38",
+        "novaos": "076f137c780464f57e4d8e71ee4b2676fef58df3c4ffc0f2bcba65242f2adf94"
+      },
+      "dialogue": 783,
+      "image": "fb3963c2128607fd379885e34aa448f692e1b127f85b5a8d0a4c0f1ab22d431c",
+      "isolation": 30,
+      "niveau": "Ring3",
+      "notifications": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "6392cdc62fb7c0b535a8010286d8273076539de706976df34b6e20faa68fec27"
+      },
+      "ordre": 10,
+      "profil": "net4",
+      "refus_hors_ligne": 54,
+      "sha256": "6392cdc62fb7c0b535a8010286d8273076539de706976df34b6e20faa68fec27"
+    },
+    {
+      "MiB": 4096,
+      "bail": "197732e496db9cd03f6bf7d61cd9496dc2100f05745b3233a7980f113cc18bef",
+      "build": {
+        ".novacoreutils.json": "6ee52aff93d1ab98b651c6e8e07bc1ec5d2ebf16fa01a1c068bbd1de6652feef",
+        "acteur.elf": "466adcee28f419196781d4102c9c26db22e2eab6b131b1ae8893e72b7fe63805",
+        "novaos": "8a3924022e3210de2886c4dc82c751a426c82b28d7518bdabefcb295538d7a45"
+      },
+      "dialogue": 783,
+      "image": "b36d1c09c04816ba931b00ea106fbcb1f63e99d221412295d7780f2942970f1b",
+      "isolation": 30,
+      "niveau": "EL0",
+      "notifications": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "f9f3399668a9f61f115e67c11dbf2ac88a65c241bd65c4025b6315aae576d2d9"
+      },
+      "ordre": 10,
+      "profil": "net4",
+      "refus_hors_ligne": 54,
+      "sha256": "f9f3399668a9f61f115e67c11dbf2ac88a65c241bd65c4025b6315aae576d2d9"
+    }
+  ],
+  "par_profil": {
+    "net3": [
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 10,
+        "pages": 258,
+        "rendu": true,
+        "retenues": 0,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 11,
+        "pages": 259,
+        "rendu": true,
+        "retenues": 0,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 1,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 12,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 259,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 1,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 13,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 519,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 14,
+        "pages": 258,
+        "rendu": true,
+        "retenues": 519,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 15,
+        "pages": 259,
+        "rendu": true,
+        "retenues": 519,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 16,
+        "pages": 258,
+        "rendu": true,
+        "retenues": 519,
+        "rx": 1,
+        "tx": 1
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 17,
+        "pages": 259,
+        "rendu": true,
+        "retenues": 519,
+        "rx": 1,
+        "tx": 1
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 18,
+        "pages": 258,
+        "rendu": true,
+        "retenues": 519,
+        "rx": 0,
+        "tx": 3
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 19,
+        "pages": 259,
+        "rendu": true,
+        "retenues": 519,
+        "rx": 0,
+        "tx": 3
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 20,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 778,
+        "rx": 1,
+        "tx": 1
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 21,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 1038,
+        "rx": 1,
+        "tx": 1
+      }
+    ],
+    "net4": [
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 10,
+        "pages": 258,
+        "rendu": true,
+        "retenues": 0,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 11,
+        "pages": 259,
+        "rendu": true,
+        "retenues": 0,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 1,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 12,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 259,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 1,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 13,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 519,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 14,
+        "pages": 258,
+        "rendu": true,
+        "retenues": 519,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 15,
+        "pages": 259,
+        "rendu": true,
+        "retenues": 519,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 257,
+        "dette_par_sens": 1,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 16,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 778,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 1,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 17,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 1038,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 0,
+        "g": 18,
+        "pages": 258,
+        "rendu": true,
+        "retenues": 1038,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 0,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 0,
+        "g": 19,
+        "pages": 259,
+        "rendu": true,
+        "retenues": 1038,
+        "rx": 404,
+        "tx": 410
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 1,
+        "g": 20,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 1297,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 1,
+        "g": 21,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 1557,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 2,
+        "g": 22,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 1816,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 2,
+        "g": 23,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 2076,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 3,
+        "g": 24,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 2335,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 3,
+        "g": 25,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 2595,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 4,
+        "g": 26,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 2854,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 4,
+        "g": 27,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 3114,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 5,
+        "g": 28,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 3373,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 5,
+        "g": 29,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 3633,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 6,
+        "g": 30,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 3892,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 6,
+        "g": 31,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 4152,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 7,
+        "g": 32,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 4411,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 7,
+        "g": 33,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 4671,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 8,
+        "g": 34,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 4931,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 9,
+        "g": 35,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 5191,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 257,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 9,
+        "g": 36,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 5450,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 10,
+        "g": 37,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 5710,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 257,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 10,
+        "g": 38,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 5969,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 11,
+        "g": 39,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 6229,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 11,
+        "g": 40,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 6488,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 12,
+        "g": 41,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 6748,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 12,
+        "g": 42,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 7007,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 13,
+        "g": 43,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 7267,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 13,
+        "g": 44,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 7526,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 259,
+        "dette_par_sens": 0,
+        "famille": "ALX",
+        "faute": 14,
+        "g": 45,
+        "pages": 259,
+        "rendu": false,
+        "retenues": 7786,
+        "rx": 0,
+        "tx": 0
+      },
+      {
+        "cartes_valides_ou_incertaines": 258,
+        "dette_par_sens": 0,
+        "famille": "TGP",
+        "faute": 14,
+        "g": 46,
+        "pages": 258,
+        "rendu": false,
+        "retenues": 8045,
+        "rx": 0,
+        "tx": 0
+      }
+    ]
+  },
+  "recu": "6ee52aff93d1ab98b651c6e8e07bc1ec5d2ebf16fa01a1c068bbd1de6652feef",
+  "revision": "09317c4ddbd169ec624d6ac748b81a4d459782ab"
+}
