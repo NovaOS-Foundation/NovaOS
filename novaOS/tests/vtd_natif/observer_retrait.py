@@ -5,10 +5,11 @@ import os
 import struct
 import subprocess
 
-from mesure_foundation import anneaux, empreinte, exiger
+from mesure_foundation import BASE, anneaux, empreinte, exiger
 
 # Sélection avant lecture, jamais de repli selon les octets rencontrés.
 PROFILS = {
+    "irq82574": "d832fa3fbdbbbb6656bf5ee32ef2dbf10a64a613fcfd7dc7f310222d186b2814",
     "bail5": "6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e",
     "cuivre": "3b9badd543bf872e28f79d1bda243f1e732c7346ab31bcef2a839b8ff23a6f5c",
     "isolation": "763746eca48597e87069343eec976293988daa189ebb4d205104872e72508487",
@@ -20,8 +21,18 @@ PROFIL = os.environ.get("NOVA_PROFIL_RETRAIT_Q35", "historique")
 exiger(PROFIL in PROFILS, "Profil de lecture Q35 inconnu")
 PILOTE = PROFILS[PROFIL]
 # Deux instructions syscall et leurs retours dans natif::fermer, ELF EXEC fixe.
-POINTS = {0x100156c: "appel", 0x100156e: "retour",
+CLASSIQUES = {0x100156c: "appel", 0x100156e: "retour",
           0x100159a: "rappel", 0x100159c: "refus"}
+FERMETURE_IRQ = {0x10016af: "appel", 0x10016b1: "retour",
+                 0x10016e2: "rappel", 0x10016e4: "refus"}
+POINTS = CLASSIQUES
+RECEPTIONS = {}
+PC_FAUTE = 0x1001b45
+if PROFIL == "irq82574":
+    POINTS = FERMETURE_IRQ
+    RECEPTIONS = {0x10015e8: "attente", 0x10015ea: "livraison",
+                  0x1001754: "ancienne", 0x1001756: "perimee"}
+    PC_FAUTE = 0x1001d03
 NOMINAUX = ("multi-msi", "multi-msix")
 CAS = (*NOMINAUX, "multi-faute", "multi-piloteperdu", "irqinattendue")
 TRACES = ("serie.log", "qemu.log", "ethernet.pcap")
@@ -34,7 +45,12 @@ def verifier_implantation(profil, image, noyau):
     # exécutable commune depuis la préparation du message jusqu'au second verdict.
     exiger(image[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<HH", image, 16) == (2, 62),
            "ELF EXEC x86_64")
+    points = FERMETURE_IRQ if profil == "irq82574" else CLASSIQUES
     debut, fin = 0x1001555, 0x10015ad
+    attendu = "70d60d2613a152ddc619527bd92f3bfa88882fe162687dcf706ee55f659f9c5b"
+    if profil == "irq82574":
+        debut, fin = 0x1001678, 0x1001765
+        attendu = "2b0f2eaa0ed735d65db91975cd72ebda247d59b9157e2c4b270e29fa1aee0229"
     table, = struct.unpack_from("<Q", image, 32)
     taille, nombre = struct.unpack_from("<HH", image, 54)
     exiger(taille == 56, "En-tête de segment")
@@ -43,11 +59,10 @@ def verifier_implantation(profil, image, noyau):
         genre, droits, position, base, _, longueur = struct.unpack_from("<IIQQQQ", image, table+i*taille)
         if genre == 1 and droits & 1 and base <= debut and fin <= base + longueur:
             plages.append(image[position+debut-base:position+fin-base])
-    exiger(len(plages) == 1 and empreinte(plages[0]) ==
-           "70d60d2613a152ddc619527bd92f3bfa88882fe162687dcf706ee55f659f9c5b",
+    exiger(len(plages) == 1 and empreinte(plages[0]) == attendu,
            "Séquence de fermeture différente")
-    for pc in (0x100156c, 0x100159a):
-        exiger(plages[0][pc-debut:pc-debut+2] == b"\x0f\x05" and pc in POINTS and pc+2 in POINTS,
+    for pc in (k for k, v in points.items() if v in ("appel", "rappel")):
+        exiger(plages[0][pc-debut:pc-debut+2] == b"\x0f\x05" and pc in points and pc+2 in points,
                "Appel ou retour non identifié")
 
 
@@ -83,7 +98,7 @@ def jalon(d, run, journal, mode, n, elf):
         mesure["suivi_irq"] = int.from_bytes(brut, "little")
     journal.setdefault("ordre", []).append(mesure)
     if n == 2 and mode in NOMINAUX:
-        for adresse in POINTS:
+        for adresse in (*POINTS, *RECEPTIONS):
             d.watch(adresse)
 
 
@@ -94,7 +109,7 @@ def reprendre(d, q, run, journal, mode):
     while True:
         d.resume()
         pc = d.pc()
-        if pc not in POINTS:
+        if pc not in POINTS and pc not in RECEPTIONS:
             return
         exiger(mode in NOMINAUX, "Arrêt Ring 3 inattendu")
         # Paquet x86-64 du débogueur existant. Ne journaliser ni la clé ni le tampon.
@@ -105,6 +120,38 @@ def reprendre(d, q, run, journal, mode):
             return int.from_bytes(regs[i:i+n], "little")
 
         exiger(entier(128) == pc and entier(140, 4) & 3 == 3, "RIP ou privilège")
+        if pc in RECEPTIONS:
+            # La clé et les adresses de pile restent dans la VM. À la première
+            # réception le message commence à RSP, à la seconde à RSP+128.
+            phase = RECEPTIONS[pc]
+            appel = phase in ("attente", "ancienne")
+            premier = phase in ("attente", "livraison")
+            tampon = entier(56) + (0 if premier else 128)
+            code = pc if appel else pc-2
+            exiger(d.command(f"m{code:x},2") == "0f05", "Instruction RECEIVE")
+            if appel:
+                cle = int.from_bytes(bytes.fromhex(d.command("m401058,8")), "little")
+                exiger(cle and entier(40) == cle and entier(32) == tampon
+                       and entier(24) == 184 and entier(0) == 0x10025, "Arguments RECEIVE")
+            brut = bytes.fromhex(d.command(f"m{tampon:x},b8"))
+            exiger(len(brut) == 184, "Message RECEIVE")
+            if appel:
+                exiger(brut == struct.pack("<IIQ", 1, 184, 2500 if premier else 1) + bytes(168),
+                       "Entrée RECEIVE")
+            elif premier:
+                exiger(entier(0) == 0 and brut[24:] == struct.pack("<IIQQQ", 2, 0, 0, 0, 1)
+                       + bytes(128), "Bit de progression reçu")
+            else:
+                exiger(entier(0) in (5, 10), "Ancienne racine encore utilisable")
+            elf = BASE / "OS-build/vtd-remise-materielle/cargo/x86_64-unknown-none/release/novaos"
+            brut_irq = bytes.fromhex(d.command(f"m{adresse_irq(elf):x},8"))
+            exiger(len(brut_irq) == 8, "Observation du vecteur")
+            journal.setdefault("receptions", []).append(dict(
+                suivi_irq=int.from_bytes(brut_irq, "little"),
+                phase=phase, pc=pc, cs=entier(140, 4), rax=entier(0),
+                sortie=brut[24:].hex(), traces=empreintes(run)))
+            d.remove(pc)
+            continue
         nom = POINTS[pc]
         entree = nom in ("appel", "rappel")
         instruction = pc if entree else pc-2
