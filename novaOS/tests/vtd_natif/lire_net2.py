@@ -13,13 +13,21 @@ def exiger(ok, cause):
         raise ValueError(cause)
 
 
+def bref(g):
+    exiger(14<=g<=21,"génération courte")
+    arp = [(sens, f) for sens,f in dialogue() if f[12:14]==bytes.fromhex("0806")]
+    exiger([d for d,_ in arp]==[0,1],"paire ARP")
+    return [] if g<=15 else arp[:1]*3 if g in (18,19) else arp
+
+
 def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
     def prendre(patron):
         m = re.fullmatch(patron, lignes.pop(0)) if lignes else None
         exiger(m, f"NET2 {g} attendait {patron}")
         return m.groups()
 
-    perte = int(g in (12,13,16,17))
+    court = commun and not robuste and g>=14
+    perte = int(g in (12,13) or robuste and g in (16,17))
     force = robuste and bool(perte)
     reprise = robuste and g>=14 and not force
     retenus = sum(i<g for i in (12,13,16,17))
@@ -28,7 +36,7 @@ def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
     ids = prendre(rf"NET2 debut g={g} intel={1-g%2} pid=([1-9]\d*),([1-9]\d*),([1-9]\d*) racines=3")
     exiger(len(set(ids)-vus) == 3, "réemploi de processus")
     vus.update(ids)
-    attendu = list(dialogue())
+    attendu = bref(g) if court else list(dialogue())
     ordre = []
     for sens, f in attendu:
         ordre.extend((p, sens, f) for p in (ids if sens == 0 else ids[::-1]))
@@ -44,7 +52,7 @@ def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
         exiger(h == f.hex(), f"octets différents pid={p} sens={sens}")
     empreinte = hashlib.sha256(b"".join(bytes([d])+len(f).to_bytes(2,"little")+f for d,f in attendu))
     mesures = []
-    for i in range(6):
+    for i in range(0 if court else 6):
         taille = (16,256)[i//3]
         t, libres = map(int, prendre(rf"NET2 mesure g={g} tour={i+1} ticks=([1-9]\d*) hz=250 libres=(\d+)"))
         bloc = attendu[42+2*(i//3):44+2*(i//3)]
@@ -69,7 +77,7 @@ def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
     for p in ids:
         prendre(f"NET2 bilan g={g} pid={p} tx={tx} rx={rx} octets_tx={ot} octets_rx={orr} empreinte={h:016x}")
     if commun:
-        prendre(f"NET3 courtier g={g} tx={tx} rx={rx} empreinte={h:016x} ancienne=refusee lien=coupe_refus_reprise en_vol={perte},{perte}")
+        prendre(f"NET3 courtier g={g} tx={tx} rx={rx} empreinte={h:016x} ancienne=refusee lien={'stable' if court else 'coupe_refus_reprise'} en_vol={perte},{perte}")
     if robuste:
         prendre(f"NET4 pression g={g} boot_inconnu=refuse tx=8 rx=255 retour=0 ipc=delai_repris fifo=8_plein_reprise")
         if reprise:
@@ -88,7 +96,7 @@ def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
         retenus+=perte
         prendre(f"NET4 solde g={g} retenus={retenus} tx={retenus} rx={retenus} place={retenus} cadre_test=rendu octets=intacts")
     if commun:
-        cadre="retenu" if perte else "rendu"
+        cadre="retenu" if perte or court and g>=20 else "rendu"
         prendre(f"NET3 retrait g={g} portails=revoques cadre={cadre}")
     if robuste:
         tas = list(map(int,prendre(rf"NET4 tas g={g} pages=(\d+),(\d+) blocs=(\d+),(\d+) octets=(\d+),(\d+) cout=(\d+) libres=(\d+),(\d+)")))
@@ -98,7 +106,7 @@ def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
     if robuste:
         p,q,b,c,x,y,cout,u,w = tas
         exiger((avant,apres)==(u,w) and min(tas)>0 and cout>4096, "instantanés du tas")
-        exiger(avant+p==apres+q+perte and c==b+2*perte and y==x+cout*perte, "solde de pages et allocations")
+        exiger(avant+p==apres+q+(259+g%2)*perte and c==b+3*perte and y==x+cout*perte, "solde de pages et allocations")
         extra.update(tas=tas)
         extra.update(retenus_total=retenus,sortie_imposee=force,reprise_de=g-2 if reprise else None)
     return dict(**extra,profil="TGP" if g%2==0 else "ALX", niveau=niveau, processus=ids,

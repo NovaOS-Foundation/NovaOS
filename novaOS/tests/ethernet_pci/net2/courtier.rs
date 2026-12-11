@@ -27,6 +27,17 @@ fn tx_desc(intel: bool, s: u64, n: usize) -> [u8; 16] {
     }
     d
 }
+// NET3 seulement. ARP NovaNet sur un bail court. Le témoin privé hors profil reste interdit.
+fn court() -> bool {
+    !cfg!(net4_ram) && rt::config(2) >= 14
+}
+fn temoin(s: u64) -> [u8; 60] {
+    let mut f = [0; 60];
+    f[..14].copy_from_slice(&[2, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 1, 0x88, 0xb5]);
+    f[14..22].copy_from_slice(&rt::config(2).to_le_bytes());
+    f[22..30].copy_from_slice(&s.to_le_bytes());
+    f
+}
 fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
     #[cfg(net4_ram)]
     let mut arp = [0u8; 60];
@@ -57,7 +68,9 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
         let s = j.compte[0] + 1;
         if code == [0; 3] {
             assert!(!incident());
-            serveur.verifier();
+            if !court() {
+                serveur.verifier()
+            }
             c.envoyer(&[]);
             return;
         }
@@ -96,7 +109,12 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
             derniere = Some(f[..n].try_into().unwrap());
         }
         j.noter(0, &f[..n]);
-        let m = serveur.repondre(&f[..n], &mut r);
+        let m = if court() && matches!(c.g, 18 | 19) {
+            assert!(autorise(&f[..n], true));
+            0 // Le pair ne répond pas à ces trois demandes.
+        } else {
+            serveur.repondre(&f[..n], &mut r)
+        };
         if intel {
             d[12] = 1
         } else {
@@ -206,6 +224,13 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
         fil.envoyer(&[10]);
     }
     let mut p = ouvrir(b, intel);
+    if court() && c.g >= 16 {
+        assert_eq!(
+            p.emettre(b, 0, &temoin(1), &mut [0; 60]),
+            Err(Erreur::Filtre)
+        );
+        assert_eq!(p.en_vol_ram(), [0, 0]);
+    }
     assert_eq!(ancien(), Err(rt::REFUSED));
     c.envoyer(&[7]);
     let mut f = [0; 1514];
@@ -398,7 +423,32 @@ pub(super) fn executer(mut c: Canal, j: &mut Journal, intel: bool) -> ! {
                 dernier: [0; 1514],
                 n: 0,
             };
-            pile::station(&mut s);
+            if court() {
+                let n = match rt::config(2) {
+                    14 | 15 => 0,
+                    18 | 19 => 3,
+                    _ => 1,
+                };
+                for _ in 0..n {
+                    use net_stack::{Action, Slot, Stack};
+                    let mut slots = [Slot::Empty];
+                    let mut requetes = [None];
+                    let mut pile = Stack::open(LAB, &mut slots, &mut requetes).unwrap();
+                    let mut f = [0; 1514];
+                    let Action::Send(l) = pile.resolve(peer(false), 0, &mut f) else {
+                        panic!()
+                    };
+                    let r = s.aller_retour(&f[..l]);
+                    if n == 3 {
+                        assert!(r.is_empty())
+                    } else {
+                        assert_eq!(pile.receive(r, 1, &mut f), Action::Resolved(peer(false)));
+                        assert!(pile.verified_neighbor(peer(false), B, 1));
+                    }
+                }
+            } else {
+                pile::station(&mut s)
+            }
             s.station.c.suivant();
             if incident() {
                 let f = &s.dernier[..s.n];

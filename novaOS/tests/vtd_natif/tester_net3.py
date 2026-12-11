@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Relire obligatoirement les quatre baux et refuser les divergences par rôle."""
+"""Relire obligatoirement les douze baux et refuser les divergences par rôle."""
 from pathlib import Path
 import re
 import sys
@@ -9,7 +9,7 @@ from lire_net2 import exiger
 
 def verifier(s, niveau):
     r = relire(s, niveau)
-    exiger(len(r.get("net3", [])) == 4, "profil courtier obligatoire")
+    exiger(len(r.get("net3", [])) == 12, "profil courtier obligatoire")
     return r
 
 
@@ -28,7 +28,12 @@ def tester(s, niveau):
         raise AssertionError("altération admise")
 
     refuser(re.sub(r"(?m)^NET3 .*\n", "", s))
-    refuser(s.replace("retenus=2 anciens=7", "retenus=1 anciens=7"))
+    refuser(s.replace("retenus=4 anciens=7", "retenus=1 anciens=7"))
+    for g in range(14,22):
+        for genre in ("pilote","bilan","retrait"):
+            refuser(re.sub(rf"(?m)^NET[23] {genre} g={g} .+\n","",s, count=1))
+        if g>=16:
+            refuser(re.sub(rf"(?m)^NET2 trame g={g} .+\n","",s,count=1))
     for g in range(10, 14):
         ids = re.search(rf"NET2 debut g={g} intel=. pid=([\d,]+)", s)[1].split(",")
         for genre in ("debut", "trame", "mesure", "pilote", "bilan", "courtier", "apres_sortie", "retrait", "fin"):
