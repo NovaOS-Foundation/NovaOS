@@ -36,7 +36,7 @@ pub(crate) enum CommandeLien<'a> {
     Observer(&'a Cell<Option<Image>>),
     Preparer {
         epoque: u64,
-        mbits: u16,
+        mbits: u64,
         duplex: bool,
     },
     ApresCopie,

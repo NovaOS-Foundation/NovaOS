@@ -289,7 +289,7 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
             assert!(incident() && s == 411);
             n = c.lire(&mut f)
         }
-        if s == 27 {
+        if s == 27 && !cfg!(vitesses_ram) {
             fil.envoyer(&[2, 0, 0]);
             assert_eq!(fil.exact::<1>(), [0]);
             assert_eq!(p.lien(b, [0, 0], 0), Ok(EtatLien::Coupe));
