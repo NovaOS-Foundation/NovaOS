@@ -120,7 +120,7 @@ def main(args):
         d = json.loads((dst / "entrees.json").read_bytes())
         exiger(d["image"] == args[3] and d["memoire_mio"] in (384,4096), "Paramètres Q35")
         q.demarrer(q.f.charger(False), dst, args[3], args[2], lecteur=lecteur,
-                   grand=d["memoire_mio"] == 4096)
+                   grand=d["memoire_mio"] == 4096, relais_efi=True)
     else:
         raise SystemExit("construire | campagne 384|4096 cas... | relire série")
 

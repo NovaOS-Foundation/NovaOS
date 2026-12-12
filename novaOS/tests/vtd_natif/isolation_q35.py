@@ -195,7 +195,18 @@ def image(b, dossier, *, oem=None):
     return digest
 
 
-def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False, grand=False):
+def consoles(serie, relais_efi):
+    if not relais_efi:
+        return ["-serial", "file:" + str(serie)]
+    # Le PE journalise sur 0xe9 et le noyau sur la série. Un seul flux
+    # ordonné par QEMU, sans recoller deux journaux après exécution.
+    exiger("," not in str(serie), "Chemin de console ambigu")
+    return ["-chardev", "file,id=remise,path=" + str(serie) + ",mux=on",
+            "-serial", "chardev:remise", "-device", "isa-debugcon,iobase=0xe9,chardev=remise"]
+
+
+def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False, grand=False,
+             relais_efi=False):
     if precedent is None:
         precedent = b.OFF
     from confinement_local import restreindre
@@ -225,7 +236,7 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False,
                 args = ["qemu-system-x86_64", "-machine", "q35,accel=tcg,smm=on,sata=off",
                         "-global", "driver=cfi.pflash01,property=secure,value=on", "-cpu", "max,-x2apic",
                         "-smp", "1", "-m", "4096" if grand else "384", "-nodefaults", "-nic", "none", "-display", "none",
-                        "-monitor", "none", "-serial", "file:" + str(serie), "-no-reboot",
+                        "-monitor", "none", *consoles(serie, relais_efi), "-no-reboot",
                         "-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={b.FW}",
                         "-add-fd", f"fd={fd.fileno()},set=95,opaque=banque-privee",
                         "-add-fd", f"fd={lecture.fileno()},set=95,opaque=lecture-banque",
