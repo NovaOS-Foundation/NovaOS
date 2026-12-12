@@ -25,6 +25,13 @@ pub(crate) fn offre_novanet(f: &[u8]) -> bool {
 mod ipv4;
 #[path = "lien_oem.rs"]
 mod lien;
+#[cfg(feature="ethernet-oem-observe-ram")]
+#[path = "fin_activite.rs"]
+mod fin_activite;
+
+#[cfg(oem_observe_ram)]
+#[derive(Clone, Copy)]
+enum Defaut { Origine, PositionTx, Incarnation, PositionRx }
 pub(crate) use lien::CommandeLien;
 #[cfg(feature = "ethernet-oem-auto-ram")]
 pub(crate) use lien::Stimulus;
@@ -431,7 +438,12 @@ pub(crate) struct Regie {
     avant: Box<[bords::Avant; 2]>,
     #[cfg(oem_autonome_ram)]
     spontanee: bool,
+    #[cfg(not(oem_observe_ram))]
     longueurs: [u16; 2],
+    #[cfg(oem_observe_ram)]
+    fin_active: fin_activite::Controle,
+    #[cfg(oem_observe_ram)]
+    defaut: Option<Defaut>,
     mode: u64,
     injection: InjectionAlx,
     cause: Cell<u32>,
@@ -498,10 +510,16 @@ impl Regie {
         }
         Some(())
     }
+    #[cfg(not(oem_observe_ram))]
     fn soldes_attendus(&self) -> [u64; 6] {
         let [tx, rx] = self.fins;
         [tx, tx, tx, rx, rx, rx]
     }
+    #[cfg(oem_observe_ram)]
+    fn concordent(&self, b: Bilan) -> bool {
+        self.concordance_active(b).is_some()
+    }
+    #[cfg(not(oem_observe_ram))]
     fn concordent(&self, b: Bilan) -> bool {
         #[cfg(feature="ethernet-oem-novanet-ram")]
         if self.pair.bilan() != (self.fins[0], self.fins[1], 0)
@@ -515,6 +533,21 @@ impl Regie {
                 b.rx.termines,
                 b.rx.soldes,
             ] == self.soldes_attendus()
+    }
+    // Injection privée sur la source RAM avant l'entrée de retrait. La
+    // décision ne reçoit ni le nom du cas ni l'altération demandée.
+    #[cfg(oem_observe_ram)]
+    fn stimuler_retrait(&mut self) {
+        hal::log(format_args!("OBS controle inc={} files={:?} recoltes={:?}",
+            self.etat.c.incarnation, self.fin_active.volumes(), self.fin_active.recoltes()));
+        let Some(defaut) = self.defaut.take() else { return };
+        let nature = match defaut {
+            Defaut::Origine => { self.fin_active.perdre_origine_tx(); "origine" }
+            Defaut::PositionTx => { self.fin_active.decaler_pose(false); "position-tx" }
+            Defaut::PositionRx => { self.fin_active.decaler_pose(true); "position-rx" }
+            Defaut::Incarnation => { self.fin_active.decaler_identite(); "incarnation" }
+        };
+        hal::log(format_args!("OBS injection={nature}"));
     }
     fn complet(&self) -> Option<Constat<C>> {
         let fin = self.fin?;
@@ -740,6 +773,7 @@ impl Regie {
         match q.geste {
             Geste::Deposer { .. } if compte.depots == compte.soldes =>
                 self.avant[i].prendre(q.rang, |s| p.bytes(off, s)),
+            #[cfg(not(oem_observe_ram))]
             Geste::Observer | Geste::Solder if compte.depots == q.rang && self.fins[i] == q.rang =>
                 self.avant[i].intact(q.rang, usize::from(self.longueurs[i]), |j| p.r8(off + j)).then_some(()),
             _ => Some(()),
@@ -879,11 +913,24 @@ impl Regie {
             if self.alx {
                 (page.r64(0) == u64::from(source_len) | (1u64 << 63)).then_some(())?;
 
+                #[cfg(not(oem_observe_ram))]
                 self.etat.observations.fin_tx_ram(true, rang, page);
+                #[cfg(oem_observe_ram)]
+                {
+                    // TPD effectivement consommé. Avancer la tête courante d'une
+                    // case, sans la recréer à partir d'un total de fins.
+                    let tete = &self.etat.observations.consommateur;
+                    let ancienne = u8::try_from(tete.load(SeqCst)).ok()?;
+                    (u64::from(ancienne) == index).then_some(())?;
+                    tete.compare_exchange(index, u64::from(ancienne.wrapping_add(1)), SeqCst, SeqCst).ok()?;
+                }
                 self.cause.set(0x8000);
             } else {
                 (page.r64(8) == u64::from(source_len) | (11 << 24)).then_some(())?;
+                #[cfg(not(oem_observe_ram))]
                 self.etat.observations.fin_tx_ram(false, rang, self.traduire(case, 16, 2)?);
+                #[cfg(oem_observe_ram)]
+                self.traduire(case, 16, 2)?.w8(12, 1);
                 self.cause.set(1);
             }
             #[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
@@ -896,7 +943,17 @@ impl Regie {
         self.fenetre
             .poser(if self.alx { 0x1600 } else { 0xc0 }, self.cause.get());
         self.fins[i] = rang;
-        self.longueurs[i] = source_len;
+        #[cfg(not(oem_observe_ram))]
+        { self.longueurs[i] = source_len; }
+        #[cfg(oem_observe_ram)]
+        {
+            // Le générateur contrôle chaque livraison effective et l'occupation
+            // restante. Le retrait n'interroge ni son protocole ni son calendrier.
+            let (tx, recues, attente) = self.pair.bilan();
+            ([tx, recues] == self.fins
+                && (attente != 0) == (self.etat.observations.disponible() != 0)).then_some(())?;
+            self.fin_carte(rx, rang, index, source_len)?;
+        }
         self.etat
             .observations
             .cause
@@ -928,10 +985,14 @@ impl super::super::super::port_oem::InterceptionCauses for DroitCauseRam<'_> {
         r.intervalle(self.temoin)?;
         r.vue(self.cle, self.lot, self.vue)?;
         let (offset, ecart) = if r.alx { (0x1600, 4) } else { (0xc0, 0x10) };
+        #[cfg(not(oem_observe_ram))]
+        let rang = r.fins[usize::from(origine.rx)];
+        #[cfg(oem_observe_ram)]
+        let rang = r.etat.observations.captures[usize::from(origine.rx)].load(SeqCst).checked_add(1)?;
         (origine == self.origine
             && origine.cible == r.etat.c
             && origine.destination == self.vue.destination
-            && origine.rang == r.fins[usize::from(origine.rx)]
+            && origine.rang == rang
             && !r.masque
             && !r.revoque
             && r.suivi.ouvert()
@@ -985,6 +1046,8 @@ impl ActivitePersistante<'static, u64> for Regie {
         ]) {
             a.store(x, SeqCst);
         }
+        #[cfg(oem_observe_ram)]
+        self.borne_active(etape, b)?;
         use BorneRetrait::*;
         match etape {
             BorneActive::Droit => {
@@ -994,11 +1057,9 @@ impl ActivitePersistante<'static, u64> for Regie {
                 (!self.revoque && o.prises() == 1 && o.arme.load(SeqCst) == 1).then_some(())
             }
             BorneActive::Fin(e) => {
-                (o.prises() == 1
-                    && self.cause.get() == 0
-                    && self.concordent(b)
-                    && o.comptes() == self.soldes_attendus())
-                .then_some(())?;
+                (o.prises() == 1 && self.cause.get() == 0 && self.concordent(b)).then_some(())?;
+                #[cfg(not(oem_observe_ram))]
+                (o.comptes() == self.soldes_attendus()).then_some(())?;
                 if matches!(
                     e,
                     Drainage
@@ -1021,6 +1082,9 @@ impl ActivitePersistante<'static, u64> for Regie {
                 }
                 if e == Rendre {
                     (self.range && self.solde).then_some(())?;
+                    #[cfg(oem_observe_ram)]
+                    hal::log(format_args!("OBS retrait inc={} tx={} rx={} purges={}",
+                        self.etat.c.incarnation, b.tx.soldes, b.rx.soldes, self.purges));
                     #[cfg(feature="voisin-oem-q35")]
                     o.veto.autoriser_rendu().then_some(())?;
                 }
@@ -1032,6 +1096,8 @@ impl ActivitePersistante<'static, u64> for Regie {
         (c == self.etat.c && !self.revoque && self.suivi.ouvert()).then_some(())?;
         self.programme()?;
         self.dialogue.as_ref()?.consomme(&self.fenetre)?;
+        #[cfg(oem_observe_ram)]
+        self.origine_active()?;
         let o = &self.etat.observations;
         o.prises.compare_exchange(0, 1, SeqCst, SeqCst).ok()?;
         o.arme.store(1, SeqCst);
@@ -1057,6 +1123,8 @@ impl ActivitePersistante<'static, u64> for Regie {
     }
     fn exposer_case(&mut self, c: C, rx: bool) -> Option<()> {
         (c == self.etat.c).then_some(())?;
+        #[cfg(oem_observe_ram)]
+        self.depot_actif(rx)?;
         #[cfg(oem_autonome_ram)]
         if rx && self.pair.longueur() == 0 {
             let rang = self.fins[1].checked_add(1)?;
@@ -1075,6 +1143,37 @@ impl ActivitePersistante<'static, u64> for Regie {
         }
         self.traiter(rx)
     }
+    #[cfg(oem_observe_ram)]
+    fn verifier_suffixe(&self, rx: bool, rang: u64, n: u16) -> Option<()> {
+        let base = if rx { RX } else { TX };
+        let decalage = u64::from(indice(rang)?).checked_mul(2048)?;
+        let p = self.traduire(base.checked_add(decalage)?, 2048, if rx { 2 } else { 1 })?;
+        self.avant[usize::from(rx)].intact(rang, usize::from(n), |j| p.r8(j)).then_some(())
+    }
+    #[cfg(oem_observe_ram)]
+    fn noter_recolte(&mut self, cible: C, rx: bool, rang: u64, solde: bool) -> Option<()> {
+        (cible == self.etat.c).then_some(())?;
+        self.recolte_active(rx, rang, solde)
+    }
+    #[cfg(oem_observe_ram)]
+    fn verifier_sans_tx(&self, cle: &u64, lot: &Lot, temoin: &Temoin,
+        vue: &VuePubliee<'_>, plan: &PlanAnneaux, _: BorneRetrait) -> Option<()> {
+        self.intervalle(temoin)?;
+        self.vue(cle, lot, vue)?;
+        (*plan == self.plan).then_some(())?;
+        self.sans_tx_actif()
+    }
+    #[cfg(oem_observe_ram)]
+    fn carte(&self) -> Option<EtatCarte> {
+        (!self.isole).then_some(EtatCarte {
+            cible: self.etat.c,
+            causes: self.cause.get(),
+            consommateur_tx_alx: if self.alx {
+                Some(u16::try_from(self.etat.observations.consommateur()).ok()?)
+            } else { None },
+        })
+    }
+    #[cfg(not(oem_observe_ram))]
     fn carte(&self) -> Option<EtatCarte> {
         (!self.isole).then_some(EtatCarte {
             cible: self.etat.c,
@@ -1146,6 +1245,8 @@ impl ActivitePersistante<'static, u64> for Regie {
         if mot.w1c.is_some() {
             o.w1c.fetch_add(1, SeqCst);
         }
+        #[cfg(oem_observe_ram)]
+        self.capture_active(origine.rx, origine.rang)?;
         Some(())
     }
     fn prendre_actif(&mut self) -> Option<Port<'static, u64>> {
@@ -1261,6 +1362,12 @@ impl Autorite<u64> for Regie {
     }
     fn drainer(&mut self, k: &u64) -> Option<()> {
         self.repos_actif(k)?;
+        #[cfg(oem_observe_ram)]
+        {
+            self.constat_actif()?;
+            (self.etat.observations.arme.load(SeqCst) == 0 && self.cause.get() == 0).then_some(())?;
+        }
+        #[cfg(not(oem_observe_ram))]
         (self.etat.observations.comptes() == self.soldes_attendus()
             && self.etat.observations.arme.load(SeqCst) == 0
             && self.cause.get() == 0
@@ -1288,7 +1395,10 @@ impl Autorite<u64> for Regie {
     fn corroborer(&self, k: &u64) -> Option<Self::Constat> {
         self.controle(k)?;
         self.complet()?;
-        Some(self.etat.observations.comptes())
+        #[cfg(oem_observe_ram)]
+        { self.constat_actif() }
+        #[cfg(not(oem_observe_ram))]
+        { Some(self.etat.observations.comptes()) }
     }
     fn fermer_sources(&mut self, k: &u64) -> Option<()> {
         self.controle(k)?;
@@ -1302,8 +1412,11 @@ impl Autorite<u64> for Regie {
         avant: &Self::Constat,
         _: &acquits::Fin<[u16; 1]>,
     ) -> Option<()> {
-        (self.ferme && self.corroborer(k)? == *avant && *avant == self.soldes_attendus())
-            .then_some(())?;
+        (self.ferme && self.corroborer(k)? == *avant).then_some(())?;
+        #[cfg(oem_observe_ram)]
+        (*avant == self.constat_actif()?).then_some(())?;
+        #[cfg(not(oem_observe_ram))]
+        (*avant == self.soldes_attendus()).then_some(())?;
         self.solde = true;
         Some(())
     }
@@ -1514,7 +1627,12 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         avant: Box::new([bords::Avant::VIDE, bords::Avant::VIDE]),
         #[cfg(oem_autonome_ram)]
         spontanee: false,
+        #[cfg(not(oem_observe_ram))]
         longueurs: [0; 2],
+        #[cfg(oem_observe_ram)]
+        fin_active: fin_activite::Controle::neuf(c, canal, alx),
+        #[cfg(oem_observe_ram)]
+        defaut: l.stimulus().defaut,
         mode: l.mode(),
         injection: l.injection(),
         cause: Cell::new(0),
@@ -1629,6 +1747,7 @@ impl Recu {
 // Le producteur RAM publie la fin par famille. Pour ALX le TPD
 // reste en lecture seule. La progression se lit dans le consommateur.
 impl Trace {
+    #[cfg(not(oem_observe_ram))]
     fn fin_tx_ram(&self, alx: bool, rang: u64, case: Region) {
         if alx {
             self.consommateur.store(rang % 256, SeqCst);

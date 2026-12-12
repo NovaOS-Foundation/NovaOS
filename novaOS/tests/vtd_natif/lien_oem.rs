@@ -72,6 +72,8 @@ pub(crate) struct Stimulus {
     initial: MotsPair,
     prochain: Option<MotsPair>,
     sans_coupure: bool,
+    #[cfg(oem_observe_ram)]
+    pub(super) defaut: Option<super::Defaut>,
 }
 
 #[cfg(feature = "ethernet-oem-auto-ram")]
@@ -93,7 +95,14 @@ impl Stimulus {
             annonce: 0x4141, distant: 0x3800,
             resolution: if alx { 0xa800 } else { 0x83 },
         };
-        #[cfg(oem_autonome_ram)]
+        #[cfg(oem_observe_ram)]
+        let (mode, initial, prochain) = match nom {
+            b"obs-due" => (25, moyen, None),
+            b"obs-rx" | b"obs-court" | b"obs-mini" | b"obs-asym" | b"obs-long"
+            | b"obs-absent" | b"obs-discordant" | b"obs-etranger" | b"obs-curseur" => (10, haut, None),
+            _ => return None,
+        };
+        #[cfg(all(oem_autonome_ram, not(oem_observe_ram)))]
         let (mode, initial, prochain) = match nom {
             b"rx-long" => (10, haut, None),
             b"rx-coupe-tx" | b"rx-coupe-rx" => (24, haut, Some(moyen)),
@@ -127,7 +136,17 @@ impl Stimulus {
         if reprise && mode != 24 {
             return None;
         }
-        let stimulus = Self { initial, prochain, sans_coupure: nom == b"auto-changement" };
+        let stimulus = Self {
+            initial, prochain, sans_coupure: nom == b"auto-changement",
+            #[cfg(oem_observe_ram)]
+            defaut: match nom {
+                b"obs-absent" => Some(super::Defaut::Origine),
+                b"obs-discordant" => Some(super::Defaut::PositionTx),
+                b"obs-etranger" => Some(super::Defaut::Incarnation),
+                b"obs-curseur" => Some(super::Defaut::PositionRx),
+                _ => None,
+            },
+        };
         Some((alx, if reprise { 27 } else { mode }, stimulus))
     }
 }
@@ -479,6 +498,10 @@ impl Detention<u64, Regie> {
             }
             #[cfg(oem_autonome_ram)]
             if let Operation::Active(q) = op {
+                #[cfg(oem_observe_ram)]
+                if matches!(q.geste, Geste::Fermer) {
+                    r.stimuler_retrait();
+                }
                 r.surveiller(q, b, u.domaines.get(k)?)?;
             }
         }

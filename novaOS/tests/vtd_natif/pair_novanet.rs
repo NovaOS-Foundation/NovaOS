@@ -257,6 +257,63 @@ mod tests {
         jouer(false);
     }
 
+    #[cfg(oem_observe_ram)]
+    #[test]
+    fn variations_sur_le_meme_binaire() {
+        // Les bornes de chaque essai n'entrent que dans la station. Le pair
+        // répond selon les octets reçus et ignore combien de TX suivront.
+        for (fin, offres, rx) in [
+            (0, 1, 1),
+            (26, 1, 21),
+            (31, 2, 27),
+            (257, 7, 258),
+            (513, 7, 514),
+        ] {
+            let mut p = Pair::neuf();
+            let (mut t, mut r, mut numero) = (0, 0, 0);
+            station_oem::station_variable(fin, offres, |tx, sortie| {
+                let source = if let Some(f) = tx {
+                    t += 1;
+                    if p.soumettre(t, f).unwrap() == 0 {
+                        assert!(matches!(t, 6 | 8 | 12 | 18 | 20 | 24));
+                        assert_eq!(p.livrer(r + 1, sortie), None);
+                        return 0;
+                    }
+                    t
+                } else {
+                    numero += 1;
+                    p.autonome(numero).unwrap();
+                    0
+                };
+                r += 1;
+                let (origine, n) = p.livrer(r, sortie).unwrap();
+                assert_eq!(origine, source);
+                n
+            });
+            assert_eq!(p.bilan(), (fin, rx, 0));
+            assert_eq!((t, r, numero), (fin, rx, u64::from(offres)));
+            if t != 0 {
+                p.serveur.verifier();
+            }
+        }
+    }
+
+    #[cfg(oem_observe_ram)]
+    #[test]
+    fn variation_invalide_avant_echange() {
+        for (fin, offres) in [
+            (0, 0),
+            (0, 2),
+            (25, 1),
+            (26, 5),
+            (27, 8),
+            (514, 1),
+            (u64::MAX, 1),
+        ] {
+            assert!(!station_oem::programme_admis(fin, offres));
+        }
+    }
+
     #[cfg(oem_autonome_ram)]
     #[test]
     fn reprise_interdite_sur_numero_inconnu_ou_charge_perimee() {

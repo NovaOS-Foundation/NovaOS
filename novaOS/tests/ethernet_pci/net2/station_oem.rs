@@ -240,28 +240,61 @@ pub fn verifier_autonome(numero: u64, trame: &[u8]) -> bool {
 /// Le client attend une émission du pair sans transmettre de trame par TX.
 /// La demande de réception ne contient aucune donnée de la réponse attendue.
 #[cfg(all(oem_autonome_ram, any(test, not(feature = "ethernet-oem-novanet-ram"))))]
-pub fn station_autonome(long: bool, mut echange: impl FnMut(Option<&[u8]>, &mut Trame) -> usize) {
+pub fn station_autonome(long: bool, echange: impl FnMut(Option<&[u8]>, &mut Trame) -> usize) {
+    let (fin, offres) = if long { (513, 7) } else { (26, 1) };
+    dialogue_autonome(fin, offres, echange);
+}
+
+#[cfg(all(oem_observe_ram, any(test, not(feature = "ethernet-oem-novanet-ram"))))]
+pub(crate) fn programme_admis(fin_tx: u64, autonomes: u8) -> bool {
+    matches!(
+        (fin_tx, autonomes),
+        (0, 1) | (26, 1..=4) | (27..=513, 1..=7)
+    )
+}
+
+/// Paramètres du client de test. Le pair et le courtier ne reçoivent ni
+/// l'objectif de rang ni les comptes attendus pour décider d'une fin.
+#[cfg(all(oem_observe_ram, any(test, not(feature = "ethernet-oem-novanet-ram"))))]
+pub fn station_variable(
+    fin_tx: u64,
+    autonomes: u8,
+    echange: impl FnMut(Option<&[u8]>, &mut Trame) -> usize,
+) {
+    // Une arrivée initiale, trois places après le dialogue de pile, puis
+    // trois après le premier écho. Le plafond de deux tours est celui de
+    // la recette d'échos, sans effet sur la capacité du Port.
+    assert!(programme_admis(fin_tx, autonomes));
+    dialogue_autonome(fin_tx, u64::from(autonomes), echange);
+}
+
+#[cfg(all(oem_autonome_ram, any(test, not(feature = "ethernet-oem-novanet-ram"))))]
+fn dialogue_autonome(
+    fin_tx: u64,
+    offres: u64,
+    mut echange: impl FnMut(Option<&[u8]>, &mut Trame) -> usize,
+) {
     fn recevoir(e: &mut impl FnMut(Option<&[u8]>, &mut Trame) -> usize, numero: u64) {
         let mut rx = [0; 1514];
         let n = e(None, &mut rx);
         assert!(verifier_autonome(numero, &rx[..n]));
     }
     recevoir(&mut echange, 1);
-    station(|tx, rx| echange(Some(tx), rx));
-    if !long {
+    if fin_tx == 0 {
         return;
     }
-    for i in 2..=4 {
+    station(|tx, rx| echange(Some(tx), rx));
+    for i in 2..=offres.min(4) {
         recevoir(&mut echange, i);
     }
     let mut tx = [0; 1514];
     let mut rx = [0; 1514];
-    for rang in 27..=513 {
+    for rang in 27..=fin_tx {
         let n = echo_tx(rang, &mut tx).unwrap();
         let k = echange(Some(&tx[..n]), &mut rx);
         assert!(n == k && reception(rang, false, &rx[..k]));
         if rang == 27 {
-            for i in 5..=7 {
+            for i in 5..=offres {
                 recevoir(&mut echange, i);
             }
         }
