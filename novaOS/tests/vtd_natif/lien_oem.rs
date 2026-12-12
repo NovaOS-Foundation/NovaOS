@@ -23,6 +23,8 @@ mod selection;
 #[allow(dead_code)]
 #[path = "../../user/ethernet-pci/silicium.rs"]
 mod silicium;
+#[cfg(feature="ethernet-oem-novanet-ram")]
+pub(super) use silicium::trame_oem;
 #[allow(dead_code)]
 #[path = "../ethernet_v1/wire.rs"]
 mod wire;
@@ -91,6 +93,16 @@ impl Stimulus {
             annonce: 0x4141, distant: 0x3800,
             resolution: if alx { 0xa800 } else { 0x83 },
         };
+        #[cfg(feature = "ethernet-oem-novanet-ram")]
+        let (mode, initial, prochain) = match nom {
+            b"nova-dix" => (10, bas, None),
+            b"nova-cent" => (10, moyen, None),
+            b"nova-mille" => (10, haut, None),
+            b"nova-reprise" => (24, haut, Some(moyen)),
+            b"nova-due" => (25, moyen, None),
+            _ => return None,
+        };
+        #[cfg(not(feature = "ethernet-oem-novanet-ram"))]
         let (mode, initial, prochain) = match nom {
             b"auto-dix" => (10, bas, None),
             b"auto-cent" => (10, moyen, None),
@@ -274,7 +286,10 @@ impl Dialogue {
     // applique ensuite la même lecture aux deux familles et à tous les cas.
     #[cfg(not(feature = "voisin-oem-q35"))]
     fn injecter(&mut self, mode: u64, tx: Option<u64>, attente: bool) -> Option<()> {
-        let rang_suivant = if cfg!(feature = "ethernet-oem-auto-ram") { 3 } else { 2 };
+        let rang_suivant = if cfg!(feature = "ethernet-oem-novanet-ram") {
+            // Le stimulus intervient après les 26 TX du dialogue, indépendamment des RX.
+            27
+        } else if cfg!(feature = "ethernet-oem-auto-ram") { 3 } else { 2 };
         if attente && mode == 25 {
             self.source.transition(0)?;
         } else if tx == Some(rang_suivant) {

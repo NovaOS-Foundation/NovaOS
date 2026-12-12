@@ -157,6 +157,7 @@ def image(b, dossier, *, oem=None):
     if oem is not None:
         exiger(oem in ("tgp", "alx", "perte-tgp", "perte-alx", "wait", "revocation",
                        "intercale-meme-alx", "intercale-autre-alx")
+               or re.fullmatch(r"nova-(dix|cent|mille|reprise|due)-(tgp|alx)", oem)
                or re.fullmatch(r"auto-(dix|cent|mille|descente|remontee|breve|due|vide|perime|relecture|resolution|changement)-(tgp|alx)", oem)
                or re.fullmatch(r"(avis|257|513|mort-avis|ferme-avis|wait-avis|trames|capacite|longueur|mort-trames|incomplet|cent|proposition|relecture|copie|retour|resolution|coupure|fermeture|bmsr-final|perte-active|perte-wait|perte-due|perte-breve|suivi-incomplet|tx-avant|tx-sans-fin|tx-tardif|tx-apres)-(tgp|alx)", oem),
                "Scénario OEM RAM inconnu")
