@@ -4045,7 +4045,7 @@
     "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002  components/novafs.lock.json",
     "963a023ed9f5e8e63b1095abe7c294f8e92d8a5b774aed0eb96dcbeaebc151e0  components/novakernel.lock.json",
     "26332732126a61fee88f6e7c73b98edd4e67eb7c9fecfa29cd4be448ae98d06c  components/novakeystore.lock.json",
-    "ebced559f4279d933dbe2056253d1fd82da5447be566212a4a1158156c45262d  components/novanet.lock.json",
+    "5826cfc048e672a7155ef1c2568a2951ebaedc49508b749475e1227f4c2000dc  components/novanet.lock.json",
     "b67121704d8f48dbac649e05deba6032b70cb5b31435f45e89b009bb9f1dc339  components/novasdk.lock.json",
     "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6  components/novashell.lock.json"
   ]

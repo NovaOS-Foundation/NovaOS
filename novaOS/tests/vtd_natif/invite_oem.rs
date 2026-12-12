@@ -5,6 +5,19 @@
 // admet deux baux successifs, après restitution prouvée du premier.
 use super::super::super::{port_oem::retrait::ReposActif, suivi_irq::Suivi};
 pub(crate) use super::{Geste as ActionRam, TRAME_MAX as MAX_OCTETS};
+#[cfg(feature="ethernet-oem-novanet-ram")]
+#[path = "../ethernet_pci/net2/station_oem.rs"]
+mod station_oem;
+#[cfg(feature="ethernet-oem-novanet-ram")]
+#[path = "pair_novanet.rs"]
+mod pair_novanet;
+#[cfg(feature="ethernet-oem-novanet-ram")]
+pub(crate) use pair_novanet::Octets;
+#[cfg(feature="ethernet-oem-novanet-ram")]
+pub(crate) fn offre_novanet(f: &[u8]) -> bool {
+    (60..=TRAME_MAX).contains(&f.len()) && lien::trame_oem(f, true) && station_oem::autorise(f, true)
+}
+#[cfg(not(feature="ethernet-oem-novanet-ram"))]
 #[path = "../../user/ethernet/ipv4.rs"]
 mod ipv4;
 #[path = "lien_oem.rs"]
@@ -289,6 +302,10 @@ pub(crate) struct Trace {
     pub(crate) veto: crate::hardware::relais::hybride::Veto,
     intercale: TraceIntercale,
     comptes: [AtomicU64; 6],
+    // Rang TX source en attente de livraison. Zéro en l'absence de réponse.
+    // Ne certifie ni l'arrivée dans une case RX, ni le solde d'un sens.
+    #[cfg(feature="ethernet-oem-novanet-ram")]
+    disponible: AtomicU64,
     cause: AtomicU64,
     captures: [AtomicU64; 2],
     masque_cause: AtomicU64,
@@ -300,6 +317,8 @@ pub(crate) struct Trace {
     prises: AtomicU64,
 }
 impl Trace {
+    #[cfg(feature="ethernet-oem-novanet-ram")]
+    pub(crate) fn disponible(&self) -> u64 { self.disponible.load(SeqCst) }
     pub(crate) fn comptes(&self) -> [u64; 6] {
         core::array::from_fn(|i| self.comptes[i].load(SeqCst))
     }
@@ -395,7 +414,10 @@ pub(crate) struct Regie {
     fins: [u64; 2],
     // Copie du dernier paquet arrivé au pair. Un RX ultérieur ne relit pas
     // un tampon TX dont le crédit a déjà été restitué.
+    #[cfg(not(feature="ethernet-oem-novanet-ram"))]
     dernier_tx: Option<(u64, [u8; TRAME_MAX])>,
+    #[cfg(feature="ethernet-oem-novanet-ram")]
+    pair: Box<pair_novanet::Pair>,
     longueurs: [u16; 2],
     mode: u64,
     injection: InjectionAlx,
@@ -468,6 +490,9 @@ impl Regie {
         [tx, tx, tx, rx, rx, rx]
     }
     fn concordent(&self, b: Bilan) -> bool {
+        #[cfg(feature="ethernet-oem-novanet-ram")]
+        if self.pair.bilan() != (self.fins[0], self.fins[1], 0)
+            || self.etat.observations.disponible() != 0 { return false; }
         self.fins.iter().all(|n| *n != 0)
             && [
                 b.tx.depots,
@@ -677,9 +702,13 @@ impl Regie {
         let page = self.traduire(case, pas as usize, 1)?;
         let offset = index * 2048;
         let adresse = page.r64(if self.alx && !rx { 8 } else { 0 });
+        #[cfg(not(feature="ethernet-oem-novanet-ram"))]
         let variable = self.mode >= 10;
         let n = if rx {
-            usize::from(self.longueurs[0])
+            #[cfg(feature="ethernet-oem-novanet-ram")]
+            { self.pair.longueur() }
+            #[cfg(not(feature="ethernet-oem-novanet-ram"))]
+            { usize::from(self.longueurs[0]) }
         } else {
             usize::from(page.r16(if self.alx { 0 } else { 8 }))
         };
@@ -693,9 +722,20 @@ impl Regie {
         let tampon = self.traduire(adresse, n, if rx { 2 } else { 1 })?;
         let source_len = u16::try_from(n).ok()?;
         if rx {
-            let (source, dernier) = self.dernier_tx.as_ref()?;
-            (adresse == RX + offset && *source == self.fins[0]).then_some(())?;
+            (adresse == RX + offset).then_some(())?;
             let mut retour = [0; TRAME_MAX];
+            #[cfg(feature="ethernet-oem-novanet-ram")]
+            {
+                let (source, livres) = self.pair.livrer(rang, &mut retour[..n])?;
+                (source == self.fins[0] && livres == n && lien::trame_oem(&retour[..n], false)
+                    && station_oem::autorise(&retour[..n], false)).then_some(())?;
+                self.etat.observations.disponible.compare_exchange(source, 0, SeqCst, SeqCst).ok()?;
+            }
+            #[cfg(not(feature="ethernet-oem-novanet-ram"))]
+            let (source, dernier) = self.dernier_tx.as_ref()?;
+            #[cfg(not(feature="ethernet-oem-novanet-ram"))]
+            (*source == self.fins[0]).then_some(())?;
+            #[cfg(not(feature="ethernet-oem-novanet-ram"))]
             if variable {
                 (*source == rang).then_some(())?;
                 let demande = ipv4::decode_between(&dernier[..n], [2;6], [4;6], ipv4::LOCAL_IP, ipv4::PEER_IP)?;
@@ -721,17 +761,33 @@ impl Regie {
                 (rrd.r64(0) == 0 && rrd.r64(8) == 0).then_some(())?;
                 rrd.w32(0, (1 + 16 * index as u32) << 16);
                 rrd.w32(12, 0x80000000 | (u32::from(annonce) + 4));
+                #[cfg(feature="ethernet-oem-novanet-ram")]
+                tracer_case(rrd, true, rang, index, n);
                 self.cause.set(0x10000);
             } else {
                 let d = self.traduire(case, 16, 2)?;
                 d.w64(0, 0);
                 d.w64(8, 3 | (u64::from(annonce) << 32));
+                #[cfg(feature="ethernet-oem-novanet-ram")]
+                tracer_case(d, true, rang, index, n);
                 self.cause.set(128);
             }
         } else {
             (adresse == TX + offset).then_some(())?;
             let mut octets = [0; TRAME_MAX];
             tampon.bytes(0, &mut octets[..n]);
+            #[cfg(feature="ethernet-oem-novanet-ram")]
+            {
+                (self.etat.observations.disponible() == 0
+                    && page.r64(if self.alx { 0 } else { 8 }) ==
+                        u64::from(source_len) | if self.alx { 1u64 << 63 } else { 11 << 24 }).then_some(())?;
+                tracer_case(page, false, rang, index, n);
+                let reponse = self.pair.soumettre(rang, &octets[..n])?;
+                if reponse != 0 {
+                    self.etat.observations.disponible.compare_exchange(0, rang, SeqCst, SeqCst).ok()?;
+                }
+            }
+            #[cfg(not(feature="ethernet-oem-novanet-ram"))]
             if variable {
                 let seq = u16::try_from(rang).ok()?;
                 let utiles = match rang { 1 => 5, 2 => 115, _ => return None };
@@ -772,7 +828,8 @@ impl Regie {
             if self.mode == 33 && rang == 2 {
                 self.etat.observations.constater_tx(self.alx, page, "depot", true, true)?;
             }
-            self.dernier_tx = Some((rang, octets));
+            #[cfg(not(feature="ethernet-oem-novanet-ram"))]
+            { self.dernier_tx = Some((rang, octets)); }
         }
         self.fenetre
             .poser(if self.alx { 0x1600 } else { 0xc0 }, self.cause.get());
@@ -784,6 +841,13 @@ impl Regie {
             .store(self.cause.get().into(), SeqCst);
         Some(())
     }
+}
+#[cfg(feature="ethernet-oem-novanet-ram")]
+fn tracer_case(page: Region, rx: bool, rang: u64, index: u64, n: usize) {
+    let mut brut = [0u8; 16];
+    page.bytes(0, &mut brut);
+    hal::log(format_args!("NOVA descripteur {}={rang} index={index} longueur={n} mot={}",
+        if rx { "rx" } else { "tx" }, Octets(&brut)));
 }
 // Autorité distincte limitée à cette unité RAM et à la durée d'un avis.
 // Le droit n'existe dans aucun produit ordinaire ou diagnostic physique.
@@ -1351,7 +1415,10 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         isole: false,
         vues,
         fins: [0; 2],
+        #[cfg(not(feature="ethernet-oem-novanet-ram"))]
         dernier_tx: None,
+        #[cfg(feature="ethernet-oem-novanet-ram")]
+        pair: Box::new(pair_novanet::Pair::neuf()),
         longueurs: [0; 2],
         mode: l.mode(),
         injection: l.injection(),
