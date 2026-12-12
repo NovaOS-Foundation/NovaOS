@@ -24,20 +24,23 @@ class Implantation(unittest.TestCase):
 
     def test_historique(self):
         if irq:
-            self.controler("irq82574", "irq82574-prise", ancien, precedent)
+            self.controler(depart, arrivee, ancien, precedent)
         else:
             self.controler("historique", "retrait-oem", ancien)
 
     def test_retrait(self):
         if irq:
-            self.controler("irq82574-prise", "irq82574", nouveau, candidat)
+            self.controler(arrivee, depart, nouveau, candidat)
         else:
             self.controler("retrait-oem", "historique", nouveau)
 
 
 if __name__ == "__main__":
-    irq = sys.argv[1:2] == ["--irq"]
+    vitesses = sys.argv[1:2] == ["--vitesses"]
+    irq = vitesses or sys.argv[1:2] == ["--irq"]
     if irq:
+        depart, arrivee = (("irq82574-prise", "irq82574-vitesses") if vitesses
+                           else ("irq82574", "irq82574-prise"))
         ancien, precedent, nouveau, candidat = map(Path, sys.argv[2:])
     else:
         ancien, nouveau = map(Path, sys.argv[1:])

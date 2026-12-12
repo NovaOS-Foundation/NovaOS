@@ -54,6 +54,19 @@ def chronologie(texte, cycles):
     return 3 * compte + 2
 
 
+def changer_champ(ligne, ancien, nouveau):
+    # Ne jamais confondre « port=1 » avec la fin de « support=127 ».
+    champs = ligne.split(" ")
+    cle = ancien.partition("=")[0] + "="
+    indices = [i for i, champ in enumerate(champs) if champ.startswith(cle)]
+    exiger(len(indices) == 1, f"Champ absent ou dupliqué {cle}")
+    i = indices[0]
+    exiger(champs[i] == ancien or (ancien == "pid=" and champs[i][4:].isdigit()),
+           f"Valeur initiale {ancien}")
+    champs[i] = nouveau
+    return " ".join(champs)
+
+
 def altérations(texte, niveau):
     lignes = texte.splitlines()
     résultats = []
@@ -80,7 +93,7 @@ def altérations(texte, niveau):
         ("NET3 courtier g=16 ", "lien=auto", "lien=coupe_refus_reprise"),
         ("LOT distinct g=10 ", "rx_du=1", "rx_du=0"),
         ("NET4 rupture g=12 ", "rx=1", "rx=0"),
-        ("NET4 tardif g=13 ", "refus_tx_rx", "refus_tx"),
+        ("NET4 tardif g=13 ", "apres_mort=refus_tx_rx", "apres_mort=refus_tx"),
         ("NTF refus g=14 ", "ancien=12", "ancien=14"),
         ("NTF double g=15 ", "credit=0", "credit=1"),
         ("LOT revoke g=16 ", "avant_mort=1", "avant_mort=0"),
@@ -89,8 +102,8 @@ def altérations(texte, niveau):
         ("PAG rendu g=19 ", "n=259", "n=258"),
     ):
         (ligne,) = [x for x in lignes if x.startswith(préfixe)]
-        exiger(ligne.count(ancien) == 1, préfixe + ancien)
-        rejet(préfixe + ancien, texte.replace(ligne, ligne.replace(ancien, nouveau), 1))
+        modifiée = changer_champ(ligne, ancien, nouveau)
+        rejet(préfixe + ancien, texte.replace(ligne, modifiée, 1))
     # Changer un octet à destination, séparément dans les deux sens.
     for sens, acteur in ((0, 2), (1, 0)):
         (début,) = [x for x in lignes if x.startswith("NET2 debut g=10 ")]
@@ -107,6 +120,10 @@ def altérations(texte, niveau):
 
 def tester(brut, niveau, historique):
     masques()
+    exiger(changer_champ("port=1 support=127", "port=1", "port=2") == "port=2 support=127",
+           "Ciblage du port")
+    for ligne in ("support=127", "port=10", "port=1 port=1"):
+        refuser("port non unique ou inexact", changer_champ, ligne, "port=1", "port=2")
     texte = brut.decode()
     base = relire(texte, niveau)
     exiger("net4" in base, "Trace NET4 requise")

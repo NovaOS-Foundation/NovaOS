@@ -96,7 +96,7 @@ def attribution(mode, annonces, routes, dd, drainage):
 def phases_suivi(cycle):
     # Le format est fixé par l'implantation contrôlée, jamais déduit de la trace.
     exiger(cycle in (0, 1), "Cycle du suivi IRQ")
-    sceau = 6 if PROFIL == "irq82574-prise" else 0
+    sceau = 6 if PROFIL in ("irq82574-prise", "irq82574-vitesses") else 0
     return (sceau if cycle else 0), sceau
 
 
