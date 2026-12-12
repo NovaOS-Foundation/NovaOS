@@ -76,30 +76,34 @@ impl Source {
         self.coupure = true;
         Some(())
     }
-    fn observer(&mut self) -> Instantane {
-        let id = [self.id >> 16, self.id & 0xffff];
-        let memorise = self.bmsr();
-        let courant = self.bmsr();
-        let fin = if self.dernier_absent {
-            u32::MAX
-        } else {
-            self.bmsr()
-        };
-        Instantane([
-            id[0],
-            id[1],
-            memorise,
-            courant,
+    fn observer(&mut self, coupure_apres_resolution: bool) -> Option<Instantane> {
+        // Les mots sont échantillonnés dans l'ordre. Relire l'identité et
+        // BMSR après la résolution conserve une perte survenue entre-temps.
+        let mut mots = [0; 13];
+        mots[..10].copy_from_slice(&[
+            self.id >> 16,
+            self.id & 0xffff,
+            self.bmsr(),
+            self.bmsr(),
             0x1000,
             0x1e1,
             0x41e1,
             if self.gigabit { 0x200 } else { 0 },
             0x3800,
             self.resolution,
-            id[0],
-            id[1],
-            fin,
-        ])
+        ]);
+        if coupure_apres_resolution {
+            self.transition(0)?;
+            self.transition(0x24)?;
+        }
+        mots[10] = self.id >> 16;
+        mots[11] = self.id & 0xffff;
+        mots[12] = if self.dernier_absent {
+            u32::MAX
+        } else {
+            self.bmsr()
+        };
+        Some(Instantane(mots))
     }
 }
 pub(super) struct Dialogue {
@@ -223,18 +227,14 @@ impl Detention<u64, Regie> {
                 if d.etape != Etape::Initiale {
                     return Some(Issue::Refus);
                 }
-                let image = d.source.observer();
-                d.original = Some((d.source.epoque, image));
+                let debut = d.source.epoque;
+                let image = d.source.observer(r.mode == 23)?;
+                d.original = Some((debut, image));
                 d.etape = Etape::Observee;
-                sortie.set(Some((d.source.epoque, d.source.id, image.0)));
+                sortie.set(Some((debut, d.source.id, image.0)));
                 crate::hal::log(format_args!(
                     "LIEN observe inc={} epoque={} bmsr={:x}/{:x}/{:x} resolution={:x}",
-                    recu.cible.incarnation,
-                    d.source.epoque,
-                    image.0[2],
-                    image.0[3],
-                    image.0[12],
-                    image.0[9]
+                    recu.cible.incarnation, debut, image.0[2], image.0[3], image.0[12], image.0[9]
                 ));
             }
             CommandeLien::Preparer {
@@ -245,6 +245,10 @@ impl Detention<u64, Regie> {
                 if d.etape != Etape::Observee {
                     return Some(Issue::Refus);
                 }
+                crate::hal::log(format_args!(
+                    "LIEN proposition inc={} epoque={} source={} mbits={} duplex={}",
+                    recu.cible.incarnation, epoque, d.source.epoque, mbits, duplex
+                ));
                 let lien = d.applicable()?;
                 (epoque == d.source.epoque && lien == Lien::Actif { mbits, duplex })
                     .then_some(())?;
@@ -281,6 +285,10 @@ impl Detention<u64, Regie> {
                 } else if r.mode == 21 {
                     d.source.transition(0)?;
                 }
+                crate::hal::log(format_args!(
+                    "LIEN decision inc={} epoque={} source={} bmsr={:x}",
+                    recu.cible.incarnation, d.original?.0, d.source.epoque, d.source.courant
+                ));
                 // Ordre UNITES puis garde scheduler, après toute acquisition
                 // susceptible de dormir. Même exclusion pour fermeture et effet RAM.
                 let _decision = crate::sched::Guard::new();

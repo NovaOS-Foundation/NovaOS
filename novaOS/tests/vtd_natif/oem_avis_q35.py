@@ -12,7 +12,7 @@ MODES = {"avis": (4, 2), "257": (5, 257), "513": (6, 513),
 CAS = [f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")]
 MODES.update({"trames": (10, 2), "capacite": (11, 1),
               "longueur": (12, 1), "mort-trames": (13, 1)})
-MODES.update({"incomplet": (14, 0), "cent": (15, 0), "proposition": (16, 0), "relecture": (17, 0), "copie": (18, 0), "retour": (19, 0), "resolution": (20, 0), "coupure": (21, 0), "fermeture": (22, 0)})
+MODES.update({"incomplet": (14, 0), "cent": (15, 0), "proposition": (16, 0), "relecture": (17, 0), "copie": (18, 0), "retour": (19, 0), "resolution": (20, 0), "coupure": (21, 0), "fermeture": (22, 0), "bmsr-final": (23, 0)})
 CAS_ADMIS = {f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")}
 INITIAL = 0xcbf29ce484222325
 
@@ -102,14 +102,15 @@ def verifier_lien(texte, unique, famille, mode, pid, inc):
     """Attendus indépendants du calcul Rust. Ordonner les accusés réellement émis."""
     alx = famille == "alx"
     zero = re.escape(str([0]*6))
-    fin = "ffffffff" if mode == 14 else "24"
+    fin = "ffffffff" if mode == 14 else "0" if mode == 23 else "24"
     resolu = ("6800" if alx else "43") if mode in (15, 20) else ("a800" if alx else "83")
     motifs = [rf"LIEN observe inc={inc} epoque=1 bmsr=0/24/{fin} resolution={resolu}",
               rf"OEM portal pid={pid} op=5 rx=false issue=Programme comptes={zero}",
-              rf"OEM copie pid={pid} programmation=128"]
+              rf"OEM copie pid={pid} programmation=128",
+              rf"LIEN proposition inc={inc} epoque=1 source={3 if mode==23 else 1} mbits={100 if mode in (15,16) else 1000} duplex=true"]
     attendus = ([("1480","630fcef","201ce0")] if alx else
                 [("5008","8000","8000"), ("100","ffffffff","4000000"), ("400","ffffffff","400f8")])
-    if mode in (14, 15, 16, 20):
+    if mode in (14, 15, 16, 20, 23):
         attendus = []
     elif mode == 17:
         attendus = attendus[:1]
@@ -117,7 +118,7 @@ def verifier_lien(texte, unique, famille, mode, pid, inc):
     for off, masque, depot in attendus:
         relu = "0" if mode == 17 else depot
         motifs.append(f"LIEN mac offset={off} masque={masque} depot={depot} relu={relu}")
-    if mode in (14, 15, 16, 17, 20):
+    if mode in (14, 15, 16, 17, 20, 23):
         motifs.append(rf"OEM portal pid={pid} op=6 rx=false issue=Conserve\(Reprise\) comptes={zero}")
     else:
         motifs.append(rf"OEM portal pid={pid} op=6 rx=false issue=Maintenu comptes={zero}")
@@ -125,6 +126,8 @@ def verifier_lien(texte, unique, famille, mode, pid, inc):
             motifs.append(rf"LIEN copie refusee pid={pid}")
         else:
             motifs.append(rf"LIEN copie configuration pid={pid} octets=128")
+            if mode not in (3,22):
+                motifs.append(rf"LIEN decision inc={inc} epoque=1 source={3 if mode==19 else 2 if mode==21 else 1} bmsr={'0' if mode==21 else '24'}")
             resultat = ("Refus" if mode in (3,22) else r"Conserve\(Reprise\)" if mode in (19,21) else "Maintenu")
             motifs.append(rf"OEM armement pid={pid} issue={resultat} prises={int(resultat=='Maintenu')}")
             if resultat=="Maintenu":
