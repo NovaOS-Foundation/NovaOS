@@ -1631,7 +1631,7 @@ mod transition {
                 assert_eq!(r.etapes.get(), bornes(alx).count());
                 assert_eq!(r.ordre.get(), 11);
                 assert!(!t.pointeurs.get() && !t.source.get() && sw == 0);
-                assert!(r.suivi.disponible_pour_prise() && !r.isole);
+                assert!(!r.suivi.disponible_pour_prise() && r.suivi.scelle_avec(0) && !r.isole);
                 assert!(d.pages.is_empty() && d.arbre.is_empty() && d.token.is_none());
                 assert!(!d.quarantaine && d.irq.is_none() && d.destination_privee.is_none());
                 assert_eq!((u.queue, u.sequence), (208, 5));
