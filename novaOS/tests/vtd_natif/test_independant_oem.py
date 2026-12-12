@@ -105,6 +105,11 @@ def rejets(texte, cas, precedent_tx=()):
         refuser(i, list(precedent_tx), "soldes", 0)
     vus = set()
     for i, ligne in enumerate(lignes):
+        if ligne.startswith("NOVA bilan role=client ") and any(
+                "op=8 rx=false issue=Conserve" in l for l in lignes[:i]):
+            # 4368a0e5 : sortie 12 avant le rendez-vous des deux bilans.
+            refuser(i, [], "retrait")
+            refuser(i, ["PROC pid=1 niveau=Ring3 pc=0x1011231 sortie=12"], "retrait")
         forme = ligne.partition("=")[0]
         if forme not in vus:
             vus.add(forme)
