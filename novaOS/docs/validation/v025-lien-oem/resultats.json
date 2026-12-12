@@ -1,0 +1,464 @@
+{
+  "composition": "79a519cceb9ec66cacbdb209e16777c70dd9d8b740b1074f5d91155f3f76c4cf",
+  "controles_firmware": 30,
+  "copie_retiree": true,
+  "essais": {
+    "avis-alx": {
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "image": "8618b924d8b6617f8b6cccc3e672d136a40282374786f134632d3b448158185b",
+      "pages_conservees": 0,
+      "prises": 1,
+      "rendus": 1,
+      "serie": "b860edd8e37db2758c18c4e3a3698e5e4dbf8d31f7433695649b9ca6998da68d"
+    },
+    "avis-tgp": {
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "image": "1e267d4064b66a9caa22199667470c7344c56898c65c74690ed8968701bdf49b",
+      "pages_conservees": 0,
+      "prises": 1,
+      "rendus": 1,
+      "serie": "fa88b32193a5a5d8364b114633f46b8083045aa71804123d623e4d5732826fe4"
+    },
+    "bmsr-final-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "337a45dff2040e1210836f50d21131fa4b5273b96583beaaa7c1957f53a0f338",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "a2efdb681c52f6c6192129f35ca36156fce84cce4582b2858a9bc4584f85fed8"
+    },
+    "bmsr-final-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "4fa07d98ec7feb693e211d67b03174cc0d9651dfa027088965ce995b5890f95c",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "95c5085b9759fe47935471130753be1697d651c6755a2ae9e1e566e1d7fb5ad6"
+    },
+    "capacite-alx": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "image": "5b2716d135812df7c1710b9e9a71a95cd62a352cb2b513b1a929d5927168909b",
+      "pages_conservees": 259,
+      "prises": 1,
+      "rendus": 0,
+      "serie": "837221b28fbe7f09c7b8c08a3987a0f54cf7d16fc69559b4bdfda277cf568b52"
+    },
+    "capacite-tgp": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "image": "330497f116778e43a3875a9767578454d1f902320407bce29baf0fdc01675dbc",
+      "pages_conservees": 258,
+      "prises": 1,
+      "rendus": 0,
+      "serie": "0d94c7c3cae077323c655c34afc3880e2da5b11ea66577340f89f70862c2b4d6"
+    },
+    "cent-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "395bcbf9b9e60f8df5d36348aa7b03d0d85deac0e8dd69359abe7b8a19496889",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "32f8b407a2028fb935ffc780ed1bcb6185df3b5c3dfddc0d244b987feee43826"
+    },
+    "cent-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "fc73d2d59651e25bf07865dae0924d0da2713e94288453296eaa69d8fb5201fb",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "543db5774fc33f524be0f0b201d9d718e1eadee3c6e041d3f99e225f4b6850cc"
+    },
+    "copie-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "97fc7c0ec323a8d258f54d6299e989ebdbb53c791c52a42ee5e93db6633a4e35",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "64df408f42284549103421f631a7f272f38e23a9d99aba1d4e7bae8f33a9c3c4"
+    },
+    "copie-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "54c1415db067b500421d2cb3e85b5d8e08cdc95bf377204ac2aa3bd6d9d236c5",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "ecb081f378771a719012f1db40f54d6538b9a73bb7f50b25087314b391976479"
+    },
+    "coupure-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "9c2fb77d6f2b2683f43b5688a52ff857833f12fe5c9cd00ce7f5238e80d0623e",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "9dc7aedf66b5c3f0727e85348320f48ec0979c17624e84f0d193946d4e6b1b87"
+    },
+    "coupure-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "f9657836c1cd390b80d6517f06355206f8f10a18c88518cc70399133aac0ee8b",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "6fbd872a5eb0add121b0be4bc7af2cc50fe782d16a88c3cc7af767e1a4510052"
+    },
+    "fermeture-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "82210da2a132edbc6a6fc3b98f625600bd0db6750125351d5822cb54a2c86b86",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "085c7885f27cd0bb5219273b3392a25e61401fc674feed901d09336233c868a5"
+    },
+    "fermeture-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "e79be1d48c0c8ffd0f7211c1f9558164d9c97bc290f9aae45378331dce1fc0de",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "8194d6fd0524f6ce7ac204491dca3c87b32496eaf879b4fcfbac2ff33dc6526e"
+    },
+    "incomplet-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "a7b4d3e98ad81e02348a4a419cde71e6964fab8f799b7bd4489a7bd270aecd03",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "509896982215dc085d6397b114913a6a72de5c41e1bbeaeaadedd37fb5782e0f"
+    },
+    "incomplet-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "b9d98732172195c597804eca95e75dd15291f9ee34e6255d3a984ad2a2c9ea65",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "02470c659e83c0bbf57f0a5f137eaaaaf9420ebdf54f721859046a086b1b5b56"
+    },
+    "longueur-alx": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "image": "2cbb151cbfb9cff491e87bb6628da1ef2a0e87f416b8fa9a7554ae46f414b8fa",
+      "pages_conservees": 259,
+      "prises": 1,
+      "rendus": 0,
+      "serie": "2d4c4f3ae028474ba9c83402a1f56b0e0e08d32cc68a7a1aa98cd6c8767093e0"
+    },
+    "longueur-tgp": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "image": "d39a42a84722ea7b734233e00c8706fd78227da9d3f2787fd71c023207dd1513",
+      "pages_conservees": 258,
+      "prises": 1,
+      "rendus": 0,
+      "serie": "de14a0e14f1337063376995df2e2136fc3cb86112e628b5531bcc875cb13926a"
+    },
+    "mort-trames-alx": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "image": "f2779181d80efc573588e94a3a8d1ce8e6c618225604aa1ebf389a5946272965",
+      "pages_conservees": 259,
+      "prises": 1,
+      "rendus": 0,
+      "serie": "b5e79dfd5cbb5e6ed1f160ac13fd3862406313139aec624ba0cd2c63532f0dae"
+    },
+    "mort-trames-tgp": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "image": "44dd48684f6b6b813f0295041c59a3241ddbfe6b9848378b68f16c6bd38c723c",
+      "pages_conservees": 258,
+      "prises": 1,
+      "rendus": 0,
+      "serie": "1c253dcb4b4dbd7f954bd5e85c7dcd753dda4bfa5a3a72c356461dc0ff169687"
+    },
+    "proposition-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "7b9c01db61b5471efd0ed3e569e904c8b57465de6eeba12c5ded31c25ed07387",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "4fb10242cb4abafda34031ef919850f5cc685d0a1f03bce4ea0da75a273d89d0"
+    },
+    "proposition-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "8116b48cf11e3b8957fbf77c5769bcc4b9eaef93f3ce21abb7766b5894e33623",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "a85d686d8d8af88c3aecccf4373480916db69d3cd5761020bdf7057d9a4ac345"
+    },
+    "relecture-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "dbd8d1853c511e57e7891dfa59e0f186e6028d2ab508415b764b8dad3b6173f9",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "1dc64f746512366f6ccfbefa9db38f85a08e5979913cd6430b94423b69bd81f5"
+    },
+    "relecture-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "a3b193e0bd441f5412ebbe96b3fa473523722f223d149866fc91d73fc61c2cbb",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "e94d7e3b2f03d4f69a12e930ca10cc651c72edf1add68c3368bf0f54a70bb210"
+    },
+    "resolution-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "502108e61f37ca5ff1fba057c9a2de6c4807dbde5553be78a34d3d469c9a4196",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "0022a68c65af6b2e1549ca9388c503067c848961a0052c801a4a64d58a3dc61e"
+    },
+    "resolution-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "35da121d79b20b26861de35dca0ba802cc0c173d757559a21be65e96d42aa149",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "dbc33ae4bf648a236e60c65cf54ceab735b0ba820265f41ae55136c70f093cb4"
+    },
+    "retour-alx": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "86f22ca44c88faac6a0b4e2a4c236767b7261ff8224cc3de4eb29a92eb577d82",
+      "pages_conservees": 259,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "61ed6948473f2a494309dd7b6a799ced518223c500f34845d151312377cae5b6"
+    },
+    "retour-tgp": {
+      "comptes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image": "5323c73b2417970d75af89d9fd4c18b110e945f4d208b30d10e3d02563232731",
+      "pages_conservees": 258,
+      "prises": 0,
+      "rendus": 0,
+      "serie": "e8bec10cb88dc30c9acb08bdcdf87540074f6843409d3596c9ea4e7b5712777a"
+    },
+    "trames-alx": {
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "image": "c6e7275308b8d1d584ce05605c347ebc992be16e8a06bec238dce7ba072ef643",
+      "pages_conservees": 0,
+      "prises": 1,
+      "rendus": 1,
+      "serie": "6ee58621a3ddb81711b847e2f0f3498329e1e235bd2312431fae88edd00e9e2b"
+    },
+    "trames-tgp": {
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "image": "3fa1750b0017c39d4953e559557114463c82f99c841a7fbcb992b33535e266c5",
+      "pages_conservees": 0,
+      "prises": 1,
+      "rendus": 1,
+      "serie": "8f6a981f654fb644b0f34d3d6c140d84e63af7ac74d2f5844a78a1cb37746cfe"
+    }
+  },
+  "produits": {
+    "NOVAOS.ELF": "2612035d3bac5846c956d3652b86d866011dd160e0a8ddbdb0c7e8fd814d4c43",
+    "acteur.elf": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+    "novaos": "3bceedc07409bd9aef79a3f16cdcf2baa525e6536bcba949d4d042068509a085"
+  },
+  "revision": "60dd4fd75d25cb9ab34c303e5957cf7c2f45b767",
+  "verrou_libere": true
+}

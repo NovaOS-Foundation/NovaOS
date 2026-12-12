@@ -1,5 +1,7 @@
 # v0.25.0 · Ce qui manque entre le bail OEM et les deux PC
 
+**Mise à jour du 12 décembre 2026.** Les longueurs variables passent sur le bail OEM invité. Sur le même lot, le pilote et le courtier interprètent maintenant l’observation de lien représentée, vérifient la configuration MAC et autorisent ensuite un seul armement. Le nominal à 1 000 Mbit/s duplex intégral, les états discordants et la conservation des dettes sont qualifiés sur Q35 pour TGP et ALX. Les observations et les titres physiques des deux PC restent à fournir. La revue ci-dessous est datée du 11 décembre. [Trames variables](../v025-trames-oem/README.md) · [Lien avant armement](../v025-lien-oem/README.md)
+
 **Décision proposée.** Faire passer la longueur et les octets des trames de la pile existante à travers le bail OEM. Garder la prise physique fermée sur les deux PC. Aujourd’hui, donner un titre BAR valide ne suffirait ni à transporter un paquet DHCP sur ce parcours, ni à établir la liaison cuivre, ni à garantir le retrait.
 
 Revue de code du 11 décembre 2026. NovaOS `b899f6db017628b10fb7586d34dc690f7b970935`, NovaKernel `928629e51403ef8221568f454d89c07d3b9c5ac6`, NovaDrivers `d4d1337c67f1bef9391eb79dc14abc6b75c081e5`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. Les neuf verrous concordent avec la réception PHY. Les preuves d’exécution ci-dessous viennent de campagnes antérieures.
