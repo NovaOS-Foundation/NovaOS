@@ -81,10 +81,29 @@ pub(super) fn pression(mut b: Binding, intel: bool, tx: &[u8], rx_bytes: &[u8], 
         port_brut(hors, intel).reseau_ram(hors, autorise),
         Err(Erreur::Liaison)
     );
-    b.port = 2;
+    // Le port 2 est maintenant utilisé par le second bail multidébit.
+    // Cette sonde locale n'a ni dépôt ni PORTAL de programmation.
+    b.port = if cfg!(vitesses_ram) { 3 } else { 2 };
     let mut p = preparer_port(b, intel);
     p.soumettre_anneaux(b, |_| true).unwrap();
+    #[cfg(not(vitesses_ram))]
     p.lien(b, [0x24; 2], actif(intel)).unwrap();
+    #[cfg(vitesses_ram)]
+    {
+        use ethernet_pci::{phy::{CUIVRE, preparer}, silicium};
+        // Régression du rang 4. Même fixture locale Gigabit qu'auparavant,
+        // sans emprunter le droit ni la résolution du bail en cours.
+        let profil = if intel { Profil::I219Tgp } else { Profil::AlxB0 };
+        let lire = || silicium::lien(profil, [0x24; 2], actif(intel)).unwrap();
+        let resolu = lire();
+        let plan = preparer(CUIVRE, CUIVRE, CUIVRE, resolu).unwrap();
+        assert_eq!(p.preter_rx(b), Err(Erreur::Etat));
+        assert_eq!(p.en_vol_ram(), [0, 0]);
+        assert_eq!(
+            p.lier_ram_auto(b, &plan, CUIVRE, CUIVRE, CUIVRE, resolu, lire()),
+            Ok(plan.lien())
+        );
+    }
     let mut copies = [[0u8; 60]; LIMIT];
     for (i, t) in copies.iter_mut().enumerate() {
         let d = p.emettre(b, i as u8, tx, t).unwrap();
