@@ -16,7 +16,9 @@ from mesure_foundation import empreinte, exiger, original_inactif
 
 def relire(texte, niveau="Ring3"):
     exiger(niveau in ("Ring3", "EL0"), "Niveau inconnu")
-    lignes = [s for s in texte.splitlines() if s.startswith(("BAIL ", "PROC ", "TIT ", "SMP arret ", "NET2 ", "NET3 ", "NET4 "))]
+    serie = texte.splitlines()
+    automatique = any(s.startswith("VIT") for s in serie)
+    lignes = [s for s in serie if s.startswith(("BAIL ", "PROC ", "TIT ", "SMP arret ", "NET2 ", "NET3 ", "NET4 "))]
     def prendre():
         exiger(bool(lignes), "Trace incomplète")
         return lignes.pop(0)
@@ -111,7 +113,7 @@ def relire(texte, niveau="Ring3"):
         robuste = lignes[0].startswith("NET4 ")
         generations = range(10,20) if robuste else range(10,22) if commun else (10,11)
         bilan["net4" if robuste else "net3" if commun else "net2"] = [
-            cycle(lignes,niveau,n,vus,commun,robuste) for n in generations]
+            cycle(lignes,niveau,n,vus,commun,robuste,automatique) for n in generations]
         if robuste:
             for x,y in zip(bilan["net4"],bilan["net4"][1:]):
                 a,b=x["tas"],y["tas"]
@@ -139,6 +141,10 @@ def relire(texte, niveau="Ring3"):
         elif commun:
             exiger(prendre()=="NET3 fin retenus=4 anciens=7","Rétention finale")
     exiger(lignes == ["SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0"], "Fin unique")
+    if automatique:
+        from lire_vitesses import transitions
+        exiger("net4" in bilan, "Vitesses hors NET4")
+        bilan["vitesses"] = transitions(serie, bilan["net4"])
     return bilan
 
 
