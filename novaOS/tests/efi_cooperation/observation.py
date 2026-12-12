@@ -141,7 +141,7 @@ def surveiller(d,cas,voisin=None,scenario=None):
             cmd("cont")
             uart.sendall(scenario.encode("ascii") if n==10 else bytes([97+n]))
         if hybride:
-            voisin_autonome.observer(d, cmd, uart, voisin.split("_")[1], scenario)
+            voisin_autonome.observer(d, cmd, uart, voisin.split("_")[1], scenario, lire)
         # Hors composition hybride, le noyau ne reçoit qu'un signal de reprise. Aucune page libérée.
 
 
