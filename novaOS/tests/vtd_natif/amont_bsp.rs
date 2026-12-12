@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: MIT
+// Profil Q35 fermé. La réponse Limine est abandonnée avant l'entrée dans le
+// superviseur. Seules les pièces détenues par valeur traversent cette borne.
+use crate::{
+    boot_id, hal,
+    liaison::{Demande, Import},
+    memory::firmware::remise_oem::importer,
+};
+use core::cell::Cell;
+
+const MODES: [&str; 12] = [
+    "ok",
+    "sans",
+    "incomplete",
+    "autre",
+    "generation",
+    "carte",
+    "usage",
+    "domaine",
+    "titulaire",
+    "retrait-avant",
+    "retrait-retour",
+    "signal",
+];
+
+fn demande(ligne: &[u8]) -> Option<Demande> {
+    let (nom, valeur) = core::str::from_utf8(ligne)
+        .ok()?
+        .strip_prefix("ethernet-oem-ram-amont-")?
+        .split_once(':')?;
+    let (mode, famille) = nom.rsplit_once('-')?;
+    if valeur.len() != 64 || !valeur.as_bytes().iter().all(u8::is_ascii_hexdigit) {
+        return None;
+    }
+    let mut octets = [0; 32];
+    for (i, b) in octets.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&valeur[2 * i..2 * i + 2], 16).ok()?;
+    }
+    let d = Demande::lire(&octets)?;
+    (MODES.get(usize::from(d.variante)) == Some(&mode)
+        && famille == if d.famille == 1 { "tgp" } else { "alx" })
+    .then_some(d)
+}
+
+pub(crate) struct Passage {
+    paire: bool,
+    origine: Option<Origine>,
+}
+
+struct Origine {
+    recu: Import,
+    lancement: Demande,
+    courte: [u8; 16],
+    longue: [u8; 32],
+}
+
+pub(crate) fn initialiser(ligne: &[u8]) -> Option<Passage> {
+    let lancement = demande(ligne)?;
+    let famille = if lancement.famille == 1 { "tgp" } else { "alx" };
+    let courte = boot_id::current();
+    let longue = boot_id::retirer_origine_ram().ok();
+    let paire = courte.is_some() && longue.is_some();
+    let import = importer(&lancement);
+    let motif = match &import {
+        Ok(_) if paire => "ok",
+        Ok(_) => "epoque",
+        Err(e) => *e,
+    };
+    let decision = if motif == "ok" { "oui" } else { "non" };
+    hal::log(format_args!(
+        "AMONT bsp famille={famille} variante={} generation={} decision={decision} motif={motif}",
+        lancement.variante, lancement.generation
+    ));
+    let origine = match (import, courte, longue) {
+        (Ok(recu), Some(courte), Some(longue)) => Some(Origine {
+            recu,
+            lancement,
+            courte,
+            longue,
+        }),
+        _ => None,
+    };
+    Some(Passage { paire, origine })
+}
+
+pub(crate) struct Lien {
+    origine: Origine,
+    unite: u64,
+    pid: u64,
+    canal: u64,
+    utilise: Cell<bool>,
+}
+
+impl Passage {
+    pub(crate) fn paire(&self) -> bool {
+        self.paire
+    }
+    pub(crate) fn rattacher(
+        &mut self,
+        courte: [u8; 16],
+        alx: bool,
+        unite: u64,
+        titulaire: u64,
+        pid: u64,
+        canal: u64,
+    ) -> Result<Lien, &'static str> {
+        let origine = self.origine.take().ok_or("amont")?;
+        let d = &origine.lancement;
+        if !origine.recu.correspond(d)
+            || origine.courte != courte
+            || boot_id::current() != Some(courte)
+        {
+            return Err("amont");
+        }
+        // Injections du superviseur au seul raccord aval. La pièce reçue
+        // n'est jamais réécrite, y compris si le rapprochement échoue.
+        let domaine = if d.variante == 7 {
+            unite ^ 0x1000
+        } else {
+            unite
+        };
+        let demandeur = if d.variante == 8 { pid ^ 1 } else { pid };
+        if domaine != 0xfed9_1000 || domaine != unite || d.famille != if alx { 2 } else { 1 } {
+            return Err("domaine");
+        }
+        if demandeur != titulaire || demandeur != pid || canal == 0 {
+            return Err("titulaire");
+        }
+        Ok(Lien {
+            origine,
+            unite,
+            pid,
+            canal,
+            utilise: Cell::new(false),
+        })
+    }
+}
+impl Lien {
+    pub(crate) fn longue(&self) -> [u8; 32] {
+        self.origine.longue
+    }
+    pub(crate) fn consommer(
+        &self,
+        courte: [u8; 16],
+        longue: [u8; 32],
+        pci: (u32, u32),
+        unite: u64,
+        pid: u64,
+        canal: u64,
+    ) -> bool {
+        let o = &self.origine;
+        !self.utilise.replace(true)
+            && o.recu.correspond(&o.lancement)
+            && o.courte == courte
+            && o.longue == longue
+            && boot_id::current() == Some(courte)
+            && self.unite == unite
+            && self.pid == pid
+            && self.canal == canal
+            && pci
+                == if o.lancement.famille == 1 {
+                    (0x15fc8086, 0x02000020)
+                } else {
+                    (0xe0a11969, 0x02000010)
+                }
+    }
+    pub(crate) fn consomme(&self) -> bool {
+        self.utilise.get()
+    }
+}

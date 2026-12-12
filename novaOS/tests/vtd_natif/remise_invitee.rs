@@ -36,6 +36,8 @@ pub(in crate::hardware::physical_dma) struct Source<'a> {
     pub stable: &'a dyn Fn() -> bool,
     pub bilan: &'a Cell<[usize; 3]>,
     pub periode: &'a Periode,
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    pub amont: &'a crate::amont::Lien,
 }
 
 const UNITE: u64 = 0xfed9_1000;
@@ -503,7 +505,11 @@ pub(in crate::hardware::physical_dma) fn verifier<K, A: r::Publication<K>>(
         let mut piece = if s.cas == 2 {
             None
         } else {
-            s.periode.simuler(d)
+            s.periode.simuler(
+                d,
+                #[cfg(feature = "ethernet-oem-amont-ram")]
+                s.amont,
+            )
         };
         let suivi = recevoir(
             &mut piece,
@@ -519,7 +525,11 @@ pub(in crate::hardware::physical_dma) fn verifier<K, A: r::Publication<K>>(
             recu,
         )?;
         if s.cas == 0 {
-            if piece.is_some() || s.periode.simuler(designation()).is_some() {
+            if piece.is_some() || s.periode.simuler(
+                designation(),
+                #[cfg(feature = "ethernet-oem-amont-ram")]
+                s.amont,
+            ).is_some() {
                 return Err("double emission");
             }
             crate::hal::log(format_args!(

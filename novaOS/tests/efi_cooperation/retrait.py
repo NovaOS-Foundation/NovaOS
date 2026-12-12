@@ -25,12 +25,15 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def support(path, pe, kernel, limine, conf, legal):
+def support(path, pe, kernel, limine, conf, legal, *, amont=None):
     import support_a8 as fat
     size = 68 << 20
     parts = fat.gpt(fat.secteurs(size))
     files = [(b"NOVAOS  ELF", None, kernel), (b"LIMINE  EFI", None, limine),
              (b"LIMINE~1CON", "limine.conf", conf), (b"TIERS   TXT", None, legal)]
+    if amont is not None:
+        require(len(amont) == 32, "Repère de lancement du relais réseau")
+        files.append((b"AMONT   BIN", None, amont))
     parts.update(fat.volume(fat.ESP, "NOVAOS", pe, fichiers_racine=files)[0])
     parts.update(fat.volume(fat.LOG, "NOVALOGS")[0])
     with path.open("xb") as f:
@@ -42,6 +45,8 @@ def support(path, pe, kernel, limine, conf, legal):
         zones = fat.geometry(data)
         expected = {"NOVAOS.ELF": kernel, "LIMINE.EFI": limine, "limine.conf": conf,
                     "TIERS.TXT": legal, "LICENCES.TXT": fat.notices(), "EFI/BOOT/BOOTX64.EFI": pe}
+        if amont is not None:
+            expected["AMONT.BIN"] = amont
         require(fat.fat_files(data, zones["NOVAOS"], "NOVAOS") == expected, "ESP")
         logs = fat.fat_files(data, zones["NOVALOGS"], "NOVALOGS")
         require(len(logs) == 24 and not any(any(v) for v in logs.values()), "Témoins")
