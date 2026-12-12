@@ -93,7 +93,14 @@ impl Stimulus {
             annonce: 0x4141, distant: 0x3800,
             resolution: if alx { 0xa800 } else { 0x83 },
         };
-        #[cfg(feature = "ethernet-oem-novanet-ram")]
+        #[cfg(oem_autonome_ram)]
+        let (mode, initial, prochain) = match nom {
+            b"rx-long" => (10, haut, None),
+            b"rx-coupe-tx" | b"rx-coupe-rx" => (24, haut, Some(moyen)),
+            b"rx-due" => (25, moyen, None),
+            _ => return None,
+        };
+        #[cfg(all(feature = "ethernet-oem-novanet-ram", not(oem_autonome_ram)))]
         let (mode, initial, prochain) = match nom {
             b"nova-dix" => (10, bas, None),
             b"nova-cent" => (10, moyen, None),
@@ -466,7 +473,13 @@ impl Detention<u64, Regie> {
                 }
             }
             if attente {
+                #[cfg(oem_autonome_ram)]
+                r.arriver(b)?;
                 return Some(Issue::Maintenu);
+            }
+            #[cfg(oem_autonome_ram)]
+            if let Operation::Active(q) = op {
+                r.surveiller(q, b, u.domaines.get(k)?)?;
             }
         }
         let Operation::Lien(cmd) = op else {

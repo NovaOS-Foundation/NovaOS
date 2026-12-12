@@ -22,6 +22,8 @@ CAS_ADMIS = {f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "a
 AUTOMATIQUES = ("auto-dix", "auto-cent", "auto-mille", "auto-descente", "auto-remontee",
                 "auto-changement", "auto-breve", "auto-due", "auto-vide", "auto-perime",
                 "auto-relecture", "auto-resolution")
+AUTONOMES = ("rx-long", "rx-coupe-tx", "rx-coupe-rx", "rx-due")
+CAS_ADMIS.update(f"{p}-{f}" for p in AUTONOMES for f in ("tgp", "alx"))
 NOVANET = ("nova-mille", "nova-cent", "nova-dix", "nova-reprise", "nova-due")
 CAS_ADMIS.update(f"{p}-{f}" for p in NOVANET for f in ("tgp", "alx"))
 CAS_ADMIS.update(f"{p}-{f}" for p in AUTOMATIQUES for f in ("tgp", "alx"))
@@ -36,7 +38,7 @@ def verifier(ok, raison):
 def selection(demandes):
     cas = demandes or list(CAS)
     verifier(set(cas) <= CAS_ADMIS and len(cas) == len(set(cas)), "sélection des scénarios")
-    verifier(len({(nom.startswith("auto-"), nom.startswith("nova-")) for nom in cas}) == 1, "mélange des profils OEM")
+    verifier(len({(nom.startswith("auto-"), nom.startswith("nova-"), nom.startswith("rx-")) for nom in cas}) == 1, "mélange des profils OEM")
     return cas
 
 
@@ -276,6 +278,9 @@ def relire(texte, cas, *, lien_requis=False):
     verifier(cas in CAS_ADMIS, "scénario OEM inconnu")
     texte = texte.replace("\r", "")
     verifier(not re.search(r"Panique|Erreur fatale|ABORT adresse=|Exception noyau|ASSERT \[BdsDxe\]", texte), "faute invitée")
+    if profil in AUTONOMES:
+        from lire_autonome_oem import relire as autonome
+        return autonome(texte, cas)
     if profil in NOVANET:
         from lire_novanet_oem import relire as novanet
         return novanet(texte, cas)

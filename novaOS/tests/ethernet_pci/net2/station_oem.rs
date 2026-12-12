@@ -155,6 +155,119 @@ pub fn decouverte(trame: &mut [u8; 1514]) -> usize {
     .unwrap()
 }
 
+// Les numéros des datagrammes autonomes sont internes au pair. Ils ne
+// remplacent ni les rangs absolus RX ni les générations de la session.
+#[cfg(oem_autonome_ram)]
+fn taille_autonome(numero: u64) -> Option<usize> {
+    let i = usize::try_from(numero.checked_sub(1)?).ok()?;
+    [1514, 97, 96, 95, 191, 192, 193].get(i).copied()
+}
+
+// Le marqueur et le numéro entier distinguent les tours. Seul le motif de
+// remplissage des octets restants a une période de 256.
+#[cfg(oem_autonome_ram)]
+fn motif(numero: u64, autonome: bool) -> impl Iterator<Item = u8> {
+    let prefixe = if autonome { *b"NVA1" } else { *b"NVE1" };
+    let octets = numero.to_le_bytes();
+    prefixe
+        .into_iter()
+        .chain(octets)
+        .chain(core::iter::successors(Some(octets[0]), |n| {
+            Some(n.wrapping_add(37))
+        }))
+}
+
+/// Émission spontanée du pair vers la station. Aucun paquet TX n'est fabriqué.
+/// Le client invité ne compile pas ce producteur.
+#[cfg(all(oem_autonome_ram, any(test, feature = "ethernet-oem-novanet-ram")))]
+pub(crate) fn datagramme_autonome(numero: u64, sortie: &mut Trame) -> Option<usize> {
+    let longueur = taille_autonome(numero)?.checked_sub(42)?;
+    let mut charge = [0; 1472];
+    let corps = charge.get_mut(..longueur)?;
+    for (octet, valeur) in corps.iter_mut().zip(motif(numero, true)) {
+        *octet = valeur;
+    }
+    let source = Interface {
+        mac: B,
+        v4: ipv4::PEER_IP,
+        links: &[A],
+        ..LAB
+    };
+    udp_wire::encode_via(
+        &source,
+        local(false),
+        A,
+        43000,
+        42001,
+        corps,
+        sortie,
+        |adresse, mac, port, dest| {
+            adresse == local(false) && mac == A && port == 43000 && dest == 42001
+        },
+    )
+}
+
+#[cfg(all(oem_autonome_ram, any(test, not(feature = "ethernet-oem-novanet-ram"))))]
+pub(crate) fn echo_tx(rang: u64, sortie: &mut Trame) -> Option<usize> {
+    (27..=513).contains(&rang).then_some(())?;
+    let taille = [96, 97, 60, 61, 110, 87, 104, 95][usize::try_from(rang % 8).ok()?];
+    let mut charge = [0; 68];
+    let corps = charge.get_mut(..taille - 42)?;
+    for (octet, valeur) in corps.iter_mut().zip(motif(rang, false)) {
+        *octet = valeur;
+    }
+    udp_wire::encode(&LAB, peer(false), B, 42001, 43000, corps, sortie)
+}
+
+#[cfg(all(oem_autonome_ram, any(test, not(feature = "ethernet-oem-novanet-ram"))))]
+fn reception(numero: u64, autonome: bool, f: &[u8]) -> bool {
+    udp_wire::decode(&LAB, f, Rx).is_some_and(|p| {
+        p.local_port == 42001
+            && p.remote == peer(false)
+            && p.bytes.len() + 42 == f.len()
+            && p.bytes
+                .iter()
+                .copied()
+                .eq(motif(numero, autonome).take(p.bytes.len()))
+    })
+}
+
+#[cfg(all(oem_autonome_ram, any(test, not(feature = "ethernet-oem-novanet-ram"))))]
+pub fn verifier_autonome(numero: u64, trame: &[u8]) -> bool {
+    taille_autonome(numero) == Some(trame.len()) && reception(numero, true, trame)
+}
+
+/// Le client attend une émission du pair sans transmettre de trame par TX.
+/// La demande de réception ne contient aucune donnée de la réponse attendue.
+#[cfg(all(oem_autonome_ram, any(test, not(feature = "ethernet-oem-novanet-ram"))))]
+pub fn station_autonome(long: bool, mut echange: impl FnMut(Option<&[u8]>, &mut Trame) -> usize) {
+    fn recevoir(e: &mut impl FnMut(Option<&[u8]>, &mut Trame) -> usize, numero: u64) {
+        let mut rx = [0; 1514];
+        let n = e(None, &mut rx);
+        assert!(verifier_autonome(numero, &rx[..n]));
+    }
+    recevoir(&mut echange, 1);
+    station(|tx, rx| echange(Some(tx), rx));
+    if !long {
+        return;
+    }
+    for i in 2..=4 {
+        recevoir(&mut echange, i);
+    }
+    let mut tx = [0; 1514];
+    let mut rx = [0; 1514];
+    for rang in 27..=513 {
+        let n = echo_tx(rang, &mut tx).unwrap();
+        let k = echange(Some(&tx[..n]), &mut rx);
+        assert!(n == k && reception(rang, false, &rx[..k]));
+        if rang == 27 {
+            for i in 5..=7 {
+                recevoir(&mut echange, i);
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

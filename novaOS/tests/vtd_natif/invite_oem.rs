@@ -309,6 +309,8 @@ pub(crate) struct Trace {
     // Ne certifie ni l'arrivée dans une case RX, ni le solde d'un sens.
     #[cfg(feature="ethernet-oem-novanet-ram")]
     disponible: AtomicU64,
+    #[cfg(oem_autonome_ram)]
+    sans_trame: AtomicU64,
     cause: AtomicU64,
     captures: [AtomicU64; 2],
     masque_cause: AtomicU64,
@@ -322,6 +324,10 @@ pub(crate) struct Trace {
 impl Trace {
     #[cfg(feature="ethernet-oem-novanet-ram")]
     pub(crate) fn disponible(&self) -> u64 { self.disponible.load(SeqCst) }
+    #[cfg(oem_autonome_ram)]
+    pub(crate) fn attend_rx(&self, rang: u64) -> bool {
+        rang != 0 && self.sans_trame.load(SeqCst) == rang
+    }
     pub(crate) fn comptes(&self) -> [u64; 6] {
         core::array::from_fn(|i| self.comptes[i].load(SeqCst))
     }
@@ -421,6 +427,10 @@ pub(crate) struct Regie {
     dernier_tx: Option<(u64, [u8; TRAME_MAX])>,
     #[cfg(feature="ethernet-oem-novanet-ram")]
     pair: Box<pair_novanet::Pair>,
+    #[cfg(oem_autonome_ram)]
+    avant: Box<[bords::Avant; 2]>,
+    #[cfg(oem_autonome_ram)]
+    spontanee: bool,
     longueurs: [u16; 2],
     mode: u64,
     injection: InjectionAlx,
@@ -695,6 +705,47 @@ impl Regie {
             Some(u64::from(self.fenetre.mot(o)) | (u64::from(self.fenetre.mot(o + 4)) << 32))
         }
     }
+    // Une seule place chez le pair. Le numéro choisit la donnée de test,
+    // jamais le résultat d'une opération du contrôleur ou du courtier.
+    #[cfg(oem_autonome_ram)]
+    fn produire(&mut self, numero: u64) -> Option<()> {
+        (!self.spontanee && self.etat.observations.disponible() == 0).then_some(())?;
+        self.pair.autonome(numero)?;
+        self.spontanee = true;
+        Some(())
+    }
+
+    #[cfg(oem_autonome_ram)]
+    fn arriver(&mut self, b: Bilan) -> Option<()> {
+        // Entrée du superviseur après blocage observé et relecture du lien.
+        let rang = self.fins[1].checked_add(1)?;
+        (self.mode == 10 && rang == 22 && self.etat.observations.attend_rx(rang)
+            && b.rx.depots == rang && b.rx.termines == self.fins[1]
+            && b.rx.soldes == self.fins[1] && self.cause.get() == 0).then_some(())?;
+        self.produire(2)?;
+        self.traiter(true)?;
+        self.etat.observations.sans_trame.compare_exchange(rang, 0, SeqCst, SeqCst).ok()?;
+        Some(())
+    }
+
+    #[cfg(oem_autonome_ram)]
+    fn surveiller(&mut self, q: DemandeActive, b: Bilan, d: &Domaine) -> Option<()> {
+        let i = usize::from(q.rx);
+        let compte = if q.rx { b.rx } else { b.tx };
+        if q.cible != self.etat.c || indice(q.rang) != Some(q.index)
+            || compte.soldes.checked_add(1)? != q.rang {
+            return Some(()); // Le journal refusera l'ancienne demande.
+        }
+        let (p, off, _) = tampon(d, self.alx, q.rx, q.index)?;
+        match q.geste {
+            Geste::Deposer { .. } if compte.depots == compte.soldes =>
+                self.avant[i].prendre(q.rang, |s| p.bytes(off, s)),
+            Geste::Observer | Geste::Solder if compte.depots == q.rang && self.fins[i] == q.rang =>
+                self.avant[i].intact(q.rang, usize::from(self.longueurs[i]), |j| p.r8(off + j)).then_some(()),
+            _ => Some(()),
+        }
+    }
+
     fn traiter(&mut self, rx: bool) -> Option<()> {
         let i = usize::from(rx);
         (self.cause.get() == 0).then_some(())?;
@@ -730,7 +781,15 @@ impl Regie {
             #[cfg(feature="ethernet-oem-novanet-ram")]
             {
                 let (source, livres) = self.pair.livrer(rang, &mut retour[..n])?;
-                (source == self.fins[0] && livres == n && lien::trame_oem(&retour[..n], false)
+                #[cfg(oem_autonome_ram)]
+                let origine = if core::mem::take(&mut self.spontanee) {
+                    source == 0
+                } else {
+                    source != 0 && source == self.fins[0]
+                };
+                #[cfg(not(oem_autonome_ram))]
+                let origine = source == self.fins[0];
+                (origine && livres == n && lien::trame_oem(&retour[..n], false)
                     && station_oem::autorise(&retour[..n], false)).then_some(())?;
                 self.etat.observations.disponible.compare_exchange(source, 0, SeqCst, SeqCst).ok()?;
             }
@@ -987,10 +1046,33 @@ impl ActivitePersistante<'static, u64> for Regie {
         } else {
             self.fenetre.ecrire(0xe4, 0x100)
         }
+        #[cfg(oem_autonome_ram)]
+        if self.mode != 25 {
+            self.produire(1)?;
+            if self.mode == 10 {
+                self.pair.autonome(2).is_none().then_some(())?;
+            }
+        }
         Some(())
     }
     fn exposer_case(&mut self, c: C, rx: bool) -> Option<()> {
         (c == self.etat.c).then_some(())?;
+        #[cfg(oem_autonome_ram)]
+        if rx && self.pair.longueur() == 0 {
+            let rang = self.fins[1].checked_add(1)?;
+            // Le calendrier du pair suit ses propres livraisons. Aucun
+            // rang TX ni octet annoncé par le pilote ne fournit la trame.
+            match (self.mode, rang) {
+                (24, 22) => self.produire(2)?,
+                (10, 23..=24) => self.produire(rang - 20)?,
+                (10, 26..=28) => self.produire(rang - 21)?,
+                _ => {
+                    // Prêt en attente, sans écriture de DD ou de cause.
+                    self.etat.observations.sans_trame.compare_exchange(0, rang, SeqCst, SeqCst).ok()?;
+                    return Some(());
+                }
+            }
+        }
         self.traiter(rx)
     }
     fn carte(&self) -> Option<EtatCarte> {
@@ -1428,6 +1510,10 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         dernier_tx: None,
         #[cfg(feature="ethernet-oem-novanet-ram")]
         pair: Box::new(pair_novanet::Pair::neuf()),
+        #[cfg(oem_autonome_ram)]
+        avant: Box::new([bords::Avant::VIDE, bords::Avant::VIDE]),
+        #[cfg(oem_autonome_ram)]
+        spontanee: false,
         longueurs: [0; 2],
         mode: l.mode(),
         injection: l.injection(),
@@ -1523,7 +1609,12 @@ impl Recu {
         } else {
             let dst = sortie.get_mut(..n)?;
             #[cfg(feature="ethernet-oem-novanet-ram")]
-            bords::queue(n, |i| p.r8(off + i)).then_some(())?;
+            {
+                // Dans le profil autonome, surveiller compare en plus chaque
+                // octet du suffixe au prélèvement antérieur sur la même case.
+                let debut = if cfg!(oem_autonome_ram) && rang > 256 { TRAME_MAX } else { n };
+                bords::queue(debut, |i| p.r8(off + i)).then_some(())?;
+            }
             #[cfg(not(feature="ethernet-oem-novanet-ram"))]
             (p.r8(off + n) == 0xd7 && p.r8(off + 2047) == 0xae).then_some(())?;
             dst.copy_from_slice(trame.donnees());

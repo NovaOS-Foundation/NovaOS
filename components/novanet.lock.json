@@ -5,7 +5,7 @@
     },
     "sha256": "7cf02886a6878392d46f420009176ec380e5b252059f8f4f726bce678a9eac51"
   },
-  "commit": "89478d0fb7b2bf7552d6a9f129e5cadb15dc3167",
+  "commit": "ebe41e8d218c8ae55eb164e582340d5e70cf8ad3",
   "files": {
     "novaOS/tests/ethernet_v1/auto_tests.rs": {
       "blob": "29aeab96a2581fefb59dea0d234b0db9781499ee",
@@ -246,11 +246,11 @@
       "sha256": "1fa0b6766a2d3338f70b4bcd4f5c92d2a38e1ade868efa6ff99e48ecb2ded73c"
     },
     "novaOS/user/ethernet/backend.rs": {
-      "blob": "e53cef61381e8243877dbe7f585abcd87cc19d43",
-      "bytes": 50723,
+      "blob": "acd871d90bb673ef761012aabb1be85be256f995",
+      "bytes": 72104,
       "mode": "100644",
       "role": "net",
-      "sha256": "1670d7a3e237d3f68550d9a11d83459da707b362a91176b1ed3962f1291c93cd"
+      "sha256": "5e50df437cf8acd85a39af1ebf44deb0a2162bfd9d7411b915abcce55dc5633f"
     },
     "novaOS/user/ethernet/baux_pci.rs": {
       "blob": "802258642081b8fd54a0b5c7cfc37ee365bd36c5",
@@ -260,11 +260,11 @@
       "sha256": "69cac6aa54d1f5593cf4bc8e52c58e805bf0704bb2cee513fb814fb09cb144ff"
     },
     "novaOS/user/ethernet/canal.rs": {
-      "blob": "98e2506f89d03b38230e06e1b8bc0fa07a709ea2",
-      "bytes": 4557,
+      "blob": "f0d54a599fd6ec7a7d1da1565690ac983d7d7f3b",
+      "bytes": 7240,
       "mode": "100644",
       "role": "net",
-      "sha256": "7939d3ae022cba0c1a9adf4eb432c329bc59a9323d968494fa831a3a180414c6"
+      "sha256": "3d67e095d305f7a698b824062451f888e034f2d9742e920e66438e2bf6989f78"
     },
     "novaOS/user/ethernet/client.rs": {
       "blob": "6e2193277ddd2a9ae7a15c18a6565c211d3b9fd8",
@@ -553,7 +553,27 @@
         }
       },
       "tree": "42e630611c73241b9162d62f68c256fa3992ba71"
+    },
+    {
+      "commit": "89478d0fb7b2bf7552d6a9f129e5cadb15dc3167",
+      "previous": {
+        "novaOS/user/ethernet/backend.rs": {
+          "blob": "e53cef61381e8243877dbe7f585abcd87cc19d43",
+          "bytes": 50723,
+          "mode": "100644",
+          "role": "net",
+          "sha256": "1670d7a3e237d3f68550d9a11d83459da707b362a91176b1ed3962f1291c93cd"
+        },
+        "novaOS/user/ethernet/canal.rs": {
+          "blob": "98e2506f89d03b38230e06e1b8bc0fa07a709ea2",
+          "bytes": 4557,
+          "mode": "100644",
+          "role": "net",
+          "sha256": "7939d3ae022cba0c1a9adf4eb432c329bc59a9323d968494fa831a3a180414c6"
+        }
+      },
+      "tree": "5912bb33d8f6d6ba52a9bd8c822ddd3ce043fcee"
     }
   ],
-  "tree": "5912bb33d8f6d6ba52a9bd8c822ddd3ce043fcee"
+  "tree": "c520e945346b8276b4ee427f3a971c13447ce2c4"
 }
