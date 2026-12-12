@@ -305,6 +305,7 @@ trait Simulation: CanalAnneaux<qi::Cible> {
     fn bilan_files(&self, c: qi::Cible, s: Solde) -> Option<ConstatFiles>;
     fn dettes(&self) -> Option<BilanFiles>;
     fn verifier(&self, c: qi::Cible) -> Option<()>;
+    fn borne_stockage(&self, finale: bool) -> Option<()>;
     fn ouvrir(&self, t: &Table, c: qi::Cible) -> Option<()>;
     fn echanger(&self, cible: qi::Cible, t: &Table, file: &mut FileRx) -> Option<()>;
     fn sceller(&self) -> Option<[u64; 2]>;
@@ -606,6 +607,7 @@ impl Autorite<Bail> for Gestion<'_> {
     fn revoquer(&mut self, b: &Bail) -> Option<()> {
         self.t.noter("CPU");
         if let Some(s) = self.simulation {
+            s.borne_stockage(false)?;
             self.t.retenir(*b, &self.file);
             self.t.cpu.set(false);
             self.t.dettes.set(s.dettes());
@@ -787,6 +789,9 @@ impl Autorite<Bail> for Gestion<'_> {
         Some(())
     }
     fn confirme_scellement(&self, b: &Bail, avant: &FinMasquee) -> Option<()> {
+        if let Some(s) = self.simulation {
+            s.borne_stockage(true)?;
+        }
         let apres = self.t.journal.borrow().contains(&"scellé");
         self.t.noter(if apres { "rendu" } else { "scellé" });
         if self.cas == Cas::ApresSceau || (apres && self.cas == Cas::ApresRetour) {

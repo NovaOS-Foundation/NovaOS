@@ -792,7 +792,7 @@ mod transition {
     }
     use super::super::super::{
         port_oem::Port,
-        suivi_irq::files::anneaux::{CanalAnneaux, MotAnneau, PlanAnneaux},
+        suivi_irq::files::anneaux::{MotAnneau, PlanAnneaux},
     };
     use reservation::{BorneProgrammation as Etape, ProgrammationAnneaux, VuePubliee};
     use std::cell::{RefCell, UnsafeCell};
@@ -817,6 +817,7 @@ mod transition {
         Heritage,
         Initialisation,
         Sem,
+        DepotIgnore,
         Relecture,
         AncienMot,
         SansSource,
@@ -957,12 +958,12 @@ mod transition {
             self.ram.as_ref().unwrap()
         }
     }
-    impl CanalAnneaux<acquits::Cible> for Regie {
+    impl ProgrammationAnneaux<u64> for Regie {
         fn bases(&self, c: acquits::Cible) -> Option<Bases> {
             let t = self.transport();
             (c == t.cible).then_some(bases(t.alx))
         }
-        fn deposer(&self, c: acquits::Cible, m: MotAnneau) -> Option<()> {
+        fn apres_depot(&self, c: acquits::Cible, m: MotAnneau) -> Option<()> {
             let t = self.transport();
             assert!(t.actif.get() && c == t.cible && self.suivi.ouvert());
             let i = t.ecrits.get();
@@ -973,7 +974,14 @@ mod transition {
             if !t.alx {
                 assert_eq!(t.bar.lire(0xf00), 32);
             }
-            t.bar.poser(m.0 as usize, m.2);
+            assert_eq!(t.bar.lire(m.0 as usize), m.2);
+            if t.faute == Faute::DepotIgnore && m.0 == if t.alx { 0x1580 } else { 0x3800 } {
+                assert_ne!(m.2, 0);
+                t.bar.poser(m.0 as usize, 0); // registre conservant sa valeur initiale
+            }
+            if t.faute == Faute::Relecture && i == 4 {
+                t.bar.poser(m.0 as usize, m.2 ^ 1);
+            }
             if let Some(o) = self.activite() {
                 o.mots[i].store(t.bar.lire(m.0 as usize), SeqCst);
             }
@@ -1008,7 +1016,7 @@ mod transition {
             }
             Some(())
         }
-        fn observer(&self, c: acquits::Cible, o: u16) -> Option<u32> {
+        fn apres_lecture(&self, c: acquits::Cible, o: u16, valeur: u32) -> Option<()> {
             let t = self.transport();
             assert!(t.actif.get() && c == t.cible);
             let i = t.lus.get();
@@ -1018,20 +1026,14 @@ mod transition {
             if let Some(h) = &t.sonde {
                 h.lus.store(i + 1, SeqCst);
             }
-            let v = t.bar.lire(o as usize);
-            Some(if t.faute == Faute::Relecture && i == 4 {
-                v ^ 1
-            } else {
-                v
-            })
+            assert_eq!(valeur, t.bar.lire(o as usize));
+            Some(())
         }
         fn charge_alx(&self, c: acquits::Cible) -> Option<[u32; 9]> {
             let t = self.transport();
             assert!(t.actif.get() && c == t.cible && t.alx && t.ecrits.get() == 10);
             t.image.get()
         }
-    }
-    impl ProgrammationAnneaux<u64> for Regie {
         fn verifier_programmation(
             &self,
             cle: &u64,
@@ -1426,6 +1428,7 @@ mod transition {
             programme(alx, FermeturePage, 1);
             programme(alx, FeuilleModifiee, 1);
             programme(alx, Sem, 1);
+            programme(alx, DepotIgnore, if alx { 2 } else { 1 });
             programme(alx, Relecture, 5);
             programme(alx, AncienMot, if alx { 9 } else { 10 });
             if alx {

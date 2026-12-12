@@ -312,7 +312,24 @@ impl ActivitePersistante<'static, u64> for Regie {
             causes: o.cause(),
         })
     }
-    fn acquitter_avis(&mut self, c: acquits::Cible, cause: u32) -> Option<()> {
+    fn acquitter_avis(
+        &mut self,
+        _: &u64,
+        _: &Self::Lot,
+        _: &Self::Temoin,
+        _: &reservation::VuePubliee<'_>,
+        origine: super::super::super::port_oem::OrigineCause,
+        _: &mut Option<super::super::super::port_oem::CaptureCause>,
+        ouvert: &mut dyn FnMut() -> bool,
+    ) -> Option<()> {
+        ouvert().then_some(())?;
+        let c = origine.cible;
+        let cause = match (self.transport().alx, origine.rx) {
+            (false, false) => 1,
+            (false, true) => 128,
+            (true, false) => 0x8000,
+            (true, true) => 0x10000,
+        };
         let o = self.activite()?;
         (c == self.transport().cible && o.reste.load(SeqCst) == 0).then_some(())?;
         o.avis.compare_exchange(cause, 0, SeqCst, SeqCst).ok()?;

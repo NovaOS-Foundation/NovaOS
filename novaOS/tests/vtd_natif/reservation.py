@@ -76,6 +76,13 @@ def module(dest):
       (a:A, l:A::Lot, t:A::Temoin) {
         let _ = Detention::<u64,A>::avec_anneaux(71,a,l,t);
     }
+    #[cfg(sans_droit_causes)]
+    fn sans_droit_causes<'p, A: natif::reservation::ActivitePersistante<'p, u64>>() {
+        fn exige<B: port_oem::InterceptionCauses>() {}
+        exige::<A>();
+    }
+    #[cfg(sceau_causes)]
+    fn sceau_causes<A: port_oem::SceauCauses>() {}
     #[cfg(sans_identification)]
     fn sans_identification<A: natif::reservation::ProgrammationPersistante<u64>>(a:A, l:A::Lot, t:A::Temoin) {
         let _ = Detention::<u64,A>::avec_identification(71,a,l,t);
@@ -177,6 +184,8 @@ fn conflit(t: self::physical_dma::Token,
                                  ("sans_activite","E0277","ActivitePersistante"),
                                  ("sans_persistant","E0599","ProgrammationPersistante"),
                                  ("sans_identification","E0599","IdentificationPhy"),
+                                 ("sans_droit_causes","E0277","InterceptionCauses"),
+                                 ("sceau_causes","E0405","SceauCauses"),
                                  ("sans_duree","E0277","Persistance"),
                                  ("double_duree","E0382","objet"),
                                  ("alias_duree","E0499","objet")):

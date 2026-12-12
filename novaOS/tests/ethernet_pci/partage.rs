@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 //! Banc exclusivement en mémoire. Les capteurs couvrent seulement les événements
 //! du modèle. Aucun producteur Live, accès réseau ou accès NVM.
+#[path = "voisin_oem.rs"]
+mod voisin_oem;
+use voisin_oem::{CasStockage, SondeStockage};
 #[path = "cooperation.rs"]
 mod cooperation;
 #[path = "files7.rs"]
@@ -263,6 +266,7 @@ struct Actif<'a> {
     profil: Profil,
     panne: Panne,
     controle: &'a dyn Fn(qi::Cible) -> bool,
+    stockage: &'a dyn Fn(bool) -> Option<()>,
     bus: RefCell<Bus>,
     nic: RefCell<Nic>,
     pilote: RefCell<Option<ethernet_pci::port::Port>>,
@@ -421,6 +425,9 @@ impl Simulation for Actif<'_> {
     }
     fn verifier(&self, c: qi::Cible) -> Option<()> {
         (self.controle)(c).then_some(())
+    }
+    fn borne_stockage(&self, finale: bool) -> Option<()> {
+        (self.stockage)(finale)
     }
     fn proposer(
         &self,
@@ -899,8 +906,20 @@ fn sequence(
     mio: u64,
     panne: Panne,
     cooperation: Option<cooperation::Cas>,
+    reprise: Option<&mut Reprise>,
+    trafic: Trafic,
+) {
+    sequence_stockage(profil, mio, panne, cooperation, reprise, trafic, None)
+}
+
+fn sequence_stockage(
+    profil: Profil,
+    mio: u64,
+    panne: Panne,
+    cooperation: Option<cooperation::Cas>,
     mut reprise: Option<&mut Reprise>,
     trafic: Trafic,
+    stockage: Option<CasStockage>,
 ) {
     let intel = profil == Profil::I219Tgp;
     let (id, cr, variante) = if intel {
@@ -939,7 +958,12 @@ fn sequence(
     }
     t.bar.poser(0x5f04, 4096);
     t.bar.poser(0xf00, 0x12340000);
-    let fs = [(SID, 0x020000), (STOCK, 0x010601)].map(|(rid, classe)| Fonction {
+    let classe_stockage = if stockage.is_some() && intel {
+        0x010802
+    } else {
+        0x010601
+    };
+    let fs = [(SID, 0x020000), (STOCK, classe_stockage)].map(|(rid, classe)| Fonction {
         adresse: adresse(rid),
         titulaire: Some(adresse(rid)),
         classe,
@@ -1112,6 +1136,8 @@ fn sequence(
             }
         }
     }
+    let secteur = std::array::from_fn(|i| 0x195au32.to_le_bytes()[i % 4]);
+    let sonde = SondeStockage::nouvelle(&poste, &t, l, &fs[1], titre, intel, &secteur, stockage);
     let garde = RefCell::new(if let Some(cas) = cooperation {
         let Some(preuve) = cooperation::relever(cas, &poste, &inv, patrimoine, titre, &pages)
         else {
@@ -1128,11 +1154,37 @@ fn sequence(
             }
         }
     } else {
+        if stockage.is_some() {
+            sonde.soumettre();
+        }
         poste.demarrer().unwrap();
-        Origine::Historique(
-            inv.reprendre_protegee(&mut ancien, patrimoine, titre, &pages, &[], false)
-                .unwrap(),
-        )
+        if let Some(cas) = stockage {
+            sonde.lire();
+            let g = inv.reprendre_avec_stockage(
+                &mut ancien,
+                patrimoine,
+                titre,
+                &pages,
+                &[],
+                false,
+                p::voisin::Suivi::nouveau(sonde.reference(), &sonde),
+            );
+            if matches!(
+                cas,
+                CasStockage::InitialAbsent | CasStockage::AutrePlateforme
+            ) {
+                assert!(matches!(g, Err(remise::Issue::Refus)));
+                drop(g);
+                assert!(!ancien.reserve && ancien.rang == 0 && t.reserve());
+                return;
+            }
+            Origine::Historique(g.unwrap())
+        } else {
+            Origine::Historique(
+                inv.reprendre_protegee(&mut ancien, patrimoine, titre, &pages, &[], false)
+                    .unwrap(),
+            )
+        }
     });
     // Contrôle avant publication des traductions du banc. Les défauts
     // portent sur la demande du courtier, pas sur la source du journal.
@@ -1229,6 +1281,22 @@ fn sequence(
         profil,
         panne,
         controle: &controle,
+        stockage: &|finale| {
+            let Some(cas) = stockage else { return Some(()) };
+            let mut g = garde.try_borrow_mut().ok()?;
+            let Origine::Historique(g) = &mut *g else {
+                return None;
+            };
+            if !finale {
+                g.commencer_retrait_stockage(l, titre, &pages).ok()?;
+                sonde.soumettre();
+                return Some(());
+            }
+            if sonde.nombre() == 8 && cas != CasStockage::AncienneLecture {
+                sonde.lire();
+            }
+            g.verifier_fin_stockage(l, titre, &pages).ok()
+        },
         poste: &poste,
         media: RefCell::new(Media::neuf()),
         bus: RefCell::new(bus),
@@ -1376,6 +1444,13 @@ fn sequence(
     let mut bus = actif.bus.borrow_mut();
     assert_eq!(bus.interne, [0xd6; 512]);
     assert!(!bus.bme);
+    if let Some(cas) = stockage.filter(|&cas| cas != CasStockage::Nominal) {
+        assert!(matches!(fin, Err(Refus::Quarantaine)));
+        assert!(t.reserve() && t.isole.get() && !t.disponible(LOCAL));
+        assert!(matches!(retenue.retirer(&b), Err(Refus::Quarantaine)));
+        println!("STOCKAGE {profil:?} {cas:?} conservation=1 rendu=0");
+        return;
+    }
     if panne == Panne::Aucune {
         let rendu = fin.unwrap_or_else(|e| panic!("{profil:?} {e:?} {:?}", t.journal.borrow()));
         let n = u64::from(trafic.rx);

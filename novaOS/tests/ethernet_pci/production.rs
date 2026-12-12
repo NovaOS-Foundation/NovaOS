@@ -341,6 +341,25 @@ impl Poste {
     fn ajouter(&self, e: p::Evenement, carte: [u8; 32]) -> Option<()> {
         self.mesurer(e, carte).map(|_| ())
     }
+    pub(super) fn heure(&self) -> u64 {
+        self.horloge.get()
+    }
+
+    // Lecture du contexte et de l'IRTE du stockage sans avancer l'horloge.
+    pub(super) fn voisin_actuel(&self) -> Option<(u16, u16, u8, u32)> {
+        let m = self.mem.try_borrow().ok()?;
+        let ctx = m.tables.get(&m.contexte(m.stock)?)?;
+        let i = usize::from(m.stock & 255) * 2;
+        (lire(ctx, i) & 1 == 1 && m.marche(m.stock, 0x31000) == Some((0x31000, 3))).then_some(())?;
+        let lo = lire(&m.ir, 12);
+        (lo & 1 == 1 && lire(&m.ir, 13) == (0x40000 | u64::from(m.stock))).then_some(())?;
+        Some((
+            m.stock,
+            (lire(ctx, i + 1) >> 8) as u16,
+            (lo >> 16) as u8,
+            (lo >> 40) as u32,
+        ))
+    }
     pub(super) fn inspecter(&self) -> Option<()> {
         (!self.arret.get()).then_some(())?;
         self.attendu.borrow().lire(&self.mem.borrow())
