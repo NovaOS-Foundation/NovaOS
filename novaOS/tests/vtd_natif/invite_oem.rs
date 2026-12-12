@@ -240,6 +240,9 @@ fn installer(pid: u64, alx: bool, perdre: bool) -> Result<Token> {
 pub(crate) struct Trace {
     comptes: [AtomicU64; 6],
     cause: AtomicU64,
+    captures: [AtomicU64; 2],
+    masque_cause: AtomicU64,
+    w1c: AtomicU64,
     consommateur: AtomicU64,
     arme: AtomicU64,
     prises: AtomicU64,
@@ -253,6 +256,14 @@ impl Trace {
     }
     pub(crate) fn prises(&self) -> u64 {
         self.prises.load(SeqCst)
+    }
+    pub(crate) fn rapporter_causes(&self, pid: u64) {
+        let [tx, rx] = self.captures.each_ref().map(|n| n.load(SeqCst));
+        let masque = self.masque_cause.load(SeqCst);
+        let w1c = self.w1c.load(SeqCst);
+        hal::log(format_args!(
+            "OEM causes RAM pid={pid} tx={tx} rx={rx} masque={masque:x} w1c={w1c}"
+        ));
     }
     pub(crate) fn consommateur(&self) -> u64 {
         self.consommateur.load(SeqCst)
@@ -326,7 +337,7 @@ pub(crate) struct Regie {
     dernier_tx: Option<(u64, [u8; TRAME_MAX])>,
     longueurs: [u16; 2],
     mode: u64,
-    cause: u32,
+    cause: Cell<u32>,
     fin: Option<Constat<C>>,
     revoque: bool,
     masque: bool,
@@ -408,7 +419,7 @@ impl Regie {
     fn complet(&self) -> Option<Constat<C>> {
         let fin = self.fin?;
         let b = fin.pour(&self.etat.c)?;
-        (self.cause == 0
+        (self.cause.get() == 0
             && self.purges == 2
             && self.masque
             && self.revoque
@@ -481,11 +492,11 @@ impl Persistance<u64> for Regie {
         self.vue(k, l, v)
     }
 }
-impl CanalAnneaux<C> for Regie {
+impl ProgrammationAnneaux<u64> for Regie {
     fn bases(&self, c: C) -> Option<Bases> {
         (c == self.etat.c).then_some(bases(self.alx))
     }
-    fn deposer(&self, c: C, m: anneaux::MotAnneau) -> Option<()> {
+    fn apres_depot(&self, c: C, m: anneaux::MotAnneau) -> Option<()> {
         let i = self.depots.get();
         (c == self.etat.c
             && !self.revoque
@@ -493,7 +504,7 @@ impl CanalAnneaux<C> for Regie {
             && self.plan.get(i) == Some(&m)
             && m.1 == 32)
             .then_some(())?;
-        self.fenetre.poser(m.0.into(), m.2);
+        (self.fenetre.mot(m.0.into()) == m.2).then_some(())?;
         if self.alx && i == 9 {
             (m == (0x1534, 32, 1) && self.image.get().is_none()).then_some(())?;
             self.image.set(Some(core::array::from_fn(|j| {
@@ -504,20 +515,18 @@ impl CanalAnneaux<C> for Regie {
         self.depots.set(i + 1);
         Some(())
     }
-    fn observer(&self, c: C, off: u16) -> Option<u32> {
+    fn apres_lecture(&self, c: C, off: u16, valeur: u32) -> Option<()> {
         let i = self.lectures.get();
         let n = if self.alx { 9 } else { 10 };
         (c == self.etat.c && i < 2 * n && off == self.plan[i % n].0 && !self.revoque)
             .then_some(())?;
         self.lectures.set(i + 1);
-        Some(self.fenetre.mot(off.into()))
+        (valeur == self.fenetre.mot(off.into())).then_some(())
     }
     fn charge_alx(&self, c: C) -> Option<[u32; 9]> {
         (c == self.etat.c && self.alx && self.depots.get() == 10).then_some(())?;
         self.image.get()
     }
-}
-impl ProgrammationAnneaux<u64> for Regie {
     fn verifier_programmation(
         &self,
         k: &u64,
@@ -598,7 +607,7 @@ impl Regie {
     }
     fn traiter(&mut self, rx: bool) -> Option<()> {
         let i = usize::from(rx);
-        (self.cause == 0).then_some(())?;
+        (self.cause.get() == 0).then_some(())?;
         let rang = self.fins[i].checked_add(1)?;
         let index = self.fins[i] % 256;
         let pas = if rx && self.alx { 8 } else { 16 };
@@ -644,12 +653,12 @@ impl Regie {
                 (rrd.r64(0) == 0 && rrd.r64(8) == 0).then_some(())?;
                 rrd.w32(0, (1 + 16 * index as u32) << 16);
                 rrd.w32(12, 0x80000000 | (u32::from(annonce) + 4));
-                self.cause = 0x10000;
+                self.cause.set(0x10000);
             } else {
                 let d = self.traduire(case, 16, 2)?;
                 d.w64(0, 0);
                 d.w64(8, 3 | (u64::from(annonce) << 32));
-                self.cause = 128;
+                self.cause.set(128);
             }
         } else {
             (adresse == TX + offset).then_some(())?;
@@ -677,23 +686,73 @@ impl Regie {
                     .observations
                     .consommateur
                     .store(rang % 256, SeqCst);
-                self.cause = 0x8000;
+                self.cause.set(0x8000);
             } else {
                 (page.r64(8) == u64::from(source_len) | (11 << 24)).then_some(())?;
                 self.traduire(case, 16, 2)?.w8(12, 1);
-                self.cause = 1;
+                self.cause.set(1);
             }
             self.dernier_tx = Some((rang, octets));
         }
+        self.fenetre
+            .poser(if self.alx { 0x1600 } else { 0xc0 }, self.cause.get());
         self.fins[i] = rang;
         self.longueurs[i] = source_len;
         self.etat
             .observations
             .cause
-            .store(self.cause.into(), SeqCst);
+            .store(self.cause.get().into(), SeqCst);
         Some(())
     }
 }
+// Autorité distincte limitée à cette unité RAM et à la durée d'un avis.
+// Le droit n'existe dans aucun produit ordinaire ou diagnostic physique.
+struct DroitCauseRam<'a> {
+    regie: &'a Regie,
+    cle: &'a u64,
+    lot: &'a Lot,
+    temoin: &'a Temoin,
+    vue: &'a VuePubliee<'a>,
+    origine: OrigineCause,
+}
+impl super::super::super::port_oem::SceauCauses for DroitCauseRam<'_> {}
+impl super::super::super::port_oem::InterceptionCauses for DroitCauseRam<'_> {
+    fn verifier(&self, origine: OrigineCause, bus: u64, va: usize, delta: usize) -> Option<()> {
+        let r = self.regie;
+        r.intervalle(self.temoin)?;
+        r.vue(self.cle, self.lot, self.vue)?;
+        let (offset, ecart) = if r.alx { (0x1600, 4) } else { (0xc0, 0x10) };
+        (origine == self.origine
+            && origine.cible == r.etat.c
+            && origine.destination == self.vue.destination
+            && origine.rang == r.fins[usize::from(origine.rx)]
+            && !r.masque
+            && !r.revoque
+            && r.suivi.ouvert()
+            && !r.suivi.incident()
+            && self.temoin.observations.arme.load(SeqCst) == 1
+            && bus == BAR.0.checked_add(offset as u64)?
+            && va == r.fenetre.bar().checked_add(offset)?
+            && delta == ecart
+            && (!r.alx || r.fenetre.lire(4) & 0x400 != 0))
+            .then_some(())
+    }
+    fn lecture_destructive(&self, brut: u32) {
+        // La production a déjà conservé le mot ; le contrôleur RAM applique R/clr.
+        let reste = self.regie.cause.get() & !brut;
+        self.regie.cause.set(reste);
+        self.regie.fenetre.poser(0xc0, reste);
+    }
+    fn ecriture_w1c(&self, _: u32, mot: u32) {
+        let reste = self.regie.cause.get() & !mot;
+        self.regie.cause.set(reste);
+        self.regie.fenetre.poser(0x1600, reste);
+    }
+    fn reste(&self) -> Option<u32> {
+        Some(self.regie.cause.get())
+    }
+}
+
 impl ActivitePersistante<'static, u64> for Regie {
     fn verifier_activite(
         &self,
@@ -730,7 +789,7 @@ impl ActivitePersistante<'static, u64> for Regie {
             }
             BorneActive::Fin(e) => {
                 (o.prises() == 1
-                    && self.cause == 0
+                    && self.cause.get() == 0
                     && self.concordent(b)
                     && o.comptes() == self.soldes_attendus())
                 .then_some(())?;
@@ -768,6 +827,12 @@ impl ActivitePersistante<'static, u64> for Regie {
         let o = &self.etat.observations;
         o.prises.compare_exchange(0, 1, SeqCst, SeqCst).ok()?;
         o.arme.store(1, SeqCst);
+        let (imr, masque) = if self.alx {
+            (0x1604, 0x18000)
+        } else {
+            (0xd0, 0x81)
+        };
+        self.fenetre.poser(imr, masque);
         if self.alx {
             self.fenetre.poser(0x1410, 1)
         } else {
@@ -785,12 +850,36 @@ impl ActivitePersistante<'static, u64> for Regie {
             fins: self.fins,
             longueurs: self.longueurs,
             indices: self.fins.map(|x| x as u8),
-            causes: self.cause,
+            causes: self.cause.get(),
         })
     }
-    fn acquitter_avis(&mut self, c: C, cause: u32) -> Option<()> {
-        (c == self.etat.c && self.cause == cause && cause != 0).then_some(())?;
-        self.cause = 0;
+    fn acquitter_avis(
+        &mut self,
+        cle: &u64,
+        lot: &Lot,
+        temoin: &Temoin,
+        vue: &VuePubliee<'_>,
+        origine: OrigineCause,
+        capture: &mut Option<CaptureCause>,
+        ouvert: &mut dyn FnMut() -> bool,
+    ) -> Option<()> {
+        let droit = DroitCauseRam {
+            regie: self,
+            cle,
+            lot,
+            temoin,
+            vue,
+            origine,
+        };
+        self.consulter_port(|p| p.traiter_cause(cle, vue.bar, origine, &droit, capture, ouvert))?;
+        let mot = capture.as_ref()?;
+        (mot.terminee && mot.residu == Some(0) && self.cause.get() == 0).then_some(())?;
+        let o = &self.etat.observations;
+        o.captures[usize::from(origine.rx)].fetch_add(1, SeqCst);
+        o.masque_cause.store(mot.masque.into(), SeqCst);
+        if mot.w1c.is_some() {
+            o.w1c.fetch_add(1, SeqCst);
+        }
         Some(())
     }
     fn prendre_actif(&mut self) -> Option<Port<'static, u64>> {
@@ -802,7 +891,7 @@ impl ActivitePersistante<'static, u64> for Regie {
             && !self.suivi.ouvert()
             && self.masque
             && self.revoque
-            && self.cause == 0
+            && self.cause.get() == 0
             && self.concordent(b))
         .then_some(())?;
         self.etat
@@ -871,7 +960,8 @@ impl Autorite<u64> for Regie {
     }
     fn masquer_irq(&mut self, k: &u64) -> Option<()> {
         self.controle(k)?;
-        (self.revoque && self.cause == 0).then_some(())?;
+        (self.revoque && self.cause.get() == 0).then_some(())?;
+        self.fenetre.poser(if self.alx { 0x1604 } else { 0xd0 }, 0);
         self.masque = true;
         Some(())
     }
@@ -887,8 +977,10 @@ impl Autorite<u64> for Regie {
     }
     fn repos_actif(&self, k: &u64) -> Option<ReposActif> {
         self.controle(k)?;
-        (self.fin.is_some() && self.cause == 0 && self.ordres == if self.alx { 4 } else { 3 })
-            .then_some(())?;
+        (self.fin.is_some()
+            && self.cause.get() == 0
+            && self.ordres == if self.alx { 4 } else { 3 })
+        .then_some(())?;
         Some(if self.alx {
             ReposActif::Alx {
                 mac: self.fenetre.mot(0x1410),
@@ -905,7 +997,7 @@ impl Autorite<u64> for Regie {
         self.repos_actif(k)?;
         (self.etat.observations.comptes() == self.soldes_attendus()
             && self.etat.observations.arme.load(SeqCst) == 0
-            && self.cause == 0
+            && self.cause.get() == 0
             && self.fins.iter().all(|n| *n != 0))
         .then_some(())?;
         // Débrancher les pointeurs consommés du moteur RAM. La mémoire des
@@ -915,7 +1007,7 @@ impl Autorite<u64> for Regie {
     }
     fn purger_irq(&mut self, k: &u64) -> Option<()> {
         self.controle(k)?;
-        (self.neutralise && self.cause == 0 && self.purges < 2).then_some(())?;
+        (self.neutralise && self.cause.get() == 0 && self.purges < 2).then_some(())?;
         self.purges += 1;
         Some(())
     }
@@ -1055,7 +1147,7 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         dernier_tx: None,
         longueurs: [0; 2],
         mode: l.mode(),
-        cause: 0,
+        cause: Cell::new(0),
         fin: None,
         revoque: false,
         masque: false,
