@@ -10,14 +10,22 @@ from mesure_foundation import BASE, anneaux, empreinte, exiger
 # Sélection avant lecture, jamais de repli selon les octets rencontrés.
 # Même séquence de fermeture que vitesses. Le SHA complet reste propre
 # au candidat, y compris les localisations de source en lecture seule.
-MEMES_POINTS = ("irq82574-vitesses", "irq82574-renegociation")
+# Sélection distincte de mesure après revue des deux images et des sites.
+# Les autres points communs ne dispensent jamais du contrôle du pilote entier.
+OBSERVE = "irq82574-observation"
+REV_OBSERVEE = "90b8f80d58a33a2002a2bd8284529ade61f3e712"
+NOYAU_OBSERVE = "c22ea17129763e6a8e0eed3023038060707dfdc0436a43de5a44bbb61557d772"
+RECU_OBSERVE = "76260091df8c63098843523b46c23bd9e0ab49916c907986f73f81b498595ecb"
+MEMES_POINTS = ("irq82574-vitesses", "irq82574-renegociation", OBSERVE)
 PLAGES_IRQ = {
+    OBSERVE: "83fc3527b6abcbbe9f3783aa7c640a24873c20a388a967eeae3104e0ffe4b814",
     "irq82574-renegociation": "83fc3527b6abcbbe9f3783aa7c640a24873c20a388a967eeae3104e0ffe4b814",
     "irq82574-vitesses": "83fc3527b6abcbbe9f3783aa7c640a24873c20a388a967eeae3104e0ffe4b814",
     "irq82574": "2b0f2eaa0ed735d65db91975cd72ebda247d59b9157e2c4b270e29fa1aee0229",
     "irq82574-prise": "4dfa5be0686dafb70352ac9d27cb70b0c33d902254204ef836b0f855f1234689",
 }
 PROFILS = {
+    OBSERVE: "ed49a68891716faeaa46d1760b66e423d5895b64c55945b7deaee27483f1fdc7",
     "irq82574-renegociation": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
     "irq82574-vitesses": "5fe2e8c47ecf7ded60cc36d9eac6a18d45175044b399bb6dabac298134934a18",
     "irq82574-prise": "b2cd8d152ea742191cb6359bc63e5c4b8eb3ce76cad549877a45e668f3d41957",
@@ -34,7 +42,8 @@ exiger(PROFIL in PROFILS, "Profil de lecture Q35 inconnu")
 PILOTE = PROFILS[PROFIL]
 MESURE_MSI = os.environ.get("NOVA_MESURE_MSI", "0") == "1"
 exiger(os.environ.get("NOVA_MESURE_MSI", "0") in ("0", "1")
-       and (not MESURE_MSI or PROFIL == "irq82574-renegociation"), "Mesure MSI hors profil")
+       and (not MESURE_MSI or PROFIL in ("irq82574-renegociation", OBSERVE))
+       and (PROFIL != OBSERVE or MESURE_MSI), "Mesure MSI hors profil")
 RAPPELS_MSI = {
     "multi-msi": b"e1000e_irq_msi_notify_postponed Sending MSI postponed by ITR",
     "multi-msix": b"e1000e_irq_msix_notify_postponed_vec Sending MSI-X postponed by EITR[0]",
@@ -73,6 +82,8 @@ TRACES = ("serie.log", "qemu.log", "ethernet.pcap")
 def verifier_implantation(profil, image, noyau):
     exiger(profil in PROFILS and empreinte(image) == PROFILS[profil] and noyau.count(image) == 1,
            "Pilote ou implantation différente, revoir les points avant campagne")
+    if profil == OBSERVE:
+        exiger(empreinte(noyau) == NOYAU_OBSERVE, "Noyau Q35 étranger à la mesure")
     # Les ELF admis ont été désassemblés séparément. Vérifier la plage
     # exécutable commune depuis la préparation du message jusqu'au second verdict.
     exiger(image[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<HH", image, 16) == (2, 62),
@@ -100,9 +111,21 @@ def verifier_implantation(profil, image, noyau):
                "Appel ou retour non identifié")
 
 
+def verifier_entrees_observees(provenance):
+    exiger(provenance["revision"] == REV_OBSERVEE and provenance["recu"] == RECU_OBSERVE
+           and provenance["elf"] == NOYAU_OBSERVE and provenance["pilote"] == PROFILS[OBSERVE],
+           "Provenance de la mesure IRQ")
+
+
 def pilote(elf):
     fichier, = (elf.parent / "build").glob("novaos-*/out/82574-natif.elf")
-    verifier_implantation(PROFIL, fichier.read_bytes(), elf.read_bytes())
+    image, noyau = fichier.read_bytes(), elf.read_bytes()
+    verifier_implantation(PROFIL, image, noyau)
+    if PROFIL == OBSERVE:
+        import json
+        recu = (BASE / "system/components/.novacoreutils.json").read_bytes()
+        verifier_entrees_observees(dict(revision=json.loads(recu)["novaOS"], recu=empreinte(recu),
+                                       elf=empreinte(noyau), pilote=empreinte(image)))
     return fichier
 
 

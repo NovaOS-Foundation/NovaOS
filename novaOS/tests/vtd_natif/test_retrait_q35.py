@@ -89,7 +89,7 @@ class Lecture(unittest.TestCase):
         dernier = (1 << 61) - 1
         reprise = [sceau+dernier-1]*2 + [ouvert+dernier, gel+dernier] + [sceau+dernier]*2
         ancien = [0, 0, ouvert, gel, 0, 0]
-        for selection in ("irq82574-vitesses", "irq82574-renegociation"):
+        for selection in ("irq82574-vitesses", "irq82574-renegociation", "irq82574-observation"):
             with self.subTest(profil=selection), patch("relire_retrait.PROFIL", selection):
                 self.assertEqual(compteur(premier, 0, 0)["sortie"], 0)
                 self.assertEqual(compteur(reprise, 1, 1, cycle=1)["sortie"], dernier)

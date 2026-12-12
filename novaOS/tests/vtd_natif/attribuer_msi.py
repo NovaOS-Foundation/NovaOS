@@ -206,9 +206,14 @@ def controles(root, profil="mesure"):
     # jamais de champs éventuellement absents du candidat à vérifier.
     p = lire(root / "provenance.json")
     ancien = profil == "historique"
+    if obs.PROFIL == obs.OBSERVE:
+        exiger(profil == "mesure", "La mesure observée exige son propre produit")
+        obs.verifier_entrees_observees(p)
+    else:
+        exiger(obs.PROFIL == ("historique" if ancien else "irq82574-renegociation"),
+               "Sélection historique du pilote")
     exiger(profil in ("mesure", "historique", "reference")
            and obs.MESURE_MSI == (profil == "mesure")
-           and obs.PROFIL == ("historique" if ancien else "irq82574-renegociation")
            and p["pilote"] == obs.PILOTE, "Sélection ou binaire du pilote")
     if ancien:
         ref = lire(Path(__file__).resolve().parents[2] /
