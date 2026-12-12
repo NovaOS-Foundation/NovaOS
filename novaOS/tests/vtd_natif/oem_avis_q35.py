@@ -13,7 +13,7 @@ CAS = [f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")]
 MODES.update({"trames": (10, 2), "capacite": (11, 1),
               "longueur": (12, 1), "mort-trames": (13, 1)})
 MODES.update({"incomplet": (14, 0), "cent": (15, 0), "proposition": (16, 0), "relecture": (17, 0), "copie": (18, 0), "retour": (19, 0), "resolution": (20, 0), "coupure": (21, 0), "fermeture": (22, 0), "bmsr-final": (23, 0)})
-MODES.update({"perte-active": (24, 1), "perte-due": (25, 1),
+MODES.update({"perte-active": (24, 1), "perte-wait": (29, 1), "perte-due": (25, 1),
               "perte-breve": (26, 1), "suivi-incomplet": (28, 1)})
 CAS_ADMIS = {f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")}
 INITIAL = 0xcbf29ce484222325
@@ -106,7 +106,7 @@ def verifier_lien(texte, unique, famille, mode, pid, inc):
     zero = re.escape(str([0]*6))
     fin = "ffffffff" if mode == 14 else "0" if mode == 23 else "24"
     resolu = ("6800" if alx else "43") if mode in (15, 20) else ("a800" if alx else "83")
-    epoque, premier = (3, "24") if mode == 27 else (1, "0")
+    epoque, premier = (3, "24") if mode in (27, 29) else (1, "0")
     motifs = [rf"LIEN observe inc={inc} epoque={epoque} bmsr={premier}/24/{fin} resolution={resolu}",
               rf"OEM portal pid={pid} op=5 rx=false issue=Programme comptes={zero}",
               rf"OEM copie pid={pid} programmation=128",
@@ -144,7 +144,7 @@ def verifier_lien(texte, unique, famille, mode, pid, inc):
 def suivi_actif(texte, cas, famille, mode):
     """Séparer les générations par le scénario réellement lancé dans la VM."""
     parties = re.split(r"(?=^OEM debut famille=)", texte, flags=re.M)[1:]
-    modes = [24, 27] if mode == 24 else [mode]
+    modes = {24: [24, 27], 29: [24, 29]}.get(mode, [mode])
     verifier(len(parties) == len(modes), "nombre de titulaires")
     verifier(texte.count("SMP arret motif=") == 1 and
              "SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0" in parties[-1],
@@ -158,7 +158,7 @@ def suivi_actif(texte, cas, famille, mode):
             return lignes[0]
 
         pid, canal = unique(rf"OEM debut famille={famille.upper()} cas={numero} pid=(\d+) canal=(\d+) droits=SEND")
-        inc = 2 if numero == 27 else 1
+        inc = 2 if numero in (27, 29) else 1
         unite = unique(rf"OEM reserve pid={pid} canal={canal} unite=([0-9a-f]+) incarnation={inc} epoque={inc} "
                        rf"did=1 index=6 pages={pages} tables=5 premier=[0-9a-f]+ dernier=[0-9a-f]+")
         unique(rf"OEM publication pid={pid} issue=Publie")
@@ -169,7 +169,7 @@ def suivi_actif(texte, cas, famille, mode):
             unique(rf"PROC pid={acteur} niveau=Ring3 pc=0x[0-9a-f]+ sortie=0")
         verifier_lien(partie, unique, famille, numero, pid, inc)
         verifier(partie.count("OEM armement ") == 1, "réarmement")
-        if numero == 27:
+        if inc == 2:
             ancien = baux[0]
             verifier(ancien["unite"] == unite and ancien["pid"] != pid and ancien["canal"] != canal,
                      "unité ou génération de titulaire")
@@ -177,7 +177,7 @@ def suivi_actif(texte, cas, famille, mode):
             verifier(partie.count(f"OEM perime pid={pid} avant_effet=1") == 2, "ancienne identité")
 
         # Les empreintes viennent du contenu IPv4 calculé hors du pilote.
-        n = 2 if numero == 27 else 1
+        n = inc
         dette = numero == 25
         soldes = [n, n, n, n, n - int(dette), n - int(dette)]
         comptes = re.escape(str(soldes))
@@ -197,8 +197,14 @@ def suivi_actif(texte, cas, famille, mode):
                        rf"envois={livres} recus={livres} reveils={int(not dette)} tx={sommes[0]:016x} rx={sommes[1]:016x}")
         evenements = [x for x in partie.splitlines() if x.startswith("LIEN suivi ")]
         debut = f"LIEN suivi inc={inc} bmsr="
+        fil = unique(rf"LIEN attente pid={pid} fil=(\d+) rx=true")
+        if not dette:
+            sonde = unique(f"LIEN attente confirmee pid={pid} fil={fil} rx=true")
+            envoi = unique(rf"OEM IPC envoi pid={pid} rang=1 rx=true cause={65536 if famille=='alx' else 128} bloque_pret=true")
+            verifier(partie.index("LIEN attente pid=") < partie.index(sonde) < partie.index(envoi),
+                     "revalidation avant remise au fil bloqué")
         if dette:
-            fil = unique(rf"LIEN attente pid={pid} fil=(\d+) rx=true")
+            verifier("LIEN attente confirmee" not in partie, "remise après perte")
             annulation = unique(rf"LIEN annulation pid={pid} fil={fil} pret=true issue=Conserve\(Reprise\)")
             verifier(evenements == [debut+"0/0/0 valide=true deja_ferme=false"] and
                      partie.index(f"op=2 rx=true issue=Maintenu comptes={soldes}") <
@@ -228,7 +234,12 @@ def suivi_actif(texte, cas, famille, mode):
             unique(rf"OEM portal pid={pid} op=8 rx=false issue=Rendu comptes={comptes}")
             unique(rf"OEM bilan pid={pid} unite={unite} pages=0 tables=0 index=None contexte=false route=false seq={5*inc} voisin=true rendu=true")
         else:
-            unique(rf"OEM bilan pid={pid} unite={unite} pages={pages} tables=5 index=Some\(\(6, 86\)\) contexte=true route=true seq=2 voisin=true rendu=false")
+            if numero == 29:
+                unique(rf"OEM portal pid={pid} op=8 rx=false issue=Conserve\(Retrait\(DmaAvant\)\) comptes={comptes}")
+                fin = "contexte=false route=false seq=10"
+            else:
+                fin = "contexte=true route=true seq=2"
+            unique(rf"OEM bilan pid={pid} unite={unite} pages={pages} tables=5 index=Some\(\(6, 86\)\) {fin} voisin=true rendu=false")
             unique(rf"OEM readmission refusee pid={pid}")
         if numero != 24:
             unique(rf"LIEN nouvelle attribution refusee pid={pid}")
@@ -241,9 +252,10 @@ def suivi_actif(texte, cas, famille, mode):
     attendues = []
     tete = 0
     for bail in baux:
-        for taille, op, suivant in commandes[:5 if bail["rendu"] else 2]:
+        for taille, op, suivant in commandes[:5 if bail["rendu"] or bail["incarnation"] == 2 else 2]:
             rang = len(attendues)+1
-            attendues.append(f"OEM QI n={rang} tete={tete} fin={tete+taille} op={op} suivant={suivant} retour={rang}")
+            retour = 5 if mode == 29 and rang == 10 else rang
+            attendues.append(f"OEM QI n={rang} tete={tete} fin={tete+taille} op={op} suivant={suivant} retour={retour}")
             tete += taille
     verifier(re.findall("^OEM QI .*$", texte, re.M) == attendues, "ordre ou WAIT de la file")
     return dict(cas=cas, famille=famille, baux=baux, invalidations=len(attendues))

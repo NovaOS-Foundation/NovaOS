@@ -52,6 +52,8 @@ pub(in crate::hardware) struct FileRam {
     retour: Option<lien::Dialogue>,
     #[cfg(not(feature = "voisin-oem-q35"))]
     seconde: bool,
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    ancien_wait: Option<u32>,
 }
 impl FileRam {
     pub(in crate::hardware) fn consommer(&self, u: &Unite) -> Result<()> {
@@ -104,6 +106,10 @@ impl FileRam {
         exige(mot as u32 == 0x65 && valeur == u.sequence && q.mem.r64(fin - 8) == statut.pa)?;
         let manque = self.perdre && valeur == 5;
         if !manque {
+            // Injection limitée au dernier acquittement du second cycle.
+            // Le mot mémorisé au retrait précédent ne doit pas satisfaire le nouveau WAIT.
+            #[cfg(not(feature = "voisin-oem-q35"))]
+            let valeur = if valeur == 10 { self.ancien_wait.unwrap_or(valeur) } else { valeur };
             statut.mem.w32(0, valeur);
         }
         r.w64(0x80, fin as u64);
@@ -230,6 +236,8 @@ fn installer(pid: u64, alx: bool, perdre: bool) -> Result<Token> {
             retour: None,
             #[cfg(not(feature = "voisin-oem-q35"))]
             seconde: false,
+            #[cfg(not(feature = "voisin-oem-q35"))]
+            ancien_wait: None,
         }),
     };
     construire_prive(&mut u, 1, 4, [(TX, 1)].into_iter())?;
@@ -1172,7 +1180,7 @@ pub(crate) fn reprise_interdite(pid: u64, id: [u64; 4], alx: bool) -> bool {
 #[cfg(not(feature = "voisin-oem-q35"))]
 fn reattribuer(l: &Lancement, ancien: u64, id: [u64; 4]) -> Option<(Token, lien::Dialogue)> {
     let (pid, _, alx, perdre) = l.donnees();
-    (pid != 0 && pid != ancien && !perdre && l.mode() == 27).then_some(())?;
+    (pid != 0 && pid != ancien && !perdre && matches!(l.mode(), 27 | 29)).then_some(())?;
     let mut slot = UNITES.lock();
     let [u] = slot.as_mut_slice() else { return None };
     libre_apres_rendu(u, ancien, id, alx)?;
@@ -1185,6 +1193,9 @@ fn reattribuer(l: &Lancement, ancien: u64, id: [u64; 4]) -> Option<(Token, lien:
     // L'ancien PID ne peut plus ouvrir ce domaine. Le superviseur détient
     // seul le nouveau Child et n'a encore délivré aucun accès au pilote.
     file.seconde = true;
+    if l.mode() == 29 {
+        file.ancien_wait = Some(u.service[4].mem.r32(0));
+    }
     d.titulaire = pid;
     d.incarnation = incarnation;
     drop(slot);
@@ -1449,6 +1460,7 @@ pub(crate) fn bilan(l: &Lancement, rendu: bool) -> Option<()> {
             && d.pages.len() == 258 + usize::from(alx)
             && d.arbre.len() == 5
             && d.irq == Some((6, VECTEUR))
+            && (l.mode() != 29 || (!u.disponible.get() && u.sequence == 10))
             && (!perdre || (!u.disponible.get() && u.sequence == 5)))
             .then_some(())?;
     }
