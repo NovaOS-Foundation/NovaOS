@@ -1,0 +1,4052 @@
+{
+  "automatique": {
+    "arm": {
+      "avis": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "d876f784669b2f0389b88ccfd83648dd308992fbccdfe67f2289dafa9d8737e8"
+      },
+      "baux": [
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 10,
+          "geometrie": "TGP",
+          "mbits": 100000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 127,
+          "pilote": "44",
+          "port": 1,
+          "precedent": null,
+          "rendu": true,
+          "reprise_de": null,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 279272.7272727273,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                8
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2586947.3684210526,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                14,
+                12,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 11,
+          "geometrie": "ALX",
+          "mbits": 5000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 31,
+          "pilote": "47",
+          "port": 2,
+          "precedent": null,
+          "rendu": true,
+          "reprise_de": null,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 256000.0,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2457600.0,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                14,
+                13,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 12,
+          "geometrie": "TGP",
+          "mbits": 100,
+          "mort": true,
+          "motif": "Sortie",
+          "pair": 3,
+          "pilote": "50",
+          "port": 1,
+          "precedent": 10,
+          "rendu": false,
+          "reprise_de": null,
+          "rx_dus": 1,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 1,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 292571.4285714286,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2656864.864864865,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                12,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 13,
+          "geometrie": "ALX",
+          "mbits": 1000,
+          "mort": true,
+          "motif": "Sortie",
+          "pair": 7,
+          "pilote": "53",
+          "port": 2,
+          "precedent": 11,
+          "rendu": false,
+          "reprise_de": null,
+          "rx_dus": 1,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 1,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 279272.7272727273,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                8,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2586947.3684210526,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                14,
+                12,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 14,
+          "geometrie": "TGP",
+          "mbits": 10000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 63,
+          "pilote": "56",
+          "port": 1,
+          "precedent": 12,
+          "rendu": true,
+          "reprise_de": 12,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 323368.4210526316,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                6,
+                6
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2808685.714285714,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                11,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 15,
+          "geometrie": "ALX",
+          "mbits": 100000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 127,
+          "pilote": "59",
+          "port": 2,
+          "precedent": 13,
+          "rendu": true,
+          "reprise_de": 13,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 256000.0,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2730666.6666666665,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                11,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 16,
+          "geometrie": "TGP",
+          "mbits": 10,
+          "mort": true,
+          "motif": "Revocation",
+          "pair": 1,
+          "pilote": "62",
+          "port": 1,
+          "precedent": 14,
+          "rendu": false,
+          "reprise_de": null,
+          "rx_dus": 1,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 1,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 279272.7272727273,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                8,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2656864.864864865,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                14,
+                12,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 17,
+          "geometrie": "ALX",
+          "mbits": 100,
+          "mort": true,
+          "motif": "Revocation",
+          "pair": 3,
+          "pilote": "65",
+          "port": 2,
+          "precedent": 15,
+          "rendu": false,
+          "reprise_de": null,
+          "rx_dus": 1,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 1,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 292571.4285714286,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2730666.6666666665,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                11,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 18,
+          "geometrie": "TGP",
+          "mbits": 2500,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 15,
+          "pilote": "68",
+          "port": 1,
+          "precedent": 16,
+          "rendu": true,
+          "reprise_de": 16,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 323368.4210526316,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                6,
+                6,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2891294.117647059,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                12,
+                11,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 19,
+          "geometrie": "ALX",
+          "mbits": 5000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 31,
+          "pilote": "71",
+          "port": 2,
+          "precedent": 17,
+          "rendu": true,
+          "reprise_de": 17,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 292571.4285714286,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2586947.3684210526,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                14,
+                12,
+                12
+              ]
+            }
+          ]
+        }
+      ],
+      "modes": {
+        "10": [
+          16
+        ],
+        "100": [
+          12,
+          17
+        ],
+        "1000": [
+          13
+        ],
+        "2500": [
+          18
+        ],
+        "5000": [
+          11,
+          19
+        ],
+        "10000": [
+          14
+        ],
+        "100000": [
+          10,
+          15
+        ]
+      },
+      "refus": [
+        152,
+        27
+      ],
+      "serie": "d876f784669b2f0389b88ccfd83648dd308992fbccdfe67f2289dafa9d8737e8",
+      "soldes": null,
+      "transitions": null
+    },
+    "q35": {
+      "avis": {
+        "doublons": 12,
+        "délais": 10,
+        "purges": 37,
+        "refus_hors_ligne": 20,
+        "récoltes": 8140,
+        "réveils": 10,
+        "sha256": "56436cb08a3ba10c41aa184fad2cefe722499465ed0cbeebf454fbdc49ecf211"
+      },
+      "baux": [
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 10,
+          "geometrie": "TGP",
+          "mbits": 100000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 127,
+          "pilote": "44",
+          "port": 1,
+          "precedent": null,
+          "rendu": true,
+          "reprise_de": null,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 292571.4285714286,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2808685.714285714,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                11,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 11,
+          "geometrie": "ALX",
+          "mbits": 5000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 31,
+          "pilote": "47",
+          "port": 2,
+          "precedent": null,
+          "rendu": true,
+          "reprise_de": null,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 307200.0,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                6
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2891294.117647059,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                12,
+                11,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 12,
+          "geometrie": "TGP",
+          "mbits": 100,
+          "mort": true,
+          "motif": "Sortie",
+          "pair": 3,
+          "pilote": "50",
+          "port": 1,
+          "precedent": 10,
+          "rendu": false,
+          "reprise_de": null,
+          "rx_dus": 1,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 1,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 323368.4210526316,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                6,
+                6
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2808685.714285714,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                11,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 13,
+          "geometrie": "ALX",
+          "mbits": 1000,
+          "mort": true,
+          "motif": "Sortie",
+          "pair": 7,
+          "pilote": "53",
+          "port": 2,
+          "precedent": 11,
+          "rendu": false,
+          "reprise_de": null,
+          "rx_dus": 1,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 1,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 292571.4285714286,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2808685.714285714,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                11,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 14,
+          "geometrie": "TGP",
+          "mbits": 10000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 63,
+          "pilote": "56",
+          "port": 1,
+          "precedent": 12,
+          "rendu": true,
+          "reprise_de": 12,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 292571.4285714286,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2586947.3684210526,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                14,
+                12,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 15,
+          "geometrie": "ALX",
+          "mbits": 100000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 127,
+          "pilote": "59",
+          "port": 2,
+          "precedent": 13,
+          "rendu": true,
+          "reprise_de": 13,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 279272.7272727273,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                8,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2808685.714285714,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                11,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 16,
+          "geometrie": "TGP",
+          "mbits": 10,
+          "mort": true,
+          "motif": "Revocation",
+          "pair": 1,
+          "pilote": "62",
+          "port": 1,
+          "precedent": 14,
+          "rendu": false,
+          "reprise_de": null,
+          "rx_dus": 1,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 1,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 307200.0,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                6
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2520615.3846153845,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                13,
+                13
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 17,
+          "geometrie": "ALX",
+          "mbits": 100,
+          "mort": true,
+          "motif": "Revocation",
+          "pair": 3,
+          "pilote": "65",
+          "port": 2,
+          "precedent": 15,
+          "rendu": false,
+          "reprise_de": null,
+          "rx_dus": 1,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 1,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 279272.7272727273,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                8,
+                7,
+                7
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2656864.864864865,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                12,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 18,
+          "geometrie": "TGP",
+          "mbits": 2500,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 15,
+          "pilote": "68",
+          "port": 1,
+          "precedent": 16,
+          "rendu": true,
+          "reprise_de": 16,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 307200.0,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                7,
+                7,
+                6
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2730666.6666666665,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                13,
+                12,
+                11
+              ]
+            }
+          ]
+        },
+        {
+          "capacites": 127,
+          "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+          "duplex": "integral",
+          "empreinte_avec_repetitions": "e284698f63254f24",
+          "g": 19,
+          "geometrie": "ALX",
+          "mbits": 5000,
+          "mort": false,
+          "motif": "Sortie",
+          "pair": 31,
+          "pilote": "71",
+          "port": 2,
+          "precedent": 17,
+          "rendu": true,
+          "reprise_de": 17,
+          "rx_dus": 0,
+          "rx_octets": 71066,
+          "rx_soldes": 404,
+          "support": 127,
+          "tx_dus": 0,
+          "tx_octets": 71434,
+          "tx_soldes": 410,
+          "udp_invite": [
+            {
+              "bits_par_seconde_par_sens": 256000.0,
+              "bits_utiles_par_sens": 24576,
+              "octets": 16,
+              "ticks": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "bits_par_seconde_par_sens": 2286139.534883721,
+              "bits_utiles_par_sens": 393216,
+              "octets": 256,
+              "ticks": [
+                17,
+                13,
+                13
+              ]
+            }
+          ]
+        }
+      ],
+      "modes": {
+        "10": [
+          16
+        ],
+        "100": [
+          12,
+          17
+        ],
+        "1000": [
+          13
+        ],
+        "2500": [
+          18
+        ],
+        "5000": [
+          11,
+          19
+        ],
+        "10000": [
+          14
+        ],
+        "100000": [
+          10,
+          15
+        ]
+      },
+      "refus": [
+        152,
+        27
+      ],
+      "serie": "56436cb08a3ba10c41aa184fad2cefe722499465ed0cbeebf454fbdc49ecf211",
+      "soldes": null,
+      "transitions": null
+    }
+  },
+  "comparaison": "72f322f2dc322fcf3c46d561fa66f284ef459c1f1f454940373540ee23e7570d",
+  "firmware": {
+    "arm": 4,
+    "q35": 27
+  },
+  "fixe": {
+    "arm": {
+      "doublons": 12,
+      "délais": 10,
+      "purges": 37,
+      "refus_hors_ligne": 20,
+      "récoltes": 8140,
+      "réveils": 10,
+      "sha256": "54203e0d47ba91c994f491c72f03aa9edb669dd339257ff58cf8e04381a65062"
+    },
+    "q35": {
+      "doublons": 12,
+      "délais": 10,
+      "purges": 37,
+      "refus_hors_ligne": 20,
+      "récoltes": 8140,
+      "réveils": 10,
+      "sha256": "aeb7630203abc16a7ce6a61d402d0f74ce366538c6711609a7932879259b79d2"
+    }
+  },
+  "fournisseurs": {
+    "coreutils": "543aeb997dc2edca011e4ed5123c615a3c9eeb27",
+    "novaAuth": "f435bae92ba42df60faebb8021a97232b0546ce2",
+    "novaDrivers": "502eb355bd705beff6cd2f15ecfe7626af1fe7e9",
+    "novaFS": "f38b6404a2b0a7b14dabf732706744b76b408ebc",
+    "novaKernel": "85489a8933ca5cfac275fbc17e5eaae7636bb584",
+    "novaKeyStore": "435c7db3051354460eed9dd3ee752c371e109763",
+    "novaNet": "49ce100194e023f55b8c1f25c69ec48801125ae6",
+    "novaSDK": "df8e59aafca7ca75aa57413f09644721fd7a99ec",
+    "novaShell": "b9e283e801f67ebc536d7ae235f768375cd03da3"
+  },
+  "irq82574": {
+    "multi-msi": "acc6c4101bcc5e33810a91434f3144f0572d59e28338ecd40f802449bcb36d30",
+    "multi-msix": "43f65e11750cd51ba2969bb9cc982759a7853f65df60b456257a95017a4d9a6c",
+    "multi-neuf": "179f1158b7f8e469826e1cc3f34756ff454567af3c37104a93508b79194e741b",
+    "multi-reprise": "8f5eba09f3ad73517499bde1219ad2aac9fa40dfccb8d592f490bfc926b013b7",
+    "retard": "437f1d9e2277aef835fefda03ae2d1dce5dc62a4e6c792b9a7e9a202800d4ffa"
+  },
+  "lecteurs": "b3784878a1fffa0475b4be38b158b46b0e8371a7",
+  "mesure": "66edfe225d2b05294b5235dbeb3757ff465814f9",
+  "oem": {
+    "cent-alx": "f7ab672faa8dd34e0fe394c10e2fe2fb9a36072ffd8045539ad6e1ee2b8ea1a5",
+    "cent-tgp": "9eb2659b3395d69075bb8d66eb7c07e92b15b42d83717360944e7f75c206b0d8",
+    "fermeture-alx": "242c86b9829748feebffe1c3fd30fe42039b19d48e84f2ca7c5e14e84ebbda7b",
+    "fermeture-tgp": "d0bd1e95c2a40e8d694b445c7b701614ef08abd37cda51efa078141836875e03",
+    "incomplet-alx": "a0d6e3493d849ea8c5f34cc6bfa3670cf48456e3fdfa02c4d9036dacbba5f8b9",
+    "incomplet-tgp": "51840297fdd96b39ca78ae25a61eb9dd6bac9078c1067fd44a486f9e33b62643",
+    "perte-active-alx": "aa55851b9dfc6560eee8f211e0ebda951325da5fab5ed10980389d6a1da696b9",
+    "perte-active-tgp": "bd91061d0510ca2ce9fcd9b7ac4b6ae4da6a59f39d71332684d541311b03a2b1",
+    "perte-due-alx": "d433d1edbeb6430e05bf2a402c7a55c81d8ebdba3dd0b9fa0cc2553e2c06b418",
+    "perte-due-tgp": "2fc341f76b0fd72ce54f6ea88855eedfec6d05f8514eca786ad5abce3916ed95",
+    "proposition-alx": "26e3892b41cc070ead747327c2f3605725c511ee7f34fac8c276fe75cff4f612",
+    "proposition-tgp": "10f432b82dcefe50e8b032e4be1cb29389bb4d6a64a6684cc723454d076a0fcf",
+    "relecture-alx": "a59bc8ae4116bc40d031ccb4f7395d622899e5fa7f4f579e3d2c2264e86c626c",
+    "relecture-tgp": "408f3d29c9b6a0346966e1dc65ccd04cd223b17bd8ee53c5dcffa4d9ddd650db",
+    "retour-alx": "fb037cda108924f32cb821793533bdbb3d3e5c2ccde291b657efeb77cb4f4f62",
+    "retour-tgp": "93d5e7787d3745695f0cde59c9299944152e4479ce116adabc3fb3a3b2466685",
+    "trames-alx": "042632e0028ac8d5e0cfdcbbde7ee0bb9b943e00e40dbc6bc20355b4f40d1644",
+    "trames-tgp": "a78e48968a8ffdcd7a7a795d47c60b76e9657d0368a8fc51e74faaf864269081"
+  },
+  "produits": {
+    "82574-candidat.elf": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
+    "elf-1-arm/acteur.elf": "7714bcc57d79c135c7085ac64b9fff63b10c6f48e14e253d098969955cc269a3",
+    "elf-1-arm/novaos": "e1cbf836143b8aeabe8742993c964269e872dc463c21120cd0b8112508072225",
+    "elf-1/acteur.elf": "edba29722f6fd2c1ee44822a51c50abfc62c586376acdcb76220dc07031dc72a",
+    "elf-1/novaos": "ad901e135ceb5e8ce02dc96bc1cc9721aaa4e59717bddd18756e4ac9278ff047",
+    "elf-2-arm/acteur.elf": "dd5c8ec1e3d6ed5c041f1b99a9c78d97e7fd3b868bfdd899c3bab963e018b953",
+    "elf-2-arm/novaos": "019023591d3e8e6670fdac57612f628c7e46bf5344b21df529260920214ce124",
+    "elf-2/acteur.elf": "901cdd0acfcece8480b20d10c16e7b26545f77991b7826c6b48b84649e59a610",
+    "elf-2/novaos": "f4826e5f602c57b5df6f1b6bdc525f68b481c3ed399c2ad0259aad046827967b",
+    "elf-3-arm/acteur.elf": "ad67abd21ed59873b3903e1f891436bed2cd4dd08264a24f7aea84b5748ebad5",
+    "elf-3-arm/novaos": "a4870342aa03dd852de80b91811a7a675fc747ce4ca1caf54215746859db0afd",
+    "elf-3/acteur.elf": "b48c7111ff013b3b7955258b500be852c9d1cec863f1d0892eaabe00b92fbf3f",
+    "elf-3/novaos": "b78c82344e38d263ead4d89c4c942a8ff732e2c0d98cc57bd7eee678033c8ffe",
+    "elf-4/NOVAOS.ELF": "e3190d32e59c75dbaa72d95344a968ab2b383ecce4540dedb15cd20b6649827c",
+    "elf-4/acteur.elf": "ee070b2d24387324b8eda6c278eee654d40ff774f828e1584fdba54ba97458fb",
+    "elf-4/novaos": "419ca9bb3a6672183e217becbd2a04743fe5835bec6aee430ac8780f1fe4c24d",
+    "hotes-1/aarch64/automatique": "8fc058ac20277cd1782be257c5e617147f6d5881f8de6f1dce7787ec1f02a7c8",
+    "hotes-1/aarch64/fixe": "1309aee5911d3741af8f3c91143b113c9dc6982f4d2d82b9ea75e57837558eed",
+    "hotes-1/aarch64/renegociation": "98b8d9b3f596d1a6227a70b580d96a4a64933e67c8f216bca29cddcaddb872d2",
+    "hotes-1/aarch64/service": "2b7e0760d63097ca56ed7a6dcf729789bde2aa4e51185aafcfd720063d7a639c",
+    "hotes-1/aarch64/vitesse_service": "4ac105318ee70dba5bf0be33e065fd99072ee9604a1ba83ebf91ea7d74c1abdf",
+    "hotes-1/x86_64/automatique": "9347011ad6febcbf683347775dd9f5ff7d09183ce5ce19d69538c1913c404438",
+    "hotes-1/x86_64/fixe": "47c050472ebb0e1834f2196e1a8966b06407544bc6b610fc4311ba617a786459",
+    "hotes-1/x86_64/renegociation": "180304728b7e24f3fc9ba5fc6481720d513af9a15be93c1eeba0250367350dbc",
+    "hotes-1/x86_64/service": "d326d0cbd898cc3b473bd5c5c70777c7a1110b503f1814f2bfe0f5fbdeb69743",
+    "hotes-1/x86_64/vitesse_service": "24ef35ba8da245cea0383cb15d2a7823c6cecc086048ffe539b5a6a92d15edc3",
+    "net4-2/NOVAOS.ELF": "58f7fa6ea5eba37fe1fb246592070971a9e4433cd55f8e6e0b3a4d65fe58314f",
+    "net4-2/q35/BOOTX64.EFI": "c93eb36bd4df86438fb4693231c2f892d010bf1bd515b9002d3dfc4fed69c8da",
+    "passifs/live-admission-a8": "adcaa3c50fdba5b1326b6f941d02beecfd0543dbf6d8c2c59215118f3c98703d",
+    "passifs/live-admission-a8.stripped": "06c0e5f60d227aadaa2a182eca546054f19ee74133564fb556c1156ffde51a02",
+    "passifs/photo-decodeurs": "a4a17d218efa0d5743f13c6e0f44efa1cb9035fbfd18fb624cf410eec27a54e4",
+    "passifs/photo-decodeurs.stripped": "7f8a8a34be94674f76d12c49da9231c603e768895170edfeafc9be2aa5a12196",
+    "produits/aarch64/validation": "bd3654af921d64ba7bf8f0cb9092ec93594eb3df8418688ced6f56843bfaa9a4",
+    "produits/aarch64/validation.txt": "0da9fbe261f74404ea373d10149b3aeb4931a79f5e041b44e10c565e1836b7fb",
+    "produits/arm": "d0389b8ee1fd9cfc96172d81b66e5973614e5fe363da1cba75fbc076024e0962",
+    "produits/arm.stripped": "e353a945312ca35a2094377d4160c1c314345b6cc9980f87d80a6643085637ae",
+    "produits/modele.elf": "18bfabba4b1c56e28d3075b57b683e7925f15f2225a9e4590bf8aaec5ef67587",
+    "produits/q35": "8b67dfa9ce95a9e969dbb28b2331a3eadd947b10e70618e8ee99a0e34ade7a8e",
+    "produits/q35.stripped": "18822aa79cf19cdd21183cba30ab3c7300b619026f0ad856fe26acd3213f6715",
+    "produits/x86": "eebdf971b9bd61200c940561c339e48e65dc91d4189390194a5cac011f3e7cda",
+    "produits/x86.stripped": "66a4144453f433f5896c0e7c57f3c2931ab83d50b6721f53c921a5b64dfb4390",
+    "produits/x86_64/validation": "72220e9c599a4f2f1055d81f7365c65ab83d5ebb3fe3ca465f9951a04ddada9b",
+    "produits/x86_64/validation.txt": "f29b4c1e179ce3c2a8a4eeb282f00fa9851fe7de89134a0bdad401680a71df0b",
+    "q35-4/cent-alx/BOOTX64.EFI": "dd40515d1a885c6baa2ba85365f7f448181b9afde17bdbd03c80a5cae28b1674",
+    "q35-4/cent-tgp/BOOTX64.EFI": "2ff8ffb9f9f7c056d48ea78cc07c334ef1348a504b1eed76283470bb258bd7f3",
+    "q35-4/fermeture-alx/BOOTX64.EFI": "731bcef7ffaee723bfbcedf06ef5d58c3163ef9766e81e4a35d174cd89607652",
+    "q35-4/fermeture-tgp/BOOTX64.EFI": "5ace9d9009a6a899b1f5e48ad0f16e3a57b42a31e6985f9b391bd741ed2080ae",
+    "q35-4/incomplet-alx/BOOTX64.EFI": "1eed133c014cc8717a21b7a26b30059774f1eabbb5ab017ef35177879d99bc17",
+    "q35-4/incomplet-tgp/BOOTX64.EFI": "7a19ff09d039ad2bf5453fc6955df10d671972c3e89b5e37a1eb535f7e76add3",
+    "q35-4/perte-active-alx/BOOTX64.EFI": "9be5ff842c2d075238cd1784ffbdb1602c17811e747f78f2975de11cb5eb3a4d",
+    "q35-4/perte-active-tgp/BOOTX64.EFI": "18b91274200c6531d3e3b00862c6bd3601f6ae93496ccd2db5bfc55f0036ee05",
+    "q35-4/perte-due-alx/BOOTX64.EFI": "c0e258d21abb9b53f11bdc81eca38780fe702137b845c9f4ae8b9ef4a3aa18a0",
+    "q35-4/perte-due-tgp/BOOTX64.EFI": "e4790450be99580f007534fedc78e090fcca6d76687bbd9ec4f4dc902f6c7155",
+    "q35-4/proposition-alx/BOOTX64.EFI": "e49b1060175aed80fe376edcaab96756b622b353ec76679519e7130e66ce44de",
+    "q35-4/proposition-tgp/BOOTX64.EFI": "c9671146f95409acc4d199eaf0a1f55a6d74bd0271306995c5cf7f8a95ff1e4d",
+    "q35-4/relecture-alx/BOOTX64.EFI": "b753a7765aeb5197e47b457caeb268cff9f7147a9a30e3c82d17a996f04df704",
+    "q35-4/relecture-tgp/BOOTX64.EFI": "d0d49a698b24a39c165e8bcb0fef9b4e60cb7f41591c7438531c4b675ca72bc5",
+    "q35-4/retour-alx/BOOTX64.EFI": "f1594e89c65ec0a4d2f9b38eb7d68a793cbcf532f1b9e4f6f3029d476e413ba5",
+    "q35-4/retour-tgp/BOOTX64.EFI": "756fdfc5c19b7a7fd8a3ca49a360becd16e93b9d73b17fa3c8a9831a20b7787f",
+    "q35-4/trames-alx/BOOTX64.EFI": "27b226afee469a4af2a693d1d18d8e649c4a411200fb3746cedb2e49a0af5bc4",
+    "q35-4/trames-tgp/BOOTX64.EFI": "1593303e6f31b210e9fca418c5a82b8e729e92a4392d49af7d373fb8df74e49a",
+    "renegociation-1/NOVAOS.ELF": "4d891ad6715c22ff7a28b034d98c950eb64e7acb05b45581ffeb29da60087922",
+    "renegociation-1/q35/BOOTX64.EFI": "f16f104dcd37f55c7d67678c593f667791dff7443882ff961c1ab225aa1b9c28",
+    "renegociation4g-1/NOVAOS.ELF": "4d891ad6715c22ff7a28b034d98c950eb64e7acb05b45581ffeb29da60087922",
+    "renegociation4g-1/q35/BOOTX64.EFI": "f16f104dcd37f55c7d67678c593f667791dff7443882ff961c1ab225aa1b9c28",
+    "temoin82574/multi-msi.efi": "ab4ea763096ced19ce5fb3939392c539c808b965079acc383244a1bb2b7b5d5e",
+    "temoin82574/multi-msix.efi": "c7a373a5581c15b08dc7fb09786be55203e863878bb1364e349078be618bfd39",
+    "temoin82574/multi-neuf.efi": "c80f07bfa233db8a9c68ff0d56532fc87fa87b86b51ddde6361493005ef65f7d",
+    "temoin82574/multi-reprise.efi": "b864044283d941798d28328792b5b445fc56e134e11deb19ecb657caa7b7de30",
+    "temoin82574/retard.efi": "6f16b8516d9da86fe0b30025505adcb90a125692c5262a5fbf6cc54fe111956d",
+    "vitesses-3/NOVAOS.ELF": "a6221bcb5f4e7bf39471513fea8c6d5e72fe2f6c58a47c78f2c73dad7c990768",
+    "vitesses-3/q35/BOOTX64.EFI": "e1f8434ec0c8c0adf7f53453f95e5fa2e3a72be62ad4427d895ac8a8ed04e7e1"
+  },
+  "renegociation": {
+    "renegociation": {
+      "arm": {
+        "avis": {
+          "doublons": 12,
+          "délais": 10,
+          "purges": 37,
+          "refus_hors_ligne": 20,
+          "récoltes": 8140,
+          "réveils": 10,
+          "sha256": "5abf5daff9a98a1d476bca250b6f63a8685f52d2669b3c6ca6c3bb43064f6517"
+        },
+        "baux": [
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 10,
+            "geometrie": "TGP",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "44",
+            "port": 1,
+            "precedent": null,
+            "rendu": true,
+            "reprise_de": null,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3276800.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  11,
+                  9,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 11,
+            "geometrie": "ALX",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "47",
+            "port": 2,
+            "precedent": null,
+            "rendu": true,
+            "reprise_de": null,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3276800.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  11,
+                  10,
+                  9
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 12,
+            "geometrie": "TGP",
+            "mbits": 100,
+            "mort": true,
+            "motif": "Sortie",
+            "pair": 3,
+            "pilote": "50",
+            "port": 1,
+            "precedent": 10,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 409600.0,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  5,
+                  5,
+                  5
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3276800.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  9,
+                  9
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 13,
+            "geometrie": "ALX",
+            "mbits": 1000,
+            "mort": true,
+            "motif": "Sortie",
+            "pair": 7,
+            "pilote": "53",
+            "port": 2,
+            "precedent": 11,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2891294.117647059,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 14,
+            "geometrie": "TGP",
+            "mbits": 10000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 63,
+            "pilote": "56",
+            "port": 1,
+            "precedent": 12,
+            "rendu": true,
+            "reprise_de": 12,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 384000.0,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  5,
+                  5
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3389793.103448276,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  11,
+                  9,
+                  9
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 15,
+            "geometrie": "ALX",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "59",
+            "port": 2,
+            "precedent": 13,
+            "rendu": true,
+            "reprise_de": 13,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 16,
+            "geometrie": "TGP",
+            "mbits": 10,
+            "mort": true,
+            "motif": "Revocation",
+            "pair": 1,
+            "pilote": "62",
+            "port": 1,
+            "precedent": 14,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2656864.864864865,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  11,
+                  13
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 17,
+            "geometrie": "ALX",
+            "mbits": 100,
+            "mort": true,
+            "motif": "Revocation",
+            "pair": 3,
+            "pilote": "65",
+            "port": 2,
+            "precedent": 15,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 236307.6923076923,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  10,
+                  8,
+                  8
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2457600.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  15,
+                  12,
+                  13
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 18,
+            "geometrie": "TGP",
+            "mbits": 2500,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 15,
+            "pilote": "68",
+            "port": 1,
+            "precedent": 16,
+            "rendu": true,
+            "reprise_de": 16,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3389793.103448276,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  11,
+                  9,
+                  9
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 19,
+            "geometrie": "ALX",
+            "mbits": 5000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 31,
+            "pilote": "71",
+            "port": 2,
+            "precedent": 17,
+            "rendu": true,
+            "reprise_de": 17,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          }
+        ],
+        "modes": {
+          "10": [
+            16
+          ],
+          "100": [
+            12,
+            17
+          ],
+          "1000": [
+            13
+          ],
+          "2500": [
+            10,
+            11,
+            18
+          ],
+          "5000": [
+            19
+          ],
+          "10000": [
+            14
+          ],
+          "100000": [
+            10,
+            11,
+            15
+          ]
+        },
+        "refus": [
+          626,
+          47
+        ],
+        "serie": "5abf5daff9a98a1d476bca250b6f63a8685f52d2669b3c6ca6c3bb43064f6517",
+        "soldes": {
+          "10": {
+            "rx": 404,
+            "tx": 410
+          },
+          "100": {
+            "rx": 808,
+            "tx": 820
+          },
+          "1000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "2500": {
+            "rx": 408,
+            "tx": 418
+          },
+          "5000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "10000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "100000": {
+            "rx": 1208,
+            "tx": 1222
+          }
+        },
+        "transitions": [
+          {
+            "cadre": "ffff000057c34000",
+            "cfg_repetitions": 4,
+            "cle": "4611686018427388055",
+            "client": "43",
+            "g": 10,
+            "pair": "45",
+            "paliers_dialogue": [
+              {
+                "bps": 100000000000,
+                "cfg": 1,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 4,
+                  "rx": 4,
+                  "tx": 4
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 777,
+                "octets_tx": 813,
+                "pair": 127,
+                "rx": 4,
+                "rx_debut": 1,
+                "tx": 4,
+                "tx_debut": 1
+              },
+              {
+                "bps": 2500000000,
+                "cfg": 2,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 6,
+                  "rx": 6,
+                  "tx": 8
+                },
+                "etroit": 0,
+                "mbits": 2500,
+                "octets_rx": 120,
+                "octets_tx": 240,
+                "pair": 15,
+                "rx": 2,
+                "rx_debut": 5,
+                "tx": 4,
+                "tx_debut": 5
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 3,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 9,
+                  "rx": 9,
+                  "tx": 12
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 185,
+                "octets_tx": 245,
+                "pair": 95,
+                "rx": 3,
+                "rx_debut": 7,
+                "tx": 4,
+                "tx_debut": 9
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 4,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 13,
+                  "rx": 13,
+                  "tx": 16
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 1248,
+                "octets_tx": 1400,
+                "pair": 127,
+                "rx": 11,
+                "rx_debut": 10,
+                "tx": 14,
+                "tx_debut": 13
+              }
+            ],
+            "pilote": "44",
+            "port": 1,
+            "registre": "fffff00100004000"
+          },
+          {
+            "cadre": "ffff000057dc3000",
+            "cfg_repetitions": 4,
+            "cle": "4611686018427388067",
+            "client": "46",
+            "g": 11,
+            "pair": "48",
+            "paliers_dialogue": [
+              {
+                "bps": 100000000000,
+                "cfg": 1,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 4,
+                  "rx": 4,
+                  "tx": 4
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 777,
+                "octets_tx": 813,
+                "pair": 127,
+                "rx": 4,
+                "rx_debut": 1,
+                "tx": 4,
+                "tx_debut": 1
+              },
+              {
+                "bps": 2500000000,
+                "cfg": 2,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 6,
+                  "rx": 6,
+                  "tx": 8
+                },
+                "etroit": 0,
+                "mbits": 2500,
+                "octets_rx": 120,
+                "octets_tx": 240,
+                "pair": 15,
+                "rx": 2,
+                "rx_debut": 5,
+                "tx": 4,
+                "tx_debut": 5
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 3,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 9,
+                  "rx": 9,
+                  "tx": 12
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 185,
+                "octets_tx": 245,
+                "pair": 95,
+                "rx": 3,
+                "rx_debut": 7,
+                "tx": 4,
+                "tx_debut": 9
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 4,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 13,
+                  "rx": 13,
+                  "tx": 16
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 1248,
+                "octets_tx": 1400,
+                "pair": 127,
+                "rx": 11,
+                "rx_debut": 10,
+                "tx": 14,
+                "tx_debut": 13
+              }
+            ],
+            "pilote": "47",
+            "port": 2,
+            "registre": "fffff00100004000"
+          }
+        ]
+      },
+      "q35": {
+        "avis": {
+          "doublons": 12,
+          "délais": 10,
+          "purges": 37,
+          "refus_hors_ligne": 20,
+          "récoltes": 8140,
+          "réveils": 10,
+          "sha256": "ea1e8ce071d8bc4fc05a34849c4a24b8c49801b3ab41fb4d44292e6248a31bb6"
+        },
+        "baux": [
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 10,
+            "geometrie": "TGP",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "44",
+            "port": 1,
+            "precedent": null,
+            "rendu": true,
+            "reprise_de": null,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2808685.714285714,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 11,
+            "geometrie": "ALX",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "47",
+            "port": 2,
+            "precedent": null,
+            "rendu": true,
+            "reprise_de": null,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2586947.3684210526,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  14,
+                  12,
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 12,
+            "geometrie": "TGP",
+            "mbits": 100,
+            "mort": true,
+            "motif": "Sortie",
+            "pair": 3,
+            "pilote": "50",
+            "port": 1,
+            "precedent": 10,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2808685.714285714,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 13,
+            "geometrie": "ALX",
+            "mbits": 1000,
+            "mort": true,
+            "motif": "Sortie",
+            "pair": 7,
+            "pilote": "53",
+            "port": 2,
+            "precedent": 11,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2808685.714285714,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 14,
+            "geometrie": "TGP",
+            "mbits": 10000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 63,
+            "pilote": "56",
+            "port": 1,
+            "precedent": 12,
+            "rendu": true,
+            "reprise_de": 12,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2808685.714285714,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 15,
+            "geometrie": "ALX",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "59",
+            "port": 2,
+            "precedent": 13,
+            "rendu": true,
+            "reprise_de": 13,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 307200.0,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2730666.6666666665,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  12,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 16,
+            "geometrie": "TGP",
+            "mbits": 10,
+            "mort": true,
+            "motif": "Revocation",
+            "pair": 1,
+            "pilote": "62",
+            "port": 1,
+            "precedent": 14,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2656864.864864865,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  12,
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 17,
+            "geometrie": "ALX",
+            "mbits": 100,
+            "mort": true,
+            "motif": "Revocation",
+            "pair": 3,
+            "pilote": "65",
+            "port": 2,
+            "precedent": 15,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2520615.3846153845,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  15,
+                  12,
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 18,
+            "geometrie": "TGP",
+            "mbits": 2500,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 15,
+            "pilote": "68",
+            "port": 1,
+            "precedent": 16,
+            "rendu": true,
+            "reprise_de": 16,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2656864.864864865,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  12,
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 19,
+            "geometrie": "ALX",
+            "mbits": 5000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 31,
+            "pilote": "71",
+            "port": 2,
+            "precedent": 17,
+            "rendu": true,
+            "reprise_de": 17,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2586947.3684210526,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  14,
+                  12,
+                  12
+                ]
+              }
+            ]
+          }
+        ],
+        "modes": {
+          "10": [
+            16
+          ],
+          "100": [
+            12,
+            17
+          ],
+          "1000": [
+            13
+          ],
+          "2500": [
+            10,
+            11,
+            18
+          ],
+          "5000": [
+            19
+          ],
+          "10000": [
+            14
+          ],
+          "100000": [
+            10,
+            11,
+            15
+          ]
+        },
+        "refus": [
+          626,
+          47
+        ],
+        "serie": "ea1e8ce071d8bc4fc05a34849c4a24b8c49801b3ab41fb4d44292e6248a31bb6",
+        "soldes": {
+          "10": {
+            "rx": 404,
+            "tx": 410
+          },
+          "100": {
+            "rx": 808,
+            "tx": 820
+          },
+          "1000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "2500": {
+            "rx": 408,
+            "tx": 418
+          },
+          "5000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "10000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "100000": {
+            "rx": 1208,
+            "tx": 1222
+          }
+        },
+        "transitions": [
+          {
+            "cadre": "ffff800013d6c000",
+            "cfg_repetitions": 4,
+            "cle": "4611686018427388055",
+            "client": "43",
+            "g": 10,
+            "pair": "45",
+            "paliers_dialogue": [
+              {
+                "bps": 100000000000,
+                "cfg": 1,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 4,
+                  "rx": 4,
+                  "tx": 4
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 777,
+                "octets_tx": 813,
+                "pair": 127,
+                "rx": 4,
+                "rx_debut": 1,
+                "tx": 4,
+                "tx_debut": 1
+              },
+              {
+                "bps": 2500000000,
+                "cfg": 2,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 6,
+                  "rx": 6,
+                  "tx": 8
+                },
+                "etroit": 0,
+                "mbits": 2500,
+                "octets_rx": 120,
+                "octets_tx": 240,
+                "pair": 15,
+                "rx": 2,
+                "rx_debut": 5,
+                "tx": 4,
+                "tx_debut": 5
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 3,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 9,
+                  "rx": 9,
+                  "tx": 12
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 185,
+                "octets_tx": 245,
+                "pair": 95,
+                "rx": 3,
+                "rx_debut": 7,
+                "tx": 4,
+                "tx_debut": 9
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 4,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 13,
+                  "rx": 13,
+                  "tx": 16
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 1248,
+                "octets_tx": 1400,
+                "pair": 127,
+                "rx": 11,
+                "rx_debut": 10,
+                "tx": 14,
+                "tx_debut": 13
+              }
+            ],
+            "pilote": "44",
+            "port": 1,
+            "registre": "fffff00100004000"
+          },
+          {
+            "cadre": "ffff800013f0f000",
+            "cfg_repetitions": 4,
+            "cle": "4611686018427388067",
+            "client": "46",
+            "g": 11,
+            "pair": "48",
+            "paliers_dialogue": [
+              {
+                "bps": 100000000000,
+                "cfg": 1,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 4,
+                  "rx": 4,
+                  "tx": 4
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 777,
+                "octets_tx": 813,
+                "pair": 127,
+                "rx": 4,
+                "rx_debut": 1,
+                "tx": 4,
+                "tx_debut": 1
+              },
+              {
+                "bps": 2500000000,
+                "cfg": 2,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 6,
+                  "rx": 6,
+                  "tx": 8
+                },
+                "etroit": 0,
+                "mbits": 2500,
+                "octets_rx": 120,
+                "octets_tx": 240,
+                "pair": 15,
+                "rx": 2,
+                "rx_debut": 5,
+                "tx": 4,
+                "tx_debut": 5
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 3,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 9,
+                  "rx": 9,
+                  "tx": 12
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 185,
+                "octets_tx": 245,
+                "pair": 95,
+                "rx": 3,
+                "rx_debut": 7,
+                "tx": 4,
+                "tx_debut": 9
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 4,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 13,
+                  "rx": 13,
+                  "tx": 16
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 1248,
+                "octets_tx": 1400,
+                "pair": 127,
+                "rx": 11,
+                "rx_debut": 10,
+                "tx": 14,
+                "tx_debut": 13
+              }
+            ],
+            "pilote": "47",
+            "port": 2,
+            "registre": "fffff00100004000"
+          }
+        ]
+      }
+    },
+    "renegociation4g": {
+      "arm": {
+        "avis": {
+          "doublons": 12,
+          "délais": 10,
+          "purges": 37,
+          "refus_hors_ligne": 20,
+          "récoltes": 8140,
+          "réveils": 10,
+          "sha256": "04c9502808c43d5c6b7edc0b7c26441858275665ff14772e79d804c11de5082c"
+        },
+        "baux": [
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 10,
+            "geometrie": "TGP",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "44",
+            "port": 1,
+            "precedent": null,
+            "rendu": true,
+            "reprise_de": null,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 11,
+            "geometrie": "ALX",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "47",
+            "port": 2,
+            "precedent": null,
+            "rendu": true,
+            "reprise_de": null,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2891294.117647059,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 12,
+            "geometrie": "TGP",
+            "mbits": 100,
+            "mort": true,
+            "motif": "Sortie",
+            "pair": 3,
+            "pilote": "50",
+            "port": 1,
+            "precedent": 10,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 13,
+            "geometrie": "ALX",
+            "mbits": 1000,
+            "mort": true,
+            "motif": "Sortie",
+            "pair": 7,
+            "pilote": "53",
+            "port": 2,
+            "precedent": 11,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 14,
+            "geometrie": "TGP",
+            "mbits": 10000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 63,
+            "pilote": "56",
+            "port": 1,
+            "precedent": 12,
+            "rendu": true,
+            "reprise_de": 12,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3171096.7741935486,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  11,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 15,
+            "geometrie": "ALX",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "59",
+            "port": 2,
+            "precedent": 13,
+            "rendu": true,
+            "reprise_de": 13,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 16,
+            "geometrie": "TGP",
+            "mbits": 10,
+            "mort": true,
+            "motif": "Revocation",
+            "pair": 1,
+            "pilote": "62",
+            "port": 1,
+            "precedent": 14,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 17,
+            "geometrie": "ALX",
+            "mbits": 100,
+            "mort": true,
+            "motif": "Revocation",
+            "pair": 3,
+            "pilote": "65",
+            "port": 2,
+            "precedent": 15,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 18,
+            "geometrie": "TGP",
+            "mbits": 2500,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 15,
+            "pilote": "68",
+            "port": 1,
+            "precedent": 16,
+            "rendu": true,
+            "reprise_de": 16,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3171096.7741935486,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  11,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 19,
+            "geometrie": "ALX",
+            "mbits": 5000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 31,
+            "pilote": "71",
+            "port": 2,
+            "precedent": 17,
+            "rendu": true,
+            "reprise_de": 17,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2978909.090909091,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  10
+                ]
+              }
+            ]
+          }
+        ],
+        "modes": {
+          "10": [
+            16
+          ],
+          "100": [
+            12,
+            17
+          ],
+          "1000": [
+            13
+          ],
+          "2500": [
+            10,
+            11,
+            18
+          ],
+          "5000": [
+            19
+          ],
+          "10000": [
+            14
+          ],
+          "100000": [
+            10,
+            11,
+            15
+          ]
+        },
+        "refus": [],
+        "serie": "04c9502808c43d5c6b7edc0b7c26441858275665ff14772e79d804c11de5082c",
+        "soldes": {
+          "10": {
+            "rx": 404,
+            "tx": 410
+          },
+          "100": {
+            "rx": 808,
+            "tx": 820
+          },
+          "1000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "2500": {
+            "rx": 408,
+            "tx": 418
+          },
+          "5000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "10000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "100000": {
+            "rx": 1208,
+            "tx": 1222
+          }
+        },
+        "transitions": [
+          {
+            "cadre": "ffff00013fc34000",
+            "cfg_repetitions": 4,
+            "cle": "4611686018427388055",
+            "client": "43",
+            "g": 10,
+            "pair": "45",
+            "paliers_dialogue": [
+              {
+                "bps": 100000000000,
+                "cfg": 1,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 4,
+                  "rx": 4,
+                  "tx": 4
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 777,
+                "octets_tx": 813,
+                "pair": 127,
+                "rx": 4,
+                "rx_debut": 1,
+                "tx": 4,
+                "tx_debut": 1
+              },
+              {
+                "bps": 2500000000,
+                "cfg": 2,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 6,
+                  "rx": 6,
+                  "tx": 8
+                },
+                "etroit": 0,
+                "mbits": 2500,
+                "octets_rx": 120,
+                "octets_tx": 240,
+                "pair": 15,
+                "rx": 2,
+                "rx_debut": 5,
+                "tx": 4,
+                "tx_debut": 5
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 3,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 9,
+                  "rx": 9,
+                  "tx": 12
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 185,
+                "octets_tx": 245,
+                "pair": 95,
+                "rx": 3,
+                "rx_debut": 7,
+                "tx": 4,
+                "tx_debut": 9
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 4,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 13,
+                  "rx": 13,
+                  "tx": 16
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 1248,
+                "octets_tx": 1400,
+                "pair": 127,
+                "rx": 11,
+                "rx_debut": 10,
+                "tx": 14,
+                "tx_debut": 13
+              }
+            ],
+            "pilote": "44",
+            "port": 1,
+            "registre": "fffff00100004000"
+          },
+          {
+            "cadre": "ffff00013fd34000",
+            "cfg_repetitions": 4,
+            "cle": "4611686018427388067",
+            "client": "46",
+            "g": 11,
+            "pair": "48",
+            "paliers_dialogue": [
+              {
+                "bps": 100000000000,
+                "cfg": 1,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 4,
+                  "rx": 4,
+                  "tx": 4
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 777,
+                "octets_tx": 813,
+                "pair": 127,
+                "rx": 4,
+                "rx_debut": 1,
+                "tx": 4,
+                "tx_debut": 1
+              },
+              {
+                "bps": 2500000000,
+                "cfg": 2,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 6,
+                  "rx": 6,
+                  "tx": 8
+                },
+                "etroit": 0,
+                "mbits": 2500,
+                "octets_rx": 120,
+                "octets_tx": 240,
+                "pair": 15,
+                "rx": 2,
+                "rx_debut": 5,
+                "tx": 4,
+                "tx_debut": 5
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 3,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 9,
+                  "rx": 9,
+                  "tx": 12
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 185,
+                "octets_tx": 245,
+                "pair": 95,
+                "rx": 3,
+                "rx_debut": 7,
+                "tx": 4,
+                "tx_debut": 9
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 4,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 13,
+                  "rx": 13,
+                  "tx": 16
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 1248,
+                "octets_tx": 1400,
+                "pair": 127,
+                "rx": 11,
+                "rx_debut": 10,
+                "tx": 14,
+                "tx_debut": 13
+              }
+            ],
+            "pilote": "47",
+            "port": 2,
+            "registre": "fffff00100004000"
+          }
+        ]
+      },
+      "q35": {
+        "avis": {
+          "doublons": 12,
+          "délais": 10,
+          "purges": 37,
+          "refus_hors_ligne": 20,
+          "récoltes": 8140,
+          "réveils": 10,
+          "sha256": "e48068b2da51ae10e34a492eab5b2f34cbff35a13c637f4137d1a21e6adee6af"
+        },
+        "baux": [
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 10,
+            "geometrie": "TGP",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "44",
+            "port": 1,
+            "precedent": null,
+            "rendu": true,
+            "reprise_de": null,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2891294.117647059,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 11,
+            "geometrie": "ALX",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "47",
+            "port": 2,
+            "precedent": null,
+            "rendu": true,
+            "reprise_de": null,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2808685.714285714,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 12,
+            "geometrie": "TGP",
+            "mbits": 100,
+            "mort": true,
+            "motif": "Sortie",
+            "pair": 3,
+            "pilote": "50",
+            "port": 1,
+            "precedent": 10,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2978909.090909091,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 13,
+            "geometrie": "ALX",
+            "mbits": 1000,
+            "mort": true,
+            "motif": "Sortie",
+            "pair": 7,
+            "pilote": "53",
+            "port": 2,
+            "precedent": 11,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2808685.714285714,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  13,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 14,
+            "geometrie": "TGP",
+            "mbits": 10000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 63,
+            "pilote": "56",
+            "port": 1,
+            "precedent": 12,
+            "rendu": true,
+            "reprise_de": 12,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2891294.117647059,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 15,
+            "geometrie": "ALX",
+            "mbits": 100000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 127,
+            "pilote": "59",
+            "port": 2,
+            "precedent": 13,
+            "rendu": true,
+            "reprise_de": 13,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 307200.0,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2891294.117647059,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 16,
+            "geometrie": "TGP",
+            "mbits": 10,
+            "mort": true,
+            "motif": "Revocation",
+            "pair": 1,
+            "pilote": "62",
+            "port": 1,
+            "precedent": 14,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2978909.090909091,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 17,
+            "geometrie": "ALX",
+            "mbits": 100,
+            "mort": true,
+            "motif": "Revocation",
+            "pair": 3,
+            "pilote": "65",
+            "port": 2,
+            "precedent": 15,
+            "rendu": false,
+            "reprise_de": null,
+            "rx_dus": 1,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 1,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 323368.4210526316,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  7,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2891294.117647059,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  11
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 18,
+            "geometrie": "TGP",
+            "mbits": 2500,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 15,
+            "pilote": "68",
+            "port": 1,
+            "precedent": 16,
+            "rendu": true,
+            "reprise_de": 16,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 341333.3333333333,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  6,
+                  6,
+                  6
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 3072000.0,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  10,
+                  10
+                ]
+              }
+            ]
+          },
+          {
+            "capacites": 127,
+            "dialogue_sha256": "519f6401499f225b0bb550018737d636512eb542564823bb99d81e86c0f5ca8c",
+            "duplex": "integral",
+            "empreinte_avec_repetitions": "e284698f63254f24",
+            "g": 19,
+            "geometrie": "ALX",
+            "mbits": 5000,
+            "mort": false,
+            "motif": "Sortie",
+            "pair": 31,
+            "pilote": "71",
+            "port": 2,
+            "precedent": 17,
+            "rendu": true,
+            "reprise_de": 17,
+            "rx_dus": 0,
+            "rx_octets": 71066,
+            "rx_soldes": 404,
+            "support": 127,
+            "tx_dus": 0,
+            "tx_octets": 71434,
+            "tx_soldes": 410,
+            "udp_invite": [
+              {
+                "bits_par_seconde_par_sens": 292571.4285714286,
+                "bits_utiles_par_sens": 24576,
+                "octets": 16,
+                "ticks": [
+                  7,
+                  7,
+                  7
+                ]
+              },
+              {
+                "bits_par_seconde_par_sens": 2891294.117647059,
+                "bits_utiles_par_sens": 393216,
+                "octets": 256,
+                "ticks": [
+                  12,
+                  11,
+                  11
+                ]
+              }
+            ]
+          }
+        ],
+        "modes": {
+          "10": [
+            16
+          ],
+          "100": [
+            12,
+            17
+          ],
+          "1000": [
+            13
+          ],
+          "2500": [
+            10,
+            11,
+            18
+          ],
+          "5000": [
+            19
+          ],
+          "10000": [
+            14
+          ],
+          "100000": [
+            10,
+            11,
+            15
+          ]
+        },
+        "refus": [],
+        "serie": "e48068b2da51ae10e34a492eab5b2f34cbff35a13c637f4137d1a21e6adee6af",
+        "soldes": {
+          "10": {
+            "rx": 404,
+            "tx": 410
+          },
+          "100": {
+            "rx": 808,
+            "tx": 820
+          },
+          "1000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "2500": {
+            "rx": 408,
+            "tx": 418
+          },
+          "5000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "10000": {
+            "rx": 404,
+            "tx": 410
+          },
+          "100000": {
+            "rx": 1208,
+            "tx": 1222
+          }
+        },
+        "transitions": [
+          {
+            "cadre": "ffff80007bd6e000",
+            "cfg_repetitions": 4,
+            "cle": "4611686018427388055",
+            "client": "43",
+            "g": 10,
+            "pair": "45",
+            "paliers_dialogue": [
+              {
+                "bps": 100000000000,
+                "cfg": 1,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 4,
+                  "rx": 4,
+                  "tx": 4
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 777,
+                "octets_tx": 813,
+                "pair": 127,
+                "rx": 4,
+                "rx_debut": 1,
+                "tx": 4,
+                "tx_debut": 1
+              },
+              {
+                "bps": 2500000000,
+                "cfg": 2,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 6,
+                  "rx": 6,
+                  "tx": 8
+                },
+                "etroit": 0,
+                "mbits": 2500,
+                "octets_rx": 120,
+                "octets_tx": 240,
+                "pair": 15,
+                "rx": 2,
+                "rx_debut": 5,
+                "tx": 4,
+                "tx_debut": 5
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 3,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 9,
+                  "rx": 9,
+                  "tx": 12
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 185,
+                "octets_tx": 245,
+                "pair": 95,
+                "rx": 3,
+                "rx_debut": 7,
+                "tx": 4,
+                "tx_debut": 9
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 4,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 13,
+                  "rx": 13,
+                  "tx": 16
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 1248,
+                "octets_tx": 1400,
+                "pair": 127,
+                "rx": 11,
+                "rx_debut": 10,
+                "tx": 14,
+                "tx_debut": 13
+              }
+            ],
+            "pilote": "44",
+            "port": 1,
+            "registre": "fffff00100004000"
+          },
+          {
+            "cadre": "ffff80007bf0d000",
+            "cfg_repetitions": 4,
+            "cle": "4611686018427388067",
+            "client": "46",
+            "g": 11,
+            "pair": "48",
+            "paliers_dialogue": [
+              {
+                "bps": 100000000000,
+                "cfg": 1,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 4,
+                  "rx": 4,
+                  "tx": 4
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 777,
+                "octets_tx": 813,
+                "pair": 127,
+                "rx": 4,
+                "rx_debut": 1,
+                "tx": 4,
+                "tx_debut": 1
+              },
+              {
+                "bps": 2500000000,
+                "cfg": 2,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 6,
+                  "rx": 6,
+                  "tx": 8
+                },
+                "etroit": 0,
+                "mbits": 2500,
+                "octets_rx": 120,
+                "octets_tx": 240,
+                "pair": 15,
+                "rx": 2,
+                "rx_debut": 5,
+                "tx": 4,
+                "tx_debut": 5
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 3,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 9,
+                  "rx": 9,
+                  "tx": 12
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 185,
+                "octets_tx": 245,
+                "pair": 95,
+                "rx": 3,
+                "rx_debut": 7,
+                "tx": 4,
+                "tx_debut": 9
+              },
+              {
+                "bps": 100000000000,
+                "cfg": 4,
+                "consultations": 4,
+                "dernier_client": {
+                  "retour": 13,
+                  "rx": 13,
+                  "tx": 16
+                },
+                "etroit": 12,
+                "mbits": 100000,
+                "octets_rx": 1248,
+                "octets_tx": 1400,
+                "pair": 127,
+                "rx": 11,
+                "rx_debut": 10,
+                "tx": 14,
+                "tx_debut": 13
+              }
+            ],
+            "pilote": "47",
+            "port": 2,
+            "registre": "fffff00100004000"
+          }
+        ]
+      }
+    }
+  },
+  "scripts": {
+    "communs.zsh": "609005ad135efe59b3670f08f722aa776d3fe523310263e83588203da2c282f0",
+    "comparer-points.py": "a6479e257cd4c07268550ad61bc253b0085958279fff48c8a328c416065c06d8",
+    "comparer.py": "834a2d192cc82ffff6b28a56fea4815bb29908a04ca4e9bb6396021d902f9cb2",
+    "construire.zsh": "1ff4ec7c717e95a0099edc91c8d7a8b0c8b4fd0bfa63a006f8b9b93ecf4000d2",
+    "dependances-fin.py": "6f74e634ed3be4eb2da0f0dd2a76fc3abba56872a894bafe293583260dab2a94",
+    "filiations.zsh": "49888ac341969053a3f8ee3f0a314c81d84be19238e4e6512109c442a639b3c0",
+    "hotes.zsh": "32a65fe83b5cdb4c3c9d3f52be80a0eff318ead4ae5a61c63cff4bc78c84d07f",
+    "invites.zsh": "ba66eefef876aa26bebf1ad56e5588da0f7f5b0e327344ec8ba5943ce8e6b567",
+    "invites4g.zsh": "796fd9d20272968d0d31262af3d396f8c5cfed106986db3188c45c8ad0d2ed68",
+    "isolement.zsh": "f3f56959ada9606ea92e0d3f3f7322668027a34295fc6fdafe91cfc44eaf1e3a",
+    "lire-82574.py": "df6f58f561627f2a7fd1fb4ae3875b3424bbdda4d60d793607024fcc6e246722",
+    "memoire.zsh": "b29c77a7e1c6857ba610c44520583bf732d297dcc95ee92108870e39bebb7844",
+    "nettoyage-controle.py": "fd12d1b16c37a01893bd637b4532fea4dfd43585ca553ab07b285eb4c05820dd",
+    "prive.zsh": "4c874f3b9736d0fb08d9a6ec57e602ea1528a22fa6e14ab831bfd70db3822a83",
+    "rejeu-82574.zsh": "099daab3624aee65442f868968a342360e00ccca40f93c5d57665fe0f88175c7",
+    "relire.zsh": "ea2808eaa8203b1b55fff1b4c20285ced0de3f595fe99a6664e0061dc789f7b0",
+    "reprise-communs.zsh": "47a79cb3eaf90c40bd1d61feeb6042164e04a1c24140097aaf38c4a7764ef10a",
+    "temoins-oem.zsh": "597a143052e506b22dee5c606d41c2e0aaf602c35d8194fd264ba4dd8a423d5c",
+    "verifier-points.zsh": "c3fce525535004048421fa9f47d8f6f5558f56d97b1609d896d97e30e49cd176",
+    "verifier-vm.py": "e116a01f4895d7822984a1488c549d63eea2f248931c156a2315ae7ee97f5ecf"
+  },
+  "verrous": [
+    "3044bba13f346240b58cc6c5c112557a65d1b971daccc99c94aba6ce1b272d74  components/novaauth.lock.json",
+    "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b  components/novacoreutils.lock.json",
+    "3c9c30586663e1b33404e543f8dfc6feafe7d77dde86e5755f02b0e027e2fe5d  components/novadrivers.lock.json",
+    "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002  components/novafs.lock.json",
+    "19b5455f51a3aca22c0fa533b6b19411180869ca22bea780c68a7a6b6f4d47f7  components/novakernel.lock.json",
+    "26332732126a61fee88f6e7c73b98edd4e67eb7c9fecfa29cd4be448ae98d06c  components/novakeystore.lock.json",
+    "ebced559f4279d933dbe2056253d1fd82da5447be566212a4a1158156c45262d  components/novanet.lock.json",
+    "b67121704d8f48dbac649e05deba6032b70cb5b31435f45e89b009bb9f1dc339  components/novasdk.lock.json",
+    "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6  components/novashell.lock.json"
+  ]
+}
