@@ -562,6 +562,8 @@ mod transition {
         Cause,
         SourcesOuvertes,
         PortPerdu,
+        PriseLocale(Borne),
+        ReposLocal(Borne),
         PretOmis,
         FeuilleFinale,
         TitreAncien,
@@ -574,6 +576,26 @@ mod transition {
         TraitementTardif,
     }
     impl Regie {
+        // Injection sur les allocations privées du banc. Le titre de la
+        // régie reste favorable pour éprouver le contrôle local du Port.
+        fn etat_local(&self, borne: Borne, normal: bool) {
+            let Some(t) = &self.ram else { return };
+            if self.ecart == Ecart::PriseLocale(borne) {
+                if t.alx {
+                    t.cfg.poser(4, if normal { 0x80100402 } else { 0x80100002 });
+                } else {
+                    t.bar.poser(0xf00, if normal { 32 } else { 0 });
+                }
+            }
+            if self.ecart == Ecart::ReposLocal(borne) {
+                if t.alx {
+                    t.bar.poser(0x1410, u32::from(!normal));
+                } else {
+                    t.bar.poser(0x5f04, if normal { 4096 } else { 0 });
+                }
+            }
+        }
+
         fn point(&self, nom: &str) -> Option<()> {
             let i = self.ordre.get();
             let (operation, commandes) = if self.ram.is_some() {
@@ -1207,6 +1229,11 @@ mod transition {
                     t.image.set(Some(m));
                 }
             }
+            // Une apparente restauration à la borne suivante ne doit pas
+            // réhabiliter un état local invalide observé avant cette borne.
+            if matches!(b, Drainage | Sources) {
+                self.etat_local(b, true);
+            }
             if b == Arret(0) && self.ecart == Ecart::PortPerdu {
                 if t.alx {
                     t.cfg.poser(4, 0x80100002);
@@ -1541,9 +1568,16 @@ mod transition {
         assert_eq!(t.ecrits.get(), if rejete { 0 } else { 10 });
         assert!(!t.actif.get());
         assert_eq!(t.port.borrow().is_some(), !rejete);
+        let prise_perdue = matches!(ecart, Ecart::PortPerdu | Ecart::PriseLocale(_));
+        if let Ecart::PriseLocale(b) | Ecart::ReposLocal(b) = ecart {
+            assert_eq!(t.derniere_borne.get(), Some(if b == Drainage { Repos } else { DmaApres }));
+            if ecart == Ecart::ReposLocal(b) {
+                assert_eq!(t.bar.lire(if alx { 0x1410 } else { 0x5f04 }), u32::from(alx));
+            }
+        }
         assert_eq!(
             t.cfg.lire(4),
-            if alx && ecart == Ecart::PortPerdu {
+            if alx && prise_perdue {
                 0x80100002
             } else {
                 0x80100402
@@ -1564,7 +1598,7 @@ mod transition {
                 );
             assert_eq!(
                 sw,
-                if dep == 0 || rendu_local || ecart == Ecart::PortPerdu {
+                if dep == 0 || rendu_local || prise_perdue {
                     0
                 } else {
                     32
@@ -1641,6 +1675,16 @@ mod transition {
             nb - rendu
         );
     }
+    #[test]
+    fn retrait_sans_activite_verifie_encore_le_port() {
+        for alx in [false, true] {
+            for (b, n) in [(Drainage, 2), (Sources, 5)] {
+                sortie(alx, Ecart::PriseLocale(b), Panne::Aucune, n);
+                sortie(alx, Ecart::ReposLocal(b), Panne::Aucune, n);
+            }
+        }
+    }
+
     #[test]
     fn retrait_programme_sous_titre() {
         for alx in [false, true] {
@@ -1915,6 +1959,7 @@ mod transition {
         }
         fn drainer(&mut self, _: &u64) -> Option<()> {
             self.point("drainer")?;
+            self.etat_local(Drainage, false);
             if let Some(o) = self.activite() {
                 let [tx, ft, st, rx, fr, sr] = o.soldes();
                 (tx > 0 && rx > 0 && tx == ft && ft == st && rx == fr && fr == sr
@@ -1951,6 +1996,7 @@ mod transition {
         }
         fn fermer_sources(&mut self, _: &u64) -> Option<()> {
             self.point("fermer")?;
+            self.etat_local(Sources, false);
             if let Some(t) = &self.ram {
                 if self.ecart != Ecart::SourcesOuvertes {
                     t.source.set(false);
