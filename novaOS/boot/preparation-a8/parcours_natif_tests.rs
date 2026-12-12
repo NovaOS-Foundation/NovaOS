@@ -4,18 +4,20 @@
 //! la fenêtre statique. Les permissions CPU sont vérifiées séparément sous Q35.
 #![allow(dead_code)]
 extern crate alloc;
+#[cfg(not(remise_fermee))]
 extern crate self as novaos_vtd_multi;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 mod garde_tas;
+pub(crate) mod remise_mac_tests;
 #[path = "../../kernel/src/hardware/physical_dma/lecture.rs"]
-mod lecture;
+pub(crate) mod lecture;
 #[path = "../../kernel/src/memory/mmio_passif.rs"]
-mod mmio;
-mod rapport;
-mod annexe_optique;
+pub(crate) mod mmio;
+pub(crate) mod rapport;
+pub(crate) mod annexe_optique;
 use rapport::{Fonction, apertures::Ressources, decodeurs::Portee, natives::Registre};
-mod admission_a8 {
+pub(crate) mod admission_a8 {
     pub(crate) use crate::rapport;
     pub mod registres_usb {
         pub fn verifier_pair(
@@ -28,7 +30,7 @@ mod admission_a8 {
         }
     }
 }
-mod hardware {
+pub(crate) mod hardware {
     pub mod acpi {
         pub struct Ecam {
             pub base: u64,
@@ -37,6 +39,7 @@ mod hardware {
             pub last_bus: u8,
         }
     }
+    #[cfg(not(remise_fermee))]
     pub mod physical_dma {
         pub(crate) use crate::lecture;
     }
@@ -45,11 +48,11 @@ struct Reservation {
     debut: u64,
     octets: u64,
 }
-struct CouvertureDeclaree {
+pub(crate) struct CouvertureDeclaree {
     unites: Vec<u64>,
     reservations: Vec<(u16, Reservation)>,
 }
-mod smp {
+pub(crate) mod smp {
     pub static ONLINE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(1);
 }
 const PAGE: u64 = 4096;
@@ -60,7 +63,7 @@ static SERIE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 struct Alignee(Page);
 static mut FENETRE: Alignee = Alignee([0;512]);
 const SCRATCH: *mut Page = (&raw mut FENETRE).cast();
-enum Error {
+pub(crate) enum Error {
     Missing,
     Verification,
 }
@@ -76,7 +79,7 @@ struct Region {
     length: u64,
     entry_type: EntryType,
 }
-struct Frames;
+pub(crate) struct Frames;
 impl Frames {
     fn regions(&self) -> &[Region] {
         &[]
@@ -98,7 +101,7 @@ mod paging {
 }
 thread_local! { static PAGE_MAC:core::cell::Cell<bool>=const {core::cell::Cell::new(false)}; }
 #[derive(Default)]
-struct Bus {
+pub(crate) struct Bus {
     alias:Option<u64>,
     pages: BTreeMap<u64, Box<Page>>,
     presente: Option<u64>,
@@ -146,7 +149,7 @@ impl Bus {
         Ok(p)
     }
 }
-mod heap {
+pub(crate) mod heap {
     use super::*;
     pub struct Memoire {
         pub frames: Frames,
