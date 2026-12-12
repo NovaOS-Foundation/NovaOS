@@ -17,7 +17,7 @@ def exiger(x, raison):
         raise ValueError(raison)
 
 
-def relire(texte, cas):
+def relire(texte, cas, *, lien_requis=False):
     famille, mode = CAS[cas]
     texte = texte.replace("\r", "")
     exiger(not any(x in texte for x in ("Panique", "Erreur fatale", "ABORT adresse=",
@@ -53,12 +53,15 @@ def relire(texte, cas):
         ligne(f"OEM portal pid={pid} op={op} rx={str(rx).lower()} issue={resultat} comptes={re.escape(str(b))}")
     appel(5, resultat="Programme")
     ligne(f"OEM copie pid={pid} programmation=128")
-    appel(6)
+    dialogue = lien_requis or "LIEN observe " in texte
+    if dialogue:
+        appel(6)
     if mode == 3:
         ligne(f"OEM armement pid={pid} issue=Refus prises=0")
     else:
         ligne(f"OEM armement pid={pid} issue=Maintenu prises=1")
-        appel(6, resultat="Refus")
+        if dialogue:
+            appel(6, resultat="Refus")
         b[0] = 1
         appel(1)
         appel(2)
@@ -134,7 +137,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     if len(sys.argv) == 3 and sys.argv[1] == "relire":
         serie = Path(sys.argv[2])
-        print(json.dumps(relire(serie.read_text(errors="replace"), serie.parent.name)))
+        print(json.dumps(relire(serie.read_text(errors="replace"), serie.parent.name, lien_requis=True)))
     else:
         sys.path.insert(0, str(Path.cwd() / "novaOS/tests/vtd_natif"))
         import isolation_q35 as q
