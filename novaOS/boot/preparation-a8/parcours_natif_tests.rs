@@ -773,7 +773,7 @@ fn passage_ethernet(
                 .mot(cfg + 0xc8, 0xc823d001 | if cas == 4 { 3 << 32 } else { 0 });
         });
         let mut sortie = vec![];
-        o.relever_mac(&h, Ok(Default::default()), &photo, cas != 5, &mut sortie)
+        o.relever_mac(&h, Ok(Default::default()), &photo, cas != 5, &mut sortie, None)
             .unwrap();
         assert_eq!(sortie.len(), 1);
         let s = &sortie[0].1;
@@ -823,6 +823,99 @@ fn passage_ethernet(
     });
 }
 
+// Contre-épreuves du passage du gel à l'inventaire. La carte et l'époque
+// sont celles du même banc, aucun résultat MAC n'est substitué à la lecture.
+fn tester_refus_remise(
+    o: &mmio::Observation<'_>,
+    h: &mmio::Pont,
+    d: rapport::decodeurs::Decodeurs,
+    photo: &rapport::photo_decodeurs::Photo,
+    enfant: mmio::mac_passif::delegation::Enfant,
+    e: mmio::mac_passif::delegation::Epoque,
+    lecture: (&'static str, lecture::Capacites),
+) {
+    use mmio::mac_passif::delegation::*;
+    let (b, n) = enfant.bar;
+    let conflit = [(b + n - 1, 1)];
+    let mut autre = o.carte.to_vec();
+    autre[0] ^= 1;
+    let p = o.unites.unites[1];
+    let courant = || Ok(e);
+    let preuve = |_, cible| {
+        assert!(cible == enfant);
+        Ok(e)
+    };
+    for cas in 0..19 {
+        let mut f = o.fonctions.to_vec();
+        let mut a = vec![p; f.len()];
+        let mut r = vec![(p, Ok(lecture))];
+        let mut titre = Etat {
+            epoque: e,
+            carte: o.carte,
+            pas: o.pas,
+            enfant,
+            concurrents: &[],
+        };
+        match cas {
+            0 | 4 => (),
+            1 => titre.enfant.adresse.1 = 1,
+            2 => titre.enfant.classe ^= 1,
+            3 => {
+                f.push(*f.last().unwrap());
+                a.push(p);
+            }
+            5 => a.clear(),
+            6 => a.fill(0),
+            7 => a.fill(p + 1),
+            8 => a.fill(0x1000),
+            9 => r.clear(),
+            10 => r[0].1 = Err("lecture DRHD manquante"),
+            11 => r.push(r[0]),
+            12 => titre.epoque.cle_efi += 1,
+            13 => titre.epoque.boot = [2; 32],
+            14 => titre.carte = &autre,
+            15 => titre.concurrents = &conflit,
+            16 => a.fill(o.unites.unites[0]), // unité connue, relevé de l'autre
+            17 => titre.epoque.producteur = [4; 32],
+            18 => {
+                // Une identité ALX B0 reconnue n'est pas celle du TGP recensé.
+                titre.enfant.ident = 0xe0a1_1969;
+                titre.enfant.classe = 0x0200_0010;
+            }
+            _ => unreachable!(),
+        }
+        let gel = unsafe {
+            if cas == 0 {
+                Gel::recevoir(titre, &courant)
+            } else {
+                Gel::reprendre(titre, &courant, &preuve)
+            }
+        };
+        let cible = mmio::Observation { fonctions: &f, ..*o };
+        let mut rapport = vec![];
+        let refus = cible
+            .relever_mac(h, Ok(d), photo, cas != 4, &mut rapport, Some((gel, &a, &r)))
+            .unwrap_err();
+        let attendu = match cas {
+            0 => "remise native absente",
+            1 => "cible MAC absente",
+            2..=5 | 18 => "cible MAC ou inventaire discordant",
+            6..=11 | 16 => "DRHD de la cible MAC absente ou ambigue",
+            12..=14 | 17 => "delegation ou carte EFI changee",
+            15 => "titre concurrent",
+            _ => unreachable!(),
+        };
+        assert_eq!(refus, attendu, "cas remise {cas}");
+        heap::M.with_borrow(|m| {
+            assert!(m.space.lectures.iter().all(|p| !(b..b + n).contains(p)));
+            assert_eq!(m.space.presente, None);
+        });
+        if std::env::var_os("NOVA_PREUVE_REMISE").is_some() {
+            println!("Remise-native {cas:02} pages=[] {refus}");
+        }
+    }
+}
+
 // Géométrie Dynabook. Propriétaire, gel, titre et registres simulés.
 fn tester_delegation(obs: &mmio::Observation<'_>, photo: &rapport::photo_decodeurs::Photo) {
     use mmio::mac_passif::delegation::*;
@@ -859,7 +952,9 @@ fn tester_delegation(obs: &mmio::Observation<'_>, photo: &rapport::photo_decodeu
         let conflit = [(b + 0x1ffff, 1)];
         let partiel = [(b + 0x5800).to_le_bytes(), 256u64.to_le_bytes()].concat();
         let exclusion = [b + 0x1f000..b + 0x20000];
+        let traces_natives = mmio::Traces::default();
         let o = mmio::Observation {
+            traces: if cas >= 20 { &traces_natives } else { obs.traces },
             exclusions: if cas == 17 { &exclusion } else { &[] },
             ressources: Some(Ressources {
                 interdits: &faits[..16],
@@ -930,20 +1025,45 @@ fn tester_delegation(obs: &mmio::Observation<'_>, photo: &rapport::photo_decodeu
             m.space.alias = (cas == 11).then_some(b + 0x1f000)
         });
         let mut sortie = vec![];
-        o.relever_avec_titre(
-            &o.pont(o.fonctions).unwrap(),
-            Ok(Default::default()),
-            photo,
-            true,
-            &mut sortie,
-            if cas == 14 {
-                None
-            } else {
-                Some((enfant.adresse, &mut g))
-            },
-        )
-        .unwrap();
+        let h = o.pont(o.fonctions).unwrap();
+        let verdict = if cas >= 20 {
+            // Le même chemin que la capture BSP, avec l'unité de portée
+            // par défaut lue sur le bus du banc avant tout accès au BAR.
+            let p = o.unites.unites[1];
+            let inventaire = o.recenser(&h).unwrap();
+            let mut photo_native = rapport::photo_decodeurs::Photo::default();
+            let d = o.relever_decodeurs(&h, &mut photo_native).unwrap();
+            let affectations = vec![p; o.fonctions.len()];
+            let mut observations = [(p, Err("unite non examinee"))];
+            o.lot_drhd(Some(&h), Ok(d), &mut observations, |a| {
+                (a == p).then_some(Portee::Defaut).ok_or("portee inconnue")
+            });
+            if cas == 20 {
+                tester_refus_remise(&o, &h, d, &photo_native, enfant, e, observations[0].1.unwrap());
+            }
+            o.relever_mac(
+                &h,
+                Ok(d),
+                &photo_native,
+                inventaire.fonctions == o.fonctions.len(),
+                &mut sortie,
+                Some((g, &affectations, &observations)),
+            )
+        } else {
+            o.relever_avec_titre(
+                &h,
+                Ok(Default::default()),
+                photo,
+                true,
+                &mut sortie,
+                if cas == 14 { None } else { Some((enfant.adresse, &mut g)) },
+            )
+        };
         let s = &sortie[0].1;
+        assert_eq!(verdict.is_ok(), matches!(cas, 0 | 14 | 20), "cas {cas} {s}");
+        if let Err(motif) = verdict {
+            assert!(s.ends_with(motif), "cas {cas} {s}");
+        }
         if cas == 0 {
             assert!(
                 s.contains("5b54=00008000") && s.contains("indice gestion true"),

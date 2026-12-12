@@ -66,6 +66,8 @@ impl MemoireNic for BusDuLot {
 
 #[derive(Default)]
 struct Observateur {
+    sceller_avant_immobilisation: bool,
+    sceller_pendant_immobilisation: bool,
     mots: [AtomicU32; 10],
     droits: AtomicBool,
     arme: AtomicBool,
@@ -237,6 +239,9 @@ impl ActivitePersistante<'static, u64> for Regie {
                     .then_some(())
             }
             BorneActive::Fin(borne) => {
+                if borne == Masque && o.sceller_avant_immobilisation {
+                    assert!(self.suivi.sceller());
+                }
                 (o.prises.load(SeqCst) == 1 && !o.manque.load(SeqCst) && o.cause() == 0)
                     .then_some(())?;
                 if matches!(
@@ -372,6 +377,9 @@ impl ActivitePersistante<'static, u64> for Regie {
                 },
             );
         }
+        if o.sceller_pendant_immobilisation {
+            assert!(self.suivi.sceller());
+        }
         self.reseau.as_mut()?.fin = Some(fin);
         Some(())
     }
@@ -387,6 +395,8 @@ enum ActCas {
     RxPuisTx,
     DecisionPuisMort,
     FermetureAvantDecision,
+    ScelleAvantImmobilisation,
+    ScellePendantImmobilisation,
     AvantArmement,
     Rupture,
     ActivationIncertaine,
@@ -757,7 +767,11 @@ fn exercer_actif(alx: bool, cas: ActCas) {
         historique: suivi.clone(),
         veto: None,
     };
-    let o = Arc::new(Observateur::default());
+    let o = Arc::new(Observateur {
+        sceller_avant_immobilisation: cas == F::ScelleAvantImmobilisation,
+        sceller_pendant_immobilisation: cas == F::ScellePendantImmobilisation,
+        ..Observateur::default()
+    });
     o.droits.store(true, SeqCst);
     let mut r = regie(None);
     r.ecart = match cas {
@@ -1121,6 +1135,12 @@ fn exercer_actif(alx: bool, cas: ActCas) {
                 "{cas:?} {issue:?} {qi:?}"
             );
         }
+        if matches!(cas, F::ScelleAvantImmobilisation | F::ScellePendantImmobilisation) {
+            assert_eq!(issue, Issue::Conserve(Phase::Retrait(Masque)));
+            assert_eq!(o.fermes.load(SeqCst), usize::from(cas == F::ScellePendantImmobilisation));
+            assert_eq!(o.purges.load(SeqCst), 0);
+            assert_eq!(qi, [48, 80]);
+        }
         if cas == F::FermetureAvantDecision {
             assert_eq!(qi, [48, 80, 112, 160, 208]);
             assert_eq!(suivi.ranges.load(SeqCst), 1);
@@ -1160,6 +1180,24 @@ fn exercer_actif(alx: bool, cas: ActCas) {
         n - rendu
     );
 }
+#[test]
+fn refus_suivi_irq_scelle_avant_immobilisation() {
+    for alx in [false, true] {
+        std::thread::spawn(move || exercer_actif(alx, ActCas::ScelleAvantImmobilisation))
+            .join()
+            .unwrap();
+    }
+}
+
+#[test]
+fn refus_suivi_irq_scelle_pendant_immobilisation() {
+    for alx in [false, true] {
+        std::thread::spawn(move || exercer_actif(alx, ActCas::ScellePendantImmobilisation))
+            .join()
+            .unwrap();
+    }
+}
+
 #[test]
 fn retrait_actif_persistant() {
     use ActCas as F;
