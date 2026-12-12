@@ -1,0 +1,213 @@
+{
+  "base": "35c3f0107d64f614f71cb35f80a75e472965b708",
+  "drivers": "623aa23274634f0c746f048121b37cbb0dbe33de",
+  "hotes": {
+    "ethernet-aarch64": "280a588762f118bf6aacc07a29d3c71eb1a4bdb597c014406fb82865af723bbb",
+    "ethernet-x86_64": "fda0bbc25a5a2d6afce8d29f151748b584fc1bfcdc34a2cab1b7edafd81ad85c",
+    "reservation-aarch64": "783c8116e2526b88a991c35c085d1796a571c02f3b2538fd210a5718074655e1",
+    "reservation-x86_64": "a03e5c5a87798b4daf53ff244975e68565fc1815471b73de9b65df2cad96d01b",
+    "vtd-aarch64": "a652dbfc5e41884d7c363a880828e41cc8dd71c7679a71dfc38faff71a4a8054",
+    "vtd-x86_64": "a948ed98167b801bd9f388570ba1a03933b101cc647911a5eb09b97bdfe7171b"
+  },
+  "net": "2ec802c3eac30bafda509eaa32a383b2714567de",
+  "ordinaires": {
+    "aarch64-unknown-none-softfloat": "0ad3f8f370aa5e9efa0046f53ecdc8401c63baa6266bb5c6f1ce201e197d53f9",
+    "x86_64-unknown-none": "b674b853622c4dd071bb41a1521457b455e31d917e26df47318d98d59dd8ff27"
+  },
+  "q35": [
+    {
+      "assemblage": "8fee3d2336cac46135cb3e210f9125bfd16ce19b3a3d0188dffa2759a754b3f5",
+      "controles_firmware": 12,
+      "kernel": "c967e5ea5e7f8ba11c49e79d2bcdb5f3dae5b670",
+      "mutations_refusees": 48,
+      "novaos": "58369e2b15f95e22870111cdcdd801b55851a6ff",
+      "produits": {
+        "NOVAOS.ELF": "e4fa4a7ab8cba139c46ab58e50910c9b039c77b199bd84fd01ae5b36e1c56e00",
+        "acteur.elf": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+        "novaos": "a9ba7a36b36a89e4246cf9476137473d3db0f0b41818d006b1267f9aba463ff5"
+      },
+      "scenarios": {
+        "avis-alx": {
+          "captures": {
+            "masque": 98304,
+            "rx": 2,
+            "tx": 2,
+            "w1c": 4
+          },
+          "image": "4543c0baa3856affd9a919f3b2ed0b0fc20d4376476486a8d66ebe1ecd29ad26",
+          "rendus": 1,
+          "serie": "148802f60c8ac28f0b050d3f52c1f75a730938bf0c5790ca72938fe8d01875fc"
+        },
+        "avis-tgp": {
+          "captures": {
+            "masque": 129,
+            "rx": 2,
+            "tx": 2,
+            "w1c": 0
+          },
+          "image": "aa813c22e0f5d1e7c37e1c66f87c48074e83f4ee0f37ad15ce1519928688c40a",
+          "rendus": 1,
+          "serie": "5afa76ecb516e1471befa0d042aa69d689f5fefd53b313fddfce99174074e250"
+        },
+        "ferme-avis-alx": {
+          "captures": {
+            "masque": 98304,
+            "rx": 1,
+            "tx": 1,
+            "w1c": 2
+          },
+          "image": "8f499340364f3c6a4c4772149674daaa22debd56517e47e491799441f9d85a6c",
+          "rendus": 0,
+          "serie": "113be03c081293933acb29f238e861277ca05b52d1a29909820c7c706e3d64e3"
+        },
+        "ferme-avis-tgp": {
+          "captures": {
+            "masque": 129,
+            "rx": 1,
+            "tx": 1,
+            "w1c": 0
+          },
+          "image": "790ffca2d8156889e1793cec6b4e57acfddf98346cd0d3c5686934106cada624",
+          "rendus": 0,
+          "serie": "923f1e1303be47d0e1542b4c34802767e639c63635ad62b1ce7b038cac8a6afe"
+        },
+        "mort-avis-alx": {
+          "captures": {
+            "masque": 98304,
+            "rx": 1,
+            "tx": 1,
+            "w1c": 2
+          },
+          "image": "a39e6d1cf93c96ebb7820a32a9f93359a4a9f6e9c6698291e5f08c319ff48793",
+          "rendus": 0,
+          "serie": "727ce4eece23215f7f02a2ba24b483ab3033b076a12db9d4b5b548dab54aa873"
+        },
+        "mort-avis-tgp": {
+          "captures": {
+            "masque": 129,
+            "rx": 1,
+            "tx": 1,
+            "w1c": 0
+          },
+          "image": "d0d048f1656363948db29a16a483f522002e11058ea2b5422792d94fdc1c9ec5",
+          "rendus": 0,
+          "serie": "4559856a20eda9f90914a9e1aea08098cbbb0051e085d54dc0b4c4bf502d3bed"
+        },
+        "relecture-alx": {
+          "captures": {
+            "masque": 0,
+            "rx": 0,
+            "tx": 0,
+            "w1c": 0
+          },
+          "image": "f10bfc9142db360656a8149aa20b3eb8ae12f0222faf1b4f12f1c4a13be5dc76",
+          "rendus": 0,
+          "serie": "79355d6084b8ce417ddea5fd262e02390751fad4801c4de26164ed3dc5687d81"
+        },
+        "relecture-tgp": {
+          "captures": {
+            "masque": 0,
+            "rx": 0,
+            "tx": 0,
+            "w1c": 0
+          },
+          "image": "70bf5694534429421a2c562804401024f4ab06cf34353774d2739e1b7a84fe88",
+          "rendus": 0,
+          "serie": "811e761af500411aad3200c2abb4c68bcd9b30aa0a5a9f6e4f5f793af36f244f"
+        },
+        "trames-alx": {
+          "captures": {
+            "masque": 98304,
+            "rx": 2,
+            "tx": 2,
+            "w1c": 4
+          },
+          "image": "2a0028bc952f1b4dd84afcbe245c01cf6a8806862f193807a220044d4775c3b6",
+          "rendus": 1,
+          "serie": "36d29b8164d79205a2fa210522dad7841477f2fe110ccfcdee906722d26f7d23"
+        },
+        "trames-tgp": {
+          "captures": {
+            "masque": 129,
+            "rx": 2,
+            "tx": 2,
+            "w1c": 0
+          },
+          "image": "6e7ae55096a0f1c9f3f4703d91ce5accdb08b40ba942fb53a3e020c0cbf54a97",
+          "rendus": 1,
+          "serie": "3dbf08758356fbcfe60d4d89ff4ad9e4ca1d0c1797cb09889dccadd34714d024"
+        },
+        "wait-avis-alx": {
+          "captures": {
+            "masque": 98304,
+            "rx": 2,
+            "tx": 2,
+            "w1c": 4
+          },
+          "image": "f91d45d32585b3a890e55f3bf087c03f0a7d11e61c69b93b1188750860e12761",
+          "rendus": 0,
+          "serie": "302b02371e67e2f72ffe543f64bb5baced2c6f7dd11fdc82489980a0a2b80bad"
+        },
+        "wait-avis-tgp": {
+          "captures": {
+            "masque": 129,
+            "rx": 2,
+            "tx": 2,
+            "w1c": 0
+          },
+          "image": "c64d8c68467fa634ab51a31352daf57174a53bcab0233adbcc6909260b485bc3",
+          "rendus": 0,
+          "serie": "709ac8c857e7667e4a68ebe9360ab08547572893805ed768020d560cea1ffbbe"
+        }
+      },
+      "sha256_reception": "7f0214847a5910ab73b1222fb9cec92c7bd67c7f5acd6c4b8b58f0db90994d7b"
+    },
+    {
+      "assemblage": "6a59376248964821ab131043db7a9694becad5855ef7c4a0011395a862f7090f",
+      "controles_firmware": 2,
+      "kernel": "78416cee9751559845b2fdd0193ba8c9b064f868",
+      "mutations_refusees": 16,
+      "novaos": "364129b5caa23b1486e0134730fc8281530667b9",
+      "produits": {
+        "NOVAOS.ELF": "a76709ebcef965a4f3b8ed7d13653c27a7461dd0ef311078d45a247f53acc356",
+        "acteur.elf": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+        "novaos": "0a61b4cc46351c34f66ba5092a20c453685c1f5d4b23aad53ccc257905b0faae"
+      },
+      "scenarios": {
+        "intercale-autre-alx": {
+          "chronologie": {
+            "ajout": 65536,
+            "apres": 98304,
+            "brut": 32768,
+            "cas": "intercale-autre-alx",
+            "incarnation": "1",
+            "pid": "1",
+            "rendu": false,
+            "residu": 65536,
+            "w1c": 32768
+          },
+          "image": "ca90747eb845ffcbf60e73c2f3862863f5dbb11ff875fe737e886f2f4b05f467",
+          "rendus": 0,
+          "serie": "5357f991c4f7af51b07b1d3aa9ef49d50f3fa44dbf1bbd936b58f28e804aaaf0"
+        },
+        "intercale-meme-alx": {
+          "chronologie": {
+            "ajout": 32768,
+            "apres": 32768,
+            "brut": 32768,
+            "cas": "intercale-meme-alx",
+            "incarnation": "1",
+            "pid": "1",
+            "rendu": true,
+            "residu": 0,
+            "w1c": 32768
+          },
+          "image": "4e668b81da344a01acb5c4dead44ab518ec6b99fa9d4df40160705044791de2d",
+          "rendus": 1,
+          "serie": "836f26a8cfc24e204777952591169161ce0dd5ccbb594627f307c822241cfcb9"
+        }
+      },
+      "sha256_reception": "1a964a9f017c10b01e40173c3446aba447ca0d7479557678f0cc50d729885500"
+    }
+  ]
+}
