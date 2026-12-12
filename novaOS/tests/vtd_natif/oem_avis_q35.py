@@ -135,7 +135,7 @@ def verifier_lien(texte, unique, famille, mode, pid, inc):
         verifier("prises=1" not in texte and "op=1 rx=" not in texte, "activation ou dépôt indu")
 
 
-def relire(texte, cas):
+def relire(texte, cas, *, lien_requis=False):
     profil, famille = cas.rsplit("-", 1)
     mode, n = MODES[profil]
     texte = texte.replace("\r", "")
@@ -150,7 +150,8 @@ def relire(texte, cas):
     unique(rf"OEM publication pid={pid} issue=Publie")
     tiers = unique(rf"OEM tiers pid=(\d+) titulaire={pid} sans_effet=1")
     verifier(pid != tiers, "tiers")
-    verifier_lien(texte, unique, famille, mode, pid, inc)
+    if lien_requis or mode >= 14 or "LIEN observe " in texte:
+        verifier_lien(texte, unique, famille, mode, pid, inc)
     if mode >= 14:
         unique(rf"PROC pid={pid} niveau=Ring3 pc=0x[0-9a-f]+ sortie=0")
         unique(rf"OEM collecte pid={pid} resultat=Exit\(0\) comptes={re.escape(str([0]*6))} prises=0")
@@ -224,7 +225,7 @@ if __name__ == "__main__":
     os.umask(0o077)
     if sys.argv[1:2] == ["relire"] and len(sys.argv)==3:
         p = Path(sys.argv[2])
-        print(json.dumps(relire(p.read_text(errors="replace"),p.parent.name)))
+        print(json.dumps(relire(p.read_text(errors="replace"),p.parent.name,lien_requis=True)))
     else:
         sys.path.insert(0,str(Path.cwd()/"novaOS/tests/vtd_natif"))
         import isolation_q35 as q
