@@ -40,6 +40,7 @@ def sortie_tx(texte, cas):
     lire("OEM QI n=1 tete=0 fin=48 op=800000031 suivant=100e2 retour=1")
     lire("OEM QI n=2 tete=48 fin=80 op=600000014 suivant=0 retour=2")
     lire(f"OEM publication pid={pid} issue=Publie")
+    lire(f"LIEN reprise prematuree refusee pid={pid}")
     tiers = sortie(0)
     lire(f"OEM tiers pid={tiers} titulaire={pid} sans_effet=1")
     lire(f"OEM perime pid={pid} avant_effet=1")
