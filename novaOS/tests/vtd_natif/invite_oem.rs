@@ -291,6 +291,25 @@ pub(crate) enum InjectionAlx {
     Aucune,
     MemeTx,
     AutreRx,
+    #[cfg(oem_mixte_ram)]
+    SansFin,
+}
+
+// Le calendrier appartient uniquement au générateur RAM. Aucune de ses
+// données n'entre dans l'interprétation d'un descripteur ou le retrait.
+#[cfg(oem_mixte_ram)]
+#[derive(Clone, Copy)]
+enum Calendrier { Separe, TxPuisRx, RxPuisTx, Tour }
+
+#[cfg(oem_mixte_ram)]
+impl Calendrier {
+    fn differer(self, rang: u64) -> Option<bool> {
+        match (self, rang) {
+            (Self::TxPuisRx, 1) => Some(false),
+            (Self::RxPuisTx, 1) | (Self::Tour, 256 | 257) => Some(true),
+            _ => None,
+        }
+    }
 }
 
 // Chronologie du banc relue après la sortie de l'enfant ; le Port et le
@@ -311,6 +330,11 @@ pub(crate) struct Trace {
     #[cfg(feature="voisin-oem-q35")]
     pub(crate) veto: crate::hardware::relais::hybride::Veto,
     intercale: TraceIntercale,
+    // Invitation à déposer RX, indépendante de la capture confirmée.
+    #[cfg(oem_mixte_ram)]
+    offre: AtomicU64,
+    #[cfg(oem_mixte_ram)]
+    conjointe: [AtomicU64; 2],
     comptes: [AtomicU64; 6],
     // Rang TX source en attente de livraison. Zéro en l'absence de réponse.
     // Ne certifie ni l'arrivée dans une case RX, ni le solde d'un sens.
@@ -329,6 +353,12 @@ pub(crate) struct Trace {
     prises: AtomicU64,
 }
 impl Trace {
+    #[cfg(oem_mixte_ram)]
+    pub(crate) fn offre(&self) -> u64 { self.offre.load(SeqCst) }
+    #[cfg(oem_mixte_ram)]
+    pub(crate) fn conjointe(&self) -> [u64; 2] {
+        self.conjointe.each_ref().map(|n| n.load(SeqCst))
+    }
     #[cfg(feature="ethernet-oem-novanet-ram")]
     pub(crate) fn disponible(&self) -> u64 { self.disponible.load(SeqCst) }
     #[cfg(oem_autonome_ram)]
@@ -444,6 +474,10 @@ pub(crate) struct Regie {
     fin_active: fin_activite::Controle,
     #[cfg(oem_observe_ram)]
     defaut: Option<Defaut>,
+    #[cfg(oem_mixte_ram)]
+    calendrier: Calendrier,
+    #[cfg(oem_mixte_ram)]
+    tx_differe: Option<(u64, u16)>,
     mode: u64,
     injection: InjectionAlx,
     cause: Cell<u32>,
@@ -782,7 +816,23 @@ impl Regie {
 
     fn traiter(&mut self, rx: bool) -> Option<()> {
         let i = usize::from(rx);
-        (self.cause.get() == 0).then_some(())?;
+        let avant = self.cause.get();
+        #[cfg(not(oem_mixte_ram))]
+        (avant == 0).then_some(())?;
+        #[cfg(oem_mixte_ram)]
+        {
+            let offre = self.etat.observations.offre();
+            if offre == 0 {
+                (avant == 0 && self.tx_differe.is_none()).then_some(())?;
+            } else {
+                (rx && offre == self.etat.observations.disponible()
+                    && if let Some((tx, _)) = self.tx_differe {
+                        avant == 0 && tx == offre && self.fins[0].checked_add(1) == Some(tx)
+                    } else {
+                        avant == (if self.alx { 0x8000 } else { 1 }) && self.fins[0] == offre
+                    }).then_some(())?;
+            }
+        }
         let rang = self.fins[i].checked_add(1)?;
         let index = self.fins[i] % 256;
         let pas = if rx && self.alx { 8 } else { 16 };
@@ -819,7 +869,11 @@ impl Regie {
                 let origine = if core::mem::take(&mut self.spontanee) {
                     source == 0
                 } else {
-                    source != 0 && source == self.fins[0]
+                    #[cfg(oem_mixte_ram)]
+                    let consomme = self.tx_differe.map_or(self.fins[0], |(tx, _)| tx);
+                    #[cfg(not(oem_mixte_ram))]
+                    let consomme = self.fins[0];
+                    source != 0 && source == consomme
                 };
                 #[cfg(not(oem_autonome_ram))]
                 let origine = source == self.fins[0];
@@ -859,14 +913,14 @@ impl Regie {
                 rrd.w32(12, 0x80000000 | (u32::from(annonce) + 4));
                 #[cfg(feature="ethernet-oem-novanet-ram")]
                 tracer_case(rrd, true, rang, index, n);
-                self.cause.set(0x10000);
+                self.cause.set(avant | 0x10000);
             } else {
                 let d = self.traduire(case, 16, 2)?;
                 d.w64(0, 0);
                 d.w64(8, 3 | (u64::from(annonce) << 32));
                 #[cfg(feature="ethernet-oem-novanet-ram")]
                 tracer_case(d, true, rang, index, n);
-                self.cause.set(128);
+                self.cause.set(avant | 128);
             }
         } else {
             (adresse == TX + offset).then_some(())?;
@@ -910,29 +964,20 @@ impl Regie {
                     return t.sans_fin_tx(self.alx, page, true);
                 }
             }
-            if self.alx {
-                (page.r64(0) == u64::from(source_len) | (1u64 << 63)).then_some(())?;
-
-                #[cfg(not(oem_observe_ram))]
-                self.etat.observations.fin_tx_ram(true, rang, page);
-                #[cfg(oem_observe_ram)]
-                {
-                    // TPD effectivement consommé. Avancer la tête courante d'une
-                    // case, sans la recréer à partir d'un total de fins.
-                    let tete = &self.etat.observations.consommateur;
-                    let ancienne = u8::try_from(tete.load(SeqCst)).ok()?;
-                    (u64::from(ancienne) == index).then_some(())?;
-                    tete.compare_exchange(index, u64::from(ancienne.wrapping_add(1)), SeqCst, SeqCst).ok()?;
+            #[cfg(oem_mixte_ram)]
+            if self.etat.observations.disponible() == rang {
+                if let Some(differer) = self.calendrier.differer(rang) {
+                    self.etat.observations.offre.compare_exchange(0, rang, SeqCst, SeqCst).ok()?;
+                    if differer {
+                        // Le pair a reçu les octets. Aucun DD ni mouvement
+                        // du consommateur TX avant le dépôt de la fin RX.
+                        self.tx_differe.is_none().then_some(())?;
+                        self.tx_differe = Some((rang, source_len));
+                        return Some(());
+                    }
                 }
-                self.cause.set(0x8000);
-            } else {
-                (page.r64(8) == u64::from(source_len) | (11 << 24)).then_some(())?;
-                #[cfg(not(oem_observe_ram))]
-                self.etat.observations.fin_tx_ram(false, rang, self.traduire(case, 16, 2)?);
-                #[cfg(oem_observe_ram)]
-                self.traduire(case, 16, 2)?.w8(12, 1);
-                self.cause.set(1);
             }
+            self.terminer_tx(page, case, rang, index, source_len)?;
             #[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
             if self.mode == 33 && rang == 2 {
                 self.etat.observations.constater_tx(self.alx, page, "depot", true, true)?;
@@ -940,19 +985,73 @@ impl Regie {
             #[cfg(not(feature="ethernet-oem-novanet-ram"))]
             { self.dernier_tx = Some((rang, octets)); }
         }
-        self.fenetre
-            .poser(if self.alx { 0x1600 } else { 0xc0 }, self.cause.get());
-        self.fins[i] = rang;
-        #[cfg(not(oem_observe_ram))]
-        { self.longueurs[i] = source_len; }
+        self.publier_fin(rx, rang, index, source_len, avant)?;
+        #[cfg(oem_mixte_ram)]
+        if rx {
+            if let Some((tx, n)) = self.tx_differe {
+                // Relire la case immobilisée. La même transaction, sans
+                // deuxième appel au pair ni réécriture du descripteur offert.
+                let j = u64::from(indice(tx)?);
+                let a = self.adresse(false)?.checked_add(j * 16)?;
+                let page = self.traduire(a, 16, 1)?;
+                (page.r64(if self.alx { 8 } else { 0 }) == TX + j * 2048).then_some(())?;
+                let precedent = self.cause.get();
+                self.terminer_tx(page, a, tx, j, n)?;
+                self.publier_fin(false, tx, j, n, precedent)?;
+                self.tx_differe = None;
+            }
+            self.etat.observations.offre.store(0, SeqCst);
+        }
         #[cfg(oem_observe_ram)]
         {
-            // Le générateur contrôle chaque livraison effective et l'occupation
-            // restante. Le retrait n'interroge ni son protocole ni son calendrier.
             let (tx, recues, attente) = self.pair.bilan();
             ([tx, recues] == self.fins
                 && (attente != 0) == (self.etat.observations.disponible() != 0)).then_some(())?;
-            self.fin_carte(rx, rang, index, source_len)?;
+        }
+        Some(())
+    }
+
+    fn terminer_tx(&self, page: Region, case: u64, rang: u64, index: u64, source_len: u16) -> Option<()> {
+        let avant = self.cause.get();
+        let _ = (rang, index, case);
+        if self.alx {
+            (page.r64(0) == u64::from(source_len) | (1u64 << 63)).then_some(())?;
+
+            #[cfg(not(oem_observe_ram))]
+            self.etat.observations.fin_tx_ram(true, rang, page);
+            #[cfg(oem_observe_ram)]
+            {
+                // TPD effectivement consommé. Avancer la tête courante d'une
+                // case, sans la recréer à partir d'un total de fins.
+                let tete = &self.etat.observations.consommateur;
+                let ancienne = u8::try_from(tete.load(SeqCst)).ok()?;
+                (u64::from(ancienne) == index).then_some(())?;
+                tete.compare_exchange(index, u64::from(ancienne.wrapping_add(1)), SeqCst, SeqCst).ok()?;
+            }
+            self.cause.set(avant | 0x8000);
+        } else {
+            (page.r64(8) == u64::from(source_len) | (11 << 24)).then_some(())?;
+            #[cfg(not(oem_observe_ram))]
+            self.etat.observations.fin_tx_ram(false, rang, self.traduire(case, 16, 2)?);
+            #[cfg(oem_observe_ram)]
+            self.traduire(case, 16, 2)?.w8(12, 1);
+            self.cause.set(avant | 1);
+        }
+        Some(())
+    }
+
+    fn publier_fin(&mut self, rx: bool, rang: u64, index: u64, source_len: u16, avant: u32) -> Option<()> {
+        let i = usize::from(rx);
+        self.fenetre.poser(if self.alx { 0x1600 } else { 0xc0 }, self.cause.get());
+        self.fins[i] = rang;
+        #[cfg(not(oem_observe_ram))]
+        { self.longueurs[i] = source_len; let _ = (index, avant); }
+        #[cfg(oem_observe_ram)]
+        self.fin_carte(rx, rang, index, source_len, avant)?;
+        #[cfg(oem_mixte_ram)]
+        if self.etat.observations.offre() != 0 {
+            hal::log(format_args!("MIX fin rx={} rang={rang} avant={avant:08x} apres={:08x}",
+                u8::from(rx), self.cause.get()));
         }
         self.etat
             .observations
@@ -989,6 +1088,11 @@ impl super::super::super::port_oem::InterceptionCauses for DroitCauseRam<'_> {
         let rang = r.fins[usize::from(origine.rx)];
         #[cfg(oem_observe_ram)]
         let rang = r.etat.observations.captures[usize::from(origine.rx)].load(SeqCst).checked_add(1)?;
+        #[cfg(oem_mixte_ram)]
+        if let Some(rx) = origine.autre_rang {
+            (!origine.rx && r.etat.observations.captures[1].load(SeqCst).checked_add(1) == Some(rx))
+                .then_some(())?;
+        }
         (origine == self.origine
             && origine.cible == r.etat.c
             && origine.destination == self.vue.destination
@@ -1206,6 +1310,13 @@ impl ActivitePersistante<'static, u64> for Regie {
             (InjectionAlx::AutreRx, true, false, 1) => Some(1 << 16),
             _ => None,
         };
+        #[cfg(oem_mixte_ram)]
+        if self.injection == InjectionAlx::SansFin && !origine.rx && origine.rang == 1 {
+            // Le verrou du modèle ajoute une cause RX sans dépôt RX avant
+            // la première lecture du Port. Aucune case n'est modifiée.
+            self.cause.set(self.cause.get() | if self.alx { 0x10000 } else { 0x80 });
+            self.fenetre.poser(if self.alx { 0x1600 } else { 0xc0 }, self.cause.get());
+        }
         let intercale = &self.etat.observations.intercale;
         let mut borne = 0;
         let resultat = self.consulter_port(|p| {
@@ -1228,6 +1339,13 @@ impl ActivitePersistante<'static, u64> for Regie {
                 autorise
             })
         });
+        #[cfg(oem_mixte_ram)]
+        if let Some(mot) = capture.as_ref().filter(|m| m.origine == origine)
+            && (origine.autre_rang.is_some() || !mot.terminee) {
+            hal::log(format_args!("MIX capture tx={} rx={} brut={:08x} avant={:?} w1c={:?} residu={:?} ok={}",
+                origine.rang_pour(false).unwrap_or(0), origine.rang_pour(true).unwrap_or(0),
+                mot.brut, mot.avant_w1c, mot.w1c, mot.residu, u8::from(mot.terminee)));
+        }
         if injection.is_some() {
             if let Some(mot) = capture.as_ref() {
                 intercale.brut.store(mot.brut.into(), SeqCst);
@@ -1245,7 +1363,22 @@ impl ActivitePersistante<'static, u64> for Regie {
         if mot.w1c.is_some() {
             o.w1c.fetch_add(1, SeqCst);
         }
-        #[cfg(oem_observe_ram)]
+        #[cfg(oem_mixte_ram)]
+        {
+            let rangs = if let Some(rx) = origine.autre_rang {
+                (!origine.rx).then_some(())?;
+                self.captures_liees(origine.rang, rx)?;
+                self.etat.observations.captures[1].fetch_add(1, SeqCst);
+                [origine.rang, rx]
+            } else {
+                self.capture_active(origine.rx, origine.rang)?;
+                [0, 0]
+            };
+            for (dst, rang) in self.etat.observations.conjointe.iter().zip(rangs) {
+                dst.store(rang, SeqCst);
+            }
+        }
+        #[cfg(all(oem_observe_ram, not(oem_mixte_ram)))]
         self.capture_active(origine.rx, origine.rang)?;
         Some(())
     }
@@ -1633,6 +1766,10 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         fin_active: fin_activite::Controle::neuf(c, canal, alx),
         #[cfg(oem_observe_ram)]
         defaut: l.stimulus().defaut,
+        #[cfg(oem_mixte_ram)]
+        calendrier: l.stimulus().calendrier,
+        #[cfg(oem_mixte_ram)]
+        tx_differe: None,
         mode: l.mode(),
         injection: l.injection(),
         cause: Cell::new(0),

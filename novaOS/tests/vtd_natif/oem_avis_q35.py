@@ -25,6 +25,9 @@ AUTOMATIQUES = ("auto-dix", "auto-cent", "auto-mille", "auto-descente", "auto-re
 OBSERVES = tuple("obs-" + n for n in ("rx", "court", "mini", "asym", "long", "due",
                                          "absent", "discordant", "etranger", "curseur"))
 CAS_ADMIS.update(f"{p}-{f}" for p in OBSERVES for f in ("tgp", "alx"))
+MIXTES = tuple("mix-" + n for n in ("tt", "tr", "rt", "rr", "tour", "separe", "rx", "due", "ferme", "sans"))
+CAS_ADMIS.update(f"{p}-{f}" for p in MIXTES for f in ("tgp", "alx"))
+CAS_ADMIS.add("mix-intercale-alx")
 AUTONOMES = ("rx-long", "rx-coupe-tx", "rx-coupe-rx", "rx-due")
 CAS_ADMIS.update(f"{p}-{f}" for p in AUTONOMES for f in ("tgp", "alx"))
 NOVANET = ("nova-mille", "nova-cent", "nova-dix", "nova-reprise", "nova-due")
@@ -41,7 +44,7 @@ def verifier(ok, raison):
 def selection(demandes):
     cas = demandes or list(CAS)
     verifier(set(cas) <= CAS_ADMIS and len(cas) == len(set(cas)), "sélection des scénarios")
-    verifier(len({(nom.startswith("auto-"), nom.startswith("nova-"), nom.startswith("rx-"), nom.startswith("obs-")) for nom in cas}) == 1, "mélange des profils OEM")
+    verifier(len({(nom.startswith("auto-"), nom.startswith("nova-"), nom.startswith("rx-"), nom.startswith("obs-"), nom.startswith("mix-")) for nom in cas}) == 1, "mélange des profils OEM")
     return cas
 
 
@@ -281,6 +284,9 @@ def relire(texte, cas, *, lien_requis=False):
     verifier(cas in CAS_ADMIS, "scénario OEM inconnu")
     texte = texte.replace("\r", "")
     verifier(not re.search(r"Panique|Erreur fatale|ABORT adresse=|Exception noyau|ASSERT \[BdsDxe\]", texte), "faute invitée")
+    if profil in MIXTES or profil == "mix-intercale":
+        from lire_mixte_oem import relire as mixte
+        return mixte(texte, cas)
     if profil in OBSERVES:
         from lire_independant_oem import relire as observe
         return observe(texte, cas)

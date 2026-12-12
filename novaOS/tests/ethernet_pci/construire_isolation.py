@@ -19,13 +19,14 @@ def commande(*args, env):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--vitesses"], ["--renegociation"], ["--oem"], ["--oem-auto"], ["--oem-novanet"], ["--oem-autonome"], ["--oem-observe"]):
-        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--vitesses|--renegociation|--oem|--oem-auto|--oem-novanet|--oem-autonome|--oem-observe]")
+    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--vitesses"], ["--renegociation"], ["--oem"], ["--oem-auto"], ["--oem-novanet"], ["--oem-autonome"], ["--oem-observe"], ["--oem-mixte"]):
+        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--vitesses|--renegociation|--oem|--oem-auto|--oem-novanet|--oem-autonome|--oem-observe|--oem-mixte]")
     renegociation = sys.argv[1:] == ["--renegociation"]
     auto = renegociation or sys.argv[1:] == ["--vitesses"]
     net4 = auto or sys.argv[1:] == ["--net4"]
     net3 = net4 or sys.argv[1:] == ["--net3"]
-    observe = sys.argv[1:] == ["--oem-observe"]
+    mixte = sys.argv[1:] == ["--oem-mixte"]
+    observe = mixte or sys.argv[1:] == ["--oem-observe"]
     autonome = observe or sys.argv[1:] == ["--oem-autonome"]
     novanet = autonome or sys.argv[1:] == ["--oem-novanet"]
     oem_auto = novanet or sys.argv[1:] == ["--oem-auto"]
@@ -62,6 +63,8 @@ def main():
                 flags.extend(("--cfg", "oem_autonome_ram"))
             if observe:
                 flags.extend(("--cfg", "oem_observe_ram"))
+            if mixte:
+                flags.extend(("--cfg", "oem_mixte_ram"))
         if net2:
             flags.extend(("--cfg", "net2_ram"))
         if net3:
@@ -93,7 +96,7 @@ def main():
                  f"-Clink-arg=-T{script}", "-L", out,
                  "user/ethernet-pci/acteur.rs", "-o", actor, env=env)
         commande("cargo", "build", "--release", "--locked", "--offline", "--target", target,
-                 "-p", "novaos", "--features", "ethernet-oem-observe-ram" if observe else "ethernet-oem-autonome-ram" if autonome else "ethernet-oem-novanet-ram" if novanet else "ethernet-oem-auto-ram" if oem_auto else "ethernet-oem-ram" if oem else "ethernet-renegociation-ram" if renegociation else "ethernet-vitesses-ram" if auto else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
+                 "-p", "novaos", "--features", "ethernet-oem-mixte-ram" if mixte else "ethernet-oem-observe-ram" if observe else "ethernet-oem-autonome-ram" if autonome else "ethernet-oem-novanet-ram" if novanet else "ethernet-oem-auto-ram" if oem_auto else "ethernet-oem-ram" if oem else "ethernet-renegociation-ram" if renegociation else "ethernet-vitesses-ram" if auto else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
                  env=dict(env, NOVA_THREAD_PROBE_ELF=str(actor)))
         kernel = out / "novaos"
         shutil.copyfile(BASE / "iso-cargo" / target / "release/novaos", kernel)
