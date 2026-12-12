@@ -225,7 +225,7 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
     let mut fil = Canal::neuf(5);
     let b = Binding {
         boot: *b"NET2-ISOLATION01",
-        port: 1,
+        port: if cfg!(vitesses_ram) && !intel { 2 } else { 1 },
         owner: rt::config(9),
         incarnation: c.g,
         channel: rt::config(7),
