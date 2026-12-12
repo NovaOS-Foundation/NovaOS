@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "78416cee9751559845b2fdd0193ba8c9b064f868",
+  "commit": "9c081dba47117914dde9b01c5d761d199eaad688",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -120,11 +120,11 @@
       "sha256": "c1910d05545bbce628c32128c595280cd5a17b28dfbbbba49a04a2c611c4d5bd"
     },
     "novaOS/boot/diagnostic-5u/remise_plateforme.rs": {
-      "blob": "b2bea9e61665ab7bed564f77aec248dbcf0f3c8e",
-      "bytes": 79262,
+      "blob": "3b04c01003dceb3bb6165471fe642d01ee2c4cf4",
+      "bytes": 79497,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "83ea7c25898158cf470dffa615816fe836e104bf56aa5dd6a441d4dede5993a3"
+      "sha256": "a46a123fbbe54ce7e831194f230fcb413235553461baa5e74aa68baedeb2500f"
     },
     "novaOS/boot/diagnostic-5u/reprise_native.rs": {
       "blob": "a0d7334f1f3ac0ff2a13a722623e565576742d56",
@@ -148,18 +148,18 @@
       "sha256": "ef3a8ff74112a53c33e69abf373660312817e69d01d53743c990271a3014fdd2"
     },
     "novaOS/kernel/Cargo.toml": {
-      "blob": "4a65d1ca8669c72ad7076881a00773ea9fc14528",
-      "bytes": 3689,
+      "blob": "66e56203ac9b3ed684918019b4d91a7511d1311a",
+      "bytes": 3741,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "e0fdca4da4fe63114df49556ab53a9b2ff315ba5abc142984e0eaa3845e1931c"
+      "sha256": "3321b1b5e98617b7ea617aceadbf41cfac9ff50ceb530aa5a919a7158183f529"
     },
     "novaOS/kernel/build.rs": {
-      "blob": "552e25b5a0f33df79c7b8b101aa3194423babecb",
-      "bytes": 25904,
+      "blob": "2bb3aee7279a7fa4a4aa198dae53d0f1fbe09354",
+      "bytes": 26417,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "ef0f38296e95bbd849b3422e3e22917c600f44ce91d7e6efa845ba5df66278b0"
+      "sha256": "20b12c052f246f7e17ce39f02bcfd1365d838574ff24d13a8864b1b6c44af52f"
     },
     "novaOS/kernel/linker.ld": {
       "blob": "7c015a9f04030545009de5885469dc76522e065d",
@@ -771,11 +771,11 @@
       "sha256": "28e1ad23be986c42c186d2e8ded1b276e63ec98e6f0491dd54cb06a655ae7283"
     },
     "novaOS/kernel/src/hardware/mod.rs": {
-      "blob": "35c197fba68aca01383e1ab054755e8b15fc0ad2",
-      "bytes": 19825,
+      "blob": "21b5fb9f9ded7badb031efcc382761db149a0125",
+      "bytes": 20818,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "a78c0cd9d48d35ae79ab2424b03b7aab6ebe6f74b4f07ac760ddb4736474efb7"
+      "sha256": "444d96a033579b32caac06fcb1276bd41928cbcde899e660f0ac4c6a30b764ca"
     },
     "novaOS/kernel/src/hardware/net_q35.rs": {
       "blob": "7e45b9c6dc88784d07417937867175a6828b447a",
@@ -1086,11 +1086,11 @@
       "sha256": "dfd18c1fd2ddf801b5d4e2545b922e0131342d3708a0ae6077190c1ece911823"
     },
     "novaOS/kernel/src/main.rs": {
-      "blob": "c5c936fc1a800a23ffaab1e5cb9869b68f53ce4a",
-      "bytes": 32183,
+      "blob": "224dbd7d4c6b86d2f32e4be97fd498ff85a0f146",
+      "bytes": 32498,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "b29befbf6eb8f50a3aa64d5095d1c5fe00d9c356fab1c2f13d0927b7e399af97"
+      "sha256": "a95173998fbf79fd4806a41a9ad599869d25ecef8cf4124ffda951f9f3e932ad"
     },
     "novaOS/kernel/src/memory/delegation_mac.rs": {
       "blob": "349d74fe9dc402de9a5b8297ead7277fa2af76dc",
@@ -1590,11 +1590,11 @@
       "sha256": "a3751849c7ff3728962a6e2b9a01846a4d2e7896b48fb494300015419cd961e7"
     },
     "novaOS/kernel/src/sched/process/ipc/thread_probe.rs": {
-      "blob": "686254132feab0d8a0daaafc5266dfa41d785d9b",
-      "bytes": 200979,
+      "blob": "c90fa715a9c7b80dbeee53214ae8575c15d18873",
+      "bytes": 203114,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "2ae2aa6a727059125e15c10fc58e2fc44f2a39faf8a83c9e2f1f3981094a6546"
+      "sha256": "9d9fdcdc5307ee7482d0fc24651ec2766f7c6e7522b6a0d2bda9d240d9f84346"
     },
     "novaOS/kernel/src/sched/process/ipc/ticket_pipe_lab.rs": {
       "blob": "18c093e053ec212805f66d93f22c5dfbaeaa10d9",
@@ -3588,7 +3588,55 @@
         }
       },
       "tree": "fe0db5f40f72c737c206570312e4f211ad7d07e7"
+    },
+    {
+      "commit": "78416cee9751559845b2fdd0193ba8c9b064f868",
+      "previous": {
+        "novaOS/boot/diagnostic-5u/remise_plateforme.rs": {
+          "blob": "b2bea9e61665ab7bed564f77aec248dbcf0f3c8e",
+          "bytes": 79262,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "83ea7c25898158cf470dffa615816fe836e104bf56aa5dd6a441d4dede5993a3"
+        },
+        "novaOS/kernel/Cargo.toml": {
+          "blob": "4a65d1ca8669c72ad7076881a00773ea9fc14528",
+          "bytes": 3689,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "e0fdca4da4fe63114df49556ab53a9b2ff315ba5abc142984e0eaa3845e1931c"
+        },
+        "novaOS/kernel/build.rs": {
+          "blob": "552e25b5a0f33df79c7b8b101aa3194423babecb",
+          "bytes": 25904,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "ef0f38296e95bbd849b3422e3e22917c600f44ce91d7e6efa845ba5df66278b0"
+        },
+        "novaOS/kernel/src/hardware/mod.rs": {
+          "blob": "35c197fba68aca01383e1ab054755e8b15fc0ad2",
+          "bytes": 19825,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "a78c0cd9d48d35ae79ab2424b03b7aab6ebe6f74b4f07ac760ddb4736474efb7"
+        },
+        "novaOS/kernel/src/main.rs": {
+          "blob": "c5c936fc1a800a23ffaab1e5cb9869b68f53ce4a",
+          "bytes": 32183,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "b29befbf6eb8f50a3aa64d5095d1c5fe00d9c356fab1c2f13d0927b7e399af97"
+        },
+        "novaOS/kernel/src/sched/process/ipc/thread_probe.rs": {
+          "blob": "686254132feab0d8a0daaafc5266dfa41d785d9b",
+          "bytes": 200979,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "2ae2aa6a727059125e15c10fc58e2fc44f2a39faf8a83c9e2f1f3981094a6546"
+        }
+      },
+      "tree": "1de48965896897cf350a8251e8c55dd0e440512e"
     }
   ],
-  "tree": "1de48965896897cf350a8251e8c55dd0e440512e"
+  "tree": "76ac8a8c5e7a0f8bacd4772bf5e51bcb9c95f5bc"
 }

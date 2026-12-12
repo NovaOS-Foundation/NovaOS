@@ -256,8 +256,10 @@ struct TraceIntercale {
     residu: AtomicU64,
     terminee: AtomicU64,
 }
-#[derive(Default)]
+#[cfg_attr(not(feature="voisin-oem-q35"), derive(Default))]
 pub(crate) struct Trace {
+    #[cfg(feature="voisin-oem-q35")]
+    pub(crate) veto: crate::hardware::relais::hybride::Veto,
     intercale: TraceIntercale,
     comptes: [AtomicU64; 6],
     cause: AtomicU64,
@@ -846,6 +848,8 @@ impl ActivitePersistante<'static, u64> for Regie {
                 }
                 if e == Rendre {
                     (self.range && self.solde).then_some(())?;
+                    #[cfg(feature="voisin-oem-q35")]
+                    o.veto.autoriser_rendu().then_some(())?;
                 }
                 Some(())
             }
@@ -1145,6 +1149,7 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         },
         bases(alx),
     )?;
+    #[cfg(not(feature="voisin-oem-q35"))]
     let trace = Arc::new(Trace::default());
     let mut vues = Vec::new();
     let mut pages = Vec::new();
@@ -1154,10 +1159,33 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
     // reste limitée à ces cadres et à ce démarrage explicitement isolé.
     let recu = unsafe { reserver(token, bases(alx), TX, RX, 1) }.ok()?;
     let c = recu.cible;
+    #[cfg(feature="voisin-oem-q35")]
+    let trace = Arc::new(Trace {
+        veto: crate::hardware::relais::hybride::Veto::neuf([
+            u64::from_le_bytes(c.boot[..8].try_into().ok()?), u64::from_le_bytes(c.boot[8..].try_into().ok()?),
+            c.titulaire, canal, c.incarnation, c.epoque, c.unite, u64::from(c.did),
+            u64::from(c.sid), u64::from(c.segment), u64::from(c.index), u64::from(c.vecteur),
+            c.pci.0.into(), c.pci.1.into(), BAR.0, recu.destination.into(),
+        ]),
+        intercale: Default::default(), comptes: Default::default(), cause: Default::default(),
+        captures: Default::default(), masque_cause: Default::default(), w1c: Default::default(),
+        consommateur: Default::default(), arme: Default::default(), prises: Default::default(),
+    });
     {
         let slot = UNITES.lock();
         let u = &slot[0];
         let d = &u.domaines[0];
+        #[cfg(feature="voisin-oem-q35")]
+        {
+            // Les IOVA sont locales à leurs unités. Comparer les cadres CPU des deux domaines,
+            // leurs tables et l'unité RAM aux réservations physiques de la remise de ce banc.
+            let distinct = |pa: u64| pa % 4096 == 0 &&
+                !(0x06000000..0x06040000).contains(&pa) && pa != 0xfed90000;
+            let separes = distinct(u.base) && u.service.iter().all(|f| distinct(f.pa))
+                && u.domaines.iter().all(|d| d.pages.iter().chain(&d.arbre).all(|f| distinct(f.pa)));
+            if !separes || c.titulaire!=pid || c.segment!=0 || c.sid!=8 || c.unite==0xfed90000
+                || c.did==3 || c.index==3 || c.vecteur==227 {return None}
+        }
         assert!(
             u.laboratoire.is_some() && d.token == Some(token) && d.pages.len() == recu.lot.len()
         );

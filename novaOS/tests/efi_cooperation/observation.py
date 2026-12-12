@@ -100,7 +100,12 @@ def surveiller(d,cas,voisin=None,scenario=None):
         cmd("qmp_capabilities")
         cmd("cont")
         points = POINTS
-        if scenario is not None:
+        hybride = voisin in ("hybride_nvme", "hybride_ahci")
+        if hybride:
+            import voisin_autonome
+            exige(cas == 3 and scenario in voisin_autonome.CAS, "profil hybride")
+            points += ("relais",)
+        elif scenario is not None:
             import suite
             exige(voisin in ("suite_nvme","suite_ahci") and
                   ((cas==3 and scenario in suite.CAS) or (cas in (11,15) and scenario=="-")), "suite")
@@ -123,7 +128,10 @@ def surveiller(d,cas,voisin=None,scenario=None):
             if n:
                 brut+=lire(P,4096)
             (d/(nom+".gz")).write_bytes(gzip.compress(brut,mtime=0))
-            if scenario is not None:
+            if hybride:
+                import suite
+                suite.observer(d,cmd,lire,n,cas,voisin.split("_")[1],brut,scenario)
+            elif scenario is not None:
                 suite.observer(d,cmd,lire,n,cas,voisin[6:],brut,scenario)
             elif voisin in ("nvme","ahci"):
                 import voisins
@@ -132,7 +140,9 @@ def surveiller(d,cas,voisin=None,scenario=None):
                 verifier(n,cas,brut)
             cmd("cont")
             uart.sendall(scenario.encode("ascii") if n==10 else bytes([97+n]))
-        # Le noyau ne reçoit qu'un signal de reprise. Aucune page libérée.
+        if hybride:
+            voisin_autonome.observer(d, cmd, uart, voisin.split("_")[1], scenario)
+        # Hors composition hybride, le noyau ne reçoit qu'un signal de reprise. Aucune page libérée.
 
 
 def demarrer(args,d,image,err,descripteurs,scenario=None):
