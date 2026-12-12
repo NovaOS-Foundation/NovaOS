@@ -1,0 +1,463 @@
+{
+  "assemblage": {
+    "novaKernel": "81ab163514c0cc9d7f76d396b14c67d90a837c41",
+    "novaOS": "1e9ebc0f335bff4ccb0d67939d0e04ac7f4c432d",
+    "produits": {
+      "OS-build/continuite/aarch64": {
+        "sha256": "0f52c5dea0cb38f9ee6b4b36e1fffb1d0dab7a70185e3914ae9d7955a9ad4d54",
+        "taille": 4373272
+      },
+      "OS-build/continuite/x86_64": {
+        "sha256": "9b25d6aa114469a4fec1c0bdb81c5d8765afad869a8863a80b10b8a9ed6bfa42",
+        "taille": 4530824
+      },
+      "OS-build/passif/live-admission-a8": {
+        "sha256": "9ced081b9c84dd1169d1632bb2b6dbf7d06eadba91d985f10d2fc0fe1855c554",
+        "taille": 6124432
+      },
+      "OS-build/passif/live-admission-a8.stripped": {
+        "sha256": "eb81aa94eec310f616a001584f575bd668cc16cf72567244a1138e842571cb2c",
+        "taille": 5802016
+      },
+      "OS-build/passif/photo-decodeurs": {
+        "sha256": "f46a03e1f1304603b02226b4b823d97f646d688a03b520fc26652c4828efe4ac",
+        "taille": 6334568
+      },
+      "OS-build/passif/photo-decodeurs.stripped": {
+        "sha256": "e0ba0222c1cad3d2d8197d3a10f3ba53193b5814cf3c51e92dfbb56e6ab04006",
+        "taille": 5982352
+      },
+      "OS-build/passifs-hotes/parcours-aarch64": {
+        "sha256": "320a7cfe45ad5d649ffd71a425ef57c31217932d1d0d103469e38cc79a3ddc91",
+        "taille": 7593792
+      },
+      "OS-build/passifs-hotes/parcours-x86_64": {
+        "sha256": "a3be3550cb37a4f7a7688d2039a1bb846bc94226dce0018f5610137b01a21537",
+        "taille": 7373720
+      },
+      "OS-build/passifs-hotes/unite-aarch64": {
+        "sha256": "bc397150380ccef4a673d6fa0f690357021172dc5022268b9bdcd7014bef701a",
+        "taille": 2450080
+      },
+      "OS-build/passifs-hotes/unite-x86_64": {
+        "sha256": "2874d5e96db91b69ded224cf5bd1bd04e1e0d4ff1ae7d55269d68563f1addb36",
+        "taille": 2330664
+      },
+      "OS-build/reservation/aarch64": {
+        "sha256": "5d3409c0e0bf72ca234d1e84a3e8769e96e6f7169d1a248e59938da4523c954d",
+        "taille": 2127880
+      },
+      "OS-build/reservation/x86_64": {
+        "sha256": "3df2b17a43523b8e0bef68179f3433ad1df7249a695b7d7c960bdd71830f9927",
+        "taille": 2126152
+      },
+      "products/arm": {
+        "sha256": "8ea845a1cb670d84436700223cf410a706420e3fafa64a8fb732a899b106d302",
+        "taille": 5082912
+      },
+      "products/arm.stripped": {
+        "sha256": "47a37d502c0d6ef4e7cee74573c94b1b7b67c5c0c129dec5cd4faf835f9a256e",
+        "taille": 4731480
+      },
+      "products/host/aarch64/validation": {
+        "sha256": "43213f7d82c994dcbb0deb16b13884a04f3417c23260696b0a601bbd66239624",
+        "taille": 2018488
+      },
+      "products/host/x86_64/validation": {
+        "sha256": "f3f30903f856251d8edd53ebd1767094c008acf32709ccd62f5e1b4433a91e3f",
+        "taille": 2046480
+      },
+      "products/modele.elf": {
+        "sha256": "d8ef2140e21603e3974b7a4472b5ef9a04928aa40b50d9d24229787485a419d3",
+        "taille": 41392
+      },
+      "products/q35": {
+        "sha256": "56a72a4b9e1715c9cf9157ead39a2361da1f6a64aaf207534909f30d2f7a009c",
+        "taille": 6785504
+      },
+      "products/q35.stripped": {
+        "sha256": "bdd030fa993bcdcad51f8a0f101b8dc934565fd2aac9232f8c341c7d3aab9903",
+        "taille": 6449440
+      },
+      "products/x86": {
+        "sha256": "8b1526000009b52cda2e2d96cdcb73bf05899337a5283854ad2c35697034643f",
+        "taille": 6047592
+      },
+      "products/x86.stripped": {
+        "sha256": "f32c23445208cc73bf8351957d75743f621e54b15dac2f39b95d4df99a5dda29",
+        "taille": 5789176
+      }
+    },
+    "recu": "01eea217bc83d61cf4a9e18a1902f9f33c84da80c26f8f99381795474023d92c"
+  },
+  "dossiers": {
+    "ALX": {
+      "admission": false,
+      "continuite_voisin_etablie": false,
+      "domaine_verifiable": false,
+      "liaison_demarrage_16_32": false,
+      "premier_manque": "garde_initiale_authentifiee",
+      "refus_alias": 30,
+      "titre_enfant_etabli": false,
+      "veto_gm107": true,
+      "voisin": "0000:00:17.0"
+    },
+    "TGP": {
+      "admission": false,
+      "continuite_voisin_etablie": false,
+      "domaine_verifiable": false,
+      "liaison_demarrage_16_32": false,
+      "premier_manque": "garde_initiale_authentifiee",
+      "refus_alias": 40,
+      "titre_enfant_etabli": false,
+      "veto_gm107": false,
+      "voisin": "0000:58:00.0"
+    }
+  },
+  "efi": {
+    "images": {
+      "0": {
+        "fichiers": {
+          "EFI/BOOT/BOOTX64.EFI": "c516743eb32c6724aa77012a804b5d139165dfaf4cd94cb414c9c712302df9bf",
+          "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+        },
+        "image": "4beebd4277c3ebf302d3dc4ee3436010327da230394b22790405d86caef371ce",
+        "octets": 4005560320
+      },
+      "1": {
+        "fichiers": {
+          "EFI/BOOT/BOOTX64.EFI": "36043e9aa62d60b63b54e2ec2c888eec55581c5f318c0a10fa53ffa626ad2ebd",
+          "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+        },
+        "image": "df6466388ca5a4399cefa2579e9545f290fc554ea4d576420afc49e037cc79d5",
+        "octets": 4005560320
+      },
+      "2": {
+        "fichiers": {
+          "EFI/BOOT/BOOTX64.EFI": "45941b228294b5779b31216b60ebc27f192f6422bfd9736da5e0055d3424737a",
+          "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+        },
+        "image": "728db3a59a17aadc97a084105856a3366a94b6fc7645ee32aefcaf41e083f576",
+        "octets": 4005560320
+      },
+      "3": {
+        "fichiers": {
+          "EFI/BOOT/BOOTX64.EFI": "78c6bb06ef17e32261231b5ceab27543cc02709002dafeb2fc516cc95cf0e83f",
+          "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+        },
+        "image": "b26db5cd40eedf7e438faae97dc7c4344c1c55e3ad1cb75ddfec6fdd875cf6c0",
+        "octets": 4005560320
+      },
+      "4": {
+        "fichiers": {
+          "EFI/BOOT/BOOTX64.EFI": "d9b3b640a3b93287d8b6b96e3235dbfa9331fb3f6ef57b930e389ab816c0e0bd",
+          "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+        },
+        "image": "f01047b1cab688b67798539d60e6719a572423afcb5c24fe65326ab2637ecdf3",
+        "octets": 4005560320
+      },
+      "5": {
+        "fichiers": {
+          "EFI/BOOT/BOOTX64.EFI": "3f522fdfdfebbebffca7f5ecba1fe0568565374545bf45a2ab18a12127a2531d",
+          "LICENCES.TXT": "c177d9b0534864a6d9fc4e9f0e7e509bc91ac51e8e5f9ec553c0ecd3688588f8"
+        },
+        "image": "c2d4bd9d290cf6f7a0b870c82c1b633376cb4c3ba66ff06011b45032a6ab8210",
+        "octets": 4005560320
+      },
+      "BUS": "e46628203b93467d8d1030b0d5a9ce829adf3405fa95d5c126078f5534b24600",
+      "NIC": "b53b49e2b65ad768aa9189f4d94897a64d5e76b8f41e3ca8633a2601780ac9c9"
+    },
+    "passages": [
+      {
+        "cartes": 1,
+        "cas": 0,
+        "ferme": true,
+        "omissions": 43,
+        "statut": 0,
+        "trace": "ca52d238f4b58fd30b0aeb733b080fde3a3b1e5eec1e35c699d8dff94146d06d",
+        "voisins": 2
+      },
+      {
+        "cartes": 0,
+        "cas": 1,
+        "ferme": false,
+        "omissions": 38,
+        "statut": 9223372036854775822,
+        "trace": "fd5b865ed7fe0862c9b284b63adcbc0aa2f82d844b628f71c8dfff46e3844a65",
+        "voisins": 2
+      },
+      {
+        "cartes": 0,
+        "cas": 2,
+        "ferme": false,
+        "omissions": 38,
+        "statut": 0,
+        "trace": "0adbc79d557166bd5b55d16261acd88ae062d9b5dcdc0dcf496d962fb4883626",
+        "voisins": 2
+      },
+      {
+        "cartes": 2,
+        "cas": 3,
+        "ferme": true,
+        "omissions": 47,
+        "statut": 0,
+        "trace": "cc45b45ac9e383b8e0371c0327ace60fe8595008a69aaa5a285fc4c3490ad6e7",
+        "voisins": 2
+      },
+      {
+        "cartes": 1,
+        "cas": 4,
+        "ferme": false,
+        "omissions": 43,
+        "statut": 0,
+        "trace": "dd3e90de47fb55c83f1672e38b80b0df293fb5b24856d5ee9efb87752b9727e4",
+        "voisins": 2
+      },
+      {
+        "cartes": 2,
+        "cas": 5,
+        "ferme": false,
+        "omissions": 48,
+        "statut": 0,
+        "trace": "fec0f97572cd15b4d78f0aa8c1a8e5e3e133a4300fb2c94007fbb8c013030067",
+        "voisins": 2
+      }
+    ]
+  },
+  "hotes": {
+    "aarch64": {
+      "ALX": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 259,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      },
+      "TGP": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 258,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      }
+    },
+    "x86_64": {
+      "ALX": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 259,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      },
+      "TGP": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 258,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      }
+    }
+  },
+  "oem": {
+    "cas": {
+      "mix-due-alx": {
+        "client": "4",
+        "comptes": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "efi": "ae2eae1ca8f4740abe421a07ebd659ee95488069882f1e22cee18cc46fa06fbf",
+        "epoque": 1,
+        "image": "e1bb99e4a3522a94da00f477826cfa818f655eef2d105fdd9be9d304a48e47bf",
+        "incarnation": 1,
+        "invalidations": 2,
+        "mbits": 100,
+        "pid": "1",
+        "rendu": false,
+        "retenues": 259,
+        "trace": "8c577e1f1bfd8507aa8e3b4c5c2107cafe21f25de5f1b9e6727675b5337790cf"
+      },
+      "mix-due-tgp": {
+        "client": "4",
+        "comptes": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "efi": "470da4fd378ccf15184ceced57dca124746922807cb0bb7746ff8829b064f3f6",
+        "epoque": 1,
+        "image": "d141ef72f6f46015bce7482e714bb8a8c7144c9d9b722471b7e698de7fe38b56",
+        "incarnation": 1,
+        "invalidations": 2,
+        "mbits": 100,
+        "pid": "1",
+        "rendu": false,
+        "retenues": 258,
+        "trace": "97bd3de74ff049938073239477f54d2538045b6c3ece5d03de14fb68b4fff085"
+      },
+      "mix-rr-alx": {
+        "client": "4",
+        "comptes": [
+          26,
+          26,
+          26,
+          21,
+          21,
+          21
+        ],
+        "efi": "58f1b21d5e817bd5d4f6cd889f41f823db94102eadec0c31cc91686053f35612",
+        "epoque": 1,
+        "image": "850340ebb982d0a85dfb4fce621a36ac2e2eb3651b8c900a3052de9fc92aa0a7",
+        "incarnation": 1,
+        "invalidations": 5,
+        "mbits": 1000,
+        "pid": "1",
+        "rendu": true,
+        "retenues": 0,
+        "trace": "8c640f0c9d7e1527eb2bfd6e0f85799b4b5eb8f0edc4ede6185068b143462447"
+      },
+      "mix-rr-tgp": {
+        "client": "4",
+        "comptes": [
+          26,
+          26,
+          26,
+          21,
+          21,
+          21
+        ],
+        "efi": "8ef40ea0c5611b7525f2fdfe12622807b89d7a06ef8f564d1ffe0c1c13bf2060",
+        "epoque": 1,
+        "image": "c01c64d99ecc7bd27b23643ce60eb6982ca147337676cc49a17ad9edc3e6bd5f",
+        "incarnation": 1,
+        "invalidations": 5,
+        "mbits": 1000,
+        "pid": "1",
+        "rendu": true,
+        "retenues": 0,
+        "trace": "1d7e20f97dd42fae7f8b3ee835e2c74c02ae791aa0bfd3f53024c5d76d148e6b"
+      },
+      "mix-sans-alx": {
+        "client": "4",
+        "comptes": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "efi": "602aa138da022e4bc16999de85742983884c87712220b0edd59a437f6ed440c1",
+        "epoque": 1,
+        "image": "d728772cb23cae4622d12c0fbc5a591b493cb7593728c6151222fafd65e0490a",
+        "incarnation": 1,
+        "invalidations": 2,
+        "mbits": 1000,
+        "pid": "1",
+        "rendu": false,
+        "retenues": 259,
+        "trace": "588c768b819e861d1a52ea88ec0c928cf87ae71f498e5455faf721829e313fd4"
+      },
+      "mix-sans-tgp": {
+        "client": "4",
+        "comptes": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "efi": "52e481643663800391272ac5971f2b6b5af8227175ed620960536adc2fb0304e",
+        "epoque": 1,
+        "image": "c21d0a91f43b30b492513e625d06e677d4373a3883eb3d65971bd8ae13a10137",
+        "incarnation": 1,
+        "invalidations": 2,
+        "mbits": 1000,
+        "pid": "1",
+        "rendu": false,
+        "retenues": 258,
+        "trace": "06d5d2b28263c14246f1f0e7c8fd751f6f845f62f5c2717eb5c9304dcaa9249a"
+      },
+      "mix-tt-alx": {
+        "client": "4",
+        "comptes": [
+          26,
+          26,
+          26,
+          21,
+          21,
+          21
+        ],
+        "efi": "83ffcae86b630356ec54207352dfa8cf1531924be5fa2b8d7140a7c72f43b9e7",
+        "epoque": 1,
+        "image": "98b1a9ef813f6c44bb065b67bdc80e061d0f0b706c37ddc973e92e4acec97aae",
+        "incarnation": 1,
+        "invalidations": 5,
+        "mbits": 1000,
+        "pid": "1",
+        "rendu": true,
+        "retenues": 0,
+        "trace": "d0d7829aa21a923f6fd334f82041e160d620c5e49479a2ad2c82c21710777d77"
+      },
+      "mix-tt-tgp": {
+        "client": "4",
+        "comptes": [
+          26,
+          26,
+          26,
+          21,
+          21,
+          21
+        ],
+        "efi": "bfe5c5a206d145579c34130342c418fa33b35cfd636f79cacf42133985e00eed",
+        "epoque": 1,
+        "image": "a533c2a99eb835791975076982bf6bda02e12f456256bd46244f63e04420df91",
+        "incarnation": 1,
+        "invalidations": 5,
+        "mbits": 1000,
+        "pid": "1",
+        "rendu": true,
+        "retenues": 0,
+        "trace": "29f76450be5a9b129235fb433f26c709219e9aa9e07fa91cead3d4a3c8c27070"
+      }
+    },
+    "produits": {
+      "acteur.elf": "7a11955b16209ac6945aecb6c7eb78d89e9664a4758038d06c6b0a8e1b76fc21",
+      "charge": "0e6546d5a0c9fbea0e51c341c6d213ad973e763e10b1713a51704de2e7617380",
+      "novaos": "24a24e3093649c325b470cdb65bf4fc024e91d63fb11c7f4703f55850e409154"
+    },
+    "rejets": 749
+  }
+}
