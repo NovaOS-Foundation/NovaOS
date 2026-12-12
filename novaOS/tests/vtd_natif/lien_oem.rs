@@ -54,6 +54,65 @@ enum Etape {
     Perdue,
 }
 
+// Uniquement les mots d'annonce du partenaire et le STATUS ou PSSR qu'il
+// fait observer sur le modèle. Aucun mode calculé n'est transmis au courtier.
+#[cfg(feature = "ethernet-oem-auto-ram")]
+#[derive(Clone, Copy)]
+struct MotsPair {
+    annonce: u16,
+    distant: u16,
+    resolution: u32,
+}
+
+#[cfg(feature = "ethernet-oem-auto-ram")]
+#[derive(Clone, Copy)]
+pub(crate) struct Stimulus {
+    initial: MotsPair,
+    prochain: Option<MotsPair>,
+    sans_coupure: bool,
+}
+
+#[cfg(feature = "ethernet-oem-auto-ram")]
+impl Stimulus {
+    pub(crate) fn scenario(cas: &[u8], reprise: bool) -> Option<(bool, u64, Self)> {
+        let (alx, nom) = match cas.strip_suffix(b"-alx") {
+            Some(nom) => (true, nom),
+            None => (false, cas.strip_suffix(b"-tgp")?),
+        };
+        let bas = MotsPair {
+            annonce: 0x4041, distant: 0,
+            resolution: if alx { 0x2800 } else { 0x03 },
+        };
+        let moyen = MotsPair {
+            annonce: 0x4141, distant: 0,
+            resolution: if alx { 0x6800 } else { 0x43 },
+        };
+        let haut = MotsPair {
+            annonce: 0x4141, distant: 0x3800,
+            resolution: if alx { 0xa800 } else { 0x83 },
+        };
+        let (mode, initial, prochain) = match nom {
+            b"auto-dix" => (10, bas, None),
+            b"auto-cent" => (10, moyen, None),
+            b"auto-mille" => (10, haut, None),
+            b"auto-descente" | b"auto-changement" => (24, haut, Some(moyen)),
+            b"auto-remontee" => (24, moyen, Some(haut)),
+            b"auto-breve" => (26, bas, None),
+            b"auto-due" => (25, moyen, None),
+            b"auto-vide" => (20, MotsPair { annonce: 0x4001, ..bas }, None),
+            b"auto-perime" => (16, moyen, None),
+            b"auto-relecture" => (17, moyen, None),
+            b"auto-resolution" => (20, MotsPair { resolution: moyen.resolution, ..haut }, None),
+            _ => return None,
+        };
+        if reprise && mode != 24 {
+            return None;
+        }
+        let stimulus = Self { initial, prochain, sans_coupure: nom == b"auto-changement" };
+        Some((alx, if reprise { 27 } else { mode }, stimulus))
+    }
+}
+
 // Les indications sont celles du pair cuivre représenté. La première lecture
 // de BMSR consomme une coupure mémorisée. Les lectures suivantes observent
 // l'état courant. Une transition incrémente l'époque même en cas de retour.
@@ -62,6 +121,12 @@ struct Source {
     courant: u16,
     coupure: bool,
     gigabit: bool,
+    annonce: u16,
+    distant: u16,
+    #[cfg(feature = "ethernet-oem-auto-ram")]
+    prochain: Option<MotsPair>,
+    #[cfg(feature = "ethernet-oem-auto-ram")]
+    sans_coupure: bool,
     resolution: u32,
     epoque: u64,
     dernier_absent: bool,
@@ -80,6 +145,19 @@ impl Source {
         self.coupure = true;
         Some(())
     }
+    #[cfg(feature = "ethernet-oem-auto-ram")]
+    fn changer_annonces(&mut self) -> Option<()> {
+        let signal = self.prochain.take()?;
+        self.annonce = signal.annonce;
+        self.distant = signal.distant;
+        self.resolution = signal.resolution;
+        if self.sans_coupure {
+            self.epoque = self.epoque.checked_add(1)?;
+        } else {
+            self.transition(0x24)?;
+        }
+        Some(())
+    }
     fn observer(&mut self, coupure_apres_resolution: bool) -> Option<Instantane> {
         // Les mots sont échantillonnés dans l'ordre. Relire l'identité et
         // BMSR après la résolution conserve une perte survenue entre-temps.
@@ -91,9 +169,9 @@ impl Source {
             self.bmsr(),
             0x1000,
             0x1e1,
-            0x41e1,
+            self.annonce.into(),
             if self.gigabit { 0x200 } else { 0 },
-            0x3800,
+            self.distant.into(),
             self.resolution,
         ]);
         if coupure_apres_resolution {
@@ -118,6 +196,29 @@ pub(super) struct Dialogue {
     etape: Etape,
 }
 impl Dialogue {
+    #[cfg(feature = "ethernet-oem-auto-ram")]
+    pub(super) fn automatique(alx: bool, s: Stimulus) -> Self {
+        Self {
+            profil: if alx { Profil::AlxB0 } else { Profil::I219Tgp },
+            source: Source {
+                id: if alx { 0x3456789b } else { 0x1234a5bc },
+                courant: 0x24,
+                coupure: false,
+                gigabit: true,
+                annonce: s.initial.annonce,
+                distant: s.initial.distant,
+                resolution: s.initial.resolution,
+                prochain: s.prochain,
+                sans_coupure: s.sans_coupure,
+                epoque: 1,
+                dernier_absent: false,
+            },
+            original: None,
+            etape: Etape::Initiale,
+        }
+    }
+
+    #[cfg(not(feature = "ethernet-oem-auto-ram"))]
     pub(super) fn neuf(alx: bool, mode: u64) -> Self {
         let resolution = match (alx, mode) {
             (true, 15 | 20) => 0x6800,
@@ -132,6 +233,8 @@ impl Dialogue {
                 courant: 0x24,
                 coupure: true,
                 gigabit: mode != 15,
+                annonce: 0x41e1,
+                distant: 0x3800,
                 resolution,
                 epoque: 1,
                 dernier_absent: mode == 14,
@@ -146,31 +249,52 @@ impl Dialogue {
             && self.source.courant == 0x24
             && image.0[9] == self.source.resolution)
             .then_some(())?;
-        let lien = image.interpreter(self.profil, self.source.id)?;
-        (lien
-            == Lien::Actif {
-                mbits: 1000,
-                duplex: true,
-            })
-        .then_some(lien)
+        #[cfg(feature = "ethernet-oem-auto-ram")]
+        {
+            image.automatique(self.profil, self.source.id)
+        }
+        #[cfg(not(feature = "ethernet-oem-auto-ram"))]
+        {
+            let lien = image.interpreter(self.profil, self.source.id)?;
+            (lien == Lien::Actif { mbits: 1000, duplex: true }).then_some(lien)
+        }
+    }
+
+    // L'accord du pilote ne remplace jamais l'instantané du courtier.
+    // Les treize mots, dont le premier BMSR, sont relus dans le modèle.
+    #[cfg(feature = "ethernet-oem-auto-ram")]
+    fn revalider(&mut self) -> Option<Instantane> {
+        let (epoque, initial) = self.original?;
+        let image = self.source.observer(false)?;
+        (epoque == self.source.epoque && image == initial).then_some(())?;
+        image.automatique(self.profil, self.source.id)?;
+        Some(image)
     }
     // Le scénario ne fournit que des stimuli au modèle. Le courtier
     // applique ensuite la même lecture aux deux familles et à tous les cas.
     #[cfg(not(feature = "voisin-oem-q35"))]
-    fn injecter(&mut self, mode: u64, op: Operation, attente: bool) -> Option<()> {
-        let second_tx = matches!(op, Operation::Active(q)
-            if matches!(q.geste, Geste::Deposer { .. }) && !q.rx && q.rang == 2);
+    fn injecter(&mut self, mode: u64, tx: Option<u64>, attente: bool) -> Option<()> {
+        let rang_suivant = if cfg!(feature = "ethernet-oem-auto-ram") { 3 } else { 2 };
         if attente && mode == 25 {
             self.source.transition(0)?;
-        } else if second_tx {
+        } else if tx == Some(rang_suivant) {
             match (mode, self.etape) {
+                #[cfg(feature = "ethernet-oem-auto-ram")]
+                (24, Etape::Consommee) if self.source.sans_coupure => {
+                    self.source.changer_annonces()?;
+                }
                 (24 | 26, Etape::Consommee) => {
                     self.source.transition(0)?;
                     if mode == 26 {
                         self.source.transition(0x24)?;
                     }
                 }
-                (24, Etape::Perdue) if self.source.courant == 0 => self.source.transition(0x24)?,
+                (24, Etape::Perdue) if self.source.courant == 0 => {
+                    #[cfg(feature = "ethernet-oem-auto-ram")]
+                    self.source.changer_annonces()?;
+                    #[cfg(not(feature = "ethernet-oem-auto-ram"))]
+                    self.source.transition(0x24)?;
+                }
                 (28, Etape::Consommee) => self.source.dernier_absent = true,
                 _ => return Some(()),
             }
@@ -196,21 +320,48 @@ impl Dialogue {
         let courant = m[3];
         let fin = m[12];
         let initial = self.original?.1;
+        #[cfg(feature = "ethernet-oem-auto-ram")]
+        let (coherent, changement) = {
+            let ancien = initial.automatique(self.profil, self.source.id)?;
+            let observe = if premier == 0 {
+                // La coupure mémorisée ferme déjà ce bail. N'utiliser les
+                // autres lectures que pour attribuer la variation observée.
+                image.apres_coupure(self.profil, self.source.id)
+            } else {
+                image.automatique(self.profil, self.source.id)
+            };
+            let changement = observe.is_some_and(|nouveau| nouveau != ancien);
+            if changement && (premier == 0 || self.etape == Etape::Consommee)
+                && let Some(Lien::Actif { mbits, .. }) = observe
+            {
+                crate::hal::log(format_args!(
+                    "AUTO variation inc={incarnation} pair={:x} distant={:x} resolution={:x} mbits={mbits}",
+                    m[6], m[8], m[9]
+                ));
+            }
+            (matches!(observe, Some(Lien::Actif { mbits: 10 | 100 | 1000, duplex: true })), changement)
+        };
+        #[cfg(not(feature = "ethernet-oem-auto-ram"))]
+        let (coherent, changement) = (
+            image.interpreter(self.profil, self.source.id)
+                == Some(Lien::Actif { mbits: 1000, duplex: true }),
+            false,
+        );
         let valide = m[..2] == initial.0[..2]
             && m[10..12] == initial.0[10..12]
             && (premier == 0 || premier == 0x24)
             && ((courant == 0 && fin == 0)
-                || (courant == 0x24 && fin == 0x24
-                    && image.interpreter(self.profil, self.source.id)
-                        == Some(Lien::Actif { mbits: 1000, duplex: true })));
-        if !valide || premier == 0 || courant == 0 || self.etape == Etape::Perdue {
+                || (courant == 0x24 && fin == 0x24 && coherent));
+        if !valide || changement || premier == 0 || courant == 0 || self.etape == Etape::Perdue {
             crate::hal::log(format_args!(
                 "LIEN suivi inc={incarnation} bmsr={premier:x}/{courant:x}/{fin:x} valide={valide} deja_ferme={}",
                 self.etape == Etape::Perdue
             ));
         }
         valide.then_some(())?;
-        if premier == 0 || courant == 0 {
+        // Un autre accord, même sain, n'autorise pas de reprogrammer
+        // le MAC sur ce bail. Seul un retrait certain permet une succession.
+        if changement || premier == 0 || courant == 0 {
             self.etape = Etape::Perdue;
         }
         Some(self.etape == Etape::Consommee)
@@ -286,7 +437,11 @@ impl Detention<u64, Regie> {
             let r = &mut self.autorite;
             let d = r.dialogue.as_mut()?;
             borne(Phase::Reprise).then_some(())?;
-            d.injecter(r.mode, op, attente)?;
+            let tx = match op {
+                Operation::Active(q) if !q.rx && matches!(q.geste, Geste::Deposer { .. }) => Some(q.rang),
+                _ => None,
+            };
+            d.injecter(r.mode, tx, attente)?;
             let ouvert = d.suivre(recu.cible.incarnation)?;
             if !ouvert {
                 // Une dette interdit le rendu, même si la carte a signalé sa fin.
@@ -347,6 +502,11 @@ impl Detention<u64, Regie> {
                 d.original = Some((debut, image));
                 d.etape = Etape::Observee;
                 sortie.set(Some((debut, d.source.id, image.0)));
+                #[cfg(feature = "ethernet-oem-auto-ram")]
+                crate::hal::log(format_args!(
+                    "AUTO offre inc={} epoque={debut} id={:x} mots={:x?}",
+                    recu.cible.incarnation, d.source.id, image.0
+                ));
                 crate::hal::log(format_args!(
                     "LIEN observe inc={} epoque={} bmsr={:x}/{:x}/{:x} resolution={:x}",
                     recu.cible.incarnation, debut, image.0[2], image.0[3], image.0[12], image.0[9]
@@ -364,6 +524,8 @@ impl Detention<u64, Regie> {
                     "LIEN proposition inc={} epoque={} source={} mbits={} duplex={}",
                     recu.cible.incarnation, epoque, d.source.epoque, mbits, duplex
                 ));
+                #[cfg(feature = "ethernet-oem-auto-ram")]
+                d.revalider()?;
                 let lien = d.applicable()?;
                 (epoque == d.source.epoque && lien == Lien::Actif { mbits, duplex })
                     .then_some(())?;
@@ -408,6 +570,14 @@ impl Detention<u64, Regie> {
                 // susceptible de dormir. Même exclusion pour fermeture et effet RAM.
                 let _decision = crate::sched::Guard::new();
                 borne(Phase::Reprise).then_some(())?;
+                #[cfg(feature = "ethernet-oem-auto-ram")]
+                {
+                    let relu = d.revalider()?;
+                    crate::hal::log(format_args!(
+                        "AUTO relecture inc={} epoque={} mots={:x?}",
+                        recu.cible.incarnation, d.source.epoque, relu.0
+                    ));
+                }
                 d.verifier_mac(f)?;
                 d.etape = Etape::Consommee;
                 let armement = recu.geste_ram(Geste::Armer, false, 0, 0);

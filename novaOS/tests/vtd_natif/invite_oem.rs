@@ -10,6 +10,8 @@ mod ipv4;
 #[path = "lien_oem.rs"]
 mod lien;
 pub(crate) use lien::CommandeLien;
+#[cfg(feature = "ethernet-oem-auto-ram")]
+pub(crate) use lien::Stimulus;
 use super::*;
 use crate::hal;
 use crate::sched::process::ipc::thread_probe::ethernet::Lancement;
@@ -1215,7 +1217,13 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
     #[cfg(not(feature = "voisin-oem-q35"))]
     let (token, dialogue) = match l.precedent() {
         Some((ancien, id)) => reattribuer(l, ancien, id)?,
-        None => (installer(pid, alx, perdre).ok()?, lien::Dialogue::neuf(alx, l.mode())),
+        None => {
+            #[cfg(feature = "ethernet-oem-auto-ram")]
+            let dialogue = lien::Dialogue::automatique(alx, l.stimulus());
+            #[cfg(not(feature = "ethernet-oem-auto-ram"))]
+            let dialogue = lien::Dialogue::neuf(alx, l.mode());
+            (installer(pid, alx, perdre).ok()?, dialogue)
+        }
     };
     #[cfg(feature = "voisin-oem-q35")]
     let (token, dialogue) = (installer(pid, alx, perdre).ok()?, lien::Dialogue::neuf(alx, l.mode()));
