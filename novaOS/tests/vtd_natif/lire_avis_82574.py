@@ -226,7 +226,7 @@ def contre_epreuves(root):
 
 
 def bilan(root):
-    exiger(implantation.PROFIL == "irq82574", "Profil de collecte")
+    exiger(implantation.PROFIL in implantation.PLAGES_IRQ, "Profil de collecte")
     out = {}
     for campagne in ("complet", "tardif", "matrice"):
         a = root / campagne / "preuves"

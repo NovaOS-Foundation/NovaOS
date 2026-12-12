@@ -8,7 +8,12 @@ import subprocess
 from mesure_foundation import BASE, anneaux, empreinte, exiger
 
 # Sélection avant lecture, jamais de repli selon les octets rencontrés.
+PLAGES_IRQ = {
+    "irq82574": "2b0f2eaa0ed735d65db91975cd72ebda247d59b9157e2c4b270e29fa1aee0229",
+    "irq82574-prise": "4dfa5be0686dafb70352ac9d27cb70b0c33d902254204ef836b0f855f1234689",
+}
 PROFILS = {
+    "irq82574-prise": "b2cd8d152ea742191cb6359bc63e5c4b8eb3ce76cad549877a45e668f3d41957",
     "irq82574": "d832fa3fbdbbbb6656bf5ee32ef2dbf10a64a613fcfd7dc7f310222d186b2814",
     "bail5": "6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e",
     "cuivre": "3b9badd543bf872e28f79d1bda243f1e732c7346ab31bcef2a839b8ff23a6f5c",
@@ -28,7 +33,7 @@ FERMETURE_IRQ = {0x10016af: "appel", 0x10016b1: "retour",
 POINTS = CLASSIQUES
 RECEPTIONS = {}
 PC_FAUTE = 0x1001b45
-if PROFIL == "irq82574":
+if PROFIL in PLAGES_IRQ:
     POINTS = FERMETURE_IRQ
     RECEPTIONS = {0x10015e8: "attente", 0x10015ea: "livraison",
                   0x1001754: "ancienne", 0x1001756: "perimee"}
@@ -45,12 +50,14 @@ def verifier_implantation(profil, image, noyau):
     # exécutable commune depuis la préparation du message jusqu'au second verdict.
     exiger(image[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<HH", image, 16) == (2, 62),
            "ELF EXEC x86_64")
-    points = FERMETURE_IRQ if profil == "irq82574" else CLASSIQUES
+    points = FERMETURE_IRQ if profil in PLAGES_IRQ else CLASSIQUES
     debut, fin = 0x1001555, 0x10015ad
     attendu = "70d60d2613a152ddc619527bd92f3bfa88882fe162687dcf706ee55f659f9c5b"
-    if profil == "irq82574":
+    if profil in PLAGES_IRQ:
+        # Même implantation des appels. Le déplacement à 0x1001696
+        # diffère. L'édition fixe les deux empreintes avant toute lecture.
         debut, fin = 0x1001678, 0x1001765
-        attendu = "2b0f2eaa0ed735d65db91975cd72ebda247d59b9157e2c4b270e29fa1aee0229"
+        attendu = PLAGES_IRQ[profil]
     table, = struct.unpack_from("<Q", image, 32)
     taille, nombre = struct.unpack_from("<HH", image, 54)
     exiger(taille == 56, "En-tête de segment")
