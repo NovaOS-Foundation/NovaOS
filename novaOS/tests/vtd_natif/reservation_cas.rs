@@ -6,7 +6,11 @@ use crate::hardware::block::io::{bilan, figer, initialiser, panne};
 use novaos_vtd_multi::{Adresse, Droits, Fonction, Inventaire};
 use reservation::{Recu, annuler, reserver, verifier};
 
+#[cfg(not(remise_fermee))]
 const UNITE: u64 = 4096;
+// Adresse de la DRHD de la projection A8, sans accès à cette adresse.
+#[cfg(remise_fermee)]
+const UNITE: u64 = 0xfed9_1000;
 const NIC: Group = Group {
     unit: UNITE,
     group: 8,
@@ -40,6 +44,11 @@ fn domaine(groupe: Group, did: u16, alx: bool, stockage: bool) -> Domaine {
     let vue = Region::neuve();
     vue.w32(0, id);
     vue.w32(8, classe_revision);
+    let commande = if cfg!(remise_fermee) && rid == 8 { 0x402u16 } else { 0 };
+    if commande != 0 {
+        vue.w32(4, u32::from(commande));
+        vue.w32(16, 0x80000000);
+    }
     let r = Remise {
         vecteur: if stockage { 0x51 } else { VECTEUR },
         groupe,
@@ -60,7 +69,7 @@ fn domaine(groupe: Group, did: u16, alx: bool, stockage: bool) -> Domaine {
             vue,
             id,
             classe_revision,
-            commande: 0,
+            commande,
         }],
     )
 }
@@ -518,6 +527,10 @@ fn cloture_sous_garde_sans_mutex_bloquant() {
 // Les seuls détenteurs de cette autorité de test vivent dans le binaire
 // Darwin. Aucune construction à partir d'un reçu, aucune opération de port.
 mod transition {
+    #[cfg(remise_fermee)]
+    mod continuite_efi {
+        include!("remise_fermee.rs");
+    }
     include!("reservation_duree.rs");
     include!("reservation_phy.rs");
     include!("reservation_activite.rs");
@@ -1810,6 +1823,8 @@ mod transition {
                 [Phase::Avant, Phase::Contextes, Phase::Route][usize::from(i)]
             );
             self.appels.set(i + 1);
+            #[cfg(remise_fermee)]
+            continuite_efi::intercaler();
             if Some(phase) == self.refus {
                 return None;
             }
