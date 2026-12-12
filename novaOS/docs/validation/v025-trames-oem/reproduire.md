@@ -59,14 +59,26 @@ controle
 
 Pour reproduire la comparaison de l’encodeur, conserver l’archive de référence dans `PREUVES` et le nouveau répertoire de résultats dans `a`. Exécuter `"$py" -B "$PREUVES/verifier-encodeur.py" "$b/composition-1" "$b" "$a"`. Ce contrôle lie le fichier NovaNet issu de l’assemblage, décode la sortie et confronte les quatre suites d’octets au calcul du lecteur Python. Les chemins de compilation et les révisions comptent dans la provenance des ELF. Comparer les empreintes aux pièces archivées et enregistrer tout nouveau produit.
 
-## Réception invitée en attente
+## Réception invitée du 12 décembre
 
-Le lancement relève du contrôle d’approbation du banc. Une fois autorisé, le script de campagne prend explicitement les dix cas ci-dessous, fige les entrées, utilise une copie inactive et enregistre les contrôles de PK, KEK, db et dbx par démarrage. Le profil cible est Q35 x86_64, un vCPU et 384 Mio. Aucune autre taille ou famille de contrôleur n’est requise pour ce contrôle ciblé.
+Le script de campagne exécuté après approbation prend explicitement les dix cas ci-dessous, fige les entrées, utilise une copie inactive et enregistre les contrôles de PK, KEK, db et dbx par démarrage. Le profil cible est Q35 x86_64, un vCPU et 384 Mio. Aucune autre taille ou famille de contrôleur n’est requise pour ce contrôle ciblé.
 
 ```zsh
-/bin/zsh novaOS/docs/validation/v025-avis-oem-invite/campagne.zsh 1 qa1 \
+/bin/zsh novaOS/docs/validation/v025-avis-oem-invite/campagne.zsh 1 q35 \
   trames-tgp trames-alx capacite-tgp capacite-alx longueur-tgp longueur-alx \
   mort-trames-tgp mort-trames-alx avis-tgp avis-alx
 ```
 
 Relire chaque série avec la copie figée du lecteur. Rapprocher les ELF, les arguments du lanceur, l’identité du titulaire et de l’incarnation, les causes, les octets, les soldes TX/RX, les sentinelles et le dernier état des ressources. Au nominal il faut deux dépôts, deux observations et deux soldes par sens, puis un rendu unique. Les trois cas de refus par famille exigent la conservation et le refus de réadmission. Contrôler les reçus de fin, les empreintes des originaux firmware, le retrait de la copie et la libération du verrou. Avant tout nettoyage, vérifier les preuves, les lecteurs et les dépendances des sorties.
+
+
+### Relecture de la réception du 12 décembre
+
+Depuis la pointe documentaire livrée, définir `RECEPTION` vers `OS-archives/v025-trames-oem-reception-1212` et `PREUVES` vers `OS-archives/v025-trames-oem-1211`. Les ELF exacts sont conservés dans la seconde archive. La première contient les dix séries, les entrées figées, les reçus de firmware et les empreintes des dix images temporaires retirées. Les comparaisons des fichiers de travail et d’archive ont été consignées dans `produits-reverifies` avant le retrait.
+
+```zsh
+(cd "$RECEPTION" && shasum -a 256 -c MANIFESTE)
+(cd "$PREUVES" && shasum -a 256 -c MANIFESTE)
+python3 -B novaOS/docs/validation/v025-trames-oem/verifier_reception.py \
+  "$RECEPTION" "$PREUVES" | cmp - "$RECEPTION/reception.json"
+```
