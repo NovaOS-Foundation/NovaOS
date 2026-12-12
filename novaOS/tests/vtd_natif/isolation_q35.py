@@ -147,7 +147,7 @@ def image(b, dossier, *, oem=None):
     if oem is not None:
         exiger(oem in ("tgp", "alx", "perte-tgp", "perte-alx", "wait", "revocation",
                        "intercale-meme-alx", "intercale-autre-alx")
-               or re.fullmatch(r"(avis|257|513|mort-avis|ferme-avis|wait-avis|trames|capacite|longueur|mort-trames|incomplet|cent|proposition|relecture|copie|retour|resolution|coupure|fermeture|bmsr-final)-(tgp|alx)", oem),
+               or re.fullmatch(r"(avis|257|513|mort-avis|ferme-avis|wait-avis|trames|capacite|longueur|mort-trames|incomplet|cent|proposition|relecture|copie|retour|resolution|coupure|fermeture|bmsr-final|perte-active|perte-due|perte-breve|suivi-incomplet)-(tgp|alx)", oem),
                "Scénario OEM RAM inconnu")
         cmdline = "ethernet-oem-ram-" + oem
     stage = dossier / "stage"
