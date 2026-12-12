@@ -10,7 +10,7 @@ import voisins
 
 CAS = ("n", "a", "c", "m", "p", "f")
 COMPTEURS = ("rd_operations", "rd_bytes", "wr_operations", "wr_bytes", "flush_operations")
-REQUETE = struct.Struct("<24Q")
+REQUETE = struct.Struct("<30Q")
 REPONSE = struct.Struct("<8Q")
 
 
@@ -53,8 +53,40 @@ def relever(cmd, d, mode):
     return pci, bar, dev[2] << 16 | dev[3], sorties
 
 
-def observer(d, cmd, uart, mode, cas):
+def bloc_termine(lire, mode, rang):
+    """Relire les seules pages NVS désignées par le profil fixe PCIe 2, sous stop QMP."""
+    index = rang - 1
+    lba = 14 if rang == 3 else 13
+    base = voisins.S
+    donnee = 0x5000 + 512 * rang
+    bloc = lire(base + 7*4096 + 512*rang, 512)
+    obs.exige(bloc == voisins.secteur(lba), "bloc DMA incorrect")
+    if mode == "nvme":
+        sq = lire(base + 5*4096 + 64*index, 64)
+        cq = lire(base + 6*4096 + 16*index, 16)
+        mot = struct.unpack_from
+        cid = 0x200 + rang
+        obs.exige(mot("<II", sq) == (cid << 16 | 2, 1) and mot("<Q", sq, 24) == (donnee,)
+                  and mot("<QI", sq, 40) == (lba, 0), "SQE Read discordant")
+        obs.exige(mot("<HHHH", cq, 8) == (rang, 1, cid, 1), "CQE discordant")
+        descripteurs = {"sqe": sq.hex(), "cqe": cq.hex()}
+    else:
+        entete = lire(base + 3*4096, 32)
+        table = lire(base + 5*4096, 144)
+        retour = lire(base + 4*4096 + 64, 20)
+        obs.exige(struct.unpack_from("<III", entete) == (0x10005, 512, 0x3000)
+                  and struct.unpack_from("<II", table) == (0x258027, 0x40000000 | lba)
+                  and struct.unpack_from("<I", table, 12) == (1,)
+                  and struct.unpack_from("<Q", table, 128) == (donnee,)
+                  and struct.unpack_from("<I", table, 140) == (511,)
+                  and retour[0] == 0x34 and retour[2] & 0x89 == 0, "FIS/PRDT/PRDBC discordants")
+        descripteurs = {"entete": entete.hex(), "table": table.hex(), "fis": retour.hex()}
+    return dict(lba=lba, iova=donnee, octets=bloc.hex(), **descripteurs)
+
+
+def observer(d, cmd, uart, mode, cas, lire):
     instance = secrets.randbits(63) + 1
+    noeud_reserve = instance ^ (1 << 63)
     fixe = precedente = identite = None
     tsc_precedent = 0
     for rang in range(3 if cas in ("a", "c") else 4):
@@ -70,10 +102,11 @@ def observer(d, cmd, uart, mode, cas):
             identite = mots[:16]
         obs.exige(designation == fixe and mots[:16] == identite and
                   mots[16:21] == (rang, int(mode == "nvme"), 17, bar, instance if rang else 0)
-                  and mots[22:] == (48, 3) and mots[8:10] == (8, 0) and
+                  and mots[22:] == (48, 3, 1, 0xfed90000, 3, 227, 0, 0) and mots[8:10] == (8, 0) and
                   mots[2] > 0 and mots[6] != 0xfed90000, "désignation du bail")
         obs.exige((rang == 0 and mots[21] == 0) or mots[21] > tsc_precedent, "horodatage périmé")
         tsc_precedent = mots[21]
+        lecture = bloc_termine(lire, mode, rang) if rang else None
         principal, reserve = [vol[1] for vol in volumes]
         obs.exige(reserve == [0]*5, "volume réservé sollicité")
         reponse = b"v" + paquet + REPONSE.pack(instance, *principal, bar, puce)
@@ -83,10 +116,11 @@ def observer(d, cmd, uart, mode, cas):
         elif rang == 3 and cas == "m":
             reponse, injection = b"?", "mesure non remise"
         elif rang == 3 and cas == "f":
-            reponse = b"v" + paquet + REPONSE.pack(instance ^ (1<<63), *reserve, bar, puce)
+            reponse = b"v" + paquet + REPONSE.pack(noeud_reserve, *reserve, bar, puce)
             injection = "mesure du second volume"
         with (d/f"mesure-{rang}.json").open("x") as f:
-            json.dump(dict(instance=instance, rang=rang, mode=mode, requete=mots, pci=pci,
+            json.dump(dict(instance=instance, noeud_reserve=noeud_reserve, lecture=lecture,
+                           rang=rang, mode=mode, requete=mots, pci=pci,
                            volumes=volumes, injection=injection, rendu_uart=reponse.hex()), f)
         cmd("cont")
         uart.sendall(reponse)

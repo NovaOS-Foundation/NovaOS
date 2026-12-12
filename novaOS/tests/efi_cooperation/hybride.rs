@@ -145,7 +145,8 @@ pub(crate) struct Session {
     bail: Bail,
     serie: Option<super::super::driver_resources::SerieRetenue>,
     verifier: fn() -> bool,
-    generation: u64,
+    remise_efi: u64,
+    serie_stockage: u64,
     cas: u8,
     bar: u64,
     identite: Option<[u64; 16]>,
@@ -183,17 +184,23 @@ impl Session {
         let id = self.identite?;
         self.identite_stockage().then_some(())?;
         // Canal UART privé de cette instance. Le réseau n'expose aucun de ces octets à PORTAL.
-        let mut demande = [0u64; 24];
+        let mut demande = [0u64; 30];
         demande[..16].copy_from_slice(&id);
         demande[16..].copy_from_slice(&[
             rang.into(),
             u64::from(NV),
-            self.generation,
+            self.remise_efi,
             self.bar,
             self.instance.unwrap_or(0),
             self.dernier,
             48,
             3,
+            self.serie_stockage,
+            0xfed90000,
+            3,
+            227,
+            0,
+            0,
         ]);
         emettre(b'V')?;
         for mot in demande {
@@ -328,14 +335,23 @@ impl Session {
         parque
     }
 }
-pub(crate) fn executer(verifier: fn() -> bool, generation: u64) {
+pub(crate) fn executer(verifier: fn() -> bool, remise_efi: u64) {
+    // Le numéro du reçu EFI porte sur la cible éducative. L'ouverture de la série du
+    // stockage a sa propre incarnation, allouée par le superviseur de ce démarrage.
+    // Le profil terminal admet une unique ouverture. Aucune reprise après échec.
+    static GENERATION_STOCKAGE: core::sync::atomic::AtomicU64 =
+        core::sync::atomic::AtomicU64::new(0);
     let cas = borne(b'K');
     assert!(
         matches!(cas, b'n' | b'a' | b'c' | b'm' | b'p' | b'f')
             && verifier()
             && crate::smp::count() == 1
-            && generation == 17
+            && remise_efi == 17
     );
+    let precedent = GENERATION_STOCKAGE
+        .compare_exchange(0, 1, SeqCst, SeqCst)
+        .expect("série de stockage déjà attribuée");
+    let serie_stockage = precedent + 1;
     let c = route();
     let bar = if NV {
         (u64::from(pci(20)) << 32) | u64::from(pci(16) & !15)
@@ -352,7 +368,8 @@ pub(crate) fn executer(verifier: fn() -> bool, generation: u64) {
         bail,
         serie: Some(Default::default()),
         verifier,
-        generation,
+        remise_efi,
+        serie_stockage,
         cas,
         bar,
         identite: None,
