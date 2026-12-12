@@ -19,13 +19,14 @@ def commande(*args, env):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--vitesses"], ["--renegociation"], ["--oem"]):
-        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--vitesses|--renegociation|--oem]")
+    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--vitesses"], ["--renegociation"], ["--oem"], ["--oem-auto"]):
+        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--vitesses|--renegociation|--oem|--oem-auto]")
     renegociation = sys.argv[1:] == ["--renegociation"]
     auto = renegociation or sys.argv[1:] == ["--vitesses"]
     net4 = auto or sys.argv[1:] == ["--net4"]
     net3 = net4 or sys.argv[1:] == ["--net3"]
-    oem = sys.argv[1:] == ["--oem"]
+    oem_auto = sys.argv[1:] == ["--oem-auto"]
+    oem = oem_auto or sys.argv[1:] == ["--oem"]
     net2 = bool(sys.argv[1:]) and not oem
     sys.path.insert(0, str(ROOT / "components"))
     import novacoreutils as nc
@@ -50,6 +51,8 @@ def main():
                  "--remap-path-prefix", f"{ROOT}=/nova"]
         if oem:
             flags.extend(("--cfg", "oem_ram"))
+            if oem_auto:
+                flags.extend(("--cfg", "oem_auto_ram"))
         if net2:
             flags.extend(("--cfg", "net2_ram"))
         if net3:
@@ -81,7 +84,7 @@ def main():
                  f"-Clink-arg=-T{script}", "-L", out,
                  "user/ethernet-pci/acteur.rs", "-o", actor, env=env)
         commande("cargo", "build", "--release", "--locked", "--offline", "--target", target,
-                 "-p", "novaos", "--features", "ethernet-oem-ram" if oem else "ethernet-renegociation-ram" if renegociation else "ethernet-vitesses-ram" if auto else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
+                 "-p", "novaos", "--features", "ethernet-oem-auto-ram" if oem_auto else "ethernet-oem-ram" if oem else "ethernet-renegociation-ram" if renegociation else "ethernet-vitesses-ram" if auto else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
                  env=dict(env, NOVA_THREAD_PROBE_ELF=str(actor)))
         kernel = out / "novaos"
         shutil.copyfile(BASE / "iso-cargo" / target / "release/novaos", kernel)

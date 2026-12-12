@@ -16,6 +16,11 @@ MODES.update({"incomplet": (14, 0), "cent": (15, 0), "proposition": (16, 0), "re
 MODES.update({"perte-active": (24, 1), "perte-wait": (29, 1), "perte-due": (25, 1),
               "perte-breve": (26, 1), "suivi-incomplet": (28, 1)})
 CAS_ADMIS = {f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")}
+# Les nouveaux cas exigent une sélection explicite et leur propre profil.
+AUTOMATIQUES = ("auto-dix", "auto-cent", "auto-mille", "auto-descente", "auto-remontee",
+                "auto-changement", "auto-breve", "auto-due", "auto-vide", "auto-perime",
+                "auto-relecture", "auto-resolution")
+CAS_ADMIS.update(f"{p}-{f}" for p in AUTOMATIQUES for f in ("tgp", "alx"))
 INITIAL = 0xcbf29ce484222325
 
 
@@ -27,6 +32,7 @@ def verifier(ok, raison):
 def selection(demandes):
     cas = demandes or list(CAS)
     verifier(set(cas) <= CAS_ADMIS and len(cas) == len(set(cas)), "sélection des scénarios")
+    verifier(len({nom.startswith("auto-") for nom in cas}) == 1, "mélange des profils OEM")
     return cas
 
 
@@ -263,9 +269,14 @@ def suivi_actif(texte, cas, famille, mode):
 
 def relire(texte, cas, *, lien_requis=False):
     profil, famille = cas.rsplit("-", 1)
-    mode, n = MODES[profil]
+    verifier(cas in CAS_ADMIS, "scénario OEM inconnu")
     texte = texte.replace("\r", "")
     verifier(not re.search(r"Panique|Erreur fatale|ABORT adresse=|Exception noyau|ASSERT \[BdsDxe\]", texte), "faute invitée")
+    if profil in AUTOMATIQUES:
+        from lire_auto_oem import automatique
+        return automatique(texte, cas)
+    verifier(not re.search("^AUTO ", texte, re.M), "dialogue automatique dans le profil historique")
+    mode, n = MODES[profil]
     if mode >= 24:
         return suivi_actif(texte, cas, famille, mode)
     def unique(motif):
