@@ -12,6 +12,7 @@ MODES = {"avis": (4, 2), "257": (5, 257), "513": (6, 513),
 CAS = [f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")]
 MODES.update({"trames": (10, 2), "capacite": (11, 1),
               "longueur": (12, 1), "mort-trames": (13, 1)})
+MODES.update({"incomplet": (14, 0), "cent": (15, 0), "proposition": (16, 0), "relecture": (17, 0), "copie": (18, 0), "retour": (19, 0), "resolution": (20, 0), "coupure": (21, 0), "fermeture": (22, 0)})
 CAS_ADMIS = {f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")}
 INITIAL = 0xcbf29ce484222325
 
@@ -97,6 +98,43 @@ def longueurs(texte, unique, cas, mode, pid, tiers, pages, unite, inc, ep):
                 retenues=0 if nominal else pages, empreintes=[f"{x:016x}" for x in sommes])
 
 
+def verifier_lien(texte, unique, famille, mode, pid, inc):
+    """Attendus indépendants du calcul Rust. Ordonner les accusés réellement émis."""
+    alx = famille == "alx"
+    zero = re.escape(str([0]*6))
+    fin = "ffffffff" if mode == 14 else "24"
+    resolu = ("6800" if alx else "43") if mode in (15, 20) else ("a800" if alx else "83")
+    motifs = [rf"LIEN observe inc={inc} epoque=1 bmsr=0/24/{fin} resolution={resolu}",
+              rf"OEM portal pid={pid} op=5 rx=false issue=Programme comptes={zero}",
+              rf"OEM copie pid={pid} programmation=128"]
+    attendus = ([("1480","630fcef","201ce0")] if alx else
+                [("5008","8000","8000"), ("100","ffffffff","4000000"), ("400","ffffffff","400f8")])
+    if mode in (14, 15, 16, 20):
+        attendus = []
+    elif mode == 17:
+        attendus = attendus[:1]
+    verifier(texte.count("LIEN mac offset=") == len(attendus), "nombre de dépôts MAC")
+    for off, masque, depot in attendus:
+        relu = "0" if mode == 17 else depot
+        motifs.append(f"LIEN mac offset={off} masque={masque} depot={depot} relu={relu}")
+    if mode in (14, 15, 16, 17, 20):
+        motifs.append(rf"OEM portal pid={pid} op=6 rx=false issue=Conserve\(Reprise\) comptes={zero}")
+    else:
+        motifs.append(rf"OEM portal pid={pid} op=6 rx=false issue=Maintenu comptes={zero}")
+        if mode == 18:
+            motifs.append(rf"LIEN copie refusee pid={pid}")
+        else:
+            motifs.append(rf"LIEN copie configuration pid={pid} octets=128")
+            resultat = ("Refus" if mode in (3,22) else r"Conserve\(Reprise\)" if mode in (19,21) else "Maintenu")
+            motifs.append(rf"OEM armement pid={pid} issue={resultat} prises={int(resultat=='Maintenu')}")
+            if resultat=="Maintenu":
+                motifs.append(rf"OEM portal pid={pid} op=6 rx=false issue=Refus comptes={zero}")
+    positions = [texte.index(unique(motif)) for motif in motifs]
+    verifier(positions == sorted(positions) and len(set(positions)) == len(positions), "ordre du dialogue")
+    if mode >= 14:
+        verifier("prises=1" not in texte and "op=1 rx=" not in texte, "activation ou dépôt indu")
+
+
 def relire(texte, cas):
     profil, famille = cas.rsplit("-", 1)
     mode, n = MODES[profil]
@@ -112,6 +150,15 @@ def relire(texte, cas):
     unique(rf"OEM publication pid={pid} issue=Publie")
     tiers = unique(rf"OEM tiers pid=(\d+) titulaire={pid} sans_effet=1")
     verifier(pid != tiers, "tiers")
+    verifier_lien(texte, unique, famille, mode, pid, inc)
+    if mode >= 14:
+        unique(rf"PROC pid={pid} niveau=Ring3 pc=0x[0-9a-f]+ sortie=0")
+        unique(rf"OEM collecte pid={pid} resultat=Exit\(0\) comptes={re.escape(str([0]*6))} prises=0")
+        unique(rf"OEM bilan pid={pid} unite={unite} pages={pages} tables=5 index=Some\(\(6, 86\)\) contexte=true route=true seq=2 voisin=true rendu=false")
+        unique(rf"OEM readmission refusee pid={pid}")
+        unique(rf"OEM fin cas={mode}")
+        unique(r"SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0")
+        return dict(cas=cas, famille=famille, pid=pid, incarnation=inc, prises=0, retenues=pages)
     if mode >= 10:
         unique(rf"OEM armement pid={pid} issue=Maintenu prises=1")
         return longueurs(texte, unique, cas, mode, pid, tiers, pages, unite, inc, ep)

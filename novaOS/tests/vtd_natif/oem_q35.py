@@ -53,10 +53,12 @@ def relire(texte, cas):
         ligne(f"OEM portal pid={pid} op={op} rx={str(rx).lower()} issue={resultat} comptes={re.escape(str(b))}")
     appel(5, resultat="Programme")
     ligne(f"OEM copie pid={pid} programmation=128")
+    appel(6)
     if mode == 3:
         ligne(f"OEM armement pid={pid} issue=Refus prises=0")
     else:
         ligne(f"OEM armement pid={pid} issue=Maintenu prises=1")
+        appel(6, resultat="Refus")
         b[0] = 1
         appel(1)
         appel(2)

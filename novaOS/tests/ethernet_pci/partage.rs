@@ -21,6 +21,34 @@ use ethernet_pci::{
     selection::Profil,
     silicium::{Lien, Rx},
 };
+#[test]
+fn preparation_avant_armement_et_sondage_du_lot() {
+    use ethernet_pci::phy::Instantane;
+    for (p,resolu) in [(Profil::I219Tgp,0x83),(Profil::AlxB0,0xa800)] {
+        let image=Instantane([0x1234,0x5670,0,0x24,0x1000,0x1e1,0x41e1,0x200,0x3800,
+            resolu,0x1234,0x5670,0x24]);
+        let id=0x12345670;
+        let lien=Lien::Actif{mbits:1000,duplex:true};
+        assert_eq!(image.interpreter(p,id),Some(lien));
+        for position in 0..13 {
+            let mut absent=image;
+            absent.0[position]=u32::MAX;
+            assert_eq!(absent.interpreter(p,id),None);
+        }
+        let mut faute=image;
+        faute.0[2]=0x10;
+        assert_eq!(faute.interpreter(p,id),None);
+        assert_eq!(image.interpreter(p,id+1),None);
+        let attendus:&[(u16,u32,u32)]=if p==Profil::AlxB0 {&[(0x1480,0x0630fcef,0x201ce0)]}
+            else {&[(0x5008,0x8000,0x8000),(0x100,u32::MAX,0x04000000),(0x400,u32::MAX,0x400f8)]};
+        for (i,&(offset,masque,bits)) in attendus.iter().enumerate() {
+            let c=registres::preparation_mac(p,lien,i).unwrap().unwrap();
+            assert_eq!((c.offset,c.masque,c.bits),(offset,masque,bits));
+        }
+        assert_eq!(registres::preparation_mac(p,lien,attendus.len()),Ok(None));
+    }
+}
+
 use media::{Dialogue, Media};
 use production::Poste;
 use vtd::{
