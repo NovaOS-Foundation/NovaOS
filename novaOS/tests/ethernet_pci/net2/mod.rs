@@ -12,6 +12,8 @@ mod dhcp;
 mod dns;
 #[cfg(not(test))]
 mod ipc;
+#[cfg(renegociation_ram)]
+use crate::backend::renegociation;
 #[path = "../../../user/ethernet/ipv4.rs"]
 mod ipv4;
 #[path = "../../../user/ethernet/net_wire.rs"]
