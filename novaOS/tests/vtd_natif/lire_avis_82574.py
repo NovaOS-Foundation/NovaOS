@@ -45,18 +45,20 @@ def verifier_receptions(o, fichiers, cycles):
         # Lire l'atomique sur les bornes TCG. Le suivi, la route et les trames
         # sont contrôlés indépendamment par les lecteurs des lots 5 et 6.
         counts = [e["suivi_irq"] for e in suite if "suivi_irq" in e]
+        entree, sceau = rr.phases_suivi(i)
         exiger(all(type(v) is int and 0 <= v < 1 << 64 for v in counts)
-               and [v >> 61 for v in counts] == [0, 4, 4, 4, 2, 0, 0, 0]
+               and [v >> 61 for v in counts] == [entree, 4, 4, 4, 2, sceau, sceau, sceau]
                and [v & MASQUE for v in counts] == sorted(v & MASQUE for v in counts)
-               and counts[-1] == counts[-2] == counts[-3] == (counts[-4] & MASQUE),
+               and counts[-1] == counts[-2] == counts[-3]
+               and (counts[-1] & MASQUE) == (counts[-4] & MASQUE),
                "Phases du suivi IRQ")
         ir = o["jalons"][1+4*i]["tables"]["routes"]["56"]
         disque = o["jalons"][0]["tables"]["routes"]["64"]
         borne = vues[3]["qemu.log"][len(vues[0]["qemu.log"]):]
         annonces, routes = rr.intervalle(borne, rr.route(disque), rr.route(ir))
         exiger(annonces and cycle["index"] == ir["index"] and ir["vecteur"] == 86
-               and ir["destination"] == o["apics"][0] and counts[0] == cycle["base"]
-               and counts[0] < cycle["irq"] <= (counts[3] & MASQUE) <= counts[0]+routes,
+               and ir["destination"] == o["apics"][0] and (counts[0] & MASQUE) == cycle["base"]
+               and cycle["base"] < cycle["irq"] <= (counts[3] & MASQUE) <= cycle["base"]+routes,
                "IRQ au retour de RECEIVE ou route")
         if not cycle["reveils"]:
             exiger(cycle["irq"] <= (counts[2] & MASQUE), "Publication avant attente")
