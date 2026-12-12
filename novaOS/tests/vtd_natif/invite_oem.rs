@@ -294,6 +294,8 @@ pub(crate) struct Trace {
     masque_cause: AtomicU64,
     w1c: AtomicU64,
     consommateur: AtomicU64,
+    #[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
+    consomme_tx: AtomicU64,
     arme: AtomicU64,
     prises: AtomicU64,
 }
@@ -682,6 +684,12 @@ impl Regie {
             usize::from(page.r16(if self.alx { 0 } else { 8 }))
         };
         (60..=TRAME_MAX).contains(&n).then_some(())?;
+        #[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
+        if self.mode == 30 && !rx && rang == 2 {
+            // Le rang 2 est soumis. Le pair n'a même pas lu le tampon.
+            (adresse == TX + offset && n == 157).then_some(())?;
+            return self.etat.observations.sans_fin_tx(self.alx, page, false);
+        }
         let tampon = self.traduire(adresse, n, if rx { 2 } else { 1 })?;
         let source_len = u16::try_from(n).ok()?;
         if rx {
@@ -739,18 +747,30 @@ impl Regie {
                     && (rang == 1 && octets[14..22] == [0x35;8] || octets[14..22] == rang.to_le_bytes())
                     && octets[22..n] == [0x35;42]).then_some(())?;
             }
+            #[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
+            if matches!(self.mode, 31..=33) && rang == 2 {
+                let t = &self.etat.observations;
+                let somme = empreinte_tx(&octets[..n]);
+                (n == 157 && somme != 0).then_some(())?;
+                t.consomme_tx.compare_exchange(0, somme, SeqCst, SeqCst).ok()?;
+                hal::log(format_args!("TX pair rang={rang} index={index} longueur={n} empreinte={somme:016x}"));
+                if self.mode != 33 {
+                    return t.sans_fin_tx(self.alx, page, true);
+                }
+            }
             if self.alx {
                 (page.r64(0) == u64::from(source_len) | (1u64 << 63)).then_some(())?;
 
-                self.etat
-                    .observations
-                    .consommateur
-                    .store(rang % 256, SeqCst);
+                self.etat.observations.fin_tx_ram(true, rang, page);
                 self.cause.set(0x8000);
             } else {
                 (page.r64(8) == u64::from(source_len) | (11 << 24)).then_some(())?;
-                self.traduire(case, 16, 2)?.w8(12, 1);
+                self.etat.observations.fin_tx_ram(false, rang, self.traduire(case, 16, 2)?);
                 self.cause.set(1);
+            }
+            #[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
+            if self.mode == 33 && rang == 2 {
+                self.etat.observations.constater_tx(self.alx, page, "depot", true, true)?;
             }
             self.dernier_tx = Some((rang, octets));
         }
@@ -1434,6 +1454,87 @@ impl Recu {
         }
         Some(())
     }
+}
+
+// Le producteur RAM publie la fin par famille. Pour ALX le TPD
+// reste en lecture seule. La progression se lit dans le consommateur.
+impl Trace {
+    fn fin_tx_ram(&self, alx: bool, rang: u64, case: Region) {
+        if alx {
+            self.consommateur.store(rang % 256, SeqCst);
+        } else {
+            case.w8(12, 1);
+        }
+    }
+}
+
+#[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
+fn empreinte_tx(donnees: &[u8]) -> u64 {
+    donnees.iter().fold(0xcbf29ce484222325u64, |v, x|
+        (v ^ u64::from(*x)).wrapping_mul(0x100000001b3))
+}
+
+#[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
+impl Trace {
+    fn sans_fin_tx(&self, alx: bool, case: Region, lu: bool) -> Option<()> {
+        self.constater_tx(alx, case, "depot", lu, false)
+    }
+
+    fn constater_tx(&self, alx: bool, case: Region, phase: &str, lu: bool, fini: bool) -> Option<()> {
+        let mut brut = [0;16];
+        case.bytes(0, &mut brut);
+        let mut attendu = description(alx, false, TX + 2048, 157);
+        let cons = self.consommateur();
+        if fini && !alx { attendu[12] = 1; }
+        let trace = self.consomme_tx.load(SeqCst);
+        (brut == attendu && (trace != 0) == lu
+            && cons == if alx { 1 + u64::from(fini) } else { 0 }).then_some(())?;
+        let mot = if alx { "CONS" } else { "DD" };
+        let valeur = if alx { cons } else { u64::from(brut[12]) };
+        hal::log(format_args!("TX case phase={phase} rang=2 index=1 marque={mot} valeur={valeur} pair={trace:016x}"));
+        Some(())
+    }
+}
+
+// Après join et constat du dépôt Conserve. Aucun emprunt de Core, aucune
+// relance du bail. Le seul effet tardif est le retour de la commande TX
+// déjà consommée. Il ne lance ni traitement d'IRQ ni récolte logicielle.
+#[cfg(not(any(feature="voisin-oem-q35", feature="ethernet-oem-auto-ram")))]
+pub(crate) fn apres_collecte_tx(l: &Lancement, id: [u64; 4], t: &Trace) -> Option<()> {
+    let (pid, _, alx, perdre) = l.donnees();
+    let mode = l.mode();
+    let slot = UNITES.lock();
+    let u = slot.first()?;
+    let d = u.domaines.first()?;
+    let boot = crate::boot_id::current()?;
+    let origine = u.laboratoire.as_ref()?;
+    let famille = if alx { ALX } else { TGP };
+    (matches!(mode, 30..=33) && !perdre && origine.origine == u.base
+        && u.boot == boot && boot[..8] == id[2].to_le_bytes() && boot[8..] == id[3].to_le_bytes()
+        && d.titulaire == pid && d.incarnation == id[0] && d.epoque == id[1]
+        && d.token?.owner == pid && d.token?.demarrage == boot
+        && d.token?.incarnation == id[0] && d.token?.epoch == id[1]
+        && d.identites.len() == 1 && d.identites[0].id == famille[0].1
+        && d.did == 1 && d.sid == 8 && d.alias == [8] && d.did_present
+        && d.irq == Some((6, VECTEUR)) && u.sequence == 2).then_some(())?;
+    let feuille = d.feuilles.first()?;
+    let anneau = d.pages.first()?;
+    (feuille.cadre == anneau.pa && feuille.iova == 4096
+        && feuille.droits == if alx { 1 } else { 3 }).then_some(())?;
+    let case = anneau.mem.sub(16, 16).ok()?;
+    let (tampon, off, adresse) = tampon(d, alx, false, 1)?;
+    (adresse == TX + 2048 && off == 2048 && tampon.r8(off + 157) == 0xd7
+        && tampon.r8(off + 2047) == 0xae).then_some(())?;
+    if mode != 30 {
+        let mut octets = [0;157];
+        tampon.bytes(off, &mut octets);
+        (empreinte_tx(&octets) == t.consomme_tx.load(SeqCst)).then_some(())?;
+    }
+    t.constater_tx(alx, case, "apres_collecte", mode != 30, mode == 33)?;
+    if mode == 32 {
+        t.fin_tx_ram(alx, 2, case);
+    }
+    t.constater_tx(alx, case, "final", mode != 30, mode >= 32)
 }
 
 pub(crate) fn bilan(l: &Lancement, rendu: bool) -> Option<()> {

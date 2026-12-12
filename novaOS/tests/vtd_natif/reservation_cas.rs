@@ -521,6 +521,7 @@ mod transition {
     include!("reservation_duree.rs");
     include!("reservation_phy.rs");
     include!("reservation_activite.rs");
+    include!("reservation_scellement.rs");
     use super::super::super::{port_oem::retrait::Autorite, suivi_irq::Suivi};
     use super::*;
     use crate::hardware::block::io::{Panne, depots, simuler};
@@ -1972,6 +1973,16 @@ mod transition {
             self.point("drainer")?;
             self.etat_local(Drainage, false);
             if let Some(o) = self.activite() {
+                if let Some(vol) = o.vol.get() {
+                    assert!(!vol.livre.load(SeqCst));
+                    match vol.moment {
+                        LivraisonAncienne::Avant => vol.livrer(self),
+                        LivraisonAncienne::Inconnue => return None,
+                        // Le double contradictoire omet l'opération. Aucun
+                        // changement du contrat de drainage de production.
+                        LivraisonAncienne::Apres => (),
+                    }
+                }
                 let [tx, ft, st, rx, fr, sr] = o.soldes();
                 (tx > 0 && rx > 0 && tx == ft && ft == st && rx == fr && fr == sr
                     && o.cause() == 0 && !o.arme.load(SeqCst))
@@ -2024,7 +2035,14 @@ mod transition {
             (!matches!(self.ecart, Ecart::DetteTx | Ecart::DetteRx)).then_some(())
         }
         fn confirme_scellement(&self, _: &u64, _: &u8) -> Option<()> {
-            self.point("confirmer")
+            self.point("confirmer")?;
+            if let Some(vol) = self.activite().and_then(|o| o.vol.get()) {
+                assert!(self.suivi.scelle_avec(2));
+                if !vol.scelle.swap(true, SeqCst) && vol.moment == LivraisonAncienne::Apres {
+                    vol.livrer(self);
+                }
+            }
+            Some(())
         }
         fn isoler(&mut self, _: &u64) {
             if self.ecart == Ecart::PerteAuRetour && self.transport().sonde.is_some() {

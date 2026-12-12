@@ -32,6 +32,13 @@ PROFILS = {
 PROFIL = os.environ.get("NOVA_PROFIL_RETRAIT_Q35", "historique")
 exiger(PROFIL in PROFILS, "Profil de lecture Q35 inconnu")
 PILOTE = PROFILS[PROFIL]
+MESURE_MSI = os.environ.get("NOVA_MESURE_MSI", "0") == "1"
+exiger(os.environ.get("NOVA_MESURE_MSI", "0") in ("0", "1")
+       and (not MESURE_MSI or PROFIL == "irq82574-renegociation"), "Mesure MSI hors profil")
+RAPPELS_MSI = {
+    "multi-msi": b"e1000e_irq_msi_notify_postponed Sending MSI postponed by ITR",
+    "multi-msix": b"e1000e_irq_msix_notify_postponed_vec Sending MSI-X postponed by EITR[0]",
+}
 # Deux instructions syscall et leurs retours dans natif::fermer, ELF EXEC fixe.
 CLASSIQUES = {0x100156c: "appel", 0x100156e: "retour",
           0x100159a: "rappel", 0x100159c: "refus"}
@@ -185,6 +192,13 @@ def reprendre(d, q, run, journal, mode):
         exiger(d.command(f"m{instruction:x},2") == "0f05", "Instruction PORTAL")
         e = dict(etape=nom, pc=pc, cs=entier(140, 4), rax=entier(0),
                  traces=empreintes(run), commande=lecture(q, 0xe0038004, 4) & 65535)
+        if MESURE_MSI and nom in ("appel", "retour"):
+            # Deux arrêts déjà pris pour l'opération 4. Le retour est la
+            # première lecture après scellement, jamais le point atomique lui-même.
+            elf = BASE / "OS-build/vtd-remise-materielle/cargo/x86_64-unknown-none/release/novaos"
+            brut = bytes.fromhex(d.command(f"m{adresse_irq(elf):x},8"))
+            exiger(len(brut) == 8, "Observation du vecteur à la fermeture")
+            e["irq_portal"] = int.from_bytes(brut, "little")
         if entree:
             e.update(operation=int(d.command(f"m{entier(32):x},1"), 16), taille=entier(24))
         elif nom == "retour":

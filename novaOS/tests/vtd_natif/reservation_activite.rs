@@ -66,6 +66,7 @@ impl MemoireNic for BusDuLot {
 
 #[derive(Default)]
 struct Observateur {
+    vol: std::sync::OnceLock<Vol>,
     sceller_avant_immobilisation: bool,
     sceller_pendant_immobilisation: bool,
     mots: [AtomicU32; 10],
@@ -390,6 +391,7 @@ impl ActivitePersistante<'static, u64> for Regie {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ActCas {
+    Vol(CanalAncien, LivraisonAncienne),
     Tours(Serie),
     TxPuisRx,
     RxPuisTx,
@@ -775,6 +777,9 @@ fn exercer_actif(alx: bool, cas: ActCas) {
     o.droits.store(true, SeqCst);
     let mut r = regie(None);
     r.ecart = match cas {
+        // Contre-épreuve séparée du fournisseur qui a omis une
+        // lecture en vol au drainage, puis contredit sa première mesure.
+        F::Vol(CanalAncien::Lecture, LivraisonAncienne::Apres) => Ecart::Contradiction,
         F::Pointeurs => Ecart::Pointeurs,
         F::PerteRangement => Ecart::PerteAuRetour,
         F::Purge => Ecart::Manque(4),
@@ -952,6 +957,13 @@ fn exercer_actif(alx: bool, cas: ActCas) {
             }
             let cause = o.prendre(&mut nic, alx);
             if i == 0 {
+                if let F::Vol(canal, borne) = cas {
+                    assert!(!sens);
+                    assert_eq!(o.soldes(), [1,0,0,1,0,0]);
+                    assert!(o.vol.set(Vol::engager(&bus, c, canal, borne, cause, trame)).is_ok());
+                    // Veto indépendant si le chemin atteignait la décision de rendu.
+                    o.avant_decision.store(true, SeqCst);
+                }
                 match cas {
                     F::MortAvecCause => {
                         ipc::perte_processus();
@@ -1140,6 +1152,19 @@ fn exercer_actif(alx: bool, cas: ActCas) {
             assert_eq!(o.fermes.load(SeqCst), usize::from(cas == F::ScellePendantImmobilisation));
             assert_eq!(o.purges.load(SeqCst), 0);
             assert_eq!(qi, [48, 80]);
+        }
+        if let Some(vol) = o.vol.get() {
+            vol.verifier(&o, &qi);
+            // Seul le témoin de lecture terminée avant scellement atteint
+            // le veto de sécurité qui retient aussi les témoins sains.
+            let etape = match (vol.moment, &vol.envoi) {
+                (LivraisonAncienne::Avant, Envoi::Lecture { .. }) => Rendre,
+                (LivraisonAncienne::Apres, _) => Sources,
+                _ => Repos,
+            };
+            assert_eq!(issue, Issue::Conserve(Phase::Retrait(etape)));
+            assert_eq!(suivi.scelles.load(SeqCst), usize::from(etape == Rendre));
+            ipc::refuser_actif_etranger(demande(false, Armer));
         }
         if cas == F::FermetureAvantDecision {
             assert_eq!(qi, [48, 80, 112, 160, 208]);
