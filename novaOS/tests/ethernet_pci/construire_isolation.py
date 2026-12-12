@@ -19,9 +19,10 @@ def commande(*args, env):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--oem"]):
-        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--oem]")
-    net4 = sys.argv[1:] == ["--net4"]
+    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--vitesses"], ["--oem"]):
+        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--vitesses|--oem]")
+    auto = sys.argv[1:] == ["--vitesses"]
+    net4 = auto or sys.argv[1:] == ["--net4"]
     net3 = net4 or sys.argv[1:] == ["--net3"]
     oem = sys.argv[1:] == ["--oem"]
     net2 = bool(sys.argv[1:]) and not oem
@@ -54,6 +55,8 @@ def main():
             flags.extend(("--cfg", "net3_ram"))
         if net4:
             flags.extend(("--cfg", "net4_ram"))
+        if auto:
+            flags.extend(("--cfg", "vitesses_ram"))
         if target.startswith("x86"):
             flags.append("-Cno-redzone=yes")
         for lib, src in (("ethernet_v1", "tests/ethernet_v1/lib.rs"),
@@ -66,7 +69,7 @@ def main():
                  "-Clink-arg=-Tuser/gestionnaire-4d/acteur.ld", "-L", out,
                  "user/ethernet-pci/acteur.rs", "-o", actor, env=env)
         commande("cargo", "build", "--release", "--locked", "--offline", "--target", target,
-                 "-p", "novaos", "--features", "ethernet-oem-ram" if oem else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
+                 "-p", "novaos", "--features", "ethernet-oem-ram" if oem else "ethernet-vitesses-ram" if auto else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
                  env=dict(env, NOVA_THREAD_PROBE_ELF=str(actor)))
         kernel = out / "novaos"
         shutil.copyfile(BASE / "iso-cargo" / target / "release/novaos", kernel)

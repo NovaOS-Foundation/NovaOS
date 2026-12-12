@@ -241,6 +241,9 @@ fn ouvrir(b: Binding, intel: bool) -> Port {
     #[cfg(not(net3_ram))]
     p.soumettre_anneaux(b, |_| true).unwrap();
     assert!(p.reseau_ram(b, autorise).is_err());
+    #[cfg(vitesses_ram)]
+    crate::relais::negocier(&mut p, b).unwrap();
+    #[cfg(not(vitesses_ram))]
     assert!(matches!(
         p.lien(b, [0x24; 2], if intel { 0x83 } else { 0xa800 })
             .unwrap(),

@@ -20,7 +20,8 @@ def bref(g):
     return [] if g<=15 else arp[:1]*3 if g in (18,19) else arp
 
 
-def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
+def cycle(lignes, niveau, g, vus, commun=False, robuste=False, automatique=False):
+    exiger(not automatique or (commun and robuste), "Vitesses hors NET4")
     def prendre(patron):
         m = re.fullmatch(patron, lignes.pop(0)) if lignes else None
         exiger(m, f"NET2 {g} attendait {patron}")
@@ -77,7 +78,8 @@ def cycle(lignes, niveau, g, vus, commun=False, robuste=False):
     for p in ids:
         prendre(f"NET2 bilan g={g} pid={p} tx={tx} rx={rx} octets_tx={ot} octets_rx={orr} empreinte={h:016x}")
     if commun:
-        prendre(f"NET3 courtier g={g} tx={tx} rx={rx} empreinte={h:016x} ancienne=refusee lien={'stable' if court else 'coupe_refus_reprise'} en_vol={perte},{perte}")
+        lien = "auto" if automatique else "stable" if court else "coupe_refus_reprise"
+        prendre(f"NET3 courtier g={g} tx={tx} rx={rx} empreinte={h:016x} ancienne=refusee lien={lien} en_vol={perte},{perte}")
     if robuste:
         prendre(f"NET4 pression g={g} boot_inconnu=refuse tx=8 rx=255 retour=0 ipc=delai_repris fifo=8_plein_reprise")
         if reprise:
