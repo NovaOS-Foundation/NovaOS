@@ -19,9 +19,9 @@ fn remplir(out: &mut [u8], parties: &[&[u8]]) -> usize {
     }
     n
 }
-fn offrir(v: bool, q: &[u8], offre: bool, d: &mut [u8]) -> usize {
-    if v {
-        assert_eq!(q[0], if offre { 1 } else { 3 });
+fn offrir(v: bool, q: &[u8], offre: bool, d: &mut [u8]) -> Option<usize> {
+    Some(if v {
+        (q.len() >= 4 && q[0] == if offre { 1 } else { 3 }).then_some(())?;
         remplir(
             d,
             &[
@@ -43,7 +43,7 @@ fn offrir(v: bool, q: &[u8], offre: bool, d: &mut [u8]) -> usize {
             ],
         )
     } else {
-        assert!(q.len() >= 240 && q[0] == 1 && q[28..34] == A);
+        (q.len() >= 240 && q[0] == 1 && q[28..34] == A).then_some(())?;
         d[..240].fill(0);
         d[..3].copy_from_slice(&[2, 1, 6]);
         d[4..8].copy_from_slice(&q[4..8]);
@@ -61,7 +61,7 @@ fn offrir(v: bool, q: &[u8], offre: bool, d: &mut [u8]) -> usize {
                 &[255],
             ],
         )
-    }
+    })
 }
 pub struct Serveur {
     flux: [Stream<512>; 2],
@@ -85,7 +85,14 @@ impl Serveur {
         assert!(self.flux.iter().all(|s| s.state == State::Closed));
     }
     pub fn repondre(&mut self, f: &[u8], out: &mut Trame) -> usize {
-        assert!(autorise(f, true));
+        self.reponse_verifiee(f, out)
+            .expect("dialogue du banc NET2")
+    }
+
+    /// Une trame étrangère provoque un refus distinct du silence volontaire.
+    /// Après un refus le dialogue doit être abandonné, sans rejouer la requête.
+    pub fn reponse_verifiee(&mut self, f: &[u8], out: &mut Trame) -> Option<usize> {
+        autorise(f, true).then_some(())?;
         if let Some((p, q)) = auto_link::decode(f, true) {
             let v = matches!(p.remote, V6(_));
             let mut d = [0; 512];
@@ -95,12 +102,11 @@ impl Serveur {
                 let mut attendu = [0; 128];
                 let taille = dns::query(
                     456,
-                    &dns::Name::parse(NOM).unwrap(),
+                    &dns::Name::parse(NOM)?,
                     if v { 28 } else { 1 },
                     &mut attendu,
-                )
-                .unwrap();
-                assert_eq!(q, &attendu[..taille]);
+                )?;
+                (q == &attendu[..taille]).then_some(())?;
                 let ip: &[u8] = if v { &AUTRE.v6 } else { &AUTRE.v4 };
                 remplir(
                     &mut d,
@@ -120,9 +126,10 @@ impl Serveur {
                     dst = V6(auto_link::LL)
                 }
                 let i = v as usize;
+                (self.baux[i] < 2).then_some(())?;
+                let n = offrir(v, q, self.baux[i] == 0, &mut d)?;
                 self.baux[i] += 1;
-                assert!(self.baux[i] <= 2);
-                offrir(v, q, self.baux[i] == 1, &mut d)
+                n
             };
             return udp_wire::encode_via(
                 &cfg,
@@ -133,8 +140,7 @@ impl Serveur {
                 &d[..n],
                 out,
                 |_, m, a, b| m == A && a == p.server && b == p.port,
-            )
-            .unwrap();
+            );
         }
         if let Some(r) = net_wire::decode(&LAB, f, Tx) {
             let dst = local(matches!(r.remote, V6(_)));
@@ -151,14 +157,14 @@ impl Serveur {
                     out,
                 ),
                 _ => None,
-            }
-            .unwrap();
+            };
         }
         if let Some(d) = udp_wire::decode(&LAB, f, Tx) {
             let v = matches!(d.remote, V6(_));
             if d.bytes == b"perte" {
-                self.pertes[v as usize] += 1;
-                return 0;
+                let compteur = &mut self.pertes[v as usize];
+                *compteur = compteur.checked_add(1)?;
+                return Some(0);
             }
             return udp_wire::encode_via(
                 &AUTRE,
@@ -169,17 +175,16 @@ impl Serveur {
                 d.bytes,
                 out,
                 |r, m, a, b| r == local(v) && m == A && a == 43000 && b == 42001,
-            )
-            .unwrap();
+            );
         }
-        let (route, _, seg) = tcp_wire::decode(&LAB, f, Tx).unwrap();
+        let (route, _, seg) = tcp_wire::decode(&LAB, f, Tx)?;
         let v = matches!(route.remote, V6(_));
         let i = v as usize;
         let s = &mut self.flux[i];
         if seg.flags == tcp_wire::SYN {
-            self.syn[i] += 1;
+            self.syn[i] = self.syn[i].checked_add(1)?;
             if self.syn[i] == 1 {
-                return 0;
+                return Some(0);
             }
             s.open(900, v, Some(seg))
         } else {
@@ -187,19 +192,19 @@ impl Serveur {
         }
         if s.state == State::Established && s.readable() {
             let mut d = [0; 32];
-            let n = s.recv(&mut d).unwrap();
-            assert_eq!(s.send(&d[..n]), Some(n));
+            let n = s.recv(&mut d)?;
+            (s.send(&d[..n]) == Some(n)).then_some(())?;
         }
         if s.state == State::CloseWait {
-            assert!(s.shutdown());
+            s.shutdown().then_some(())?;
         }
-        let Some(seg) = s.poll(0) else { return 0 };
+        let Some(seg) = s.poll(0) else { return Some(0) };
         let retour = tcp_wire::Route {
             local: route.remote,
             remote: route.local,
             local_port: route.remote_port,
             remote_port: route.local_port,
         };
-        tcp_wire::encode(&AUTRE, retour, A, seg, out).unwrap()
+        tcp_wire::encode(&AUTRE, retour, A, seg, out)
     }
 }
