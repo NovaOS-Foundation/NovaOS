@@ -1,0 +1,1695 @@
+{
+  "automatique": {
+    "cas": {
+      "auto-descente-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "canal": "4611686018427387905",
+              "commun": 1000,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "dernier": "13d9b000",
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 2104544,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 2104544
+                }
+              ],
+              "mbits": 1000,
+              "mode": 24,
+              "observe": 1000,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13eaa000",
+              "prises": 1,
+              "proposition": 1000,
+              "recus": 4,
+              "rendu": true,
+              "resolution": 43008,
+              "retenues": 0,
+              "reveils": 1,
+              "source": 1,
+              "unite": "13f41000"
+            },
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "canal": "4611686018427387907",
+              "commun": 100,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "dernier": "13ea4000",
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "epoque": 2,
+              "incarnation": 2,
+              "invalidations": 10,
+              "mac": [
+                {
+                  "depot": 1055968,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 1055968
+                }
+              ],
+              "mbits": 100,
+              "mode": 27,
+              "observe": 100,
+              "origine": 3,
+              "pid": "4",
+              "premier": "13eab000",
+              "prises": 1,
+              "proposition": 100,
+              "recus": 4,
+              "rendu": true,
+              "resolution": 26624,
+              "retenues": 0,
+              "reveils": 1,
+              "source": 3,
+              "unite": "13f41000"
+            }
+          ],
+          "cas": "auto-descente-alx",
+          "famille": "alx",
+          "invalidations": 10
+        },
+        "charge": "2c7862337a02e7012072dd9d6925c93acd20387e73325363f83d3bb50ba9e30f",
+        "efi": "8c26bfda7f64318a986528268fa8d43c2e3ab9263e12fdb662634d0c724333b4",
+        "image": "a5944b74d1ff6ee62e7ec8aec136ec007a8307a320326261d578a56c2cc5c8a1",
+        "serie": "ee923e6ef6250eab7789d045e2dd8e57616c083b263454fac5d193972163842e"
+      },
+      "auto-descente-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "canal": "4611686018427387905",
+              "commun": 1000,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "dernier": "13d9c000",
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 1000,
+              "mode": 24,
+              "observe": 1000,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13eaa000",
+              "prises": 1,
+              "proposition": 1000,
+              "recus": 4,
+              "rendu": true,
+              "resolution": 131,
+              "retenues": 0,
+              "reveils": 1,
+              "source": 1,
+              "unite": "13f41000"
+            },
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "canal": "4611686018427387907",
+              "commun": 100,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "dernier": "13ea4000",
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "epoque": 2,
+              "incarnation": 2,
+              "invalidations": 10,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 100,
+              "mode": 27,
+              "observe": 100,
+              "origine": 3,
+              "pid": "4",
+              "premier": "13eab000",
+              "prises": 1,
+              "proposition": 100,
+              "recus": 4,
+              "rendu": true,
+              "resolution": 67,
+              "retenues": 0,
+              "reveils": 1,
+              "source": 3,
+              "unite": "13f41000"
+            }
+          ],
+          "cas": "auto-descente-tgp",
+          "famille": "tgp",
+          "invalidations": 10
+        },
+        "charge": "2c7862337a02e7012072dd9d6925c93acd20387e73325363f83d3bb50ba9e30f",
+        "efi": "8d0b94dfa9f1f80ee1bf370982df8abbf5d2de28999dbe048bfd8c5efd11fd8b",
+        "image": "a412cd328e9d3a7fb63368049579eee16c117675f47501404caf30fcab48cd8d",
+        "serie": "546b287ee144b07b91b05d71cc2624a3e4d8626a8bfbb82c522ffc1fa96317da"
+      },
+      "auto-mille-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "canal": "4611686018427387905",
+              "commun": 1000,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "dernier": "13d9b000",
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 2104544,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 2104544
+                }
+              ],
+              "mbits": 1000,
+              "mode": 10,
+              "observe": 1000,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13eaa000",
+              "prises": 1,
+              "proposition": 1000,
+              "recus": 4,
+              "rendu": true,
+              "resolution": 43008,
+              "retenues": 0,
+              "reveils": 1,
+              "source": 1,
+              "unite": "13f41000"
+            }
+          ],
+          "cas": "auto-mille-alx",
+          "famille": "alx",
+          "invalidations": 5
+        },
+        "charge": "2c7862337a02e7012072dd9d6925c93acd20387e73325363f83d3bb50ba9e30f",
+        "efi": "a54bc15a30b67821e3da1a40162de4e928204fdd471a2771186b4fc3d0e7106c",
+        "image": "51b621e6836df646ebc12aeffa4a40175757d5cc8f74eb865be2154b82d6db7d",
+        "serie": "c2767c6c776a59f9bb558de580e550326e142017d96c2e293fc4eb8f8c58950a"
+      },
+      "auto-mille-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "canal": "4611686018427387905",
+              "commun": 1000,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "dernier": "13d9c000",
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 1000,
+              "mode": 10,
+              "observe": 1000,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13eaa000",
+              "prises": 1,
+              "proposition": 1000,
+              "recus": 4,
+              "rendu": true,
+              "resolution": 131,
+              "retenues": 0,
+              "reveils": 1,
+              "source": 1,
+              "unite": "13f41000"
+            }
+          ],
+          "cas": "auto-mille-tgp",
+          "famille": "tgp",
+          "invalidations": 5
+        },
+        "charge": "2c7862337a02e7012072dd9d6925c93acd20387e73325363f83d3bb50ba9e30f",
+        "efi": "a6e3c018bffb422947f9184f5b3d1a0d708e8291d604735019f429135a0fd45e",
+        "image": "399f15264cea861b51d636de1aa103f87bf45c7ce7169871635aba9b10aaa855",
+        "serie": "43d6af7a09915f408da731d60f00694608f64c0ff6428594183f3b3feb246dc2"
+      }
+    },
+    "elf": {
+      "acteur.elf": "05d30e884e591cf599d59c525f80ce7db47d0a2c9b8661c5a969ab143232b9cd",
+      "novaos": "95f6848008d0a94bba8f9711f37e98b38f4ed512c539f24cf38871f7c5649b05"
+    }
+  },
+  "communs": {
+    "net4": {
+      "arm": {
+        "cycles": 9,
+        "elf": {
+          "acteur.elf": "2b64a58465837901ab536724f611c6b5fd02b4bef1871be72e413ba7ad26be2a",
+          "novaos": "b2bebb3724977d297e71608afc79f4840f9876f5ee2e6dcc2fbd6df5a6730f51"
+        },
+        "image": "9458d669f3163e6b562686bc3f5b9a4befe6491db6fac7c606b48b9736e01bc2",
+        "net4": 10,
+        "prives": 10,
+        "processus": 18,
+        "renegociation": 0,
+        "serie": "1e0ae4df66ee0ba84a2e4c020828f81c0e3b50535ed6ec965297193c23b81d89",
+        "vitesses": 0
+      },
+      "q35": {
+        "charge": "10f346834d9b4d5107d1ce1877c0eedc17b2c8466f8689da14878d16b8e88c65",
+        "cycles": 9,
+        "efi": "2b538a32c244e85e536b3ec2eb7c9191a4d1c734163b43e3bece4610acc44bcb",
+        "elf": {
+          "acteur.elf": "e8c99f51f53ac002fa87a317e4668662a3490b4371ca0ae04bea578389adadc4",
+          "novaos": "971e3dce5f7cec988e00c363785a1286efd5484edfaf379abaf1f8530cdef24f"
+        },
+        "image": "e4db1c38ac32e028257d0db336c4e3ff2df0064eef5abee8295b2ae066500402",
+        "net4": 10,
+        "prives": 10,
+        "processus": 18,
+        "renegociation": 0,
+        "serie": "f17590b0da271462934fbcc1068be2d5ea6caae28b855b775137dd9aaca4bc92",
+        "vitesses": 0
+      }
+    },
+    "renegociation": {
+      "arm": {
+        "cycles": 9,
+        "elf": {
+          "acteur.elf": "b781a415c270d076629806c6fdcf5acaf63c6868a846dafb29c0734f8a3c0301",
+          "novaos": "8e2d634ed328b719af4f58f61784519d3712e1e98487bf0235eb3013790b6c69"
+        },
+        "image": "77d3d04363533e33f514dff5fd8e6e76979a15b6d7121c51fcc33155f01f823e",
+        "net4": 10,
+        "prives": 10,
+        "processus": 18,
+        "renegociation": 2,
+        "serie": "96d319fe8803f18459c2852a308406ab9b0cff952ff7a25672242b525a0513f8",
+        "vitesses": 10
+      },
+      "q35": {
+        "charge": "66e056097bb88c079229d2a9ffb8b49b3ea6d600de3682516726de68b94fb645",
+        "cycles": 9,
+        "efi": "6cfe9b3dd130212f82cd9d908a68872f5cd92b7d18cff14823c2320d471e1003",
+        "elf": {
+          "acteur.elf": "68a9895203e8cffb4bdf1190a7acc0a3a802fa982a40668f1f93636ba317a5f3",
+          "novaos": "4db83f8e6d1f07d97ee310c21ced09fe508a4f54f81b48e1d74c5eea1d23993f"
+        },
+        "image": "1ffd779415cf9b20617d1329c2c322716f4ea484e2c7aee80e7f2bda1f637de9",
+        "net4": 10,
+        "prives": 10,
+        "processus": 18,
+        "renegociation": 2,
+        "serie": "fa503627683524c7a1ecd8795099ef081c9e5936d74dfe687416ae246203fd2c",
+        "vitesses": 10
+      }
+    }
+  },
+  "comparaisons": {
+    "elf-3/acteur.elf": {
+      "apres": "fa4939d8483f149027f273909b430aca38bd669a05ed744040493da0c04190f7",
+      "avant": "bee032906e51f128d86b0bf6546f26a5c21b3cfb24bec25613af6383079b35f0",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-tardif-1212/elf-1/acteur.elf",
+      "revision": "e7285990afe580c44cae6eeaec37d066d45df431"
+    },
+    "elf-3/novaos": {
+      "apres": "fad7987a29a3fd88969c6792a2ca7fe9c3822ac528178f7d656f62d8172a5858",
+      "avant": "369cc2607b2d9084c33d9f84870d42323e74eed8512e91b9c3b2c69e898c5c75",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-tardif-1212/elf-1/novaos",
+      "revision": "e7285990afe580c44cae6eeaec37d066d45df431"
+    },
+    "elf-4/acteur.elf": {
+      "apres": "05d30e884e591cf599d59c525f80ce7db47d0a2c9b8661c5a969ab143232b9cd",
+      "avant": "88954a685b246a7ebfd40b73a3b9bdc8b853f60ff7b7d63e4365291b3b752b7e",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-tardif-1212/elf-2/acteur.elf",
+      "revision": "e7285990afe580c44cae6eeaec37d066d45df431"
+    },
+    "elf-4/novaos": {
+      "apres": "95f6848008d0a94bba8f9711f37e98b38f4ed512c539f24cf38871f7c5649b05",
+      "avant": "9656dd8b2c4002c333e66a8b481f6fb38dc03d9a10340543e5fe3b847e978a9c",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-tardif-1212/elf-2/novaos",
+      "revision": "e7285990afe580c44cae6eeaec37d066d45df431"
+    },
+    "elf-5-arm/acteur.elf": {
+      "apres": "2b64a58465837901ab536724f611c6b5fd02b4bef1871be72e413ba7ad26be2a",
+      "avant": "dd5c8ec1e3d6ed5c041f1b99a9c78d97e7fd3b868bfdd899c3bab963e018b953",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-renego-1212/elf-2-arm/acteur.elf",
+      "revision": "66edfe225d2b05294b5235dbeb3757ff465814f9"
+    },
+    "elf-5-arm/novaos": {
+      "apres": "b2bebb3724977d297e71608afc79f4840f9876f5ee2e6dcc2fbd6df5a6730f51",
+      "avant": "019023591d3e8e6670fdac57612f628c7e46bf5344b21df529260920214ce124",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-renego-1212/elf-2-arm/novaos",
+      "revision": "66edfe225d2b05294b5235dbeb3757ff465814f9"
+    },
+    "elf-5/acteur.elf": {
+      "apres": "e8c99f51f53ac002fa87a317e4668662a3490b4371ca0ae04bea578389adadc4",
+      "avant": "901cdd0acfcece8480b20d10c16e7b26545f77991b7826c6b48b84649e59a610",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-renego-1212/elf-2/acteur.elf",
+      "revision": "66edfe225d2b05294b5235dbeb3757ff465814f9"
+    },
+    "elf-5/novaos": {
+      "apres": "971e3dce5f7cec988e00c363785a1286efd5484edfaf379abaf1f8530cdef24f",
+      "avant": "f4826e5f602c57b5df6f1b6bdc525f68b481c3ed399c2ad0259aad046827967b",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-renego-1212/elf-2/novaos",
+      "revision": "66edfe225d2b05294b5235dbeb3757ff465814f9"
+    },
+    "elf-6-arm/acteur.elf": {
+      "apres": "b781a415c270d076629806c6fdcf5acaf63c6868a846dafb29c0734f8a3c0301",
+      "avant": "7714bcc57d79c135c7085ac64b9fff63b10c6f48e14e253d098969955cc269a3",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-renego-1212/elf-1-arm/acteur.elf",
+      "revision": "66edfe225d2b05294b5235dbeb3757ff465814f9"
+    },
+    "elf-6-arm/novaos": {
+      "apres": "8e2d634ed328b719af4f58f61784519d3712e1e98487bf0235eb3013790b6c69",
+      "avant": "e1cbf836143b8aeabe8742993c964269e872dc463c21120cd0b8112508072225",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-renego-1212/elf-1-arm/novaos",
+      "revision": "66edfe225d2b05294b5235dbeb3757ff465814f9"
+    },
+    "elf-6/acteur.elf": {
+      "apres": "68a9895203e8cffb4bdf1190a7acc0a3a802fa982a40668f1f93636ba317a5f3",
+      "avant": "edba29722f6fd2c1ee44822a51c50abfc62c586376acdcb76220dc07031dc72a",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-renego-1212/elf-1/acteur.elf",
+      "revision": "66edfe225d2b05294b5235dbeb3757ff465814f9"
+    },
+    "elf-6/novaos": {
+      "apres": "4db83f8e6d1f07d97ee310c21ced09fe508a4f54f81b48e1d74c5eea1d23993f",
+      "avant": "ad901e135ceb5e8ce02dc96bc1cc9721aaa4e59717bddd18756e4ac9278ff047",
+      "charges_identiques": false,
+      "entree_identique": true,
+      "reference": "v025-renego-1212/elf-1/novaos",
+      "revision": "66edfe225d2b05294b5235dbeb3757ff465814f9"
+    }
+  },
+  "comptes": [
+    262,
+    262,
+    262,
+    202,
+    200,
+    200
+  ],
+  "echec": {
+    "cas": {
+      "nova-mille-tgp": {
+        "charge": "e64b88cca7215925c4b92a03cbb6a22d15f6fc3bb594d6126b1625612241329a",
+        "echec": "Conserve(Reprise)",
+        "efi": "380e4b71b46383fbb34623e28f935d26b85aec32e2b83ce7b45bb48f2ec1a134",
+        "image": "c5620b072cd1d5ca0ee1cac9f892dcc6f2d9da5a5b2ce2653f09a422eb034060",
+        "serie": "29641cf67895a905abf9e2acfb6a7fdc03639eb9f8830aceb23e36edd3d2628d"
+      }
+    },
+    "elf": {
+      "acteur.elf": "f15917fe3cac474a5848ee55282a46f93eb1587bdbeb5733c45a0302a7a1b706",
+      "novaos": "81a80127880e81738e43d27972f5ec1ba1dfc942c5f55204c79ee217d786d71f"
+    }
+  },
+  "fixe": {
+    "cas": {
+      "trames-alx": {
+        "bilan": {
+          "cas": "trames-alx",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": true,
+          "retenues": 0
+        },
+        "charge": "46731ec4a596d7e149f0b507a4a09ef3cab582f55d1b12131c7ade33852ad32e",
+        "efi": "1c00b5f75f55634dc1b673343ae10d113257ab5f55ca4f7d8c34d34c7c3bf8dd",
+        "image": "b82e80fe84782225c737a9d7c737da0b0b93bf9feaa473e4ba7ac0ab89d5482f",
+        "serie": "f2c6b03ed7e66c9097e8f59af048e3136054ad595e3d5dce559d0c2cde7dba92"
+      },
+      "trames-tgp": {
+        "bilan": {
+          "cas": "trames-tgp",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": true,
+          "retenues": 0
+        },
+        "charge": "46731ec4a596d7e149f0b507a4a09ef3cab582f55d1b12131c7ade33852ad32e",
+        "efi": "a0690c5a09e39cec37a068d8448b404120f151e0cc93f5aa6fec981158071c5f",
+        "image": "dd8bdf3a39b8cba5298c4ba771affdb0d053afddddce43ef0d32d2f78e4ff0b9",
+        "serie": "9e0ceb4e9d16a4a7f52e132794f18c198e72dd7ae2651623e834add113ee090f"
+      }
+    },
+    "elf": {
+      "acteur.elf": "fa4939d8483f149027f273909b430aca38bd669a05ed744040493da0c04190f7",
+      "novaos": "fad7987a29a3fd88969c6792a2ca7fe9c3822ac528178f7d656f62d8172a5858"
+    }
+  },
+  "fournisseurs": {
+    "coreutils": "543aeb997dc2edca011e4ed5123c615a3c9eeb27",
+    "novaAuth": "f435bae92ba42df60faebb8021a97232b0546ce2",
+    "novaDrivers": "284fee3846a2845de65911256a4d9ba4e844a11f",
+    "novaFS": "f38b6404a2b0a7b14dabf732706744b76b408ebc",
+    "novaKernel": "e102bfa0831d94ccbe1266e60394ac49b32ebff0",
+    "novaKeyStore": "435c7db3051354460eed9dd3ee752c371e109763",
+    "novaNet": "89478d0fb7b2bf7552d6a9f129e5cadb15dc3167",
+    "novaSDK": "df8e59aafca7ca75aa57413f09644721fd7a99ec",
+    "novaShell": "b9e283e801f67ebc536d7ae235f768375cd03da3"
+  },
+  "hotes": {
+    "binaires": {
+      "aarch64": {
+        "auto-oem": "1c9b2881d6a0719909be10700d4d885491fc3c44734785e2421f94794d18641e",
+        "automatique": "53c90c3d104dfe937da372e91f6049dd1d2810f0bf33264ecc21870e2929b1bd",
+        "fixe": "683b0cfe82c9d5d7abdc81b2fd7706098a4c712775ad55d330ffbbe56bcac4bf",
+        "nova-oem": "247e8a00bf010793028de0afa6c57f7e2155fdddf747abd0084354b992042bba",
+        "novanet": "11fb71694aa6c98e13dc0716c474c3230c9318150205749a8abdd634cb378f4a",
+        "oem": "9299e326fb27e789049da155ce3b604b2a5a5ee657eff33deca9761c9536258f",
+        "renegociation": "840d09d64882906b7e1e4031ba018a99c69e16b83214c0214ddd4efca615dbfd",
+        "service": "327a5a39410580721a4b69f5e963cf83f7dd4ace09cb18b76c1c5c2fcc3eabde",
+        "vitesse_service": "c4b4f43d0027df2a6f88b4629827b8e42cf8d377e558c3d427f65423a8f087e3"
+      },
+      "x86_64": {
+        "auto-oem": "38a24a39309d75a7913725a60e4c9d5f64c6249f4f898d068d97d311885c12b8",
+        "automatique": "a2d106415983ef934c4c10f7eeb8281a61d2b6cd91dbac1bbb1d93c07f12cb98",
+        "fixe": "30c1d37a856ebb5ef028c8c2751dbfdacfd0c088a75237039009a299e7f520c9",
+        "nova-oem": "4a321bd34d04e9377cd02ec67704fbb22ceeb508298b4b12c7c1b0358b59099a",
+        "novanet": "638aa4c38e11718e85b345802f1e583808ac7d86812a9c764a84ab95df1479a9",
+        "oem": "a859e9c3660935cf559b87ea15ed5c9ecc15aaddc3c5adfd16531e3a13d5c993",
+        "renegociation": "fe45140ad0d08f64a16f6a2140ede62b97056be38b0ce6778a99014403eb0b9e",
+        "service": "1987f40535a46b964b7e73412641d284ca0ffe7ead940315e38d97f833331b0a",
+        "vitesse_service": "caaa15536e6413496a6f8b0cf9227d0deafdbdf7d3f2b7a3439b76713ea15aea"
+      }
+    },
+    "exclusions": {
+      "arm": "réservé à Q35",
+      "ethernet-net4-ram": "incompatible avec ETHERNET_NET2_RAM",
+      "live-admission-a8": "incompatible avec LIVE_ADMISSION_A8",
+      "photo-decodeurs": "incompatible avec COLLECTE_PCI",
+      "voisin-oem-q35": "incompatible avec le voisin hybride",
+      "vtd-natif-q35": "incompatible avec MATERIEL_LAB"
+    },
+    "filiation": "01090779ceea291f4d23ff42854af8e520c23f99aa5e09afd127cf1ce03d34b1",
+    "registre": "4f2c00d2f5d574f30e4bd96134351139d1c792925d2e610e1dbb541719045130",
+    "tests_par_isa": {
+      "auto-oem": 7,
+      "automatique": 6,
+      "bords": 2,
+      "fixe": 4,
+      "nova-oem": 12,
+      "novanet": 5,
+      "oem": 3,
+      "renegociation": 10,
+      "service": 3,
+      "vitesse_service": 3
+    }
+  },
+  "mesure": "6a279ac0de6f534c7087308cf06e9f4fba3b643b",
+  "mutations": {
+    "champs": 1526,
+    "octets": 2378,
+    "ordre": 1286
+  },
+  "novanet": {
+    "cas": {
+      "nova-cent-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 100,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13d52000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 1055968,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 1055968
+                }
+              ],
+              "mbits": 100,
+              "mode": 10,
+              "observe": 100,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 100,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 26624,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 100000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-cent-alx",
+          "famille": "alx",
+          "invalidations": 5
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "ef7a4f1059ee7e0df4e1a45b7a30243c83013be4a33e3ad07e6e169a97172d8e",
+        "image": "430e5d0974c3095a47554f70311fb1f856adee90d1b7c21ab0a6b5c344f06096",
+        "serie": "46fd8d972530552157250ef076aa74f4fd0d2beb02b22a60eace4b64c9574374"
+      },
+      "nova-cent-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 100,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13d53000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 100,
+              "mode": 10,
+              "observe": 100,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 100,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 67,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 100000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-cent-tgp",
+          "famille": "tgp",
+          "invalidations": 5
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "94d3196a8358e31d8d232557094a9b48d18c93faa8fc8b69218d63a456fb689a",
+        "image": "06a3a628480a4c295734b15c41678ec869781c2b32a3d6f108ecd137e92e48c0",
+        "serie": "506f60c49f4606d4e2cd459697810859e0b00c0f51a865119316dafc10c2c88d"
+      },
+      "nova-dix-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16449,
+                512,
+                0
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 10,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13d52000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 1055968,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 1055968
+                }
+              ],
+              "mbits": 10,
+              "mode": 10,
+              "observe": 10,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 10,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 10240,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 10000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-dix-alx",
+          "famille": "alx",
+          "invalidations": 5
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "4f94f91da9a1cc9b7de522d5615041e0e04654942983abad866a2e2d8803d523",
+        "image": "2ecb4d212de9848fad855172816fa4f93b7934f52685cc70f404e8ba54d5738f",
+        "serie": "96bfc8ce22116c29710ba19992eb9c87691fa1c13ac53347b315fbbc6f415f8c"
+      },
+      "nova-dix-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16449,
+                512,
+                0
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 10,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13d53000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 10,
+              "mode": 10,
+              "observe": 10,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 10,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 3,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 10000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-dix-tgp",
+          "famille": "tgp",
+          "invalidations": 5
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "6bd416fde58fa8bdb8b1a761e1a7bcbb58f8e6226b76e4ea17bcad9be732fe3b",
+        "image": "8e7377f4eac67230af960107210d5673f58a7243cff8816edb5ef1a1530f7bc0",
+        "serie": "6d7d4bfa05683f4e96df8b4d3a9a35a8402ff389dad5f08f85e16e280da86d64"
+      },
+      "nova-due-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 100,
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "dernier": "13d52000",
+              "empreintes": [
+                "4b9255a6bc9ee833",
+                "cbf29ce484222325"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 2,
+              "mac": [
+                {
+                  "depot": 1055968,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 1055968
+                }
+              ],
+              "mbits": 100,
+              "mode": 25,
+              "observe": 100,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 100,
+              "recus": 1,
+              "rendu": false,
+              "resolution": 26624,
+              "retenues": 259,
+              "reveils": 0,
+              "service": {
+                "bps": 100000000,
+                "empreintes": [
+                  "cbf29ce484222325",
+                  "cbf29ce484222325"
+                ],
+                "etat": "annule",
+                "octets": [
+                  0,
+                  0
+                ],
+                "rx": 0,
+                "tx": 0
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-due-alx",
+          "famille": "alx",
+          "invalidations": 2
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "33412449b96d2d1903d1b23e241f78cdf3c1ae46200f8ce9be0451cfd3d41b25",
+        "image": "119752f2e328bc2af1b0254046b72eefce7515895a089d11926cd32584d56b22",
+        "serie": "5a457ba1019d86efe716ce3d3bed6605bab53d1aa1fb564f7cdd013d3c335e5b"
+      },
+      "nova-due-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 100,
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "dernier": "13d53000",
+              "empreintes": [
+                "4b9255a6bc9ee833",
+                "cbf29ce484222325"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 2,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 100,
+              "mode": 25,
+              "observe": 100,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 100,
+              "recus": 1,
+              "rendu": false,
+              "resolution": 67,
+              "retenues": 258,
+              "reveils": 0,
+              "service": {
+                "bps": 100000000,
+                "empreintes": [
+                  "cbf29ce484222325",
+                  "cbf29ce484222325"
+                ],
+                "etat": "annule",
+                "octets": [
+                  0,
+                  0
+                ],
+                "rx": 0,
+                "tx": 0
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-due-tgp",
+          "famille": "tgp",
+          "invalidations": 2
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "a398b8b4d91c2356be5833f70b2decf77562b7feddf04b919e60f3699509fdef",
+        "image": "ab5e1f9e090648a867eb7928c937e5f4bb29b94d8f15114ed8bc79cb9b3ddd7a",
+        "serie": "ccf3c6f3ea5d66be15af68f5b1d202591fe960fcb2426e91259394057c08eeed"
+      },
+      "nova-mille-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 1000,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13d52000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 2104544,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 2104544
+                }
+              ],
+              "mbits": 1000,
+              "mode": 10,
+              "observe": 1000,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 1000,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 43008,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 1000000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-mille-alx",
+          "famille": "alx",
+          "invalidations": 5
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "a69d8ae26ff57760b5d9a05ee91dafaeeb6741ad3bd1d53d769ca21b27965df8",
+        "image": "590a312b7fe27ad673c17b9773859e13b5ae00fdbca8734a98c2c930aecbe49d",
+        "serie": "81fbd462b6fa12ebb48f8b6fbadf2fa0af473c33dba5a9c141f4de29128e5b60"
+      },
+      "nova-mille-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 1000,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13d53000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 1000,
+              "mode": 10,
+              "observe": 1000,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 1000,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 131,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 1000000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-mille-tgp",
+          "famille": "tgp",
+          "invalidations": 5
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "5b5d90f931d6b1fbbf22b04f6c8ca41ad4f1140b5168eb453e583fcc5237d23b",
+        "image": "e59507f41499ce44cbb6ebfe6a5a3206530cedaaf0f0323032020bd1a00f7cbb",
+        "serie": "4d0ab3d1a9f878a23defe0675567e862c3ae975ed804e5277cfad65030b3a75c"
+      },
+      "nova-reprise-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 1000,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13d52000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 2104544,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 2104544
+                }
+              ],
+              "mbits": 1000,
+              "mode": 24,
+              "observe": 1000,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 1000,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 43008,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 1000000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            },
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "canal": "4611686018427387911",
+              "client": "8",
+              "commun": 100,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13dd2000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 2,
+              "incarnation": 2,
+              "invalidations": 10,
+              "mac": [
+                {
+                  "depot": 1055968,
+                  "masque": 103873775,
+                  "offset": 5248,
+                  "relu": 1055968
+                }
+              ],
+              "mbits": 100,
+              "mode": 27,
+              "observe": 100,
+              "origine": 3,
+              "pid": "5",
+              "premier": "13d25000",
+              "prises": 1,
+              "proposition": 100,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 26624,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 100000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 3,
+              "tiers": "7",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-reprise-alx",
+          "famille": "alx",
+          "invalidations": 10
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "5e25161e3b74df19221064755890ace2cf63caa07e186d7e05e8ef02cd9f7907",
+        "image": "0f19e33491861b1b9c2cf925fa0a0406af64f62076f06317431a283c80a0b0a8",
+        "serie": "1bca1e5e5e188e7d5786c38aa0b39b414a19e1583e76c116576fcb6c2a98a235"
+      },
+      "nova-reprise-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "canal": "4611686018427387905",
+              "client": "4",
+              "commun": 1000,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13d53000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 1,
+              "incarnation": 1,
+              "invalidations": 5,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 1000,
+              "mode": 24,
+              "observe": 1000,
+              "origine": 1,
+              "pid": "1",
+              "premier": "13e61000",
+              "prises": 1,
+              "proposition": 1000,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 131,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 1000000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 1,
+              "tiers": "3",
+              "unite": "13ef2000"
+            },
+            {
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "canal": "4611686018427387911",
+              "client": "8",
+              "commun": 100,
+              "comptes": [
+                26,
+                26,
+                26,
+                20,
+                20,
+                20
+              ],
+              "dernier": "13dd2000",
+              "empreintes": [
+                "f55512a17243977c",
+                "7be184e3e2d77b4f"
+              ],
+              "epoque": 2,
+              "incarnation": 2,
+              "invalidations": 10,
+              "mac": [
+                {
+                  "depot": 32768,
+                  "masque": 32768,
+                  "offset": 20488,
+                  "relu": 32768
+                },
+                {
+                  "depot": 67108864,
+                  "masque": 4294967295,
+                  "offset": 256,
+                  "relu": 67108864
+                },
+                {
+                  "depot": 262392,
+                  "masque": 4294967295,
+                  "offset": 1024,
+                  "relu": 262392
+                }
+              ],
+              "mbits": 100,
+              "mode": 27,
+              "observe": 100,
+              "origine": 3,
+              "pid": "5",
+              "premier": "13efb000",
+              "prises": 1,
+              "proposition": 100,
+              "recus": 46,
+              "rendu": true,
+              "resolution": 67,
+              "retenues": 0,
+              "reveils": 1,
+              "service": {
+                "bps": 100000000,
+                "empreintes": [
+                  "947150a358daf691",
+                  "29f3f28d011b47e2"
+                ],
+                "etat": "ferme",
+                "octets": [
+                  2698,
+                  2330
+                ],
+                "rx": 20,
+                "tx": 26
+              },
+              "source": 3,
+              "tiers": "7",
+              "unite": "13ef2000"
+            }
+          ],
+          "cas": "nova-reprise-tgp",
+          "famille": "tgp",
+          "invalidations": 10
+        },
+        "charge": "3dbf7454193efcf7b8f85f48774c5935128b7029edfe6662d570c8abd595881d",
+        "efi": "b0b24b6faf1ef54c07f70b0ed512c27194fedeb369e77a2849ab948d886ae6a8",
+        "image": "a76a8af5e02cfd90bf07fdff3085c6c49b84c873c810df9dc2a952c851bedef8",
+        "serie": "1a729d835834bb5bd80e85e440b047ab1b945468f39cf665c90f796cd6cb82fb"
+      }
+    },
+    "elf": {
+      "acteur.elf": "f15917fe3cac474a5848ee55282a46f93eb1587bdbeb5733c45a0302a7a1b706",
+      "novaos": "b18aec26f7ea76906fc5fd430b6e15ffaa5f94a5efc2f9a088eb4b7f7bd56ef3"
+    }
+  },
+  "revision_initiale": "7f489631038c7d8ffaa294267a8e16f1623f281e"
+}
