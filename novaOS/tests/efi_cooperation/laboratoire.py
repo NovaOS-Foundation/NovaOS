@@ -66,9 +66,9 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
     else:
         args += ["-device","virtio-blk-pci,drive=esp,bootindex=1"]
     voisin = image.stem.split("-")[0] if vtd else None
-    if voisin in ("suite_nvme","suite_ahci"):
+    if voisin in ("suite_nvme","suite_ahci","hybride_nvme","hybride_ahci"):
         import suite
-        args += suite.disque(d,voisin[6:],preuve)
+        args += suite.disque(d,voisin.split("_")[1],preuve)
     elif voisin in ("nvme","ahci"):
         import voisins
         args += voisins.disque(d,voisin,preuve)
@@ -83,7 +83,7 @@ def vm(d, image, fds, preuve, code, mio, vtd=False):
         else:
             r = sp.run(args, cwd=d, stdin=sp.DEVNULL, stdout=sp.DEVNULL, stderr=err,
                        pass_fds=(lecture.fileno(),fd.fileno()), timeout=150)
-    if voisin in ("nvme","ahci","suite_nvme","suite_ahci"):
+    if voisin in ("nvme","ahci","suite_nvme","suite_ahci","hybride_nvme","hybride_ahci"):
         exiger(digest(d/"temoin.raw")==preuve["temoin"], "Image témoin modifiée")
     if "suite" in preuve:
         exiger(digest(d/"reserve.raw")==preuve["reserve"], "Voisin modifié")

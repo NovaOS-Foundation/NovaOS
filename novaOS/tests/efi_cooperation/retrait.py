@@ -48,7 +48,7 @@ def support(path, pe, kernel, limine, conf, legal):
         return sha(data)
 
 
-def construire(garde=None, voisin=None, *, suite=False):
+def construire(garde=None, voisin=None, *, suite=False, acteur=None):
     sys.path.insert(0, str(NOVA.parent / "components"))
     import novacoreutils
     novacoreutils.verify(NOVA.parent / "components")
@@ -66,11 +66,18 @@ def construire(garde=None, voisin=None, *, suite=False):
         prefixe = ("suite_" if suite else "") + voisin
         if suite:
             profil += ",suite-pcie"
+        if acteur is not None:
+            require(suite and acteur.is_file() and sha(acteur.read_bytes()) ==
+                    "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497", "Acteur OEM identifié")
+            profil += ",voisin-oem-q35"
+            prefixe = "hybride_"+voisin
         work = OUT/("construction-"+prefixe)
     work.mkdir(mode=0o700)
     chargeur = OUT / "vtd-remise-materielle/limine"
     env = dict(os.environ, CARGO_TARGET_DIR=str(work / "cargo"), CARGO_INCREMENTAL="0")
     require(not any(k in env for k in ("CARGO_ENCODED_RUSTFLAGS", "RUSTFLAGS")), "Options")
+    if acteur is not None:
+        env["NOVA_THREAD_PROBE_ELF"] = str(acteur.resolve(strict=True))
     triple = "x86_64-unknown-none"
     sp.run(["cargo", "build", "--release", "--offline", "--locked", "--target", triple,
             "-p", "novaos", "--features", profil], cwd=NOVA, env=env, check=True)
