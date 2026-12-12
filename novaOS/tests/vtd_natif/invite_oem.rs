@@ -162,6 +162,14 @@ fn domaine(base: u64, rid: u16, pid: u64, alx: bool) -> Result<Domaine> {
     let vue = epingler(48)?.mem;
     vue.w32(0, id);
     vue.w32(8, classe_revision);
+    // MSE et INTxDisable du seul enfant de la remise de laboratoire.
+    let commande = if cfg!(feature = "ethernet-oem-ferme-ram") && !stockage { 0x402 } else { 0 };
+    #[cfg(feature = "ethernet-oem-ferme-ram")]
+    if !stockage {
+        for (off, mot) in if alx { ALX } else { TGP } {
+            vue.w32(usize::from(off), mot);
+        }
+    }
     Ok(Domaine::nouveau(
         &Remise {
             vecteur: if stockage { 0x51 } else { VECTEUR },
@@ -184,7 +192,7 @@ fn domaine(base: u64, rid: u16, pid: u64, alx: bool) -> Result<Domaine> {
             vue,
             id,
             classe_revision,
-            commande: 0,
+            commande,
         }],
     ))
 }
@@ -193,7 +201,12 @@ fn installer(pid: u64, alx: bool, perdre: bool) -> Result<Token> {
     exige(UNITES.lock().is_empty() && pid != 0)?;
     let depart = crate::boot_id::current().ok_or(Error::Denied)?;
     let unite = epingler(48)?;
+    #[cfg(not(feature = "ethernet-oem-ferme-ram"))]
     let base = unite.pa;
+    // Adresse de la DRHD décrite par le bus synthétique PI/GCD. Aucune
+    // conversion de cette adresse en pointeur. Le support est le cadre RAM.
+    #[cfg(feature = "ethernet-oem-ferme-ram")]
+    let base = 0xfed91000_u64;
     let r = unite.mem;
     let mut d = [0u8; 64];
     d[..4].copy_from_slice(b"DMAR");
@@ -282,6 +295,11 @@ fn installer(pid: u64, alx: bool, perdre: bool) -> Result<Token> {
     slot.push(u);
     drop(slot);
     ouvrir(groupe, pid)
+}
+
+#[cfg(feature = "ethernet-oem-ferme-ram")]
+pub(crate) mod ferme {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/vtd_natif/registre_ferme.rs"));
 }
 
 // Les seuls observateurs partageables sont des compteurs de diagnostic.

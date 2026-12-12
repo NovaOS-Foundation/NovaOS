@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT
+"""Éprouver les refus de construction dans l'assemblage contrôlé hors ligne."""
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+
+
+def main():
+    cible = Path(os.environ["CARGO_TARGET_DIR"]).resolve(strict=True)
+    racine = Path(__file__).resolve().parents[2]
+    if "OS-build" not in cible.parts or not cible.is_dir():
+        raise ValueError("cible hors OS-build")
+    profil = "ethernet-oem-ferme-ram"
+    x86 = "x86_64-unknown-none"
+    essais = [("aarch64-unknown-none-softfloat", "", "OEM RAM réservé à Q35")]
+    for nom in ("live-admission-a8", "photo-decodeurs", "collecte-pci", "vtd-natif-q35",
+                "voisin-oem-q35", "ethernet-oem-auto-ram", "ethernet-oem-mixte-ram",
+                "ethernet-net4-ram", "mmio-temoin-q35", "suite-pcie"):
+        essais.append((x86, nom, "Remise fermée incompatible avec "))
+    for arch, autre, motif in essais:
+        options = ",".join(filter(None, (profil, autre)))
+        r = sp.run(["cargo", "check", "--release", "--locked", "--offline", "--target", arch,
+                    "-p", "novaos", "--features", options], cwd=racine, text=True,
+                   stdout=sp.PIPE, stderr=sp.STDOUT)
+        if not r.returncode or motif not in r.stdout:
+            sys.exit(f"Refus non établi {arch} {options}\n{r.stdout}")
+        print(arch, options, next(l.strip() for l in r.stdout.splitlines() if motif in l),
+              flush=True)
+
+
+if __name__ == "__main__":
+    main()
