@@ -3,6 +3,7 @@
 import copy
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from observer_retrait import POINTS, TRACES, empreinte
@@ -72,6 +73,7 @@ class Lecture(unittest.TestCase):
             with self.assertRaises(ValueError):
                 hors_session(t, journal)
 
+    @patch("relire_retrait.PROFIL", "irq82574")
     def test_gel_et_restitution(self):
         ouvert, gel = 1 << 63, 1 << 62
         mots = [3, 3, ouvert+3, gel+7, 7, 7]
@@ -80,6 +82,27 @@ class Lecture(unittest.TestCase):
                      (3, gel+(1 << 61)+7), (4, 8), (5, 8)]:
             with self.assertRaises(ValueError):
                 compteur(mots[:i]+[v]+mots[i+1:], 3, 4)
+
+    def test_sceau_par_implantation(self):
+        ouvert, gel, sceau = 4 << 61, 2 << 61, 6 << 61
+        premier = [0, 0, ouvert, gel, sceau, sceau]
+        dernier = (1 << 61) - 1
+        reprise = [sceau+dernier-1]*2 + [ouvert+dernier, gel+dernier] + [sceau+dernier]*2
+        ancien = [0, 0, ouvert, gel, 0, 0]
+        with patch("relire_retrait.PROFIL", "irq82574-prise"):
+            self.assertEqual(compteur(premier, 0, 0)["sortie"], 0)
+            self.assertEqual(compteur(reprise, 1, 1, cycle=1)["sortie"], dernier)
+            for mots, i in [(ancien, 0), (premier, 1), (reprise, 0),
+                            ([sceau]*2 + premier[2:], 0),
+                            (premier[:4] + [7 << 61]*2, 0),
+                            (premier[:4] + [sceau+1]*2, 0),
+                            (premier[:5] + [0], 0)]:
+                with self.assertRaisesRegex(ValueError, "Suivi IRQ"):
+                    compteur(mots, 0, 0, cycle=i)
+        with patch("relire_retrait.PROFIL", "irq82574"):
+            self.assertEqual(compteur(ancien, 0, 0)["sortie"], 0)
+            with self.assertRaisesRegex(ValueError, "Suivi IRQ"):
+                compteur(premier, 0, 0)
 
     def test_retours(self):
         tables = dict(domaines={"64": {}}, routes={"64": {}})

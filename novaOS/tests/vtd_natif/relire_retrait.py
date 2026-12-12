@@ -6,7 +6,7 @@ import re
 import sys
 
 from mesure_foundation import empreinte, exiger
-from observer_retrait import CAS, NOMINAUX, PILOTE, POINTS, TRACES
+from observer_retrait import CAS, NOMINAUX, PILOTE, POINTS, PROFIL, TRACES
 from qualifier import trames
 from relire_foundation import comparer_anneaux, lire, relire
 
@@ -93,17 +93,29 @@ def attribution(mode, annonces, routes, dd, drainage):
             and 0 < dd <= routes, "Origine ou compte MSI")
 
 
-def compteur(mots, dd, routes):
+def phases_suivi(cycle):
+    # Le format est fixé par l'implantation contrôlée, jamais déduit de la trace.
+    exiger(cycle in (0, 1), "Cycle du suivi IRQ")
+    sceau = 6 if PROFIL == "irq82574-prise" else 0
+    return (sceau if cycle else 0), sceau
+
+
+def compteur(mots, dd, routes, *, cycle=0):
     # Suivi(AtomicU64) au verrou Kernel. Valider aussi les phases, le bit
     # incident et la continuité avec la sortie précédente, sans remise à zéro.
     precedent, admission, actif, gel, sortie, suivant = mots
     masque = (1 << 61) - 1
+    entree, fin = phases_suivi(cycle)
     exiger(all(type(v) is int and 0 <= v < 1 << 64 for v in mots)
-           and precedent == admission <= masque and actif >> 61 == 4
-           and gel >> 61 == 2 and (gel & masque) == sortie == suivant
-           and 0 <= (actif & masque) - admission <= dd <= sortie - admission <= routes,
+           and precedent == admission and admission >> 61 == entree
+           and (not fin or cycle or admission == 0)
+           and actif >> 61 == 4 and gel >> 61 == 2
+           and sortie == suivant and sortie >> 61 == fin
+           and gel & masque == sortie & masque
+           and 0 <= (actif & masque) - (admission & masque) <= dd
+           <= (sortie & masque) - (admission & masque) <= routes,
            "Suivi IRQ, attribution ou drainage")
-    return dict(avant=admission, actif=actif & masque, gel=gel & masque, sortie=sortie)
+    return dict(avant=admission & masque, actif=actif & masque, gel=gel & masque, sortie=sortie & masque)
 
 
 
@@ -170,7 +182,7 @@ def nominal(mode, o, vues, fichiers, mesure):
         suivi = None
         if mesure:
             suivi = compteur([ordre[j+k]["suivi_irq"] for k in (-1, 0, 1, 3, 7, 8)],
-                             notifications, bloc)
+                             notifications, bloc, cycle=i)
             exiger(suivi["actif"] - suivi["avant"] <= n, "IRQ avant remappage")
         tours.append(dict(incarnation=int(inc), epoque=int(epoch), pid=int(pid),
                           did=avant["domaines"]["56"]["did"], index_irq=ir["index"],
