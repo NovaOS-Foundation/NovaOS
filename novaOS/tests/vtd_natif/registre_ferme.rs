@@ -176,11 +176,24 @@ impl SuiviFerme {
         d.token.is_some() && d.pages.iter().map(|p| p.pa).eq(self.pages.iter().copied())
     }
 
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    pub(crate) fn rattacher(
+        &self, recu: &Recu, origine: &mut crate::amont::Passage, pid: u64, canal: u64,
+    ) -> core::result::Result<crate::amont::Lien, &'static str> {
+        let c = recu.cible;
+        if self.cible != c || self.canal != canal || !self.stable() {
+            return Err("domaine");
+        }
+        origine.rattacher(c.boot, self.alx, c.unite, c.titulaire, pid, canal)
+    }
+
     pub(crate) fn verifier(
         &self,
         recu: &Recu,
         cas: u8,
         longue: [u8; 32],
+        #[cfg(feature = "ethernet-oem-amont-ram")]
+        amont: &crate::amont::Lien,
     ) -> core::result::Result<(), &'static str> {
         let source = Source {
             cas,
@@ -197,6 +210,8 @@ impl SuiviFerme {
             stable: &|| self.stable(),
             bilan: &self.mesures,
             periode: &self.periode,
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            amont,
         };
         let mut regie = Examen {
             garde: self,

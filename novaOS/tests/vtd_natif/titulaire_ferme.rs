@@ -65,11 +65,19 @@ fn refuse(enfant: &Child, cle: u64) -> bool {
     )
 }
 
-pub(crate) fn executer(scenario: &[u8]) {
+pub(crate) fn executer(
+    scenario: &[u8],
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    mut passage: crate::amont::Passage,
+) {
     assert_eq!(crate::smp::count(), 1);
     let cas = core::str::from_utf8(scenario).expect("nom du profil");
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    let (prefixe, producteur) = ("amont-", "efi-labo");
+    #[cfg(not(feature = "ethernet-oem-amont-ram"))]
+    let (prefixe, producteur) = ("ferme-", "noyau-ram");
     let (mode, famille) = cas
-        .strip_prefix("ferme-")
+        .strip_prefix(prefixe)
         .and_then(|s| s.rsplit_once('-'))
         .expect("profil fermé");
     let alx = match famille {
@@ -77,6 +85,14 @@ pub(crate) fn executer(scenario: &[u8]) {
         "alx" => true,
         _ => panic!("famille inconnue"),
     };
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    let (source, evenement, phase) = match mode {
+        "retrait-avant" => (0, "retrait", "avant"),
+        "retrait-retour" => (0, "retrait", "retour"),
+        // La sélection exacte et le défi ont été vérifiés avant le retrait de Limine.
+        _ => (0, "", ""),
+    };
+    #[cfg(not(feature = "ethernet-oem-amont-ram"))]
     let (source, evenement, phase) = match mode {
         "ok" => (0, "", ""),
         "prefixe" => (1, "", ""),
@@ -94,7 +110,7 @@ pub(crate) fn executer(scenario: &[u8]) {
         _ => panic!("scénario de remise inconnu"),
     };
     hal::log(format_args!(
-        "FERME debut cas={cas} famille={} origine=noyau-ram",
+        "FERME debut cas={cas} famille={} origine={producteur}",
         if alx { "ALX" } else { "TGP" }
     ));
     let (enfant, canal) = titulaire();
@@ -124,9 +140,31 @@ pub(crate) fn executer(scenario: &[u8]) {
         |recu| {
             // La prise exclusive au dépôt empêche toute seconde sortie du reçu.
             assert!(refuse(&enfant, canal));
-            let origine = crate::boot_id::retirer_origine_ram();
-            paire.set(origine.is_ok());
-            let issue = origine.and_then(|longue| garde.verifier(recu, source, longue));
+            #[cfg(not(feature = "ethernet-oem-amont-ram"))]
+            let issue = {
+                let origine = crate::boot_id::retirer_origine_ram();
+                paire.set(origine.is_ok());
+                origine.and_then(|longue| garde.verifier(recu, source, longue))
+            };
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            let issue = {
+                paire.set(passage.paire());
+                let lien = garde.rattacher(recu, &mut passage, pid, canal);
+                let motif = lien.as_ref().err().copied().unwrap_or("ok");
+                let accord = if lien.is_ok() { "oui" } else { "non" };
+                hal::log(format_args!(
+                    "AMONT attache pid={pid} canal={canal} incarnation=1 epoque=1 decision={accord} motif={motif}"
+                ));
+                let rejete = garde.rattacher(recu, &mut passage, pid, canal).is_err();
+                assert!(rejete);
+                hal::log(format_args!("AMONT reprise pid={pid} refuse={rejete}"));
+                match lien {
+                    Ok(lien) => garde.verifier(recu, source, lien.longue(), &lien)
+                        .and_then(|_| lien.consomme().then_some(()).ok_or("amont non consomme")),
+                    Err("amont") => Err("amont indisponible"),
+                    Err(_) => Err("rattachement discordant"),
+                }
+            };
             if phase == "avant" {
                 fermer(&enfant, canal, evenement, phase);
             }

@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: MIT
+"""Relais EFI réseau privé. Q35, un démarrage par image et aucun contrôleur externe."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import secrets
+import shutil
+import struct
+import subprocess as sp
+import sys
+from types import SimpleNamespace
+
+from lire_amont_efi import CAS, MODES, relire, selection
+from lire_remise_invitee import exiger
+
+
+def construire(nova, cible):
+    build = runpy.run_path(str(nova / "tests/efi_cooperation/construire.py"))
+    image = build["image"]
+    exiger("OS-build" in cible.parts and cible.parent == nova.parent.parent and
+           not cible.exists() and shutil.disk_usage(cible.parent).free >= 42 << 30,
+           "Emplacement ou réserve")
+    exiger(not any(k in os.environ for k in ("CARGO_ENCODED_RUSTFLAGS", "RUSTFLAGS")), "Options")
+    cible.mkdir(mode=0o700)
+    triple = "x86_64-unknown-uefi"
+    env = dict(os.environ, CARGO_TARGET_DIR=str(cible / "cargo"), CARGO_INCREMENTAL="0",
+               RUSTFLAGS=" ".join(["--remap-path-prefix=" + str(nova.parent) + "=/src",
+                                   "--remap-path-prefix=" + str(Path.home()) + "=/home",
+                                   "-C", "link-arg=/timestamp:0", "-C", "link-arg=/debug:none"]))
+    sp.run(["cargo", "rustc", "--release", "--offline", "--locked", "--target", triple,
+            "--bin", "amont", "--features", "amont-efi-ram"],
+           cwd=nova / "tests/efi_cooperation", env=env, check=True)
+    pe = (cible / "cargo" / triple / "release/amont.efi").read_bytes()
+    image.verifier_pe(pe)
+    (cible / "BOOTX64.EFI").write_bytes(pe)
+    (cible / "tiers").write_bytes(build["licences"]())
+    print(image.sha(pe))
+
+
+def repere(cas, faits):
+    mode, famille = cas[6:].rsplit("-", 1)
+    defi = secrets.token_bytes(16)
+    generation = secrets.randbits(64)
+    exiger(defi != bytes(16) and generation and
+           all(defi != d and generation != g for d, g in faits.values()), "Lancement ambigu")
+    suite = struct.pack("<QBB6x", generation, 2 if famille == "alx" else 1, MODES.index(mode))
+    # Contre-épreuve. Seul le fichier lu par le PE porte le défi d'une
+    # autre entrée. Les deux pages sont alors cohérentes entre elles.
+    entree = defi
+    if mode == "autre":
+        ancien = "amont-ok-" + famille
+        exiger(ancien in faits, "Le lancement de référence doit précéder le test étranger")
+        entree = faits[ancien][0]
+    faits[cas] = (defi, generation)
+    return generation, defi + suite, entree + suite
+
+
+def preparer(q, memoire):
+    f = q.f
+    racine = f.BASE / "amont-efi"
+    pe = racine / "BOOTX64.EFI"
+    chargeur = f.R / "limine"
+    elf = f.BASE / "iso-x86_64-unknown-none/novaos"
+    acteur = elf.with_name("acteur.elf")
+    recu = f.NOVA.parent / "components/.novacoreutils.json"
+    exiger(elf.read_bytes().count(acteur.read_bytes()) == 1, "Acteur embarqué")
+    exiger(b"AMONT bsp " in elf.read_bytes() and b"OEM armement" not in elf.read_bytes(), "Profil")
+    support = runpy.run_path(str(f.NOVA / "tests/efi_cooperation/retrait.py"))["support"]
+    faits = {}
+
+    def image(b, dossier, *, oem):
+        generation, ligne, entree = repere(oem, faits)
+        stage = dossier / "stage"
+        stage.mkdir(mode=0o700)
+        noyau = stage / "NOVAOS.ELF"
+        sp.run(["llvm-objcopy", "--strip-all", elf, noyau], check=True)
+        cmdline = "ethernet-oem-ram-" + oem + ":" + ligne.hex()
+        conf = ("timeout: 0\neditor_enabled: no\nremember_last_entry: no\nserial: yes\n"
+                "hash_mismatch_panic: yes\n/NovaOS EFI amont\n    protocol: limine\n"
+                "    path: boot():/NOVAOS.ELF#" + hashlib.blake2b(noyau.read_bytes()).hexdigest()
+                + "\n    cmdline: " + cmdline + "\n").encode()
+        (stage / "limine.conf").write_bytes(conf)
+        boot = stage / "LIMINE.EFI"
+        shutil.copyfile(chargeur / "bin/BOOTX64.EFI", boot)
+        sp.run([chargeur / "bin/limine", "enroll-config", boot, hashlib.blake2b(conf).hexdigest()],
+               check=True)
+        b.notices(stage / "TIERS.TXT", chargeur, dict(os.environ, TMPDIR=str(dossier),
+                  CARGO_TARGET_DIR=str(f.BASE / "iso-cargo")))
+        legal = (racine / "tiers").read_bytes() + (stage / "TIERS.TXT").read_bytes()
+        digest = support(dossier / "demarrage.img", pe.read_bytes(), noyau.read_bytes(),
+                         boot.read_bytes(), conf, legal, amont=entree)
+        preuves = {p.name: q.empreinte(p.read_bytes()) for p in (elf, acteur, noyau, pe, boot, recu)}
+        preuves.update(image=digest, revision=json.loads(recu.read_text())["novaOS"],
+                       generation=generation, memoire_mio=memoire, config=q.empreinte(conf),
+                       fichier_efi=q.empreinte(entree))
+        (dossier / "entrees.json").write_text(json.dumps(preuves, indent=2) + "\n")
+        return digest
+    return SimpleNamespace(f=f, image=image, original_inactif=q.original_inactif)
+
+def main(args):
+    os.umask(0o077)
+    if len(args) == 2 and args[0] == "relire":
+        serie = Path(args[1])
+        d = json.loads(serie.with_name("entrees.json").read_bytes())
+        print(json.dumps(relire(serie.read_text(errors="replace"), serie.parent.name,
+                                d["memoire_mio"], d["generation"])))
+        return
+    sys.path.insert(0, str(Path.cwd() / "novaOS/tests/vtd_natif"))
+    import isolation_q35 as q
+    import oem_q35
+    lecteur = Path(__file__).resolve()
+    if args == ["construire"]:
+        construire(q.f.NOVA, q.f.BASE / "amont-efi")
+    elif len(args) > 2 and args[0] == "campagne" and args[1] in ("384", "4096"):
+        oem_q35.campagne(preparer(q, int(args[1])), selection(args[2:]), str(lecteur))
+    elif len(args) == 4 and args[0] == "boot" and args[1] in CAS:
+        dst = q.f.R / args[1]
+        d = json.loads((dst / "entrees.json").read_bytes())
+        exiger(d["image"] == args[3] and d["memoire_mio"] in (384,4096), "Paramètres Q35")
+        q.demarrer(q.f.charger(False), dst, args[3], args[2], lecteur=lecteur,
+                   grand=d["memoire_mio"] == 4096)
+    else:
+        raise SystemExit("construire | campagne 384|4096 cas... | relire série")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
