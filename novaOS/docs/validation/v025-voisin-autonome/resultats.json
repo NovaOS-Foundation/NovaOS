@@ -1,0 +1,110 @@
+{
+  "nvme": {
+    "elf": "bab030af41e79e112228179acb095db0f0dad00811e80d8d9d20238d0e009d17",
+    "pe": "6e43ca1535081982d29789050a7e1c6063e848d58f44ad16c2864498be73fe90",
+    "essais": [
+      {
+        "cas": "n",
+        "instance": "63b34c8072269a57",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 5,
+        "pages_conservees": 0,
+        "rendu": true
+      },
+      {
+        "cas": "a",
+        "instance": "1106bfe7c6894e44",
+        "lectures_soumises": 2,
+        "remappages_stockage_apres_K": 4,
+        "pages_conservees": 258,
+        "rendu": false
+      },
+      {
+        "cas": "c",
+        "instance": "4e60dae03ecd8e72",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 5,
+        "pages_conservees": 258,
+        "rendu": false
+      },
+      {
+        "cas": "m",
+        "instance": "7c0a3cdeb474545",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 5,
+        "pages_conservees": 258,
+        "rendu": false
+      },
+      {
+        "cas": "p",
+        "instance": "6a4084dcc2fe8afb",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 5,
+        "pages_conservees": 258,
+        "rendu": false
+      },
+      {
+        "cas": "f",
+        "instance": "be1a00044c418b0",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 5,
+        "pages_conservees": 258,
+        "rendu": false
+      }
+    ]
+  },
+  "ahci": {
+    "elf": "32a3bdae41f9e19544c870cf3e93492ae51ae4cb9496f2311fc2180e3892ad74",
+    "pe": "294e4a31731ebae0e1ec649d00f5994b97507fedfa115a0348ee8bbe0244f469",
+    "essais": [
+      {
+        "cas": "n",
+        "instance": "2503448041f8fd7",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 3,
+        "pages_conservees": 0,
+        "rendu": true
+      },
+      {
+        "cas": "a",
+        "instance": "73175e97f4e16fa4",
+        "lectures_soumises": 2,
+        "remappages_stockage_apres_K": 2,
+        "pages_conservees": 259,
+        "rendu": false
+      },
+      {
+        "cas": "c",
+        "instance": "70e96f9bef8c01fc",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 3,
+        "pages_conservees": 259,
+        "rendu": false
+      },
+      {
+        "cas": "m",
+        "instance": "2138b17edfdf87a",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 3,
+        "pages_conservees": 259,
+        "rendu": false
+      },
+      {
+        "cas": "p",
+        "instance": "71e0d2614a132011",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 3,
+        "pages_conservees": 259,
+        "rendu": false
+      },
+      {
+        "cas": "f",
+        "instance": "224912885ca689d6",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 3,
+        "pages_conservees": 259,
+        "rendu": false
+      }
+    ]
+  }
+}
