@@ -9,6 +9,9 @@ pub(crate) use super::{Geste as ActionRam, TRAME_MAX as MAX_OCTETS};
 #[path = "../ethernet_pci/net2/station_oem.rs"]
 mod station_oem;
 #[cfg(feature="ethernet-oem-novanet-ram")]
+#[path = "bords_novanet.rs"]
+mod bords;
+#[cfg(feature="ethernet-oem-novanet-ram")]
 #[path = "pair_novanet.rs"]
 mod pair_novanet;
 #[cfg(feature="ethernet-oem-novanet-ram")]
@@ -1368,6 +1371,12 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         );
         for (p, f) in d.pages.iter().zip(&d.feuilles) {
             assert_eq!(p.pa, f.cadre);
+            #[cfg(feature="ethernet-oem-novanet-ram")]
+            if bords::page_donnees(f.iova, [TX, RX]) {
+                p.mem.put(0, &bords::SLOT);
+                p.mem.put(bords::TAILLE, &bords::SLOT);
+            }
+            #[cfg(not(feature="ethernet-oem-novanet-ram"))]
             if l.mode() >= 10 && matches!(f.iova, TX | RX) {
                 for (j, n) in [60, 157].into_iter().enumerate() {
                     let debut = j * 2048;
@@ -1513,6 +1522,9 @@ impl Recu {
             w[48..112].copy_from_slice(trame.donnees());
         } else {
             let dst = sortie.get_mut(..n)?;
+            #[cfg(feature="ethernet-oem-novanet-ram")]
+            bords::queue(n, |i| p.r8(off + i)).then_some(())?;
+            #[cfg(not(feature="ethernet-oem-novanet-ram"))]
             (p.r8(off + n) == 0xd7 && p.r8(off + 2047) == 0xae).then_some(())?;
             dst.copy_from_slice(trame.donnees());
             w[4..6].copy_from_slice(&u16::try_from(trame.utile).ok()?.to_le_bytes());
