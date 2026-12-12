@@ -23,6 +23,9 @@ mod selection;
 #[allow(dead_code)]
 #[path = "../../user/ethernet-pci/silicium.rs"]
 mod silicium;
+#[allow(dead_code)]
+#[path = "../ethernet_v1/wire.rs"]
+mod wire;
 use phy::Instantane;
 use selection::Profil;
 use silicium::Lien;
