@@ -6,6 +6,9 @@ use super::super::super::{port_oem::retrait::ReposActif, suivi_irq::Suivi};
 pub(crate) use super::{Geste as ActionRam, TRAME_MAX as MAX_OCTETS};
 #[path = "../../user/ethernet/ipv4.rs"]
 mod ipv4;
+#[path = "lien_oem.rs"]
+mod lien;
+pub(crate) use lien::CommandeLien;
 use super::*;
 use crate::hal;
 use crate::sched::process::ipc::thread_probe::ethernet::Lancement;
@@ -301,6 +304,7 @@ pub(crate) struct Regie {
     etat: Temoin,
     suivi: Suivi,
     fenetre: Box<Fenetre>,
+    dialogue: lien::Dialogue,
     alx: bool,
     port: RefCell<Option<Port<'static, u64>>>,
     pris: Cell<bool>,
@@ -760,6 +764,7 @@ impl ActivitePersistante<'static, u64> for Regie {
     fn armer_modele(&mut self, c: C) -> Option<()> {
         (c == self.etat.c && !self.revoque && self.suivi.ouvert()).then_some(())?;
         self.programme()?;
+        self.dialogue.consomme(&self.fenetre)?;
         let o = &self.etat.observations;
         o.prises.compare_exchange(0, 1, SeqCst, SeqCst).ok()?;
         o.arme.store(1, SeqCst);
@@ -1033,6 +1038,7 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         etat: temoin(),
         suivi: Suivi::neuf(),
         fenetre,
+        dialogue: lien::Dialogue::neuf(alx, l.mode()),
         alx,
         port: RefCell::new(None),
         pris: Cell::new(false),
@@ -1059,7 +1065,7 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         solde: false,
         neutralise: false,
     };
-    let objet = Box::new(Detention::avec_activite(
+    let objet = Box::new(Detention::avec_lien(
         canal,
         regie,
         Lot { c, pages },
