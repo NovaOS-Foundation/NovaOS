@@ -78,6 +78,12 @@ La MOA rend obligatoires la gestion générique des CPU modernes et hétérogèn
 
 Les arbitrages techniques détaillés restent ouverts, notamment les rôles au-delà de ceux déjà prescrits, les profils d’interopérabilité et les seuils de recette. Les preuves de qualification restent à produire sur les deux architectures. [Tableau validé](proposition.md#jalons-réseau-validés) · [Arbitrages restants](arbitrages.md#arbitrages-réseau-restants)
 
+### Vitesses Ethernet
+
+**Approuvé par la MOA le 12 décembre 2026 pour v0.25.0.** Dans l’échange « MOE - NovaOS » relatif à la [note technique](../architecture-ethernet/vitesses.md) de révision `311dcf2ed00028c0fce977a00c80f7833b9cf8bf`, la MOA autorise explicitement « la gestion automatique de toutes les vitesses Ethernet, y compris au-delà de 10 Gbit/s » et demande de réaliser le 2,5 Gbit/s et plus dès la v0.25.
+
+Cette décision complète [ARC-019 et les jalons réseau](#validation-des-jalons-réseau). Elle ajoute un [critère de sortie de v0.25.0](connectivite.md#vitesses-ethernet) au périmètre de la [feuille de route v0.30.0](proposition.md#jalons-réseau-validés). Les échéances des autres lots restent inchangées. L’implémentation et la qualification restent à établir. Aucune autorisation d’essai physique ne découle de cet accord.
+
 ### Effet sur les décisions antérieures
 
 ARC-001 à ARC-003 restent les publications de référence. ARC-014 précise le produit v0.30.0 d’ARC-004, et ARC-015 fixe le report de la GUI. ARC-005 (CPython et hyperviseur) et ARC-006 (P9) demeurent applicables. ARC-014 à ARC-016 remplacent le profil conjoint « VM et bureau » proposé en ARC-007. ARC-017 et ARC-018 tranchent les exigences de fond d’ARC-008 à ARC-010. Lors de cette décision, la persistance et la garde des clés d’ARC-011/012 restaient ouvertes. La décision transversale du 28 novembre confie la garde à NovaKeyStore. Le mécanisme de persistance reste à qualifier. ARC-019 remplace le calendrier proposé en ARC-013. [État du registre avant cette décision](https://github.com/NaviStorm/NovaOS/blob/29049a50758f73d472f03ad733bcb3eac74b5259/novaOS/docs/reconciliation-v0300/decisions.md)

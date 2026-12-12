@@ -1,5 +1,7 @@
 # v0.30.0 · first autonomous pre-stable release
 
+**Binding decision, 12 December 2026.** Starting with v0.25.0, require [automatic handling of all Ethernet link speeds](connectivite.en.md#ethernet-link-speeds), including speeds above 10 Gbit/s. Verify renegotiation and bidirectional traffic at each compatible speed.
+
 **Required before v0.30.0 by project decision of 4 December 2026.** Qualify cryptographic agility, ML-KEM-768 with X25519, ML-DSA-65, hybrid ML-DSA-65 and Ed25519 signatures on executables and updates, hybrid SSH and TLS 1.3, post-quantum certificates and downgrade rejection. Integrate NovaAuth and NovaKeyStore. Preserve FIDO2, PIV and YubiKey. Follow FIPS 203, 204 and 205 as applicable. Use reviewed libraries and check protocol standards and registries before freezing identifiers. Prepare Secure Boot migration. Fully post-quantum Secure Boot follows v0.30.0. Implementation awaits review approval. PCIe Ethernet remains the v0.25.0 priority. [Audit FR](cryptographie/README.md) · [EN](cryptographie/README.en.md)
 
 **Binding decision, 4 December 2026.** Qualify native PCIe Ethernet first for v0.25.0. USB-A/C Ethernet, internal PCIe and CNVi Wi-Fi, iPhone and Android USB tethering, security and concurrent interface selection and failover are also required before v0.30.0. See [dependencies and acceptance tests](connectivite.en.md).

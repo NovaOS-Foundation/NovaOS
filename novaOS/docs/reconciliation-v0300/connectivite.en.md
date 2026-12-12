@@ -17,6 +17,19 @@
 
 USB and network policy can proceed independently after the shared foundations. The order creates no additional release number.
 
+## Ethernet link speeds
+
+**Release criterion for v0.25.0 approved on 12 December 2026.** NovaOS must automatically handle all Ethernet speeds supported by each admitted port. The shared stack must support **10 and 100 Mbit/s, 1 Gbit/s, 2.5 Gbit/s, 5 Gbit/s and 10 Gbit/s** and higher speeds, with no software ceiling at 10 Gbit/s. Future Ethernet drivers, including USB adapter drivers, will reuse this mechanism on their existing schedules. [Owner decision (FR)](decisions.md#vitesses-ethernet)
+
+One driver per controller family handles the port’s different modes. At connection and after link loss, it automatically negotiates the best permitted mode supported by the controller, medium and peer. It verifies speed and duplex before resuming traffic. It accepts a compatible lower speed and leaves the port inactive if no mode is suitable or observations conflict.
+
+**Evidence required for v0.25.0**
+
+- On both architectures, exercise the listed speeds and at least one speed above 10 Gbit/s on compatible profiles. For each speed, check selection and activation, then transmit and receive frames and verify their contents.
+- On the same port, change the modes advertised by the peer. Check automatic negotiation down to a lower speed and back up to a higher one, and refusal when no common mode exists. Prevent reuse of a stale lease after link loss.
+- Check units and conversions across the driver, kernel and services. For example, 100 Gbit/s equals 100,000 Mbit/s, which exceeds the range of an unsigned 16-bit integer. Prevent truncation and silent substitution.
+- Distinguish negotiated link speed, measured throughput and test environment. The 1 Gbit/s lab profile remains a regression case. Physical qualification of the Dynabook and MSI remains mandatory within their adapters’ capabilities. It provides no evidence for higher speeds. Physical testing requires separate authorisation.
+
 ## Selection, withdrawal and secrets
 
 Publish routes, source address selection, DNS and filtering as one generation. Invalidate stale caches and late responses. Explicit pinning or a single-interface delegation forbids moving traffic elsewhere without authority. Provide configurable preferences, damp oscillations and explain loss of connectivity. Reassess new connections. Report interrupted flows if their address or path disappears. Failover alone cannot guarantee TCP continuity.

@@ -131,6 +131,7 @@ Le périmètre est imposé par la MOA le 27 novembre 2026. Les rôles ci-dessous
 
 | Protocole ou fonction | Rôle NovaOS | Critère observable sur chaque invité |
 |---|---|---|
+| [Vitesses Ethernet dès v0.25.0](connectivite.md#vitesses-ethernet) | Hôte avec sélection automatique par port | Comparer les modes annoncés et négociés avec les observations du pair. Vérifier les échanges dans les deux sens à chaque vitesse, la baisse puis la remontée automatique et le refus sans mode commun. Consigner séparément vitesse de lien et débit utile. |
 | IPv4 et IPv6 | Hôte émetteur et récepteur | Joindre un pair sur le lien puis via la passerelle dans chaque famille. Retirer la route et constater une erreur bornée. |
 | ARP et NDP | Hôte demandeur et répondant | Résoudre l’adresse de lien du voisin IPv4 par ARP et IPv6 par NDP. Vérifier la réponse du voisin, son expiration et sa redécouverte. |
 | ICMP et ICMPv6 | Émetteur et récepteur de contrôle | Vérifier l’écho aller-retour et une destination inaccessible dans chaque famille. En IPv6, traiter une indication de paquet trop grand. |

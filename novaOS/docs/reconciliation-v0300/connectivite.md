@@ -19,6 +19,19 @@
 
 L'ordre indique les dépendances. USB et politique réseau peuvent avancer séparément après le socle. Aucun numéro de livraison intermédiaire supplémentaire n'est imposé.
 
+## Vitesses Ethernet
+
+**Critère de sortie de v0.25.0 approuvé le 12 décembre 2026.** NovaOS doit gérer automatiquement toutes les vitesses Ethernet prises en charge par chaque port admis. Le socle commun couvre **10 et 100 Mbit/s, 1 Gbit/s, 2,5 Gbit/s, 5 Gbit/s et 10 Gbit/s**, ainsi que les vitesses supérieures, sans plafond logiciel à 10 Gbit/s. Les prochains pilotes Ethernet, dont ceux des adaptateurs USB, réutiliseront ce mécanisme selon leur calendrier. [Décision MOA](decisions.md#vitesses-ethernet)
+
+Un même pilote de famille prend en charge les différents modes du port. À la connexion et après une perte du lien, il négocie automatiquement le meilleur mode commun autorisé selon le contrôleur, le support et le partenaire. Il vérifie la vitesse et le duplex avant de reprendre le trafic. Il accepte un mode inférieur compatible et laisse le port inactif si aucun mode ne convient ou si les observations se contredisent.
+
+**Preuves à fournir pour v0.25.0**
+
+- Sur les deux architectures, exercer les vitesses indiquées et au moins une vitesse supérieure à 10 Gbit/s sur des profils compatibles. Pour chaque vitesse, vérifier la sélection et l’activation, puis envoyer et recevoir des trames et contrôler leur contenu.
+- Sur le même port, modifier les modes annoncés par le partenaire. Vérifier le passage automatique à une vitesse inférieure, le retour à une vitesse supérieure et le refus sans mode commun. Après une coupure, empêcher toute reprise sur un ancien bail.
+- Vérifier les unités et les conversions entre pilote, noyau et services. Par exemple, 100 Gbit/s équivalent à 100 000 Mbit/s, ce qui dépasse un entier non signé de 16 bits. Écarter toute troncature ou substitution silencieuse.
+- Distinguer vitesse négociée, débit utile mesuré et nature du banc. Le profil de laboratoire limité à 1 Gbit/s reste un témoin de régression. La qualification physique du Dynabook et du MSI reste exigée dans les limites de leurs cartes. Elle ne couvre pas les vitesses supérieures. Tout essai physique exige une autorisation distincte.
+
 ## Sélection, retrait et secrets
 
 Publier ensemble les routes, la sélection des adresses sources, le DNS et le filtrage d'une génération. Invalider caches et réponses tardives de la précédente. Une liaison imposée ou une délégation limitée à une interface interdit de déplacer le trafic ailleurs sans droit explicite. Prévoir une préférence configurable, une temporisation contre les oscillations et un diagnostic de perte. Réévaluer les nouvelles connexions. Signaler les flux existants interrompus si leur adresse ou leur chemin disparaît. Le basculement seul ne garantit pas la continuité TCP.
