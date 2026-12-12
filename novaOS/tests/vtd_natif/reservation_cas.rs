@@ -868,6 +868,7 @@ mod transition {
     // Les zones et le port restent détenus après le dernier contrôle.
     struct Transport {
         sonde: Option<Arc<SondePlan>>,
+        moteur: RefCell<()>,
         ecarte: RefCell<Option<Port<'static, u64>>>,
         port: RefCell<Option<Port<'static, u64>>>,
         cfg: Box<RegionRam>,
@@ -905,6 +906,7 @@ mod transition {
         fn neuf(cible: acquits::Cible, alx: bool, faute: Faute) -> Self {
             let t = Self {
                 sonde: None,
+                moteur: RefCell::new(()),
                 ecarte: RefCell::new(None),
                 port: RefCell::new(None),
                 cfg: Box::new(RegionRam(UnsafeCell::new([0; 32768]))),
@@ -1142,6 +1144,9 @@ mod transition {
             }
             t.actif.set(true);
             let res = action(p.as_mut()?);
+            if let Some(s) = &self.phy {
+                s.io.store(p.as_ref()?.io_locales.load(SeqCst), SeqCst);
+            }
             t.actif.set(false);
             res
         }
@@ -1570,9 +1575,15 @@ mod transition {
         assert_eq!(t.port.borrow().is_some(), !rejete);
         let prise_perdue = matches!(ecart, Ecart::PortPerdu | Ecart::PriseLocale(_));
         if let Ecart::PriseLocale(b) | Ecart::ReposLocal(b) = ecart {
-            assert_eq!(t.derniere_borne.get(), Some(if b == Drainage { Repos } else { DmaApres }));
+            assert_eq!(
+                t.derniere_borne.get(),
+                Some(if b == Drainage { Repos } else { DmaApres })
+            );
             if ecart == Ecart::ReposLocal(b) {
-                assert_eq!(t.bar.lire(if alx { 0x1410 } else { 0x5f04 }), u32::from(alx));
+                assert_eq!(
+                    t.bar.lire(if alx { 0x1410 } else { 0x5f04 }),
+                    u32::from(alx)
+                );
             }
         }
         assert_eq!(
