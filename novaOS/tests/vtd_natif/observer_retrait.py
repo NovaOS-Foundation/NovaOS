@@ -8,12 +8,17 @@ import subprocess
 from mesure_foundation import BASE, anneaux, empreinte, exiger
 
 # Sélection avant lecture, jamais de repli selon les octets rencontrés.
+# Même séquence de fermeture que vitesses. Le SHA complet reste propre
+# au candidat, y compris les localisations de source en lecture seule.
+MEMES_POINTS = ("irq82574-vitesses", "irq82574-renegociation")
 PLAGES_IRQ = {
+    "irq82574-renegociation": "83fc3527b6abcbbe9f3783aa7c640a24873c20a388a967eeae3104e0ffe4b814",
     "irq82574-vitesses": "83fc3527b6abcbbe9f3783aa7c640a24873c20a388a967eeae3104e0ffe4b814",
     "irq82574": "2b0f2eaa0ed735d65db91975cd72ebda247d59b9157e2c4b270e29fa1aee0229",
     "irq82574-prise": "4dfa5be0686dafb70352ac9d27cb70b0c33d902254204ef836b0f855f1234689",
 }
 PROFILS = {
+    "irq82574-renegociation": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
     "irq82574-vitesses": "5fe2e8c47ecf7ded60cc36d9eac6a18d45175044b399bb6dabac298134934a18",
     "irq82574-prise": "b2cd8d152ea742191cb6359bc63e5c4b8eb3ce76cad549877a45e668f3d41957",
     "irq82574": "d832fa3fbdbbbb6656bf5ee32ef2dbf10a64a613fcfd7dc7f310222d186b2814",
@@ -35,7 +40,7 @@ FERMETURE_IRQ = {0x10016af: "appel", 0x10016b1: "retour",
 # L'édition multidébit déplace les quatre appels de 22 octets vers le bas.
 # L'instruction UD2 est indépendante, elle se déplace dans l'autre sens.
 def points_irq(profil):
-    if profil == "irq82574-vitesses":
+    if profil in MEMES_POINTS:
         return {0x1001699: "appel", 0x100169b: "retour",
                 0x10016cc: "rappel", 0x10016ce: "refus"}
     return FERMETURE_IRQ
@@ -49,7 +54,7 @@ if PROFIL in PLAGES_IRQ:
     RECEPTIONS = {0x10015e8: "attente", 0x10015ea: "livraison",
                   0x1001754: "ancienne", 0x1001756: "perimee"}
     PC_FAUTE = 0x1001d03
-    if PROFIL == "irq82574-vitesses":
+    if PROFIL in MEMES_POINTS:
         RECEPTIONS = {0x10015d2: "attente", 0x10015d4: "livraison",
                       0x100173e: "ancienne", 0x1001740: "perimee"}
         PC_FAUTE = 0x1001d16
@@ -70,7 +75,7 @@ def verifier_implantation(profil, image, noyau):
     attendu = "70d60d2613a152ddc619527bd92f3bfa88882fe162687dcf706ee55f659f9c5b"
     if profil in PLAGES_IRQ:
         # Séquences de 237 octets épinglées séparément avant la campagne.
-        debut, fin = ((0x1001662, 0x100174f) if profil == "irq82574-vitesses"
+        debut, fin = ((0x1001662, 0x100174f) if profil in MEMES_POINTS
                       else (0x1001678, 0x1001765))
         attendu = PLAGES_IRQ[profil]
     table, = struct.unpack_from("<Q", image, 32)

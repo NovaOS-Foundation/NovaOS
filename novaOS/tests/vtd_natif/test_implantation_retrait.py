@@ -37,10 +37,13 @@ class Implantation(unittest.TestCase):
 
 if __name__ == "__main__":
     vitesses = sys.argv[1:2] == ["--vitesses"]
-    irq = vitesses or sys.argv[1:2] == ["--irq"]
+    renegociation = sys.argv[1:2] == ["--renegociation"]
+    irq = renegociation or vitesses or sys.argv[1:2] == ["--irq"]
     if irq:
         depart, arrivee = (("irq82574-prise", "irq82574-vitesses") if vitesses
                            else ("irq82574", "irq82574-prise"))
+        if renegociation:
+            depart, arrivee = "irq82574-vitesses", "irq82574-renegociation"
         ancien, precedent, nouveau, candidat = map(Path, sys.argv[2:])
     else:
         ancien, nouveau = map(Path, sys.argv[1:])
