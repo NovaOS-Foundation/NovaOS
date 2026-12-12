@@ -15,6 +15,8 @@ MODES.update({"trames": (10, 2), "capacite": (11, 1),
 MODES.update({"incomplet": (14, 0), "cent": (15, 0), "proposition": (16, 0), "relecture": (17, 0), "copie": (18, 0), "retour": (19, 0), "resolution": (20, 0), "coupure": (21, 0), "fermeture": (22, 0), "bmsr-final": (23, 0)})
 MODES.update({"perte-active": (24, 1), "perte-wait": (29, 1), "perte-due": (25, 1),
               "perte-breve": (26, 1), "suivi-incomplet": (28, 1)})
+TX_SORTIE = ("tx-avant", "tx-sans-fin", "tx-tardif", "tx-apres")
+MODES.update({p: (30 + i, 2) for i, p in enumerate(TX_SORTIE)})
 CAS_ADMIS = {f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")}
 # Les nouveaux cas exigent une sélection explicite et leur propre profil.
 AUTOMATIQUES = ("auto-dix", "auto-cent", "auto-mille", "auto-descente", "auto-remontee",
@@ -277,6 +279,9 @@ def relire(texte, cas, *, lien_requis=False):
         return automatique(texte, cas)
     verifier(not re.search("^AUTO ", texte, re.M), "dialogue automatique dans le profil historique")
     mode, n = MODES[profil]
+    if profil in TX_SORTIE:
+        from lire_sortie_tx import sortie_tx
+        return sortie_tx(texte, cas)
     if mode >= 24:
         return suivi_actif(texte, cas, famille, mode)
     def unique(motif):

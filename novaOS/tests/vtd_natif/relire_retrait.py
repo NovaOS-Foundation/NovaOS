@@ -6,7 +6,7 @@ import re
 import sys
 
 from mesure_foundation import empreinte, exiger
-from observer_retrait import CAS, NOMINAUX, PILOTE, POINTS, PROFIL, TRACES
+from observer_retrait import CAS, MESURE_MSI, NOMINAUX, PILOTE, POINTS, PROFIL, RAPPELS_MSI, TRACES
 from qualifier import trames
 from relire_foundation import comparer_anneaux, lire, relire
 
@@ -69,6 +69,10 @@ def intervalle(trace, disque, nic=None, initial=False):
     for ligne in trace.splitlines():
         if ligne.startswith(b"e1000e_irq_"):
             exiger(nic is not None, "Annonce intercycle ou hors fenêtre")
+            # Un rappel ITR/EITR n'est pas une nouvelle annonce. Le lecteur
+            # dédié le classe sur la trace brute, dans son propre intervalle.
+            if MESURE_MSI and ligne in RAPPELS_MSI.values():
+                continue
             annonces.append(ligne.decode("ascii"))
         elif ligne.startswith(b"vtd_ir_remap_msi"):
             if initial and ligne == amorce:

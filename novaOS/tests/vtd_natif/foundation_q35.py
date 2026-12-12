@@ -37,6 +37,23 @@ def espace():
 BANC_QI = "b4d99003e37c8ccd79c2a25429af6990090ba2e7176fd7ba071f031372bb4f9d"
 
 
+BANC_MSI = "0ad008067be6fe8b2a1282ae5b3577d304310a9a7ebec646b5fef422c2469e14"
+
+
+def traces_msi(source):
+    """Étendre seulement la sélection des traces du banc QI privé vérifié."""
+    exiger(empreinte(source) == BANC_QI, "Adaptation QI avant mesure")
+    point = b'                    for evenement in ("vtd_inv_desc"'
+    ajout = (b'                    if mode in ("multi-msi", "multi-msix"):\n'
+             b'                        for nom_trace in ("e1000e_irq_msi_notify_postponed", '
+             b'"e1000e_irq_msix_notify_postponed_vec", "apic_deliver_irq"):\n'
+             b'                            args += ["-trace", "enable="+nom_trace]\n')
+    exiger(source.count(point) == 1, "Emplacement des traces MSI")
+    resultat = source.replace(point, ajout + point)
+    exiger(empreinte(resultat) == BANC_MSI, "Adaptation des traces MSI")
+    return resultat
+
+
 def charger(preparer, *, qi=False):
     espace()
     if preparer:
@@ -65,6 +82,12 @@ def charger(preparer, *, qi=False):
                 exiger(source.count(point) == 1, "Activation des traces QI")
                 cible.write_bytes(source.replace(point, ajout))
             apres = BANC_QI
+            if os.environ.get("NOVA_MESURE_MSI") == "1":
+                from observer_retrait import MESURE_MSI
+                exiger(MESURE_MSI, "Sélection de mesure divergente")
+                if preparer:
+                    cible.write_bytes(traces_msi(cible.read_bytes()))
+                apres = BANC_MSI
         exiger(empreinte(cible.read_bytes()) == apres, "Écart du raccord courant")
     sys.path.insert(0, str(ADAPT))
     import banc_courant
