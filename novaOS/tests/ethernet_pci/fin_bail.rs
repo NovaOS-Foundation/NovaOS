@@ -1036,12 +1036,12 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             | Cas::Phy
             | Cas::AnneauxAbsents
             | Cas::VidangeRequise
-            | Cas::IntxPendant
             | Cas::GestionApresSceau
-            | Cas::SwflagPerdu
             | Cas::StatutAbsent
             | Cas::AnneauxVariables => assert_eq!(dernier, Some("profil")),
-            Cas::AvantSceau => assert_eq!(dernier, Some("sources")),
+            Cas::AvantSceau | Cas::IntxPendant | Cas::SwflagPerdu => {
+                assert_eq!(dernier, Some("sources"), "{cas:?}")
+            }
             Cas::Mutation | Cas::Doute | Cas::ApresSceau => assert_eq!(dernier, Some("scellé")),
             Cas::RegelAvantRetour => {
                 assert!(!journal.contains(&"rendu"));
