@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //! Sentinelles du seul banc OEM NovaNet. Chaque direction décrit 128 pages
-//! de deux tampons. Le scénario fait un seul passage par case, sans remise à zéro.
+//! de deux tampons. Un réemploi conserve la queue du passage précédent.
 pub(crate) const TAILLE: usize = 2048;
 pub(crate) const SLOT: [u8; TAILLE] = {
     let mut slot = [0xd7; TAILLE];
@@ -17,6 +17,28 @@ pub(crate) fn page_donnees(iova: u64, bases: [u64; 2]) -> bool {
 
 pub(crate) fn queue(n: usize, lire: impl Fn(usize) -> u8) -> bool {
     (60..=1514).contains(&n) && (n..TAILLE).all(|offset| lire(offset) == SLOT[offset])
+}
+
+/// Copie sur la page du lot avant le dépôt, sans réinitialisation entre deux tours.
+#[cfg(oem_autonome_ram)]
+pub(crate) struct Avant {
+    rang: u64,
+    image: [u8; TAILLE],
+}
+#[cfg(oem_autonome_ram)]
+impl Avant {
+    pub(crate) const VIDE: Self = Self { rang: 0, image: SLOT };
+    pub(crate) fn prendre(&mut self, rang: u64, lire: impl FnOnce(&mut [u8])) -> Option<()> {
+        (self.rang.checked_add(1)? == rang).then_some(())?;
+        lire(&mut self.image);
+        if rang <= 256 && self.image != SLOT { return None; }
+        self.rang = rang;
+        Some(())
+    }
+    pub(crate) fn intact(&self, rang: u64, n: usize, lire: impl Fn(usize) -> u8) -> bool {
+        rang != 0 && self.rang == rang && (60..=1514).contains(&n)
+            && (n..TAILLE).all(|i| lire(i) == self.image[i])
+    }
 }
 
 #[cfg(test)]
@@ -42,6 +64,27 @@ mod tests {
         for n in [0, 59, 1515, usize::MAX] {
             assert!(!queue(n, |_| unreachable!()));
         }
+    }
+
+    #[test]
+    #[cfg(oem_autonome_ram)]
+    fn queue_apres_reemploi_plus_court() {
+        let mut avant = Avant::VIDE;
+        let mut page = SLOT;
+        for rang in 1..=256 {
+            avant.prendre(rang, |s| s.copy_from_slice(&page)).unwrap();
+        }
+        page[..1514].fill(9);
+        avant.prendre(257, |s| s.copy_from_slice(&page)).unwrap();
+        page[..95].fill(5);
+        assert!(avant.intact(257, 95, |i| page[i]));
+        assert!(!avant.intact(1, 95, |i| page[i]));
+        for j in [95, 1513, 1514, 2047] {
+            page[j] ^= 1;
+            assert!(!avant.intact(257, 95, |i| page[i]));
+            page[j] ^= 1;
+        }
+        assert!(avant.prendre(257, |_| unreachable!()).is_none());
     }
 
     #[test]
