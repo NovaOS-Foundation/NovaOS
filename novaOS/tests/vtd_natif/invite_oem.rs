@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Banc exclusivement Q35 sans NIC. Ce fichier est inclus dans reservation
 // par le seul profil ethernet-oem-ram. Aucune découverte ou écriture PCI.
-// Une unité, une tentative, un encours par sens et 256 cases par anneau.
+// Une unité, un encours par sens et 256 cases. Seul le scénario de reprise
+// admet deux baux successifs, après restitution prouvée du premier.
 use super::super::super::{port_oem::retrait::ReposActif, suivi_irq::Suivi};
 pub(crate) use super::{Geste as ActionRam, TRAME_MAX as MAX_OCTETS};
 #[path = "../../user/ethernet/ipv4.rs"]
@@ -47,6 +48,10 @@ fn bases(alx: bool) -> Bases {
 pub(in crate::hardware) struct FileRam {
     pub(super) origine: u64,
     perdre: bool,
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    retour: Option<lien::Dialogue>,
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    seconde: bool,
 }
 impl FileRam {
     pub(in crate::hardware) fn consommer(&self, u: &Unite) -> Result<()> {
@@ -58,7 +63,14 @@ impl FileRam {
         let iec = (u64::try_from(index).map_err(|_| Error::Geometry)? << 32) | 0x14;
         let did = u64::from(d.did) << 16;
         let cc = u64::from(d.sid) << 32 | 0x31;
-        let (ordres, n, origine) = match u.sequence {
+        // Deux séries de 208 octets contiguës sur la même page. Le WAIT
+        // reste comparé au rang absolu de la file, y compris au second bail.
+        #[cfg(not(feature = "voisin-oem-q35"))]
+        let seconde = self.seconde;
+        #[cfg(feature = "voisin-oem-q35")]
+        let seconde = false;
+        let phase = u.sequence.checked_sub(if seconde { 5 } else { 0 }).ok_or(Error::Denied)?;
+        let (ordres, n, depart) = match phase {
             1 => ([cc, did | 0xe2], 2, 0),
             2 => ([iec, 0], 1, 48),
             3 => ([iec, 0], 1, 80),
@@ -66,6 +78,7 @@ impl FileRam {
             5 => ([cc | did, did | 0xe2], 2, 160),
             _ => return Err(Error::Denied),
         };
+        let origine = depart + if seconde { 208 } else { 0 };
         let fin = origine + 16 * (n + 1);
         exige(
             self.origine == u.base
@@ -213,6 +226,10 @@ fn installer(pid: u64, alx: bool, perdre: bool) -> Result<Token> {
         laboratoire: Some(FileRam {
             origine: base,
             perdre,
+            #[cfg(not(feature = "voisin-oem-q35"))]
+            retour: None,
+            #[cfg(not(feature = "voisin-oem-q35"))]
+            seconde: false,
         }),
     };
     construire_prive(&mut u, 1, 4, [(TX, 1)].into_iter())?;
@@ -347,7 +364,7 @@ pub(crate) struct Regie {
     etat: Temoin,
     suivi: Suivi,
     fenetre: Box<Fenetre>,
-    dialogue: lien::Dialogue,
+    dialogue: Option<lien::Dialogue>,
     alx: bool,
     port: RefCell<Option<Port<'static, u64>>>,
     pris: Cell<bool>,
@@ -858,7 +875,7 @@ impl ActivitePersistante<'static, u64> for Regie {
     fn armer_modele(&mut self, c: C) -> Option<()> {
         (c == self.etat.c && !self.revoque && self.suivi.ouvert()).then_some(())?;
         self.programme()?;
-        self.dialogue.consomme(&self.fenetre)?;
+        self.dialogue.as_ref()?.consomme(&self.fenetre)?;
         let o = &self.etat.observations;
         o.prises.compare_exchange(0, 1, SeqCst, SeqCst).ok()?;
         o.arme.store(1, SeqCst);
@@ -1123,8 +1140,59 @@ impl Autorite<u64> for Regie {
     }
 }
 
-// Seul le superviseur de thread_probe peut construire Lancement. L'origine
-// est l'unité RAM fraîche du profil, jamais une délégation issue du pilote.
+// La seconde admission exige le bilan terminal de l'unité d'origine.
+// Le superviseur fournit le prédécesseur uniquement après join et purge IPC.
+#[cfg(not(feature = "voisin-oem-q35"))]
+fn libre_apres_rendu(u: &Unite, ancien: u64, id: [u64; 4], alx: bool) -> Option<()> {
+    u.verifier().ok()?;
+    let d = u.domaines.first()?;
+    let file = u.laboratoire.as_ref()?;
+    let boot = crate::boot_id::current()?;
+    let famille = if alx { ALX } else { TGP };
+    (file.origine == u.base && !file.seconde && !file.perdre && file.retour.is_some()
+        && u.boot == boot && boot[..8] == id[2].to_le_bytes() && boot[8..] == id[3].to_le_bytes()
+        && u.disponible.get() && u.sequence == 5 && u.queue == 208
+        && u.registres.r64(0x80) == 208 && u.registres.r64(0x88) == 208
+        && u.service[4].mem.r32(0) == 5
+        && d.titulaire == ancien && d.incarnation == id[0] && d.epoque == id[1]
+        && d.identites.len() == 1 && d.identites[0].id == famille[0].1
+        && d.identites[0].classe_revision == famille[2].1 && d.identites[0].correspond(true)
+        && d.sid == 8 && d.alias == [8] && d.did == 1
+        && !d.quarantaine && !d.emprunt && !d.moteurs && !d.did_present
+        && d.route.is_none() && d.irq.is_none() && d.destination_privee.is_none()
+        && d.token.is_none() && d.pages.is_empty() && d.arbre.is_empty()
+        && d.feuilles.is_empty() && d.traductions_attendues.is_empty()).then_some(())
+}
+
+#[cfg(not(feature = "voisin-oem-q35"))]
+pub(crate) fn reprise_interdite(pid: u64, id: [u64; 4], alx: bool) -> bool {
+    UNITES.lock().first().is_none_or(|u| libre_apres_rendu(u, pid, id, alx).is_none())
+}
+
+#[cfg(not(feature = "voisin-oem-q35"))]
+fn reattribuer(l: &Lancement, ancien: u64, id: [u64; 4]) -> Option<(Token, lien::Dialogue)> {
+    let (pid, _, alx, perdre) = l.donnees();
+    (pid != 0 && pid != ancien && !perdre && l.mode() == 27).then_some(())?;
+    let mut slot = UNITES.lock();
+    let [u] = slot.as_mut_slice() else { return None };
+    libre_apres_rendu(u, ancien, id, alx)?;
+    let d = &mut u.domaines[0];
+    let incarnation = d.incarnation.checked_add(1)?;
+    let epoque = d.epoque.checked_add(1)?;
+    let groupe = d.groupe;
+    let file = u.laboratoire.as_mut()?;
+    let dialogue = file.retour.take()?.succession()?;
+    // L'ancien PID ne peut plus ouvrir ce domaine. Le superviseur détient
+    // seul le nouveau Child et n'a encore délivré aucun accès au pilote.
+    file.seconde = true;
+    d.titulaire = pid;
+    d.incarnation = incarnation;
+    drop(slot);
+    let token = ouvrir(groupe, pid).ok()?;
+    (token.incarnation == incarnation && token.epoch == epoque).then_some((token, dialogue))
+}
+
+// Seul le superviseur de thread_probe peut construire Lancement.
 pub(crate) struct Preparation {
     pub(crate) recu: Recu,
     pub(crate) objet: Box<Detention<u64, Regie>>,
@@ -1133,7 +1201,13 @@ pub(crate) struct Preparation {
 }
 pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
     let (pid, canal, alx, perdre) = l.donnees();
-    let token = installer(pid, alx, perdre).ok()?;
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    let (token, dialogue) = match l.precedent() {
+        Some((ancien, id)) => reattribuer(l, ancien, id)?,
+        None => (installer(pid, alx, perdre).ok()?, lien::Dialogue::neuf(alx, l.mode())),
+    };
+    #[cfg(feature = "voisin-oem-q35")]
+    let (token, dialogue) = (installer(pid, alx, perdre).ok()?, lien::Dialogue::neuf(alx, l.mode()));
     let fenetre = Fenetre::neuve();
     for (o, v) in if alx { ALX } else { TGP } {
         fenetre.ecrire(o.into(), v);
@@ -1224,7 +1298,7 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         etat: temoin(),
         suivi: Suivi::neuf(),
         fenetre,
-        dialogue: lien::Dialogue::neuf(alx, l.mode()),
+        dialogue: Some(dialogue),
         alx,
         port: RefCell::new(None),
         pris: Cell::new(false),
@@ -1367,7 +1441,7 @@ pub(crate) fn bilan(l: &Lancement, rendu: bool) -> Option<()> {
             && d.route.is_none()
             && !d.did_present
             && !d.quarantaine
-            && u.sequence == 5
+            && u.sequence == if l.mode() == 27 { 10 } else { 5 }
             && u.disponible.get())
         .then_some(())?;
     } else {

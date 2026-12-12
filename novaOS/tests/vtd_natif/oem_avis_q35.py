@@ -13,6 +13,8 @@ CAS = [f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")]
 MODES.update({"trames": (10, 2), "capacite": (11, 1),
               "longueur": (12, 1), "mort-trames": (13, 1)})
 MODES.update({"incomplet": (14, 0), "cent": (15, 0), "proposition": (16, 0), "relecture": (17, 0), "copie": (18, 0), "retour": (19, 0), "resolution": (20, 0), "coupure": (21, 0), "fermeture": (22, 0), "bmsr-final": (23, 0)})
+MODES.update({"perte-active": (24, 1), "perte-due": (25, 1),
+              "perte-breve": (26, 1), "suivi-incomplet": (28, 1)})
 CAS_ADMIS = {f"{profil}-{famille}" for profil in MODES for famille in ("tgp", "alx")}
 INITIAL = 0xcbf29ce484222325
 
@@ -104,10 +106,11 @@ def verifier_lien(texte, unique, famille, mode, pid, inc):
     zero = re.escape(str([0]*6))
     fin = "ffffffff" if mode == 14 else "0" if mode == 23 else "24"
     resolu = ("6800" if alx else "43") if mode in (15, 20) else ("a800" if alx else "83")
-    motifs = [rf"LIEN observe inc={inc} epoque=1 bmsr=0/24/{fin} resolution={resolu}",
+    epoque, premier = (3, "24") if mode == 27 else (1, "0")
+    motifs = [rf"LIEN observe inc={inc} epoque={epoque} bmsr={premier}/24/{fin} resolution={resolu}",
               rf"OEM portal pid={pid} op=5 rx=false issue=Programme comptes={zero}",
               rf"OEM copie pid={pid} programmation=128",
-              rf"LIEN proposition inc={inc} epoque=1 source={3 if mode==23 else 1} mbits={100 if mode in (15,16) else 1000} duplex=true"]
+              rf"LIEN proposition inc={inc} epoque={epoque} source={3 if mode==23 else epoque} mbits={100 if mode in (15,16) else 1000} duplex=true"]
     attendus = ([("1480","630fcef","201ce0")] if alx else
                 [("5008","8000","8000"), ("100","ffffffff","4000000"), ("400","ffffffff","400f8")])
     if mode in (14, 15, 16, 20, 23):
@@ -127,15 +130,123 @@ def verifier_lien(texte, unique, famille, mode, pid, inc):
         else:
             motifs.append(rf"LIEN copie configuration pid={pid} octets=128")
             if mode not in (3,22):
-                motifs.append(rf"LIEN decision inc={inc} epoque=1 source={3 if mode==19 else 2 if mode==21 else 1} bmsr={'0' if mode==21 else '24'}")
+                motifs.append(rf"LIEN decision inc={inc} epoque={epoque} source={3 if mode==19 else 2 if mode==21 else epoque} bmsr={'0' if mode==21 else '24'}")
             resultat = ("Refus" if mode in (3,22) else r"Conserve\(Reprise\)" if mode in (19,21) else "Maintenu")
             motifs.append(rf"OEM armement pid={pid} issue={resultat} prises={int(resultat=='Maintenu')}")
             if resultat=="Maintenu":
                 motifs.append(rf"OEM portal pid={pid} op=6 rx=false issue=Refus comptes={zero}")
     positions = [texte.index(unique(motif)) for motif in motifs]
     verifier(positions == sorted(positions) and len(set(positions)) == len(positions), "ordre du dialogue")
-    if mode >= 14:
+    if 14 <= mode <= 23:
         verifier("prises=1" not in texte and "op=1 rx=" not in texte, "activation ou dépôt indu")
+
+
+def suivi_actif(texte, cas, famille, mode):
+    """Séparer les générations par le scénario réellement lancé dans la VM."""
+    parties = re.split(r"(?=^OEM debut famille=)", texte, flags=re.M)[1:]
+    modes = [24, 27] if mode == 24 else [mode]
+    verifier(len(parties) == len(modes), "nombre de titulaires")
+    verifier(texte.count("SMP arret motif=") == 1 and
+             "SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=0x0 muets=0x0" in parties[-1],
+             "arrêt unique")
+    baux = []
+    pages = 258 + int(famille == "alx")
+    for partie, numero in zip(parties, modes):
+        def unique(motif):
+            lignes = re.findall("^" + motif + "$", partie, re.M)
+            verifier(len(lignes) == 1, (motif, lignes[:3]))
+            return lignes[0]
+
+        pid, canal = unique(rf"OEM debut famille={famille.upper()} cas={numero} pid=(\d+) canal=(\d+) droits=SEND")
+        inc = 2 if numero == 27 else 1
+        unite = unique(rf"OEM reserve pid={pid} canal={canal} unite=([0-9a-f]+) incarnation={inc} epoque={inc} "
+                       rf"did=1 index=6 pages={pages} tables=5 premier=[0-9a-f]+ dernier=[0-9a-f]+")
+        unique(rf"OEM publication pid={pid} issue=Publie")
+        unique(rf"LIEN reprise prematuree refusee pid={pid}")
+        tiers = unique(rf"OEM tiers pid=(\d+) titulaire={pid} sans_effet=1")
+        verifier(tiers != pid, "titulaire")
+        for acteur in (pid, tiers):
+            unique(rf"PROC pid={acteur} niveau=Ring3 pc=0x[0-9a-f]+ sortie=0")
+        verifier_lien(partie, unique, famille, numero, pid, inc)
+        verifier(partie.count("OEM armement ") == 1, "réarmement")
+        if numero == 27:
+            ancien = baux[0]
+            verifier(ancien["unite"] == unite and ancien["pid"] != pid and ancien["canal"] != canal,
+                     "unité ou génération de titulaire")
+            unique(rf"LIEN succession ancien={ancien['pid']} pid={pid} inc=2 epoque=2 avis_perime=refuse reception=vide")
+            verifier(partie.count(f"OEM perime pid={pid} avant_effet=1") == 2, "ancienne identité")
+
+        # Les empreintes viennent du contenu IPv4 calculé hors du pilote.
+        n = 2 if numero == 27 else 1
+        dette = numero == 25
+        soldes = [n, n, n, n, n - int(dette), n - int(dette)]
+        comptes = re.escape(str(soldes))
+        sommes = [INITIAL, INITIAL]
+        for rang in range(1, n+1):
+            longueur = len(echo_ipv4(rang, False))
+            unique(f"OEM pair TX rang={rang} deposes={longueur} octets_exacts=true")
+            for sens in range(1 if dette else 2):
+                rx = str(bool(sens)).lower()
+                sommes[sens] = empreinte(sommes[sens], echo_ipv4(rang, sens))
+                unique(f"OEM IPC recolte pid={pid} rang={rang} index={rang-1} rx={rx} empreinte={sommes[sens]:016x}")
+        verifier(partie.count("OEM pair TX ") == n and partie.count("OEM IPC recolte ") == sum(soldes[2::3]),
+                 "progression indue")
+        unique(rf"OEM collecte pid={pid} resultat=Exit\(0\) comptes={comptes} prises=1")
+        livres = 1 if dette else 2*n
+        purge = unique(rf"OEM IPC purge pid={pid} attente={str(dette).lower()} bits=0 attentes={int(dette)} "
+                       rf"envois={livres} recus={livres} reveils={int(not dette)} tx={sommes[0]:016x} rx={sommes[1]:016x}")
+        evenements = [x for x in partie.splitlines() if x.startswith("LIEN suivi ")]
+        debut = f"LIEN suivi inc={inc} bmsr="
+        if dette:
+            fil = unique(rf"LIEN attente pid={pid} fil=(\d+) rx=true")
+            annulation = unique(rf"LIEN annulation pid={pid} fil={fil} pret=true issue=Conserve\(Reprise\)")
+            verifier(evenements == [debut+"0/0/0 valide=true deja_ferme=false"] and
+                     partie.index(f"op=2 rx=true issue=Maintenu comptes={soldes}") <
+                     partie.index("LIEN attente ") < partie.index(evenements[0]) <
+                     partie.index(purge) < partie.index(annulation), "annulation du RECEIVE RX")
+        elif numero == 28:
+            verifier(evenements == [debut+"24/24/ffffffff valide=false deja_ferme=false"], "lecture incomplète")
+            unique(rf"OEM portal pid={pid} op=1 rx=false issue=Conserve\(Reprise\) comptes={comptes}")
+        elif numero in (24, 26):
+            actuel = "24/24/24 valide=true deja_ferme=true"
+            premier = "0/0/0" if numero == 24 else "0/24/24"
+            retour = "0/24/24 valide=true deja_ferme=true" if numero == 24 else actuel
+            verifier(evenements == [debut+x for x in
+                     [premier+" valide=true deja_ferme=false", retour, actuel, actuel, actuel]],
+                     "perte initiale, retour puis refus maintenu")
+            refus = re.findall(rf"^OEM portal pid={pid} op=(\d+) rx=(\w+) issue=Refus comptes={comptes}$",
+                               partie[partie.index(evenements[0]):], re.M)
+            verifier(refus == [("1","false"), ("1","false"), ("1","true"), ("2","false")],
+                     "engagement TX/RX ou avis sur ancien bail")
+            verifier(partie.index(f"op=4 rx=true issue=Maintenu comptes={soldes}") <
+                     partie.index(evenements[0]) < partie.index("op=8 rx=false issue=Rendu"), "ordre du retrait")
+        else:
+            verifier(not evenements, "nouveau lien")
+
+        rendu = numero in (24, 26, 27)
+        if rendu:
+            unique(rf"OEM portal pid={pid} op=8 rx=false issue=Rendu comptes={comptes}")
+            unique(rf"OEM bilan pid={pid} unite={unite} pages=0 tables=0 index=None contexte=false route=false seq={5*inc} voisin=true rendu=true")
+        else:
+            unique(rf"OEM bilan pid={pid} unite={unite} pages={pages} tables=5 index=Some\(\(6, 86\)\) contexte=true route=true seq=2 voisin=true rendu=false")
+            unique(rf"OEM readmission refusee pid={pid}")
+        if numero != 24:
+            unique(rf"LIEN nouvelle attribution refusee pid={pid}")
+        verifier(partie.count("issue=Rendu") == int(rendu), "rendu unique")
+        unique(rf"OEM fin cas={numero}")
+        baux.append(dict(pid=pid, canal=canal, unite=unite, incarnation=inc, comptes=soldes,
+                         rendu=rendu, retenues=0 if rendu else pages))
+    commandes = [(48,"800000031","100e2"), (32,"600000014","0"), (32,"600000014","0"),
+                 (48,"800010031","100e2"), (48,"800010031","100e2")]
+    attendues = []
+    tete = 0
+    for bail in baux:
+        for taille, op, suivant in commandes[:5 if bail["rendu"] else 2]:
+            rang = len(attendues)+1
+            attendues.append(f"OEM QI n={rang} tete={tete} fin={tete+taille} op={op} suivant={suivant} retour={rang}")
+            tete += taille
+    verifier(re.findall("^OEM QI .*$", texte, re.M) == attendues, "ordre ou WAIT de la file")
+    return dict(cas=cas, famille=famille, baux=baux, invalidations=len(attendues))
 
 
 def relire(texte, cas, *, lien_requis=False):
@@ -143,6 +254,8 @@ def relire(texte, cas, *, lien_requis=False):
     mode, n = MODES[profil]
     texte = texte.replace("\r", "")
     verifier(not re.search(r"Panique|Erreur fatale|ABORT adresse=|Exception noyau|ASSERT \[BdsDxe\]", texte), "faute invitée")
+    if mode >= 24:
+        return suivi_actif(texte, cas, famille, mode)
     def unique(motif):
         lignes = re.findall("^" + motif + "$", texte, re.M)
         verifier(len(lignes) == 1, (motif, lignes[:3]))

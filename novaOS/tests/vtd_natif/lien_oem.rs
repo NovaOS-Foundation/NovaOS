@@ -40,6 +40,8 @@ pub(crate) enum CommandeLien<'a> {
         duplex: bool,
     },
     ApresCopie,
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    Attente,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -48,6 +50,8 @@ enum Etape {
     Observee,
     Preparee,
     Consommee,
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    Perdue,
 }
 
 // Les indications sont celles du pair cuivre représenté. La première lecture
@@ -150,6 +154,78 @@ impl Dialogue {
             })
         .then_some(lien)
     }
+    // Le scénario ne fournit que des stimuli au modèle. Le courtier
+    // applique ensuite la même lecture aux deux familles et à tous les cas.
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    fn injecter(&mut self, mode: u64, op: Operation, attente: bool) -> Option<()> {
+        let second_tx = matches!(op, Operation::Active(q)
+            if matches!(q.geste, Geste::Deposer { .. }) && !q.rx && q.rang == 2);
+        if attente && mode == 25 {
+            self.source.transition(0)?;
+        } else if second_tx {
+            match (mode, self.etape) {
+                (24 | 26, Etape::Consommee) => {
+                    self.source.transition(0)?;
+                    if mode == 26 {
+                        self.source.transition(0x24)?;
+                    }
+                }
+                (24, Etape::Perdue) if self.source.courant == 0 => self.source.transition(0x24)?,
+                (28, Etape::Consommee) => self.source.dernier_absent = true,
+                _ => return Some(()),
+            }
+        } else {
+            return Some(());
+        }
+        crate::hal::log(format_args!(
+            "LIEN stimulus cas={mode} epoque={} courant={:x} attente={attente}",
+            self.source.epoque, self.source.courant
+        ));
+        Some(())
+    }
+
+    // Le premier BMSR lu après armement appartient à l'intervalle du bail.
+    // Même si le second est déjà favorable, le bail reste fermé. L'époque
+    // d'injection ne participe pas à cette décision.
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    fn suivre(&mut self, incarnation: u64) -> Option<bool> {
+        matches!(self.etape, Etape::Consommee | Etape::Perdue).then_some(())?;
+        let image = self.source.observer(false)?;
+        let m = &image.0;
+        let premier = m[2];
+        let courant = m[3];
+        let fin = m[12];
+        let initial = self.original?.1;
+        let valide = m[..2] == initial.0[..2]
+            && m[10..12] == initial.0[10..12]
+            && (premier == 0 || premier == 0x24)
+            && ((courant == 0 && fin == 0)
+                || (courant == 0x24 && fin == 0x24
+                    && image.interpreter(self.profil, self.source.id)
+                        == Some(Lien::Actif { mbits: 1000, duplex: true })));
+        if !valide || premier == 0 || courant == 0 || self.etape == Etape::Perdue {
+            crate::hal::log(format_args!(
+                "LIEN suivi inc={incarnation} bmsr={premier:x}/{courant:x}/{fin:x} valide={valide} deja_ferme={}",
+                self.etape == Etape::Perdue
+            ));
+        }
+        valide.then_some(())?;
+        if premier == 0 || courant == 0 {
+            self.etape = Etape::Perdue;
+        }
+        Some(self.etape == Etape::Consommee)
+    }
+
+    #[cfg(not(feature = "voisin-oem-q35"))]
+    pub(super) fn succession(self) -> Option<Self> {
+        (self.etape == Etape::Perdue).then_some(Self {
+            profil: self.profil,
+            source: self.source,
+            original: None,
+            etape: Etape::Initiale,
+        })
+    }
+
     fn fermes(&self, f: &Fenetre) -> Option<()> {
         (f.lire(4) == 0x80100402
             && if self.profil == Profil::AlxB0 {
@@ -195,12 +271,49 @@ impl Detention<u64, Regie> {
         op: Operation,
         borne: &mut dyn FnMut(Phase) -> bool,
     ) -> Option<Issue> {
+        #[cfg(not(feature = "voisin-oem-q35"))]
+        let attente = matches!(op, Operation::Lien(CommandeLien::Attente));
+        #[cfg(not(feature = "voisin-oem-q35"))]
+        if let Some(flux) = self.flux.as_ref()
+            && (attente || matches!(op, Operation::Active(_)))
+        {
+            let (canal, bar, _) = self.origine?;
+            let vue = VuePubliee {
+                canal, bar, cible: recu.cible, destination: recu.destination, cartes: &recu.lot,
+            };
+            self.constater_avec_avis(&vue, self.programme?, flux.avis()?)?;
+            let b = flux.journal.comptes();
+            let r = &mut self.autorite;
+            let d = r.dialogue.as_mut()?;
+            borne(Phase::Reprise).then_some(())?;
+            d.injecter(r.mode, op, attente)?;
+            let ouvert = d.suivre(recu.cible.incarnation)?;
+            if !ouvert {
+                // Une dette interdit le rendu, même si la carte a signalé sa fin.
+                (b.tx.depots == b.tx.soldes && b.rx.depots == b.rx.soldes).then_some(())?;
+                if !matches!(op, Operation::Active(q) if matches!(q.geste, Geste::Fermer)) {
+                    return Some(Issue::Refus);
+                }
+            }
+            if attente {
+                return Some(Issue::Maintenu);
+            }
+        }
         let Operation::Lien(cmd) = op else {
             // Le chemin générique ne peut pas consommer le droit de ce profil.
             if matches!(op,Operation::Active(q) if matches!(q.geste,Geste::Armer)) {
                 return Some(Issue::Refus);
             }
-            return self.operation_active(recu, u, k, op, borne);
+            let issue = self.operation_active(recu, u, k, op, borne);
+            #[cfg(not(feature = "voisin-oem-q35"))]
+            if issue == Some(Issue::Rendu) && self.autorite.mode == 24 {
+                // Transfert sans contrôle faillible après Rendre. Seule la
+                // source du modèle survit. Le nouveau bail doit la resonder.
+                if let Some(file) = &mut u.laboratoire {
+                    file.retour = self.autorite.dialogue.take();
+                }
+            }
+            return issue;
         };
         let Some(plan) = self.programme else {
             return Some(Issue::Refus);
@@ -220,9 +333,11 @@ impl Detention<u64, Regie> {
         let r = &mut self.autorite;
         r.programme()?;
         let f = &r.fenetre;
-        let d = &mut r.dialogue;
+        let d = r.dialogue.as_mut()?;
         d.fermes(f)?;
         match cmd {
+            #[cfg(not(feature = "voisin-oem-q35"))]
+            CommandeLien::Attente => return Some(Issue::Refus),
             CommandeLien::Observer(sortie) => {
                 if d.etape != Etape::Initiale {
                     return Some(Issue::Refus);
