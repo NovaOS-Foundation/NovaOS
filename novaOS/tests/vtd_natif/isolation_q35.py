@@ -158,6 +158,8 @@ def image(b, dossier, *, oem=None):
         exiger(oem in ("tgp", "alx", "perte-tgp", "perte-alx", "wait", "revocation",
                        "intercale-meme-alx", "intercale-autre-alx")
                or re.fullmatch(r"rx-(long|coupe-tx|coupe-rx|due)-(tgp|alx)", oem)
+               or re.fullmatch(r"mix-(tt|tr|rt|rr|tour|separe|rx|due|ferme|sans)-(tgp|alx)", oem)
+               or oem == "mix-intercale-alx"
                or re.fullmatch(r"obs-(rx|court|mini|asym|long|due|absent|discordant|etranger|curseur)-(tgp|alx)", oem)
                or re.fullmatch(r"nova-(dix|cent|mille|reprise|due)-(tgp|alx)", oem)
                or re.fullmatch(r"auto-(dix|cent|mille|descente|remontee|breve|due|vide|perime|relecture|resolution|changement)-(tgp|alx)", oem)

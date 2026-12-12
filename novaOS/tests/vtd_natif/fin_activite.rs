@@ -149,6 +149,8 @@ pub(crate) struct Controle {
     // Consommation irréversible au premier dépôt TX effectivement exposé.
     jamais_tx: bool,
     files: [File; 2],
+    #[cfg(oem_mixte_ram)]
+    doubles: u64,
     phase: Cell<Phase>,
 }
 
@@ -159,6 +161,8 @@ impl Controle {
             debut_tx: Some((c.incarnation, c.epoque)),
             jamais_tx: true,
             files: Default::default(),
+            #[cfg(oem_mixte_ram)]
+            doubles: 0,
             phase: Cell::new(Phase::Neuve),
         }
     }
@@ -235,11 +239,22 @@ impl Controle {
         )
     }
 
+    fn captures(&self) -> Option<u64> {
+        let [tx, rx] = &self.files;
+        let n = tx.captures.checked_add(rx.captures)?;
+        #[cfg(oem_mixte_ram)]
+        let n = {
+            (self.doubles <= tx.captures.min(rx.captures)).then_some(())?;
+            n.checked_sub(self.doubles)?
+        };
+        Some(n)
+    }
+
     fn verifier(&self, o: &Observations, s: &Suivi) -> Option<()> {
         let [tx, rx] = &self.files;
         let [a, b] = self.bits();
         let cause = u32::from(tx.fins > tx.captures) * a | u32::from(rx.fins > rx.captures) * b;
-        let Some(n) = tx.captures.checked_add(rx.captures) else {
+        let Some(n) = self.captures() else {
             return self.exiger(false);
         };
         self.exiger(
@@ -322,7 +337,7 @@ impl Controle {
             }
             _ => return None,
         };
-        let n = self.files[0].captures.checked_add(self.files[1].captures)?;
+        let n = self.captures()?;
         let irq = match e {
             Entree | Revocation => s.ouvert() && s.nombre() == n,
             Prets | AvantRetour | RetourPort | Rendre => s.scelle_avec(n),
@@ -386,19 +401,29 @@ impl Regie {
     pub(super) fn depot_actif(&mut self, rx: bool) -> Option<()> {
         self.evenement_actif(rx, Evenement::Pose)
     }
-    pub(super) fn fin_carte(&mut self, rx: bool, rang: u64, index: u64, taille: u16) -> Option<()> {
+    pub(super) fn fin_carte(&mut self, rx: bool, rang: u64, index: u64, taille: u16, ancien: u32) -> Option<()> {
+        // Aucun bit effacé ni réaffirmé pour faire apparaître une seconde fin.
+        let brut = self.cause.get();
+        (ancien & brut == ancien).then_some(())?;
         self.evenement_actif(
             rx,
             Evenement::Fin {
                 rang,
                 index,
                 taille,
-                cause: self.cause.get(),
+                cause: brut ^ ancien,
             },
         )
     }
     pub(super) fn capture_active(&mut self, rx: bool, rang: u64) -> Option<()> {
         self.evenement_actif(rx, Evenement::Capture(rang))
+    }
+    #[cfg(oem_mixte_ram)]
+    pub(super) fn captures_liees(&mut self, tx: u64, rx: u64) -> Option<()> {
+        self.capture_active(false, tx)?;
+        self.capture_active(true, rx)?;
+        self.fin_active.doubles = self.fin_active.doubles.checked_add(1)?;
+        Some(())
     }
     pub(super) fn recolte_active(&mut self, rx: bool, rang: u64, solde: bool) -> Option<()> {
         self.evenement_actif(
@@ -476,6 +501,44 @@ mod tests {
     use super::*;
     use BorneRetrait::*;
     use suivi_irq::files::{Action, Journal, Sens};
+
+    #[cfg(oem_mixte_ram)]
+    #[test]
+    fn deux_fins_un_seul_traitement_retrait_ou_veto() {
+        for alx in [false, true] {
+            for anomalie in 0..4 {
+                let mut cas = Cas::neuf(alx);
+                cas.avancer(true, 1, 5);
+                cas.avancer(false, 1, 2);
+                cas.avancer(true, 2, 2);
+                for (i, rang) in [(0, 1), (1, 2)] {
+                    cas.controle.noter(i == 1, Evenement::Capture(rang)).unwrap();
+                    cas.o.captures[i] += 1;
+                }
+                cas.o.cause = 0;
+                cas.o.w1c += u64::from(alx);
+                cas.irq.signaler(true);
+                cas.controle.doubles = 1;
+                for (rx, rang) in [(alx, 1 + u64::from(alx)), (!alx, 2 - u64::from(alx))] {
+                    if anomalie == 1 && rx != alx { break; }
+                    let sens = || if rx { Sens::Rx } else { Sens::Tx };
+                    let j = (rang - 1) as u8;
+                    cas.journal.noter(&cas.c, sens(), Action::Completer, rang, j).unwrap();
+                    cas.controle.noter(rx, Evenement::Relecture(rang)).unwrap();
+                    cas.journal.noter(&cas.c, sens(), Action::Solder, rang, j).unwrap();
+                    cas.controle.noter(rx, Evenement::Solde(rang)).unwrap();
+                }
+                if anomalie == 2 { cas.irq.signaler(true); }
+                if anomalie == 3 { cas.o.w1c += 1; }
+                if anomalie == 0 {
+                    assert_eq!(cas.rapprocher(), Some([1, 1, 1, 2, 2, 2]));
+                    cas.retrait(None, |_, _| {}).unwrap();
+                } else {
+                    assert!(cas.rapprocher().is_none());
+                }
+            }
+        }
+    }
 
     struct Cas {
         c: C,

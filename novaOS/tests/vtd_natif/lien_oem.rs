@@ -74,6 +74,8 @@ pub(crate) struct Stimulus {
     sans_coupure: bool,
     #[cfg(oem_observe_ram)]
     pub(super) defaut: Option<super::Defaut>,
+    #[cfg(oem_mixte_ram)]
+    pub(super) calendrier: super::Calendrier,
 }
 
 #[cfg(feature = "ethernet-oem-auto-ram")]
@@ -95,7 +97,20 @@ impl Stimulus {
             annonce: 0x4141, distant: 0x3800,
             resolution: if alx { 0xa800 } else { 0x83 },
         };
-        #[cfg(oem_observe_ram)]
+        #[cfg(oem_mixte_ram)]
+        let (mode, initial, prochain, calendrier) = {
+            use super::Calendrier::*;
+            match nom {
+                b"mix-due" => (25, moyen, None, Separe),
+                b"mix-rx" | b"mix-separe" | b"mix-sans" => (10, haut, None, Separe),
+                b"mix-intercale" if alx => (10, haut, None, Separe),
+                b"mix-tt" | b"mix-tr" | b"mix-ferme" => (10, haut, None, TxPuisRx),
+                b"mix-rt" | b"mix-rr" => (10, haut, None, RxPuisTx),
+                b"mix-tour" => (10, haut, None, Tour),
+                _ => return None,
+            }
+        };
+        #[cfg(all(oem_observe_ram, not(oem_mixte_ram)))]
         let (mode, initial, prochain) = match nom {
             b"obs-due" => (25, moyen, None),
             b"obs-rx" | b"obs-court" | b"obs-mini" | b"obs-asym" | b"obs-long"
@@ -138,6 +153,8 @@ impl Stimulus {
         }
         let stimulus = Self {
             initial, prochain, sans_coupure: nom == b"auto-changement",
+            #[cfg(oem_mixte_ram)]
+            calendrier,
             #[cfg(oem_observe_ram)]
             defaut: match nom {
                 b"obs-absent" => Some(super::Defaut::Origine),
