@@ -27,7 +27,7 @@ def controler(serie):
         verifier(len(indices) == 1, prefixe)
         return indices[0]
 
-    for motif in ("OEM IPC purge ", "OEM IPC tiers apres purge ", "OEM readmission refusee ",
+    for motif in ("LIEN reprise prematuree refusee ", "OEM IPC purge ", "OEM IPC tiers apres purge ", "OEM readmission refusee ",
                   "LIEN nouvelle attribution refusee ", "OEM collecte ", "TX collecte ",
                   "TX case phase=depot ", "TX case phase=apres_collecte ", "TX case phase=final ",
                   "TX bilan ", "OEM bilan ", f"PROC pid={j['pid']} "):
