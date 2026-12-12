@@ -28,7 +28,7 @@ def bornes(serie):
     # Le contrôle d'octets des trois processus est fait par lire_net2.cycle.
     # Ici on garde les trames à leur place dans la chronologie de l'armement.
     for ligne in serie:
-        if ligne.startswith(("VIT", "LOT arme ", "ANX actif ", "NET2 trame ",
+        if ligne.startswith(("VIT", "REN", "LOT arme ", "ANX actif ", "NET2 trame ",
                              "NET2 pilote ", "NET2 fin ")):
             yield ligne
         elif re.match(r"ANX case g=1[0-9] op=21 rang=1 ", ligne):
@@ -40,7 +40,12 @@ def bornes(serie):
 
 def transitions(serie, cycles):
     """Appelé aussi par isolation_q35.relire sur les deux ISA, sans VM ici."""
-    it = iter(bornes(serie))
+    # Sur la série REN, le second port commence lui aussi à 100 Gbit/s.
+    # Son annonce n'est jamais déduite du mode effectivement rapporté.
+    renego = any(s.startswith("REN") for s in serie)
+    # La projection garde REN pour les contre-épreuves, son ordre détaillé
+    # est vérifié séparément par lire_renegociation.parcours.
+    it = (s for s in bornes(serie) if not s.startswith("REN"))
 
     def exact(attendu):
         exiger(next(it, "") == attendu, f"Chronologie, attendu {attendu}")
@@ -50,6 +55,8 @@ def transitions(serie, cycles):
     precedents = {}
     exiger(len(cycles) == len(ANNONCES) == len(VITESSES), "Nombre de baux")
     for g, (b, pair, attendu) in enumerate(zip(cycles, ANNONCES, VITESSES), 10):
+        if renego and g == 11:
+            pair, attendu = 127, 100_000
         pid = b["processus"][1]
         port = 1 + g % 2
         exiger(b["generation"] == g and b["profil"] == ("TGP" if port == 1 else "ALX"),
@@ -138,9 +145,13 @@ def verifier(brut, niveau):
                               motif=lot["motif"], dialogue_sha256=b["dialogue_sha256"],
                               empreinte_avec_repetitions=b["concordance_charge"],
                               udp_invite=list(utile(b["mesures"]))))
-    return dict(niveau=niveau, sha256=sha256(brut).hexdigest(),
-                profil="NET4 RAM multidébit", baux=resultats, avis_net4=avis,
-                par_mbits={v: [m["g"] for m in resultats if m["mbits"] == v] for v in MODES})
+    bilan = dict(niveau=niveau, sha256=sha256(brut).hexdigest(),
+                 profil="NET4 RAM multidébit", baux=resultats, avis_net4=avis,
+                 par_mbits={v: [m["g"] for m in resultats if m["mbits"] == v] for v in MODES})
+    if "renegociation" in base:
+        from lire_renegociation import consolider
+        consolider(bilan, base["renegociation"], lots[8:18])
+    return bilan
 
 
 if __name__ == "__main__":
