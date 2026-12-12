@@ -1,0 +1,1122 @@
+{
+  "candidat_1": {
+    "assemblage": "c8d80bc63b71c720d13a3f9e2a920fce9708f1f6dd1df00491e32f39a42ef9e4",
+    "conservations": 8,
+    "controles_firmware": 14,
+    "essais": {
+      "mort-trames-alx": {
+        "bilan": {
+          "cas": "mort-trames-alx",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "empreintes": [
+            "1068c97996788e9d",
+            "cbf29ce484222325"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": false,
+          "retenues": 259
+        },
+        "chargeur": "bf13eeb49a64db9125388c4ee04c49aeaae3ec4b577bc476e28680804ca91a33",
+        "conservations": 1,
+        "image": "64eccbac45884992a630bea156bfa34624a8e9c419c0c6600dcd6ca3af1b9932",
+        "rendus": 0,
+        "serie": "8ca813beb0220cc9003485b7cca298a2a88cdf6d49c9c1d4b40e4656bee040fd"
+      },
+      "mort-trames-tgp": {
+        "bilan": {
+          "cas": "mort-trames-tgp",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "empreintes": [
+            "1068c97996788e9d",
+            "cbf29ce484222325"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": false,
+          "retenues": 258
+        },
+        "chargeur": "43d10f9733e8794c5e7d265afb6ce8cfd2b67343f2315cdf648c902cd143e9f7",
+        "conservations": 1,
+        "image": "a9ef489ffd28af23df7bdacd60bb37f746fb7a0000360f9fe241988197ab973c",
+        "rendus": 0,
+        "serie": "8efda46c74fbe831fb2c65f090e821ec6ae0c6cc89a93045657e0e300068e070"
+      },
+      "perte-active-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-active-alx",
+          "famille": "alx",
+          "invalidations": 10
+        },
+        "chargeur": "19fc5b912652081c38d1d2fb6f5888d8d4bef3fa404a1f292bafb95ec8d6fee8",
+        "conservations": 0,
+        "image": "22f9e36332be641701f9e6123bbbae89d3f23a23fe4dbd734b9b99d45aa1dc0a",
+        "rendus": 2,
+        "serie": "0d9e26c2ed5d93de4def66009ebd43d37c786bd80165bb8308997cedb2d27ab8"
+      },
+      "perte-active-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-active-tgp",
+          "famille": "tgp",
+          "invalidations": 10
+        },
+        "chargeur": "9145532515b80ce11e4e4e6345a504e23ade9d5e04fd39c8c58c762c49bba5d0",
+        "conservations": 0,
+        "image": "b2539b958e7b6a91ca808536f7448fdc3022af752c15c473c60ab5a34dd5e7b1",
+        "rendus": 2,
+        "serie": "a5e3763b1522e685282edf936b76a27190bd501078579e8e2ff82bdbdfe9ecfc"
+      },
+      "perte-breve-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-breve-alx",
+          "famille": "alx",
+          "invalidations": 5
+        },
+        "chargeur": "017ce39d93427a64554fbbe5a6f26dd2b6dd63bc4e0126de33da9ef812336cb5",
+        "conservations": 0,
+        "image": "6675f293c28fbf76f3db1d07dc40fa462a17d6730661f76b953ded94606f0d8d",
+        "rendus": 1,
+        "serie": "72c931045e2cf4d64e80088e0c043bbf75e665513df2497a77d4ffb6a18c88c4"
+      },
+      "perte-breve-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-breve-tgp",
+          "famille": "tgp",
+          "invalidations": 5
+        },
+        "chargeur": "5ca53efd5999302d52f0e1b3448472af58419ed46b60e95628f68476c1b0f0e0",
+        "conservations": 0,
+        "image": "d903c01286defafbc4b4eb935dea5306b582eba126dc3f5f94680846a0cdba99",
+        "rendus": 1,
+        "serie": "2df0d486c6cf5ba01b9e7fdb8644ff09260d05aa94ef5b2621fffdb398b04bb4"
+      },
+      "perte-due-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 259,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-due-alx",
+          "famille": "alx",
+          "invalidations": 2
+        },
+        "chargeur": "55c94edf6736a5b7f73665a32fe1b60c09410800a1b63cf2799a52bd0a07a2e5",
+        "conservations": 1,
+        "image": "2d9c40174d4c934c3f13bcba04f14d71c359bc982e4a39857a71c5f6da69aae8",
+        "rendus": 0,
+        "serie": "f34bcde0ad33c2aae46abc796f79d806803e18160d4cf88f215215c7b0bfdd83"
+      },
+      "perte-due-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 258,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-due-tgp",
+          "famille": "tgp",
+          "invalidations": 2
+        },
+        "chargeur": "03e44efb65a631cbcab3ad0130e0cc97a607ab1538c041fd36a0ab5454166672",
+        "conservations": 1,
+        "image": "8feca39a8c142df5fad9b80193b2abbc38e2cf1c11734dcc3e6e294d00b69033",
+        "rendus": 0,
+        "serie": "4fe7c8cdc2e42c3f856f62aaeaac0ca6a41a172839c737a2f8dd06bbdb6b448f"
+      },
+      "suivi-incomplet-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 259,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "suivi-incomplet-alx",
+          "famille": "alx",
+          "invalidations": 2
+        },
+        "chargeur": "a5e36ed751539391140871485c163c71420e479a49144c89edf84c50678e5d30",
+        "conservations": 1,
+        "image": "c65de990f3482d3f92e99ea15071a52141ad8ccd96b2eebe71290c9727be8c4e",
+        "rendus": 0,
+        "serie": "bc4a6125a7844528b515fabd0917198ff9447a849f815c52f904c3e37ca8eb0a"
+      },
+      "suivi-incomplet-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 258,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "suivi-incomplet-tgp",
+          "famille": "tgp",
+          "invalidations": 2
+        },
+        "chargeur": "a693195f98b755679c440804d8a52b121e45ab7905d257c4826b7ce7741b79a7",
+        "conservations": 1,
+        "image": "7721beed431ec56181492b91857738c0401daa83e3563c877d90190560592694",
+        "rendus": 0,
+        "serie": "ff4e55c3701c5aa88f4765910b5840c56122e662b23e50046cb413530333a5b0"
+      },
+      "trames-alx": {
+        "bilan": {
+          "cas": "trames-alx",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": true,
+          "retenues": 0
+        },
+        "chargeur": "642eb88262c85efd3e9d7dcb2fbd26d8b9ebd79602ce486c0ff3862a3b806502",
+        "conservations": 0,
+        "image": "89f11da638175edd6f1155bf8310f7bbfaf0f2b19cbd48941944352cbb73ba58",
+        "rendus": 1,
+        "serie": "93df025d0077cf1ddbe1140042df461a9971b0aa7b5f60ca1d268b7e49d3d379"
+      },
+      "trames-tgp": {
+        "bilan": {
+          "cas": "trames-tgp",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": true,
+          "retenues": 0
+        },
+        "chargeur": "af5c58eae511a22012632f2f8cb5cd1dca98bb43b7f5cc560cd9fd76ad79c48d",
+        "conservations": 0,
+        "image": "44bd552603c5c3ce1f3d4fbbd0301b1dd502de62e20d09eb868b3f1c66d5bb28",
+        "rendus": 1,
+        "serie": "c78609f5d2da42c858d6208cfca62a603eaeab468174a5778ca0143ce26ebbf9"
+      },
+      "wait-avis-alx": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "wait-avis-alx",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "df5e44a522f9462e",
+            "59fa745b677abb3b"
+          ],
+          "envois": 4,
+          "epoque": "1",
+          "famille": "alx",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 4,
+          "retenues": 259,
+          "reveils": 1
+        },
+        "chargeur": "4a9ef79cf6f9f1476d9ecb8dfc841b90e54510c17d40296cc387d79f3fdf947e",
+        "conservations": 1,
+        "image": "21340e8aed65ab4510db231296a40b5d6e6d45e8ed5579a40834c1b7682548e8",
+        "rendus": 0,
+        "serie": "d2630194b5037eff08e87548de4aa9491a0636f466c7000b4c9adae7ed2d6553"
+      },
+      "wait-avis-tgp": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "wait-avis-tgp",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "df5e44a522f9462e",
+            "59fa745b677abb3b"
+          ],
+          "envois": 4,
+          "epoque": "1",
+          "famille": "tgp",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 4,
+          "retenues": 258,
+          "reveils": 1
+        },
+        "chargeur": "1379c26fb2c41324876aecfd2cdefa3f4a4aaa823dad69a9189d4a864229ec17",
+        "conservations": 1,
+        "image": "c1ce4765acece4564abcdb7efd905c7e0e68263bec0d368ba2c857e4dc3db264",
+        "rendus": 0,
+        "serie": "a8dbbb1d43cf8804b95ab9d5e31b32a224c3ceccad18a880e335b55136e36c5e"
+      }
+    },
+    "mutations_refusees": 32,
+    "net": "2ec802c3eac30bafda509eaa32a383b2714567de",
+    "noyau": "5b30c587059b496db58bd8f453d69708d4e3f775",
+    "pilote": "a5aef7de207ccf3a7bcd1805c27b6e4aceb0e57e",
+    "produits": {
+      "NOVAOS.ELF": "c422a965fd77eba49ad011d630215c150335ad49c2f82a8d5a9746f46030cbc1",
+      "acteur.elf": "9c1e5f47794e6e21e085928ffe1ff7e6c1a73e036da83f86b01c6f1feb414833",
+      "novaos": "35aebe80efdfcbe3a1ee3ff12dab8b6911592496c1f04f6984d76088154e9898"
+    },
+    "rendus": 8,
+    "revision": "3932877fbeac3c41aeaaaf424c04363a27096265"
+  },
+  "candidat_2": {
+    "assemblage": "24b308de7a62d0cff34ae458571be534f34e655448e17bf2a8648d29a103286f",
+    "conservations": 12,
+    "controles_firmware": 18,
+    "essais": {
+      "ferme-avis-alx": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "ferme-avis-alx",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "empreintes": [
+            "f3ed41eee01b8e11",
+            "cbf29ce484222325"
+          ],
+          "envois": 1,
+          "epoque": "1",
+          "famille": "alx",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 1,
+          "retenues": 259,
+          "reveils": 0
+        },
+        "chargeur": "cf04c4ffb8b3b4a16cdb949422cc49da7e2f82fd61cfbdd96c7c5a5e3a01e238",
+        "conservations": 1,
+        "image": "eb21edcea08fcd12da901f9ed3a13d21f6668816c297564181c32b3a917b1677",
+        "rendus": 0,
+        "serie": "d18246588766d0142f9b690d18b8868175526d410892bfb3d0f30dca39ff0fec"
+      },
+      "ferme-avis-tgp": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "ferme-avis-tgp",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "empreintes": [
+            "f3ed41eee01b8e11",
+            "cbf29ce484222325"
+          ],
+          "envois": 1,
+          "epoque": "1",
+          "famille": "tgp",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 1,
+          "retenues": 258,
+          "reveils": 0
+        },
+        "chargeur": "f7a4833871da043c3ca3097486d9d3831ddf61866189322a7892a517f201aa56",
+        "conservations": 1,
+        "image": "6b6bcb2a2d6cfa51a8f74ebae3918494ea6048ec0a3c8e7fa0721546ffdec88d",
+        "rendus": 0,
+        "serie": "52d5a6fffb38cd815d1c434c7ff2d3ab2fe3a9110028f5e4878cac6079469feb"
+      },
+      "mort-trames-alx": {
+        "bilan": {
+          "cas": "mort-trames-alx",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "empreintes": [
+            "1068c97996788e9d",
+            "cbf29ce484222325"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": false,
+          "retenues": 259
+        },
+        "chargeur": "40748bcc346f2846175dd6cf7ef1dd1da94666131b76e939df05336bb7ef7168",
+        "conservations": 1,
+        "image": "802b13180c29cb07589749cf10c67e4ba915fd228da77566475840b07c2f7573",
+        "rendus": 0,
+        "serie": "b4d5f1179f57890e55687919ecbf356f27d9d8ccabeecc7ccd31b530127a8478"
+      },
+      "mort-trames-tgp": {
+        "bilan": {
+          "cas": "mort-trames-tgp",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "empreintes": [
+            "1068c97996788e9d",
+            "cbf29ce484222325"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": false,
+          "retenues": 258
+        },
+        "chargeur": "aa6c4afe9e8aa20f7d4069641c14f0fb87371c9d87570d01931ee8e9da1b279e",
+        "conservations": 1,
+        "image": "2cbf80682591617b89c45771df5e0f37487134f917f95ab2946a79ae5ff8df42",
+        "rendus": 0,
+        "serie": "84187f61b88a5c225c7f424a12163c57bc05dc704053b8fedcace45e232e7978"
+      },
+      "perte-active-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-active-alx",
+          "famille": "alx",
+          "invalidations": 10
+        },
+        "chargeur": "bb13112e74e1d6b2a4d9675c8c3c08168e0fd645178bbfa74f9d5670a78be61c",
+        "conservations": 0,
+        "image": "e51d124b64adb6c8b20e98fdc9713b77ea221ae9dc216c7ef48ea5b24469e0fd",
+        "rendus": 2,
+        "serie": "b8564e4327fd2e6bed99018e48e0e8f3691a2270efc6cec50f236e474782017c"
+      },
+      "perte-active-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-active-tgp",
+          "famille": "tgp",
+          "invalidations": 10
+        },
+        "chargeur": "fb151901c905dcf51b373aea63b2f88bab50291dd4bac584f3e7bc7c698b72e2",
+        "conservations": 0,
+        "image": "88986eaa44c790da1cf42c646faf7b63fd0b4ba4388c3bce53fdf315ade3054d",
+        "rendus": 2,
+        "serie": "8bbb38008960c8ea7b778e8505fa3e01573dcef9ae70bd69fe5d80bffa8f3333"
+      },
+      "perte-breve-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-breve-alx",
+          "famille": "alx",
+          "invalidations": 5
+        },
+        "chargeur": "07c895d781f4768006ae337c4792292879b485466b9aadbb37aadb9cfef35a82",
+        "conservations": 0,
+        "image": "3be1f23e6e85449a82b3e7b7958027ce2d3e3673aaf8e731219a2450c7c48457",
+        "rendus": 1,
+        "serie": "d6d6fd41a7413685c8d787976dda2f8cb89a16673701b105a805c8fc652bda84"
+      },
+      "perte-breve-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-breve-tgp",
+          "famille": "tgp",
+          "invalidations": 5
+        },
+        "chargeur": "79262f17795765643ca06d4466a7572a88104ce70b1fecf3505c4f3b7e2ce916",
+        "conservations": 0,
+        "image": "264aa5f854c03fca3f3b3725861f396caf198d1e0be39a29174d08b3aba1eb35",
+        "rendus": 1,
+        "serie": "1356974ac99ad8d6e9f04630bc549fe4dd360b9b62779c4bf0f33dbb7b8941e6"
+      },
+      "perte-due-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 259,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-due-alx",
+          "famille": "alx",
+          "invalidations": 2
+        },
+        "chargeur": "756270b19cf0de03cdb1b00aa693fc9328d0a68d7e005de0280ad0f69ff8e13f",
+        "conservations": 1,
+        "image": "39c7b00f3677366fcd5f4ade2a151791a8cc8f900c6a84639557cc62f720dff2",
+        "rendus": 0,
+        "serie": "c5b3a4dba8b815d295160132dc068a933640ba34754b22b53cc831302f518f17"
+      },
+      "perte-due-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 258,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-due-tgp",
+          "famille": "tgp",
+          "invalidations": 2
+        },
+        "chargeur": "cf2261a33a1fc598507334ccffa71c65c1e4ba2face4b31b3612474ea1234010",
+        "conservations": 1,
+        "image": "92cffa8fa80874ee40ac7514723b640d4e07aeb36a91e8a3d38e65e9b14f1f60",
+        "rendus": 0,
+        "serie": "6042341ac6678c83d985681cb5c297c5629eff715b0765dad77e28b17ee26de0"
+      },
+      "perte-wait-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": false,
+              "retenues": 259,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-wait-alx",
+          "famille": "alx",
+          "invalidations": 10
+        },
+        "chargeur": "873d7fa7b699250a254661ebb504fc60f6b207f93a1aafb4ec73dc81119964f9",
+        "conservations": 1,
+        "image": "2febf6e9e3763d47a50d690b36d0e9aa2b52a501015e575d1943f1646db3cce9",
+        "rendus": 1,
+        "serie": "90bb6f6eaa42fed29f7baa89f558a7f8d86bdeabf8876948d24b059b90456d9c"
+      },
+      "perte-wait-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": false,
+              "retenues": 258,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-wait-tgp",
+          "famille": "tgp",
+          "invalidations": 10
+        },
+        "chargeur": "af1e543622775da650355a183dc0f2cb33abd7f68bc68b620c1ddad3d1161913",
+        "conservations": 1,
+        "image": "f71e4ff8a32f3263b7ffb103f1c7269d2a59ac3fe7f8282bb3cafe64b2201a08",
+        "rendus": 1,
+        "serie": "eb0ea70ce1e8ba9204cec33e74b4f89cbf1c6663eaddd2f046cbe989e9ae3ded"
+      },
+      "suivi-incomplet-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 259,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "suivi-incomplet-alx",
+          "famille": "alx",
+          "invalidations": 2
+        },
+        "chargeur": "d962c209557c72e5a963f9c1c84f90bc1bc3af531679ddc08bb5316cb69d9d34",
+        "conservations": 1,
+        "image": "dfc542b14ad9086c781816547178db219edfbde8d3ce1626b8c43a28988c2f94",
+        "rendus": 0,
+        "serie": "3bde36aa3524cefdd246ddbc554357c54cf1735224f71b95069f9d793af41629"
+      },
+      "suivi-incomplet-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 258,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "suivi-incomplet-tgp",
+          "famille": "tgp",
+          "invalidations": 2
+        },
+        "chargeur": "1517ef53030469e09c1dee617ae99ea6cf89656ab50cf913d00210183f5cda9e",
+        "conservations": 1,
+        "image": "d3da262fe126fa6504da2056b3c5cdbde0591f4c436239bd73f50b1ef62044aa",
+        "rendus": 0,
+        "serie": "f4ad1e7ee5ba955b4b6aef582d249641221f67694681a90d1616ade4b1ab7061"
+      },
+      "trames-alx": {
+        "bilan": {
+          "cas": "trames-alx",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": true,
+          "retenues": 0
+        },
+        "chargeur": "12994505d5f13ad13991c20aec7017674957e71ddc027bebeb0118ea4c6a95e0",
+        "conservations": 0,
+        "image": "84a5f5445e90646fcafbd9ad98e3b5c73f5f35a4f6fabcdf8ebd1f6a9ffb53dc",
+        "rendus": 1,
+        "serie": "bfa75a56d04d383e287dd90face1b2380165a102551f4f1364d00f24061e5c4d"
+      },
+      "trames-tgp": {
+        "bilan": {
+          "cas": "trames-tgp",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": true,
+          "retenues": 0
+        },
+        "chargeur": "0d50bc0abf3c53897443ea987b5c3f3f704439d6aca461d3bba6c7cbf4e4019e",
+        "conservations": 0,
+        "image": "c94f4087625760d6051e0e7f75e5481c6637431789f01804b0a5e79da3f546fe",
+        "rendus": 1,
+        "serie": "07e3f26843a9dab6c52fac1b23287dbcd80cc9b1a95b1c169be3e5c47e956598"
+      },
+      "wait-avis-alx": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "wait-avis-alx",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "df5e44a522f9462e",
+            "59fa745b677abb3b"
+          ],
+          "envois": 4,
+          "epoque": "1",
+          "famille": "alx",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 4,
+          "retenues": 259,
+          "reveils": 1
+        },
+        "chargeur": "31d501ff1a748d3c962947fad13c44f165b3689c02e0adc800f966f3c62db5a6",
+        "conservations": 1,
+        "image": "28a822f996fc7ddb60549403e02b611761a678eaebd4b69e2ac846d105dce62b",
+        "rendus": 0,
+        "serie": "703e8c37d676aa3dec62c80ec6553e2706bbf4c0c226eab63d02001cd7b3022c"
+      },
+      "wait-avis-tgp": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "wait-avis-tgp",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "df5e44a522f9462e",
+            "59fa745b677abb3b"
+          ],
+          "envois": 4,
+          "epoque": "1",
+          "famille": "tgp",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 4,
+          "retenues": 258,
+          "reveils": 1
+        },
+        "chargeur": "4fa1cf7dc6335e4a9c9aa9bbd830287b4896b689a190f3586e4bd7caaef862a4",
+        "conservations": 1,
+        "image": "652b0053002e543771093ec3010d7e0fd5ca0529ccc8d476caecf8ada61b3f0f",
+        "rendus": 0,
+        "serie": "0f8b66b0a39cfa1c593ddc7492cf66e2e1ec004d8af2c23d3bed8863dd5b3797"
+      }
+    },
+    "mutations_refusees": 52,
+    "net": "2ec802c3eac30bafda509eaa32a383b2714567de",
+    "noyau": "66c4b910e1679df8a330f41092d2c07b024ad9dd",
+    "pilote": "4feabb25744863fe227baf87d0b1dba310f74f05",
+    "produits": {
+      "NOVAOS.ELF": "6d2e48464ac47e0ffcb640c7e6ad345ab66696aec44beaa6adbe8b255caea15e",
+      "acteur.elf": "8f82e73f5bedbe54ac1a0d7ddb69aa205c2e86fd749c229f75b7d1b88d2d312e",
+      "novaos": "1f5ab6908c91f2c9a2762ab31f2683bba869e8afe1a02201dbf7205eae823df2"
+    },
+    "rendus": 10,
+    "revision": "fe8ace81777fb1837a5676cac8b30ab852fcc964"
+  },
+  "hotes": {
+    "architectures": {
+      "aarch64": {
+        "executable": "d41c256f39af6c22bd34c0d88e3a2c308e504798a0d8be61434ff4fa1ddc792c",
+        "ignores": 2,
+        "succes": 59
+      },
+      "x86_64": {
+        "executable": "9b8306cf232cf4d036742d5eaf9a12124bd1205af7989b67c99e9d0e9431756c",
+        "ignores": 2,
+        "succes": 59
+      }
+    },
+    "controles_registre": 5,
+    "controles_selection": 2
+  },
+  "hybrides": {
+    "ahci": {
+      "acteur": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+      "elf": "9a8330eed69c4e050186cfc319cc2586210e57b10aa8f4922e43358f5d81488c",
+      "essai": {
+        "cas": "n",
+        "instance": "2e615b0d8bfd7fc2",
+        "lectures_soumises": 3,
+        "pages_conservees": 0,
+        "remappages_stockage_apres_K": 3,
+        "rendu": true
+      },
+      "pe": "9ccecf7029dd7b2c3ca9a1e597e86fed465fd80a9d4235c4c38f58815bb0ef34",
+      "serie": "ca11b81b40fb4c5263c39b808726f9ab50ff4187a3ce176e7fb75c2d13480aa3"
+    },
+    "nvme": {
+      "acteur": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+      "elf": "90b9588fa7da22ed5a7d530ee6d4fbc35127fda6c6ef50e231ff4f5c8b51e6ab",
+      "essai": {
+        "cas": "n",
+        "instance": "7f13a51b5de6626a",
+        "lectures_soumises": 3,
+        "pages_conservees": 0,
+        "remappages_stockage_apres_K": 5,
+        "rendu": true
+      },
+      "pe": "a20487965abfc2f2fcc9e3b671e4d05e1c0ed5aaac78c1ca315eab5244f6424a",
+      "serie": "019596377b23e3cc087d955602544b810eda610a7d9542f8dd3ee689b5da68af"
+    }
+  }
+}
