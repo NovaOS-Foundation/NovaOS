@@ -1,0 +1,886 @@
+{
+  "agents": {
+    "admission": {
+      "NovaKernel": {
+        "base": "66c4b910e1679df8a330f41092d2c07b024ad9dd",
+        "branche": "codex/v025-prise-admission-1212",
+        "commits": [
+          "5103028e63c0381ff1424e438c7604d6682d1594"
+        ],
+        "fichiers": {
+          "novaOS/kernel/src/admission_a8.rs": "424850e94f7f0ab232adc091e173e503b9c9f3cd",
+          "novaOS/kernel/src/memory/delegation_mac.rs": "10f35e815b40c5adee8ed518f5ca692586dceb3b",
+          "novaOS/kernel/src/memory/mac_passif.rs": "e31c58386225c5c0dcbc37d70ab1853950348350"
+        },
+        "sha256": "f9699c6f13894fe9a256c04500e01c484194cea361bc8a57b3ef7cd0bcf622cc",
+        "tete": "5103028e63c0381ff1424e438c7604d6682d1594"
+      },
+      "NovaOS": {
+        "base": "4f805a23dfbe84ef18def83cb90fe8a4ccd0a395",
+        "branche": "codex/v025-prise-admission-1212",
+        "commits": [
+          "054460731a800f58319b0e0f53d4fada87b38283"
+        ],
+        "fichiers": {
+          "novaOS/boot/preparation-a8/parcours_natif_tests.rs": "b91a99ee9fd16ef9bb0ed53a49e4bdecb41c7604"
+        },
+        "sha256": "da9373187d1e69ca458c5a351f7c449c2e9504375838c58826810482aa60b485",
+        "tete": "054460731a800f58319b0e0f53d4fada87b38283"
+      }
+    },
+    "retrait": {
+      "NovaKernel": {
+        "base": "66c4b910e1679df8a330f41092d2c07b024ad9dd",
+        "branche": "codex/v025-prise-retrait-1212",
+        "commits": [
+          "3184c68b1af803fd3209b730144214cdbf5ee02d"
+        ],
+        "fichiers": {
+          "novaOS/kernel/src/hardware/physical_dma/suivi_irq.rs": "e0ccccc1adb658519ca5786a946a8e2c70298a13"
+        },
+        "sha256": "22aeb5b8249155d74c3e2bf2e5bb4b3c1675c643ecd63aad6b881c96e0afc7a2",
+        "tete": "3184c68b1af803fd3209b730144214cdbf5ee02d"
+      },
+      "NovaOS": {
+        "base": "4f805a23dfbe84ef18def83cb90fe8a4ccd0a395",
+        "branche": "codex/v025-prise-retrait-1212",
+        "commits": [
+          "a886e2c1934486b7d84c41818211c88a025b8569",
+          "fd9ddb284c0dd0db482979ac495866f4c60769ff",
+          "080d37faf9a082bb68aeb887eddddb5b6053398d"
+        ],
+        "fichiers": {
+          "novaOS/tests/ethernet_pci/fin_bail.rs": "671efece5da8ea5df3d1f9a5e151bc4d2980ce16",
+          "novaOS/tests/ethernet_pci/partage.rs": "eebd1f86d50f0fcd8502d947372844569ed674af",
+          "novaOS/tests/vtd_natif/reservation_activite.rs": "a38467b92c5b08ef6a86a53cc7429a8f1f17016b",
+          "novaOS/tests/vtd_natif/reservation_duree.rs": "ee12571af3e58d90ec675a047d88498a056c2479"
+        },
+        "sha256": "597d3a62b6f5f78d4e4f329ab626881d92fbc184d974d90789310cc579d8acb3",
+        "tete": "080d37faf9a082bb68aeb887eddddb5b6053398d"
+      }
+    },
+    "transport": {
+      "NovaKernel": {
+        "base": "66c4b910e1679df8a330f41092d2c07b024ad9dd",
+        "branche": "codex/v025-prise-transport-1212",
+        "commits": [
+          "770f013ebc614aa7abb41356128190a479a005cc",
+          "a4166dc1b67ccd73d79038f3bda5ba0e4d102430",
+          "348eae29eecc1cec0e7647ea5e0aae51696cf311"
+        ],
+        "fichiers": {
+          "novaOS/kernel/src/hardware/physical_dma/port_oem.rs": "1455d389e1e184a7b5148bc859749d7d9ee6165c"
+        },
+        "sha256": "e119bb84386378b1db87c193be12108d54e6a638d2879c14664f6e8fa9a148ad",
+        "tete": "348eae29eecc1cec0e7647ea5e0aae51696cf311"
+      },
+      "NovaOS": {
+        "base": "4f805a23dfbe84ef18def83cb90fe8a4ccd0a395",
+        "branche": "codex/v025-prise-transport-1212",
+        "commits": [
+          "26d476b66720f4093e723c3b6fb9a32ce8b00bc8",
+          "bfdebf7177a183a8d11b0fe816bf354eb44a5789",
+          "332e633e438a63014a3d33bafac5ba978b52fd9b"
+        ],
+        "fichiers": {
+          "novaOS/tests/vtd_natif/reservation_cas.rs": "6a86e37fb0bf03f412ce47281f058d944118fb6d",
+          "novaOS/tests/vtd_natif/reservation_phy.rs": "10f7a6bbd24827d155d346f8da45a6388c9b7258"
+        },
+        "sha256": "e9da166b2f3b26487b75392797a44a26264fffe12af677530b3e66ec3a408800",
+        "tete": "332e633e438a63014a3d33bafac5ba978b52fd9b"
+      }
+    }
+  },
+  "auxiliaires": {
+    "abi": 5,
+    "profils-irq": 2,
+    "selection": 2,
+    "selection-oem": 2,
+    "tests-lecture-IRQ": 10
+  },
+  "e1000e": {
+    "avis": {
+      "multi-msi": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 2,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 4,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "multi-msix": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 1,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 4,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 6,
+          "pid": 2,
+          "reveils": 1,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 6,
+            "avant": 6,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "multi-neuf": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 2,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 4,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "multi-reprise": [
+        {
+          "attente_purgee": 0,
+          "base": 0,
+          "dette": 0,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 2,
+            "avant": 2,
+            "remappages_au_retour": 2
+          }
+        },
+        {
+          "attente_purgee": 0,
+          "base": 2,
+          "dette": 0,
+          "generation": 2,
+          "index": 6,
+          "irq": 4,
+          "pid": 2,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 1,
+          "soumissions": 1,
+          "tcg": {
+            "ancien": 5,
+            "apres": 4,
+            "avant": 4,
+            "remappages_au_retour": 2
+          }
+        }
+      ],
+      "retard": [
+        {
+          "attente_purgee": 1,
+          "base": 0,
+          "dette": 1,
+          "generation": 1,
+          "index": 6,
+          "irq": 2,
+          "pid": 1,
+          "reveils": 0,
+          "rx_separes": 0,
+          "soldes": 0,
+          "soumissions": 1
+        }
+      ]
+    },
+    "charge": "ffa51ca0593ed2eb4a2918ceb523270d67a01321243110cac22f5db079db9061",
+    "chargeurs": {
+      "multi-msi": "204955f9ea9398f63ea8c297dc769960a1cb9a03ede25cf4179ab05ec056fc82",
+      "multi-msix": "625f5695fff15f1fb07e25ae6cad22e8d57bcbd31efab413bcb6f503fa698d4e",
+      "multi-neuf": "c1ffa88b24f4096a7d7d38efcc4807bf67029685405e7994903076a8148f6223",
+      "multi-reprise": "08c122fc32c5bef663059f5b41fd2e57105792298bdd61c1d9957b61564308ae",
+      "retard": "15764a63862321a0f80af35e07e88d5ad923d32ba4aeabbe4c1c74b852df5d03"
+    },
+    "elf": "f86546dea054bdde0f406d36e2b49272cbb6ffa469b3dbd75cf67224c4fb04e1",
+    "images": {
+      "multi-msi": "bf65b1152e2a263619257b665a8c4a87ec229df9fe82b02055cea42e7607ed9a",
+      "multi-msix": "3707f5f73d3a62a272ea89e3e6059cdb350c2d8b887f852a4004e04f743e8793",
+      "multi-neuf": "a5856e0dc50a44197f6e9450702ee0afef36b0ca316a4efd5872bf4046fd3a50",
+      "multi-reprise": "be3bbdcefa471fdd7015a78d2c7dc1987dba9cabd10bad8ac179bd5f6fef921b",
+      "retard": "9c698e0f0f834df39e1b2b683f29847f4f4510c5c55e74a430f3b6df624c2d3e"
+    },
+    "lecteur": "c45dfd6ee976a8c7eade507332e44c632949823b",
+    "observateur": "fdbb502f359e5e53e7add5e965b858e5c97d2c9d",
+    "phases": {
+      "multi-msi": [
+        0,
+        0,
+        4,
+        2,
+        6,
+        6,
+        4,
+        2,
+        6,
+        6
+      ],
+      "multi-msix": [
+        0,
+        0,
+        4,
+        2,
+        6,
+        6,
+        4,
+        2,
+        6,
+        6
+      ],
+      "multi-neuf": [
+        0,
+        0,
+        4,
+        2,
+        6,
+        6,
+        4,
+        2,
+        6,
+        6
+      ],
+      "multi-reprise": [
+        0,
+        0,
+        4,
+        2,
+        6,
+        6,
+        4,
+        2,
+        6,
+        6
+      ]
+    },
+    "pilote": "b2cd8d152ea742191cb6359bc63e5c4b8eb3ce76cad549877a45e668f3d41957",
+    "recu": "b240c25a4251ed647c0be0593a825bd8fbac8ce126e2632b86fa6c25e7d9da97",
+    "resultats": "47c1148478f0a958bfa2c77d3bcf9630e3a049135da45a0c347d757198a5b93f"
+  },
+  "hotes": {
+    "aarch64": {
+      "passif": {
+        "ignores": 0,
+        "journal": "6bc779731dff616fcba4535ad95624f436a13b6051ba60b469bbc4ed65def60f",
+        "reussis": 32,
+        "sha256": "a4845dd8cad74c2691022fe484fce8a9ac02cd94866a8108ffe8b04cc819e36b"
+      },
+      "reservation": {
+        "ignores": 0,
+        "journal": "97292a64cfd476db44053f3422ec29c29046e85f649eb2282e0910991adbea53",
+        "reussis": 55,
+        "sha256": "c06b8e0bae0035fb49bfb28b389dc8ed675b1e6597ac6a2e8603f18ab1401997"
+      },
+      "validation": {
+        "ignores": 2,
+        "journal": "4b6279395ce39613e7d470d0bc54d1a33e136cbacfdc56d2614065e84bfc980a",
+        "reussis": 67,
+        "sha256": "b40274d118f39c1c029918ff13e67b2fa2f74c5c3f2f4585943c2aec2824fb2e"
+      },
+      "vtd": {
+        "ignores": 0,
+        "journal": "be9b082e162c2a1d373cf72da6154460483d611ae501961632be047894ac7966",
+        "reussis": 51,
+        "sha256": "40ac9172ae6cee7f0e80f1153980e3e9ae345203ef8c5fdfc7e6ecf83223d95f"
+      }
+    },
+    "x86_64": {
+      "passif": {
+        "ignores": 0,
+        "journal": "d2760bf67b0cb2420a5b5710c8a3034cb7c0e3e31cf4415946fa2c9f6b637312",
+        "reussis": 32,
+        "sha256": "a66caaa6cabf9d871a04820ea39cb1fe2fcadef4ab5b7a5231b8b94b8da9fcf7"
+      },
+      "reservation": {
+        "ignores": 0,
+        "journal": "2efb17751818a8d7fb2089b870e473395e50caafea7ba354f47183f8d4a05fca",
+        "reussis": 55,
+        "sha256": "b3b62abbd8c198bb1c34a06fee64d894c83b6354a2bda872da646fb56d4a2391"
+      },
+      "validation": {
+        "ignores": 2,
+        "journal": "d8d315b8a4741a775b8db6c0a0f8d4680790c8933c52e4196c0b4cee4a1d8227",
+        "reussis": 67,
+        "sha256": "aa58e759d1b3f741dbadafc58946ebf92d6f859703611e608edc5629040ccf76"
+      },
+      "vtd": {
+        "ignores": 0,
+        "journal": "f0ca4a7522b5fccaee3d5bd2f97e1b7c6712bf48841a972a1d124d5d9281cbb2",
+        "reussis": 51,
+        "sha256": "d11b3770b63271664d2e881b8db292da841087c2b04e6f0c36878acdd3861898"
+      }
+    }
+  },
+  "hybride": {
+    "ahci": {
+      "acteur": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+      "elf": "de515a24f660238671815a1e24c66c2786f97d6baccf61a51fbf87f0eaf7441c",
+      "essai": {
+        "cas": "n",
+        "instance": "ded760ef4d49513",
+        "lectures_soumises": 3,
+        "pages_conservees": 0,
+        "remappages_stockage_apres_K": 3,
+        "rendu": true
+      },
+      "pe": "379e7f787997f320edfc71b5db839cd103ecc8e5a56298d7e37b9b6332232a03",
+      "serie": "11df88322e8a73a6a628197c4305921c113690dac50bdc6e598d5336a37a6b6b"
+    },
+    "nvme": {
+      "acteur": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+      "elf": "4f9637a3c21bce48b07dda8e6224f2990a62c88f1b18d0db55bfdfb3ab0a70c6",
+      "essai": {
+        "cas": "n",
+        "instance": "4a37ee0e9390ce10",
+        "lectures_soumises": 3,
+        "pages_conservees": 0,
+        "remappages_stockage_apres_K": 5,
+        "rendu": true
+      },
+      "pe": "6fd9e424c5ded1bd2f036783b7bfa51bbb70a0b82ee8a6fdf72f4177fb1f258e",
+      "serie": "8746fbd6e431294013fe8e59490144e53930580be5886ab7faa80367ce1d46c8"
+    }
+  },
+  "novaDrivers": "4feabb25744863fe227baf87d0b1dba310f74f05",
+  "novaKernel": "75946b6702743d6f2804eb9428b7336be63591d0",
+  "novaNet": "2ec802c3eac30bafda509eaa32a383b2714567de",
+  "novaOS": "da162a09dc188d649bde8a30d5bc366b88578793",
+  "produits": {
+    "elf-1/acteur.elf": "8f82e73f5bedbe54ac1a0d7ddb69aa205c2e86fd749c229f75b7d1b88d2d312e",
+    "elf-1/novaos": "6542a4602557963ee7e2bfba995248ce20823f5f3b4030025f22c7ef697c7637",
+    "passifs/live-admission-a8": "4c830b28e24e51557d64a309c79db94b617df2dc3f0ea1c1923c85ccd06dbf6a",
+    "passifs/live-admission-a8.stripped": "2c85df915e58366bf9200010f45c62efeef1ea0f39eb8151c7a06b4b23a6d930",
+    "passifs/photo-decodeurs": "c9081cdcbf2bb478787ff71ec40454e4e03a67f508381b95e74e11fa2bf25002",
+    "passifs/photo-decodeurs.stripped": "e8074eae638dd1bf093e2ad16022183dbe9f7844dbdd49e0e81dce110717d02c",
+    "produits/arm": "b4d519da947c2ff194a3d7b42e7b66204e17df9f81d8136db654ac4860e52d47",
+    "produits/arm.stripped": "ed4c5fce2b92ba6125596593cc0955e9aeee875cecf48242b1c0df669d94a134",
+    "produits/modele.elf": "d8bb2526224d6b8a2405876487cf69c1060685934b24037fde03b1f1c422f561",
+    "produits/q35": "f86546dea054bdde0f406d36e2b49272cbb6ffa469b3dbd75cf67224c4fb04e1",
+    "produits/q35.stripped": "ffa51ca0593ed2eb4a2918ceb523270d67a01321243110cac22f5db079db9061",
+    "produits/x86": "6367e9356ec70ed88932893c0d617df71d450aaf2e7fab69c33621f57c99e425",
+    "produits/x86.stripped": "c32681971981b74d33aa3456195684b60efd129182cea30dade9b6b4f66dc50f"
+  },
+  "provenance": "cd87246626e2d862f23d033c544d4587cfeea81cb209a1c793952a0f85d9d395",
+  "q35": {
+    "essais": {
+      "ferme-avis-alx": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "ferme-avis-alx",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "empreintes": [
+            "f3ed41eee01b8e11",
+            "cbf29ce484222325"
+          ],
+          "envois": 1,
+          "epoque": "1",
+          "famille": "alx",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 1,
+          "retenues": 259,
+          "reveils": 0
+        },
+        "chargeur": "c4c66cb90658422138dd52d2b0a4b5e02371644504e6267f5325320790c3cdd4",
+        "conserves": 1,
+        "image": "64fe552d4facf31bf3a85558bcceae2a8af2e3de0139651597707d04821a11b2",
+        "rendus": 0,
+        "serie": "d18246588766d0142f9b690d18b8868175526d410892bfb3d0f30dca39ff0fec"
+      },
+      "ferme-avis-tgp": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "ferme-avis-tgp",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "empreintes": [
+            "f3ed41eee01b8e11",
+            "cbf29ce484222325"
+          ],
+          "envois": 1,
+          "epoque": "1",
+          "famille": "tgp",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 1,
+          "retenues": 258,
+          "reveils": 0
+        },
+        "chargeur": "055edbfd3a792b11f7f9736070e12adc15d00b9423c60da333f4970d9a81b423",
+        "conserves": 1,
+        "image": "4277371553fba05cdff1bb145cdb755d00d99ff99182130d69e0d7f6a4cc7939",
+        "rendus": 0,
+        "serie": "52d5a6fffb38cd815d1c434c7ff2d3ab2fe3a9110028f5e4878cac6079469feb"
+      },
+      "perte-active-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-active-alx",
+          "famille": "alx",
+          "invalidations": 10
+        },
+        "chargeur": "7386fbdfd63e423bf8a5a88967e0baac829554bb0ab045f2dd35b4caa2cd1ecd",
+        "conserves": 0,
+        "image": "ad691beb4b40f154091c6105302e7b8433f9b49eb8ac1353e1336d32aee18ad5",
+        "rendus": 2,
+        "serie": "b8564e4327fd2e6bed99018e48e0e8f3691a2270efc6cec50f236e474782017c"
+      },
+      "perte-active-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-active-tgp",
+          "famille": "tgp",
+          "invalidations": 10
+        },
+        "chargeur": "f49bbc79e5ba2025625dac40eeb5b3aaa6903281210fdbe72232aa2bb5d34081",
+        "conserves": 0,
+        "image": "b6a83c01dd61dfd96a71ef228a443399c0bb62352966712ed646aa05ee0e8817",
+        "rendus": 2,
+        "serie": "8bbb38008960c8ea7b778e8505fa3e01573dcef9ae70bd69fe5d80bffa8f3333"
+      },
+      "perte-due-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 259,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-due-alx",
+          "famille": "alx",
+          "invalidations": 2
+        },
+        "chargeur": "e19a4ab0378c95172a0f6057fec9e4a46329813d786c43ad660be8516b73129f",
+        "conserves": 1,
+        "image": "f51b0d01433579d3a8dbd3ad2dc0e67171bc98c97c53f1cc4c7f353941b84432",
+        "rendus": 0,
+        "serie": "c5b3a4dba8b815d295160132dc068a933640ba34754b22b53cc831302f518f17"
+      },
+      "perte-due-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": false,
+              "retenues": 258,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-due-tgp",
+          "famille": "tgp",
+          "invalidations": 2
+        },
+        "chargeur": "ac3593a21ab2f7dd0947aa7a3606c9ca9dc65419689993a3a423804493a6ed48",
+        "conserves": 1,
+        "image": "f025c59a4a4c19e88709069e72f33744fb3476f915e788043bd11a565602f912",
+        "rendus": 0,
+        "serie": "6042341ac6678c83d985681cb5c297c5629eff715b0765dad77e28b17ee26de0"
+      },
+      "perte-wait-alx": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": false,
+              "retenues": 259,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-wait-alx",
+          "famille": "alx",
+          "invalidations": 10
+        },
+        "chargeur": "61752b685e46d2b8064b444e6c5a075735ce3d328602bf1df50f3581489fc4fc",
+        "conserves": 1,
+        "image": "6eb44d1acc97b1dac662ab650d756e34d6dbcffa749772073d8bfe546f681af3",
+        "rendus": 1,
+        "serie": "90bb6f6eaa42fed29f7baa89f558a7f8d86bdeabf8876948d24b059b90456d9c"
+      },
+      "perte-wait-tgp": {
+        "bilan": {
+          "baux": [
+            {
+              "canal": "4611686018427387905",
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "incarnation": 1,
+              "pid": "1",
+              "rendu": true,
+              "retenues": 0,
+              "unite": "13f42000"
+            },
+            {
+              "canal": "4611686018427387907",
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "incarnation": 2,
+              "pid": "4",
+              "rendu": false,
+              "retenues": 258,
+              "unite": "13f42000"
+            }
+          ],
+          "cas": "perte-wait-tgp",
+          "famille": "tgp",
+          "invalidations": 10
+        },
+        "chargeur": "2081368a80aa4b1d4da352c5d1e1de28454c495156e860195986a4b966fa990e",
+        "conserves": 1,
+        "image": "a6304c9177188ad7c1b2d619c8de0c36774bcb2180f07229d1eea2ef31312c18",
+        "rendus": 1,
+        "serie": "eb0ea70ce1e8ba9204cec33e74b4f89cbf1c6663eaddd2f046cbe989e9ae3ded"
+      },
+      "trames-alx": {
+        "bilan": {
+          "cas": "trames-alx",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": true,
+          "retenues": 0
+        },
+        "chargeur": "b730f300203afac5806a476dd6c8806c5e95b32de1edba4bacc3663ddc85a3ff",
+        "conserves": 0,
+        "image": "c0f60fc96461a35b10615d28ab3eeaeeebc17ee1c22e4839c1b254c135ba49c4",
+        "rendus": 1,
+        "serie": "bfa75a56d04d383e287dd90face1b2380165a102551f4f1364d00f24061e5c4d"
+      },
+      "trames-tgp": {
+        "bilan": {
+          "cas": "trames-tgp",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ],
+          "epoque": "1",
+          "incarnation": "1",
+          "pid": "1",
+          "rendu": true,
+          "retenues": 0
+        },
+        "chargeur": "00001b7a2d3635b460ae41d297857d26ed5da8adde3d3085dc8b32320fd8975b",
+        "conserves": 0,
+        "image": "277f3f184b208100243c73e1b24dd67214ca8de16377164528867d8f5620fbff",
+        "rendus": 1,
+        "serie": "07e3f26843a9dab6c52fac1b23287dbcd80cc9b1a95b1c169be3e5c47e956598"
+      },
+      "wait-avis-alx": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "wait-avis-alx",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "df5e44a522f9462e",
+            "59fa745b677abb3b"
+          ],
+          "envois": 4,
+          "epoque": "1",
+          "famille": "alx",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 4,
+          "retenues": 259,
+          "reveils": 1
+        },
+        "chargeur": "d1d0dc0ee9304b0fef170fc27984d2daf2577bafc6b722fa59b0ae7513c0460e",
+        "conserves": 1,
+        "image": "a8f6135a8a2b1c576d77d7db88cbd11f5595bd57727219d3fe32be1f0c0c83ee",
+        "rendus": 0,
+        "serie": "703e8c37d676aa3dec62c80ec6553e2706bbf4c0c226eab63d02001cd7b3022c"
+      },
+      "wait-avis-tgp": {
+        "bilan": {
+          "canal": "4611686018427387905",
+          "cas": "wait-avis-tgp",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "empreintes": [
+            "df5e44a522f9462e",
+            "59fa745b677abb3b"
+          ],
+          "envois": 4,
+          "epoque": "1",
+          "famille": "tgp",
+          "incarnation": "1",
+          "pid": "1",
+          "recoltes": 4,
+          "retenues": 258,
+          "reveils": 1
+        },
+        "chargeur": "1d1056b54e785ac5413dc5d181d2dd64bef7385d550afeb601d80e1c5233d05d",
+        "conserves": 1,
+        "image": "36562d8a29f8edd2ebb6a371338d6f9bcd45d4d56d1e125bd1907c5dd50c6b1e",
+        "rendus": 0,
+        "serie": "0f8b66b0a39cfa1c593ddc7492cf66e2e1ec004d8af2c23d3bed8863dd5b3797"
+      }
+    },
+    "produits": {
+      "NOVAOS.ELF": "15c6ebc4d997b6f51864689f6bee21ee142eeb04f87ad959b1ed341b41a631ba",
+      "acteur.elf": "8f82e73f5bedbe54ac1a0d7ddb69aa205c2e86fd749c229f75b7d1b88d2d312e",
+      "novaos": "6542a4602557963ee7e2bfba995248ce20823f5f3b4030025f22c7ef697c7637"
+    }
+  }
+}
