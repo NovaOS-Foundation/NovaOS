@@ -890,6 +890,7 @@ enum DefautPrise {
     Page,
     Route,
     DrainageIrq,
+    ScellementSansIrq,
     Destination,
     DestinationRetrait,
     PerteAvantOrdre,
@@ -1212,6 +1213,7 @@ fn sequence_stockage(
             defaut,
             Route
                 | DrainageIrq
+                | ScellementSansIrq
                 | Destination
                 | DestinationRetrait
                 | PerteAvantOrdre
@@ -1350,6 +1352,14 @@ fn sequence_stockage(
         assert!(t.irq.ouvrir() && t.irq.geler());
         assert!(!t.irq.ouvert() && !t.irq.incident());
     }
+    if panne == Panne::Prise(ScellementSansIrq) {
+        // Prise antérieure achevée sans IRQ. Seule la phase distingue ce
+        // suivi d'un suivi neuf. La garde et le BAR doivent rester intacts.
+        assert!(t.irq.ouvrir_pour_prise());
+        assert!(t.irq.geler() && t.irq.sceller());
+        assert_eq!(t.irq.nombre(), 0);
+        assert!(!t.irq.ouvert() && !t.irq.incident());
+    }
     let prise = unsafe {
         Retenue::prendre(
             b,
@@ -1412,6 +1422,9 @@ fn sequence_stockage(
         );
         if defaut == DrainageIrq {
             assert_eq!(controles.get(), 0, "drainage IRQ en cours");
+        }
+        if defaut == ScellementSansIrq {
+            assert_eq!(controles.get(), 0, "suivi IRQ déjà scellé");
         }
         if defaut == Destination {
             assert_eq!(controles.get(), 2);
@@ -1738,6 +1751,24 @@ fn prise_sous_remise() {
         }
         sequence(profil, 384, Panne::Aucune, None, None, Trafic::paires(1));
     }
+}
+
+#[test]
+fn prise_refuse_scellement_sans_irq_tgp() {
+    parcours_actif(
+        Profil::I219Tgp,
+        384,
+        Panne::Prise(DefautPrise::ScellementSansIrq),
+    );
+}
+
+#[test]
+fn prise_refuse_scellement_sans_irq_alx() {
+    parcours_actif(
+        Profil::AlxB0,
+        384,
+        Panne::Prise(DefautPrise::ScellementSansIrq),
+    );
 }
 
 #[test]

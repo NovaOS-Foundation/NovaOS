@@ -10,6 +10,7 @@ struct Observations {
     ranges: AtomicUsize,
     scelles: AtomicUsize,
     activites: AtomicUsize,
+    rouvrir_apres_scellement: std::sync::atomic::AtomicBool,
     couvert: std::sync::atomic::AtomicBool,
     ruptures: AtomicUsize,
     visites: AtomicUsize,
@@ -74,6 +75,7 @@ enum Cas {
     FermetureAvant,
     AnnulationIncertaine,
     OrigineAbsente,
+    DejaScelle,
     Partiel,
     RuptureReparee,
     FermetureIntercalee,
@@ -122,7 +124,15 @@ fn exercer_duree(alx: bool, cas: Cas) {
         if matches!(cas, FermetureAvant | AnnulationIncertaine) {
             ipc::programmer_fermeture();
         }
-        let objet = Box::new(Detention::nouvelle(71, regie(None), l, temoin_duree));
+        let regie = regie(None);
+        if cas == DejaScelle {
+            // Le compteur nul appartient à une prise achevée et non à ce lot.
+            assert!(regie.suivi.ouvrir_pour_prise());
+            assert!(regie.suivi.geler());
+            assert!(regie.suivi.sceller());
+            assert_eq!(regie.suivi.nombre(), 0);
+        }
+        let objet = Box::new(Detention::nouvelle(71, regie, l, temoin_duree));
         let issue = ipc::installer(objet);
         match cas {
             FermetureAvant => {
@@ -139,7 +149,7 @@ fn exercer_duree(alx: bool, cas: Cas) {
                 );
                 return;
             }
-            AnnulationIncertaine | OrigineAbsente => {
+            AnnulationIncertaine | OrigineAbsente | DejaScelle => {
                 assert_eq!(issue, Issue::Conserve(Phase::Avant));
                 assert!(depots().is_empty());
             }
@@ -226,7 +236,7 @@ fn exercer_duree(alx: bool, cas: Cas) {
     assert!(!d.moteurs && !d.emprunt);
     let commandes: Vec<_> = depots().iter().filter(|x| x.0 == 4).map(|x| x.2).collect();
     let attendues = match cas {
-        AnnulationIncertaine | OrigineAbsente => vec![],
+        AnnulationIncertaine | OrigineAbsente | DejaScelle => vec![],
         Partiel => vec![48],
         _ => vec![48, 80],
     };
@@ -238,6 +248,15 @@ fn exercer_duree(alx: bool, cas: Cas) {
         bilan(),
         historique.visites.load(SeqCst)
     );
+}
+
+#[test]
+fn refus_suivi_irq_deja_scelle() {
+    for alx in [false, true] {
+        std::thread::spawn(move || exercer_duree(alx, Cas::DejaScelle))
+            .join()
+            .unwrap();
+    }
 }
 
 #[test]
@@ -641,6 +660,7 @@ enum FinCas {
     Mort,
     Conflit,
     DecisionPuisMort,
+    ScellementInterrompu,
     Rupture,
     Inconnu,
     Activite,
@@ -730,6 +750,7 @@ fn exercer_fin(alx: bool, cas: FinCas) {
         F::Conflit => ipc::conflit(true),
         F::Nominal => ipc::conflit(false),
         F::DecisionPuisMort => ipc::mort_apres_decision(),
+        F::ScellementInterrompu => suivi.rouvrir_apres_scellement.store(true, SeqCst),
         F::Rupture => {
             suivi.ruptures.fetch_add(1, SeqCst);
         }
@@ -760,13 +781,14 @@ fn exercer_fin(alx: bool, cas: FinCas) {
     let qi: Vec<_> = coups.iter().filter(|x| x.0 == 4).map(|x| x.2).collect();
     let prets = suivi.extraits.load(SeqCst);
     assert_eq!(prets, suivi.ranges.load(SeqCst));
-    let transfert = matches!(cas, F::Nominal | F::DecisionPuisMort | F::Panne(_))
+    let transfert = matches!(cas, F::Nominal | F::DecisionPuisMort | F::ScellementInterrompu | F::Panne(_))
         || matches!(cas,F::Ecart(e) if !matches!(e,Ecart::Droit | Ecart::PretOmis | Ecart::PlanEtranger));
     assert_eq!(prets, usize::from(transfert));
     let commandes = match cas {
         F::Panne(Panne::Attente(i) | Panne::Relire(i)) => i as usize,
         F::Nominal
         | F::DecisionPuisMort
+        | F::ScellementInterrompu
         | F::Ecart(
             Ecart::TraitementTardif
             | Ecart::SourcesOuvertes
@@ -829,6 +851,15 @@ fn exercer_fin(alx: bool, cas: FinCas) {
         suivi.ranges.load(SeqCst),
         n - rendu
     );
+}
+
+#[test]
+fn refus_suivi_irq_rouvert_apres_retour() {
+    for alx in [false, true] {
+        std::thread::spawn(move || exercer_fin(alx, FinCas::ScellementInterrompu))
+            .join()
+            .unwrap();
+    }
 }
 
 #[test]
@@ -918,6 +949,14 @@ impl Regie {
         let actif = t.actif.replace(false);
         if let Some(h) = &t.sonde {
             h.historique.ranges.fetch_add(1, SeqCst);
+            if h.historique.rouvrir_apres_scellement.load(SeqCst) {
+                // Imposer une rupture après RetourPort. Le même compteur et
+                // l'absence d'incident ne rétablissent pas le scellement.
+                assert!(self.suivi.ouvrir());
+                assert!(self.suivi.geler());
+                assert!(!self.suivi.incident() && !self.suivi.ouvert());
+                assert_eq!(self.suivi.nombre(), 0);
+            }
         }
         if !actif
             || t.port.get_mut().is_some()
