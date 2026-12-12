@@ -53,6 +53,8 @@ enum Cas {
     AvantSceau,
     ApresSceau,
     ApresRetour,
+    RegelAvantRetour,
+    RegelApresRetour,
     Pret,
     AncienPilote,
     TxOuvert,
@@ -797,6 +799,17 @@ impl Autorite<Bail> for Gestion<'_> {
         if self.cas == Cas::ApresSceau || (apres && self.cas == Cas::ApresRetour) {
             self.t.irq.signaler(true);
         }
+        if matches!(
+            (apres, self.cas),
+            (false, Cas::RegelAvantRetour) | (true, Cas::RegelApresRetour)
+        ) {
+            // Rupture imposée par la régie de test, sans événement IRQ.
+            // Le compteur concorde toujours, mais la phase a changé.
+            let suivi = &self.t.irq;
+            assert!(suivi.scelle_avec(1));
+            assert!(suivi.ouvrir() && suivi.geler());
+            assert!(suivi.gele_avec(1));
+        }
         if apres && self.cas == Cas::MutationFinale {
             self.t.seq.set(self.t.seq.get() + 2)
         }
@@ -944,6 +957,15 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
         t.irq.bloquer()
     }
     let resultat = bail.retirer(&b);
+    if matches!(cas, Cas::RegelAvantRetour | Cas::RegelApresRetour) {
+        println!(
+            "IRQ tgp={tgp} {cas:?} compte={} titre_rendu={} swflag={}",
+            t.irq.nombre(),
+            resultat.is_ok(),
+            t.bar.lire(0xf00) & 32,
+        );
+        assert_eq!(t.irq.nombre(), 1);
+    }
     assert!(bail.interdit(&b) && !ecrire(&mut bail, &b, 11));
     assert_eq!(t.page.lire(0), initial);
     assert!((0..1024).all(|i| t.temoin.lire(i * 4) == 0x195a));
@@ -1021,7 +1043,15 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             | Cas::AnneauxVariables => assert_eq!(dernier, Some("profil")),
             Cas::AvantSceau => assert_eq!(dernier, Some("sources")),
             Cas::Mutation | Cas::Doute | Cas::ApresSceau => assert_eq!(dernier, Some("scellé")),
-            Cas::ApresRetour | Cas::MutationFinale => assert_eq!(dernier, Some("rendu")),
+            Cas::RegelAvantRetour => {
+                assert!(!journal.contains(&"rendu"));
+                if tgp {
+                    assert_eq!(t.bar.lire(0xf00), 0x12340020);
+                }
+            }
+            Cas::ApresRetour | Cas::MutationFinale | Cas::RegelApresRetour => {
+                assert_eq!(dernier, Some("rendu"))
+            }
             Cas::Heritage => assert_eq!(dernier, None),
             Cas::Double | Cas::Voisin | Cas::PerimeAvant => assert_eq!(dernier, None),
             Cas::Generation | Cas::Absent | Cas::Delai(0) => {
@@ -1055,7 +1085,7 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             Cas::Borne(_) => (),
             Cas::Bon | Cas::Abandon => unreachable!(),
         }
-        if matches!(cas, Cas::ApresRetour | Cas::MutationFinale) && tgp {
+        if matches!(cas, Cas::ApresRetour | Cas::MutationFinale | Cas::RegelApresRetour) && tgp {
             assert_eq!(t.bar.lire(0xf00), 0x12340000)
         }
         if cas == Cas::Traduction {
@@ -1170,6 +1200,23 @@ fn commun(p: Variante) {
         communs.len()
     );
 }
+#[test]
+fn tgp_regel_avant_retour() {
+    parcours(Variante::Tgp, Cas::RegelAvantRetour);
+}
+#[test]
+fn tgp_regel_apres_retour() {
+    parcours(Variante::Tgp, Cas::RegelApresRetour);
+}
+#[test]
+fn alx_regel_avant_retour() {
+    parcours(Variante::Alx, Cas::RegelAvantRetour);
+}
+#[test]
+fn alx_regel_apres_retour() {
+    parcours(Variante::Alx, Cas::RegelApresRetour);
+}
+
 #[test]
 fn tgp_fin_de_bail() {
     commun(Variante::Tgp);
