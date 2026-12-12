@@ -9,10 +9,12 @@ from mesure_foundation import BASE, anneaux, empreinte, exiger
 
 # Sélection avant lecture, jamais de repli selon les octets rencontrés.
 PLAGES_IRQ = {
+    "irq82574-vitesses": "83fc3527b6abcbbe9f3783aa7c640a24873c20a388a967eeae3104e0ffe4b814",
     "irq82574": "2b0f2eaa0ed735d65db91975cd72ebda247d59b9157e2c4b270e29fa1aee0229",
     "irq82574-prise": "4dfa5be0686dafb70352ac9d27cb70b0c33d902254204ef836b0f855f1234689",
 }
 PROFILS = {
+    "irq82574-vitesses": "5fe2e8c47ecf7ded60cc36d9eac6a18d45175044b399bb6dabac298134934a18",
     "irq82574-prise": "b2cd8d152ea742191cb6359bc63e5c4b8eb3ce76cad549877a45e668f3d41957",
     "irq82574": "d832fa3fbdbbbb6656bf5ee32ef2dbf10a64a613fcfd7dc7f310222d186b2814",
     "bail5": "6ddc7a009ddf3a3fa932a60c8a8cd14d63e6b893360236903f5fc974931af02e",
@@ -30,14 +32,27 @@ CLASSIQUES = {0x100156c: "appel", 0x100156e: "retour",
           0x100159a: "rappel", 0x100159c: "refus"}
 FERMETURE_IRQ = {0x10016af: "appel", 0x10016b1: "retour",
                  0x10016e2: "rappel", 0x10016e4: "refus"}
+# L'édition multidébit déplace les quatre appels de 22 octets vers le bas.
+# L'instruction UD2 est indépendante, elle se déplace dans l'autre sens.
+def points_irq(profil):
+    if profil == "irq82574-vitesses":
+        return {0x1001699: "appel", 0x100169b: "retour",
+                0x10016cc: "rappel", 0x10016ce: "refus"}
+    return FERMETURE_IRQ
+
+
 POINTS = CLASSIQUES
 RECEPTIONS = {}
 PC_FAUTE = 0x1001b45
 if PROFIL in PLAGES_IRQ:
-    POINTS = FERMETURE_IRQ
+    POINTS = points_irq(PROFIL)
     RECEPTIONS = {0x10015e8: "attente", 0x10015ea: "livraison",
                   0x1001754: "ancienne", 0x1001756: "perimee"}
     PC_FAUTE = 0x1001d03
+    if PROFIL == "irq82574-vitesses":
+        RECEPTIONS = {0x10015d2: "attente", 0x10015d4: "livraison",
+                      0x100173e: "ancienne", 0x1001740: "perimee"}
+        PC_FAUTE = 0x1001d16
 NOMINAUX = ("multi-msi", "multi-msix")
 CAS = (*NOMINAUX, "multi-faute", "multi-piloteperdu", "irqinattendue")
 TRACES = ("serie.log", "qemu.log", "ethernet.pcap")
@@ -50,13 +65,13 @@ def verifier_implantation(profil, image, noyau):
     # exécutable commune depuis la préparation du message jusqu'au second verdict.
     exiger(image[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<HH", image, 16) == (2, 62),
            "ELF EXEC x86_64")
-    points = FERMETURE_IRQ if profil in PLAGES_IRQ else CLASSIQUES
+    points = points_irq(profil) if profil in PLAGES_IRQ else CLASSIQUES
     debut, fin = 0x1001555, 0x10015ad
     attendu = "70d60d2613a152ddc619527bd92f3bfa88882fe162687dcf706ee55f659f9c5b"
     if profil in PLAGES_IRQ:
-        # Même implantation des appels. Le déplacement à 0x1001696
-        # diffère. L'édition fixe les deux empreintes avant toute lecture.
-        debut, fin = 0x1001678, 0x1001765
+        # Séquences de 237 octets épinglées séparément avant la campagne.
+        debut, fin = ((0x1001662, 0x100174f) if profil == "irq82574-vitesses"
+                      else (0x1001678, 0x1001765))
         attendu = PLAGES_IRQ[profil]
     table, = struct.unpack_from("<Q", image, 32)
     taille, nombre = struct.unpack_from("<HH", image, 54)

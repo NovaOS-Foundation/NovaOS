@@ -89,6 +89,11 @@ class Lecture(unittest.TestCase):
         dernier = (1 << 61) - 1
         reprise = [sceau+dernier-1]*2 + [ouvert+dernier, gel+dernier] + [sceau+dernier]*2
         ancien = [0, 0, ouvert, gel, 0, 0]
+        with patch("relire_retrait.PROFIL", "irq82574-vitesses"):
+            self.assertEqual(compteur(premier, 0, 0)["sortie"], 0)
+            self.assertEqual(compteur(reprise, 1, 1, cycle=1)["sortie"], dernier)
+            with self.assertRaisesRegex(ValueError, "Suivi IRQ"):
+                compteur(ancien, 0, 0)
         with patch("relire_retrait.PROFIL", "irq82574-prise"):
             self.assertEqual(compteur(premier, 0, 0)["sortie"], 0)
             self.assertEqual(compteur(reprise, 1, 1, cycle=1)["sortie"], dernier)
