@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "81ab163514c0cc9d7f76d396b14c67d90a837c41",
+  "commit": "9622ecf3dacbfde7d407eaedeae0f97c745b769e",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -148,18 +148,18 @@
       "sha256": "ef3a8ff74112a53c33e69abf373660312817e69d01d53743c990271a3014fdd2"
     },
     "novaOS/kernel/Cargo.toml": {
-      "blob": "35e4d02f34c6ff4d3da290e1f1aed2182bed3678",
-      "bytes": 4399,
+      "blob": "b18bbffac277512f94a8d2d618a1d3b1ce29dabb",
+      "bytes": 4515,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "c4602132504a129713dea33cd720de6890919ce44cbde9c519066dfedc2e8817"
+      "sha256": "0c3079238f1223a2e53d23254d452080bb6230bb786c0373eaa065908e3dd904"
     },
     "novaOS/kernel/build.rs": {
-      "blob": "7d407273eb5f78198d377cb325cfc0c7e1b8de8b",
-      "bytes": 29043,
+      "blob": "5fd660ea5ee465a5beddb7a7344ae02721171113",
+      "bytes": 29745,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "80522a1b2bc843821a80163b5b53c127ea1261bd4f15b3ec5ef22aa19a0e2a22"
+      "sha256": "004831d86ca5fd7e5e485aa74e3fc68d4ef6f1b5b0188f02ec5dd8041de8a599"
     },
     "novaOS/kernel/linker.ld": {
       "blob": "7c015a9f04030545009de5885469dc76522e065d",
@@ -386,11 +386,11 @@
       "sha256": "b14c190815a4da1b185d4aa03f5a4df795b28e43a064466e8c3d409665875003"
     },
     "novaOS/kernel/src/boot_id.rs": {
-      "blob": "e085dcbf4d01057891b773020170e054bc09a976",
-      "bytes": 5169,
+      "blob": "f1532670ac750a5f98b5d6e6b09b0885693aed87",
+      "bytes": 9741,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "9f8d5f7e01e317d390d9a7734add3890c3e183d8b5082fc740a6d8ddc33dcd19"
+      "sha256": "318a56916bca5d04e7dd595ad2bb256624fa531c684a9d2e9242becdb6141db4"
     },
     "novaOS/kernel/src/boot_id/efi.rs": {
       "blob": "d3639c9d3d34f92219d8dffa206795d106065ee9",
@@ -869,11 +869,11 @@
       "sha256": "2f91b19c1f04d434f4999600f4e6f23b40ef802949fe485c81459ad81f24fc99"
     },
     "novaOS/kernel/src/hardware/physical_dma.rs": {
-      "blob": "305bce005ab35313ecb137bcd628119b88a3c6b9",
-      "bytes": 23441,
+      "blob": "419efe0c43a7158478d4acfcb38dca6b3b73e06b",
+      "bytes": 24172,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "bf290a3b001964bb829e2056d9ba9fc60394908ceb4fc19efcaa5e62b74d4ab9"
+      "sha256": "8a40c2df13d090574579e7bf3894f44510195fed2b4dc0363cab2988295bfde5"
     },
     "novaOS/kernel/src/hardware/physical_dma/banc_q35.rs": {
       "blob": "8a4f41bf95bc9d69f9ce98d359fa38629dd0bf50",
@@ -918,11 +918,11 @@
       "sha256": "e03ffac2193cc2dd4265e778d2883ec565be6df390dfd4fabb367e10324b5e02"
     },
     "novaOS/kernel/src/hardware/physical_dma/natif.rs": {
-      "blob": "f4ae07a845bc6cf2f9425a2b5d21da4c4625a5af",
-      "bytes": 200781,
+      "blob": "72327bbd25ebfcd146f18b7bbe1d095b362c15e1",
+      "bytes": 201539,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "0665ec5ed641c739b06d2eb72e9b95f0bb3c41f1c2c146e1c61567075a64a644"
+      "sha256": "1cfd53a50525dc33dfff8d9a4e96ffe655f4bb0d275f5ad33a1341490a3aa794"
     },
     "novaOS/kernel/src/hardware/physical_dma/port_82574.rs": {
       "blob": "a5304c2eca67511c51608776febba0e155e3d7e2",
@@ -1086,11 +1086,11 @@
       "sha256": "dfd18c1fd2ddf801b5d4e2545b922e0131342d3708a0ae6077190c1ece911823"
     },
     "novaOS/kernel/src/main.rs": {
-      "blob": "224dbd7d4c6b86d2f32e4be97fd498ff85a0f146",
-      "bytes": 32498,
+      "blob": "43db3832be8904b9ba95d200db66c1d294eab484",
+      "bytes": 33411,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "a95173998fbf79fd4806a41a9ad599869d25ecef8cf4124ffda951f9f3e932ad"
+      "sha256": "5d4814dd199bd45f211de78c2b4cfa3249315b9e5b4410c4cb821f13adf87fd6"
     },
     "novaOS/kernel/src/memory/delegation_mac.rs": {
       "blob": "c90e29642029078c5f24116ce53f7ba0cdcc9b41",
@@ -1128,18 +1128,18 @@
       "sha256": "c9c2bdf61b8c3c91c428a8ba02c4de59835369ce82eecde2047b25a681410654"
     },
     "novaOS/kernel/src/memory/mac_passif.rs": {
-      "blob": "4021c60cfd38918c49b1b637e0636d0df7963f2b",
-      "bytes": 18787,
+      "blob": "2ee59003b93d2d863f1231c111ec12c4c4d2e671",
+      "bytes": 18784,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "66f88e7512849741c3316e6991e38af6e3fa47880b9f6bb7dfcfa70563a047de"
+      "sha256": "2db1bbaac0aac1a68ed02a72221d9cff213e51c721524e6d9a3874ebb7ecdb6a"
     },
     "novaOS/kernel/src/memory/mmio_passif.rs": {
-      "blob": "232cb0ea5e4a505881052fb3cb460a3355c75764",
-      "bytes": 69511,
+      "blob": "f5cdd93c803af7aa64e746529b650ea75a02a760",
+      "bytes": 69818,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "7fd58dcd84895b5373c7326fa28c696623a0698c1ade21ff6ff7bfa4a8b9385e"
+      "sha256": "bc8bb7c7ab2503f4f7d6043075cbd9976ff874a4e09193a1b4c19477077d1e35"
     },
     "novaOS/kernel/src/memory/mod.rs": {
       "blob": "f2b48cf30af9ec62b386e1ac975b118cd62460a3",
@@ -1408,11 +1408,11 @@
       "sha256": "5c10244814e7f697112169c2fdb21f7869c97755d955f1d29d8215f0ba971c45"
     },
     "novaOS/kernel/src/sched/process/ipc/mod.rs": {
-      "blob": "7a69862f9e928b85def3b01d90c09a441a70fb44",
-      "bytes": 62093,
+      "blob": "d24286b1e058b5cef26dd4f8e8a7ae0caef64214",
+      "bytes": 65891,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "098e1e82a27ae76ff0ae967862892a43499466ead03eeadec8bafd61c8b9c6eb"
+      "sha256": "5b3903e950d062728cc3bf22dc75d705499a287d52b8f668e4e99efb21f08d17"
     },
     "novaOS/kernel/src/sched/process/ipc/nvme_port.rs": {
       "blob": "844da07744fd185f25cc6696fc433fcc645a2aff",
@@ -1590,11 +1590,11 @@
       "sha256": "a3751849c7ff3728962a6e2b9a01846a4d2e7896b48fb494300015419cd961e7"
     },
     "novaOS/kernel/src/sched/process/ipc/thread_probe.rs": {
-      "blob": "2995f2ed4f87d58f0c8ddac0d6cf15419baf81ee",
-      "bytes": 244104,
+      "blob": "705eb0468e67906f894a848a03ca1678da72f9a0",
+      "bytes": 244687,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "7f8e7d4c99953659bb61668bc698ef81d4ddb7a9d448c4b65aefa8ab5ed94bb8"
+      "sha256": "56eac5cc36f94df0874de997a1c3b0dd94f06d1270adbce5ccf4fff6e71d60c6"
     },
     "novaOS/kernel/src/sched/process/ipc/ticket_pipe_lab.rs": {
       "blob": "18c093e053ec212805f66d93f22c5dfbaeaa10d9",
@@ -4020,7 +4020,83 @@
         }
       },
       "tree": "f4f1a2b16bbe7ebb2f8b4471498c26fc3e74656d"
+    },
+    {
+      "commit": "81ab163514c0cc9d7f76d396b14c67d90a837c41",
+      "previous": {
+        "novaOS/kernel/Cargo.toml": {
+          "blob": "35e4d02f34c6ff4d3da290e1f1aed2182bed3678",
+          "bytes": 4399,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "c4602132504a129713dea33cd720de6890919ce44cbde9c519066dfedc2e8817"
+        },
+        "novaOS/kernel/build.rs": {
+          "blob": "7d407273eb5f78198d377cb325cfc0c7e1b8de8b",
+          "bytes": 29043,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "80522a1b2bc843821a80163b5b53c127ea1261bd4f15b3ec5ef22aa19a0e2a22"
+        },
+        "novaOS/kernel/src/boot_id.rs": {
+          "blob": "e085dcbf4d01057891b773020170e054bc09a976",
+          "bytes": 5169,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "9f8d5f7e01e317d390d9a7734add3890c3e183d8b5082fc740a6d8ddc33dcd19"
+        },
+        "novaOS/kernel/src/hardware/physical_dma.rs": {
+          "blob": "305bce005ab35313ecb137bcd628119b88a3c6b9",
+          "bytes": 23441,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "bf290a3b001964bb829e2056d9ba9fc60394908ceb4fc19efcaa5e62b74d4ab9"
+        },
+        "novaOS/kernel/src/hardware/physical_dma/natif.rs": {
+          "blob": "f4ae07a845bc6cf2f9425a2b5d21da4c4625a5af",
+          "bytes": 200781,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "0665ec5ed641c739b06d2eb72e9b95f0bb3c41f1c2c146e1c61567075a64a644"
+        },
+        "novaOS/kernel/src/main.rs": {
+          "blob": "224dbd7d4c6b86d2f32e4be97fd498ff85a0f146",
+          "bytes": 32498,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "a95173998fbf79fd4806a41a9ad599869d25ecef8cf4124ffda951f9f3e932ad"
+        },
+        "novaOS/kernel/src/memory/mac_passif.rs": {
+          "blob": "4021c60cfd38918c49b1b637e0636d0df7963f2b",
+          "bytes": 18787,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "66f88e7512849741c3316e6991e38af6e3fa47880b9f6bb7dfcfa70563a047de"
+        },
+        "novaOS/kernel/src/memory/mmio_passif.rs": {
+          "blob": "232cb0ea5e4a505881052fb3cb460a3355c75764",
+          "bytes": 69511,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "7fd58dcd84895b5373c7326fa28c696623a0698c1ade21ff6ff7bfa4a8b9385e"
+        },
+        "novaOS/kernel/src/sched/process/ipc/mod.rs": {
+          "blob": "7a69862f9e928b85def3b01d90c09a441a70fb44",
+          "bytes": 62093,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "098e1e82a27ae76ff0ae967862892a43499466ead03eeadec8bafd61c8b9c6eb"
+        },
+        "novaOS/kernel/src/sched/process/ipc/thread_probe.rs": {
+          "blob": "2995f2ed4f87d58f0c8ddac0d6cf15419baf81ee",
+          "bytes": 244104,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "7f8e7d4c99953659bb61668bc698ef81d4ddb7a9d448c4b65aefa8ab5ed94bb8"
+        }
+      },
+      "tree": "c904a00a3999bf3905266a6d375e2b313779f4fb"
     }
   ],
-  "tree": "c904a00a3999bf3905266a6d375e2b313779f4fb"
+  "tree": "e38516e3ae04e8e7de056db159ca53cfe8dc267b"
 }
