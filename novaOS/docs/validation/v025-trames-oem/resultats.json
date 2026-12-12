@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "revision_produits_invites": "3afeaf64265f7a1a2004d08d5a347b1a18cde6d9",
   "revision_tests_hotes": "7e61612fe6fa73e8042128ff8fe96c042a6d1ec7",
   "revision_lecteur": "032800d68925f9a86ac7d6747b639fd70781ef47",
@@ -78,16 +78,186 @@
     "verdicts_historiques_identiques": 12
   },
   "q35_384_mio": {
-    "trames-tgp": "non exécuté",
-    "trames-alx": "non exécuté",
-    "capacite-tgp": "non exécuté",
-    "capacite-alx": "non exécuté",
-    "longueur-tgp": "non exécuté",
-    "longueur-alx": "non exécuté",
-    "mort-trames-tgp": "non exécuté",
-    "mort-trames-alx": "non exécuté",
-    "avis-tgp": "non exécuté",
-    "avis-alx": "non exécuté"
+    "avis-alx": {
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "empreintes_octets": [
+        "df5e44a522f9462e",
+        "59fa745b677abb3b"
+      ],
+      "image": "5858f2061cdd2e9c477b4fd9536feeed633f112278749ebaf0dbc6f838e70811",
+      "issue": "rendu",
+      "pages_conservees": 0,
+      "serie": "8ec595a2f4f29e4c9b6053697169946ed48737f90f3bc353abcf11294edcba9c"
+    },
+    "avis-tgp": {
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "empreintes_octets": [
+        "df5e44a522f9462e",
+        "59fa745b677abb3b"
+      ],
+      "image": "8986b9b696faf2cb372c1dcb44e8e3151b0d56058e7ec5782edf6d5c3a5c9cdc",
+      "issue": "rendu",
+      "pages_conservees": 0,
+      "serie": "c242f7a96313e0f537eb9027e8ea8cca9af16820bb7d4ee75950ad25131b9c32"
+    },
+    "capacite-alx": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "empreintes_octets": [
+        "1068c97996788e9d",
+        "cbf29ce484222325"
+      ],
+      "image": "e4ee4009192318bb6c1560bba10fe57372bd0960991d159e28c5d510e43403a2",
+      "issue": "conservation",
+      "pages_conservees": 259,
+      "serie": "5aa477bff654c617b06b5a958dc4806712280f7bd306f273386a70a76e4a9de6"
+    },
+    "capacite-tgp": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "empreintes_octets": [
+        "1068c97996788e9d",
+        "cbf29ce484222325"
+      ],
+      "image": "859dcdbce3f86f6c27602677c830986a79770a21dc020275cb595f6c3413b75a",
+      "issue": "conservation",
+      "pages_conservees": 258,
+      "serie": "569b64b1cc7d3407908e751af988807756d3467a28659bee70122e49c9ec644a"
+    },
+    "longueur-alx": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "empreintes_octets": [
+        "1068c97996788e9d",
+        "cbf29ce484222325"
+      ],
+      "image": "ed9004bacd16b6be83fc45405be26d0a220ce0b9d58709e5652c00a62750a3c2",
+      "issue": "conservation",
+      "pages_conservees": 259,
+      "serie": "4a26c45241ad097aa177173bd37802771be4d1186d3f6650e6e168386c048c61"
+    },
+    "longueur-tgp": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "empreintes_octets": [
+        "1068c97996788e9d",
+        "cbf29ce484222325"
+      ],
+      "image": "09b5802498e6443a37df0a333af695f603ed4738826b70f886eddc1b16d82d05",
+      "issue": "conservation",
+      "pages_conservees": 258,
+      "serie": "55aef6a2054411f7e09f56cb114a20d7955a13df18f9f354b4d97117f0c1cacd"
+    },
+    "mort-trames-alx": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "empreintes_octets": [
+        "1068c97996788e9d",
+        "cbf29ce484222325"
+      ],
+      "image": "de8235f1d8d148a58d576d14beb246d50232c54a887819684f84c58ddcdc41db",
+      "issue": "conservation",
+      "pages_conservees": 259,
+      "serie": "37aef6dd5c66e1e8415cfddfe1ac63565bf925ee6aadbada2102f7618d2da2ad"
+    },
+    "mort-trames-tgp": {
+      "comptes": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "empreintes_octets": [
+        "1068c97996788e9d",
+        "cbf29ce484222325"
+      ],
+      "image": "28892c8019a4cdaefe4618957ac60ef521852c922278ae41552b1efaf6127e1e",
+      "issue": "conservation",
+      "pages_conservees": 258,
+      "serie": "b3b87fcb984d9a99f6ddbc000a9f9135ec5e2e569b4d593824159d9b3918c5d6"
+    },
+    "trames-alx": {
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "empreintes_octets": [
+        "c202f98121a0da15",
+        "30f0508574c18f9d"
+      ],
+      "image": "1e08c52be45eeac432d5e2a39f97d36adf1955fd318378d832696b46ca387c4f",
+      "issue": "rendu",
+      "pages_conservees": 0,
+      "serie": "4e55e4da9c3a508d351a31253e7ce10a64ce31922303378362b0b4ff4afc4073"
+    },
+    "trames-tgp": {
+      "comptes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "empreintes_octets": [
+        "c202f98121a0da15",
+        "30f0508574c18f9d"
+      ],
+      "image": "1b663bb33a069fb9001fcb39512bb65953c470eb7e1445821cffb08df3df3912",
+      "issue": "rendu",
+      "pages_conservees": 0,
+      "serie": "7284632977edb96fcc35132b5880b5e651e2e4385c58f75b887425a37527cba1"
+    }
   },
   "controles": {
     "verrous": 9,
@@ -97,5 +267,18 @@
       "ALX": 30
     }
   },
-  "portee": "Darwin ARM64 et Rosetta. Aucune exécution Q35 pour cette révision."
+  "portee": "Q35 x86_64 à 384 Mio, titulaire et IPC invités, TGP/ALX et acquittements représentés en RAM. Preuves hôtes du 11 décembre aux révisions indiquées.",
+  "date_preuves_hotes": "2026-12-11",
+  "reception_q35": {
+    "composition": "64ec74e98b523f20a41476187782b1fb934b2c7863988ba88dd7cb5ebac1d66b",
+    "controles_firmware": 10,
+    "copie_retiree": true,
+    "produits": {
+      "NOVAOS.ELF": "23dea67973abc9dde25eac7081fe82190b83c4a578c616b9846f479823ce8f80",
+      "acteur.elf": "ba33fb46cd64f0d4eb2b317e33076b5ca8d194e9fa8e28ab4234c12c33f785c9",
+      "novaos": "62e2752e1c1445091fc8654b2eec0c559242cf28a796c46bf47eb649d0ad8a9a"
+    },
+    "revision": "3afeaf64265f7a1a2004d08d5a347b1a18cde6d9",
+    "verrou_libere": true
+  }
 }
