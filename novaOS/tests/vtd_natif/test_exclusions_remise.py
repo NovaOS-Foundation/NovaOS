@@ -8,14 +8,18 @@ import sys
 
 def main():
     cible = Path(os.environ["CARGO_TARGET_DIR"]).resolve(strict=True)
-    racine = Path(__file__).resolve().parents[2]
+    racine = Path.cwd() / "novaOS"
+    if not (racine.parent / "components/.novacoreutils.json").is_file():
+        raise ValueError("assemblage contrôlé attendu")
     if "OS-build" not in cible.parts or not cible.is_dir():
         raise ValueError("cible hors OS-build")
     profil = "ethernet-oem-ferme-ram"
     x86 = "x86_64-unknown-none"
-    essais = [("aarch64-unknown-none-softfloat", "", "OEM RAM réservé à Q35")]
+    essais = [("aarch64-unknown-none-softfloat", "", "OEM RAM réservé à Q35"),
+              (x86, "voisin-oem-q35", "un seul voisin Q35")]
     for nom in ("live-admission-a8", "photo-decodeurs", "collecte-pci", "vtd-natif-q35",
-                "voisin-oem-q35", "ethernet-oem-auto-ram", "ethernet-oem-mixte-ram",
+                "voisin-oem-q35,voisin-nvme", "voisin-oem-q35,voisin-ahci",
+                "ethernet-oem-auto-ram", "ethernet-oem-mixte-ram",
                 "ethernet-net4-ram", "mmio-temoin-q35", "suite-pcie"):
         essais.append((x86, nom, "Remise fermée incompatible avec "))
     for arch, autre, motif in essais:
