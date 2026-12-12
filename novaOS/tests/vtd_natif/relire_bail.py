@@ -261,7 +261,7 @@ def campagne(root, matrice=False, *, supplement=None):
     if supplement is not None:
         exiger(not matrice, "Profils incompatibles")
         noms, verifier = supplement
-    exiger(implantation.PROFIL in ("bail5", "irq82574")
+    exiger(implantation.PROFIL in ("bail5", *implantation.PLAGES_IRQ)
            and PILOTE == PROFILS[implantation.PROFIL] == p["pilote"] and tuple(p["profils"]) == noms
            and set(p["images"]) == set(noms), "Pilote ou campagne")
     exiger(r["copie_supprimee"] and r["verrou_libere"] and not r["avant_ouverture"]
