@@ -1,0 +1,3540 @@
+{
+  "revision": "e7285990afe580c44cae6eeaec37d066d45df431",
+  "lecteurs": "74a9c07fe5acbb70e684feb220ef2e0697669bd1",
+  "agent_msi": "b1e206901336e0cdbb91f24ef1f7f636bbe079cb",
+  "fournisseurs": {
+    "coreutils": "543aeb997dc2edca011e4ed5123c615a3c9eeb27",
+    "novaFS": "f38b6404a2b0a7b14dabf732706744b76b408ebc",
+    "novaSDK": "df8e59aafca7ca75aa57413f09644721fd7a99ec",
+    "novaKernel": "538b59e2d5f925ea639db92b02c34201b05f60a9",
+    "novaDrivers": "737aa6dd804f31622ef28ba944988be757d8fe10",
+    "novaShell": "b9e283e801f67ebc536d7ae235f768375cd03da3",
+    "novaNet": "49ce100194e023f55b8c1f25c69ec48801125ae6",
+    "novaAuth": "f435bae92ba42df60faebb8021a97232b0546ce2",
+    "novaKeyStore": "435c7db3051354460eed9dd3ee752c371e109763"
+  },
+  "trames": {
+    "elf": "550416be72bfec3bc12fa592fea53d8969e59fdea1db1cea2e211687903ae5b7",
+    "noyau": "369cc2607b2d9084c33d9f84870d42323e74eed8512e91b9c3b2c69e898c5c75",
+    "acteur": "bee032906e51f128d86b0bf6546f26a5c21b3cfb24bec25613af6383079b35f0",
+    "baux": 2,
+    "rendus": 2,
+    "series": {
+      "trames-tgp": {
+        "sha256": "9e0ceb4e9d16a4a7f52e132794f18c198e72dd7ae2651623e834add113ee090f",
+        "bilan": {
+          "cas": "trames-tgp",
+          "pid": "1",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rendu": true,
+          "retenues": 0,
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ]
+        }
+      },
+      "trames-alx": {
+        "sha256": "f2c6b03ed7e66c9097e8f59af048e3136054ad595e3d5dce559d0c2cde7dba92",
+        "bilan": {
+          "cas": "trames-alx",
+          "pid": "1",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "rendu": true,
+          "retenues": 0,
+          "empreintes": [
+            "c202f98121a0da15",
+            "30f0508574c18f9d"
+          ]
+        }
+      }
+    }
+  },
+  "fixe": {
+    "elf": "550416be72bfec3bc12fa592fea53d8969e59fdea1db1cea2e211687903ae5b7",
+    "noyau": "369cc2607b2d9084c33d9f84870d42323e74eed8512e91b9c3b2c69e898c5c75",
+    "acteur": "bee032906e51f128d86b0bf6546f26a5c21b3cfb24bec25613af6383079b35f0",
+    "baux": 18,
+    "rendus": 4,
+    "series": {
+      "tx-avant-tgp": {
+        "sha256": "1e51352e34fb6a82b58f41dd22f48e9a061b75717fd2b655b66aee1874ff134c",
+        "bilan": {
+          "cas": "tx-avant-tgp",
+          "famille": "tgp",
+          "pid": "1",
+          "autre": "4",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "rendu": false,
+          "retenues": 258,
+          "invalidations": 2,
+          "marque": "DD",
+          "valeurs": [
+            0,
+            0,
+            0
+          ],
+          "pair": null,
+          "avis": 2,
+          "recus": 2
+        }
+      },
+      "tx-avant-alx": {
+        "sha256": "c2481cb420b46aa525b08cfd7d4945325af01cc006e62c7207f3d0a2ac169cba",
+        "bilan": {
+          "cas": "tx-avant-alx",
+          "famille": "alx",
+          "pid": "1",
+          "autre": "4",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "rendu": false,
+          "retenues": 259,
+          "invalidations": 2,
+          "marque": "CONS",
+          "valeurs": [
+            1,
+            1,
+            1
+          ],
+          "pair": null,
+          "avis": 2,
+          "recus": 2
+        }
+      },
+      "tx-sans-fin-tgp": {
+        "sha256": "59ef00aa068d9a19474ddd1d84a6e3d01dd25e218f10edd149c228f94ddcd076",
+        "bilan": {
+          "cas": "tx-sans-fin-tgp",
+          "famille": "tgp",
+          "pid": "1",
+          "autre": "4",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "rendu": false,
+          "retenues": 258,
+          "invalidations": 2,
+          "marque": "DD",
+          "valeurs": [
+            0,
+            0,
+            0
+          ],
+          "pair": "a841f2be616c313d",
+          "avis": 2,
+          "recus": 2
+        }
+      },
+      "tx-sans-fin-alx": {
+        "sha256": "8167b2db15d5dbd3acc2427b596e6be631d421f68775793c85e0ab8f84acee65",
+        "bilan": {
+          "cas": "tx-sans-fin-alx",
+          "famille": "alx",
+          "pid": "1",
+          "autre": "4",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "rendu": false,
+          "retenues": 259,
+          "invalidations": 2,
+          "marque": "CONS",
+          "valeurs": [
+            1,
+            1,
+            1
+          ],
+          "pair": "a841f2be616c313d",
+          "avis": 2,
+          "recus": 2
+        }
+      },
+      "tx-tardif-tgp": {
+        "sha256": "0be8a893fc52acb8d69610d2a4846b8cc4e944c3d67d6ed457d7e2f8f1b2182e",
+        "bilan": {
+          "cas": "tx-tardif-tgp",
+          "famille": "tgp",
+          "pid": "1",
+          "autre": "4",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "rendu": false,
+          "retenues": 258,
+          "invalidations": 2,
+          "marque": "DD",
+          "valeurs": [
+            0,
+            0,
+            1
+          ],
+          "pair": "a841f2be616c313d",
+          "avis": 2,
+          "recus": 2
+        }
+      },
+      "tx-tardif-alx": {
+        "sha256": "aaf16115a352d85ef33c6f7256237520dbe2f31ed15832949b30f4879f6b2f9d",
+        "bilan": {
+          "cas": "tx-tardif-alx",
+          "famille": "alx",
+          "pid": "1",
+          "autre": "4",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "rendu": false,
+          "retenues": 259,
+          "invalidations": 2,
+          "marque": "CONS",
+          "valeurs": [
+            1,
+            1,
+            2
+          ],
+          "pair": "a841f2be616c313d",
+          "avis": 2,
+          "recus": 2
+        }
+      },
+      "tx-apres-tgp": {
+        "sha256": "ccb79898126e332e6907ea27f299819dff3676441d754bee0213cc7bfe52b3ba",
+        "bilan": {
+          "cas": "tx-apres-tgp",
+          "famille": "tgp",
+          "pid": "1",
+          "autre": "4",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "rendu": false,
+          "retenues": 258,
+          "invalidations": 2,
+          "marque": "DD",
+          "valeurs": [
+            1,
+            1,
+            1
+          ],
+          "pair": "a841f2be616c313d",
+          "avis": 3,
+          "recus": 2
+        }
+      },
+      "tx-apres-alx": {
+        "sha256": "37dbb2ff45e3041774510dc454183b9d422b569e1e65107191910eb72eeb64be",
+        "bilan": {
+          "cas": "tx-apres-alx",
+          "famille": "alx",
+          "pid": "1",
+          "autre": "4",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "rendu": false,
+          "retenues": 259,
+          "invalidations": 2,
+          "marque": "CONS",
+          "valeurs": [
+            2,
+            2,
+            2
+          ],
+          "pair": "a841f2be616c313d",
+          "avis": 3,
+          "recus": 2
+        }
+      },
+      "mort-trames-tgp": {
+        "sha256": "0fef5b583773f4f05f92f3bc55d93f6a357f2fd8e4eb8710ebb20d8158d57ffe",
+        "bilan": {
+          "cas": "mort-trames-tgp",
+          "pid": "1",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "rendu": false,
+          "retenues": 258,
+          "empreintes": [
+            "1068c97996788e9d",
+            "cbf29ce484222325"
+          ]
+        }
+      },
+      "mort-trames-alx": {
+        "sha256": "c5ea796e3d29eddd9ae5dbf9a6eaf2eb2baa6b34a1a7111229d8c19685359efb",
+        "bilan": {
+          "cas": "mort-trames-alx",
+          "pid": "1",
+          "incarnation": "1",
+          "epoque": "1",
+          "comptes": [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "rendu": false,
+          "retenues": 259,
+          "empreintes": [
+            "1068c97996788e9d",
+            "cbf29ce484222325"
+          ]
+        }
+      },
+      "perte-active-tgp": {
+        "sha256": "cdc114856e529344eb5a919bffa837eef11591f8c114c44336086177bd38ff87",
+        "bilan": {
+          "cas": "perte-active-tgp",
+          "famille": "tgp",
+          "baux": [
+            {
+              "pid": "1",
+              "canal": "4611686018427387905",
+              "unite": "13f41000",
+              "incarnation": 1,
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "rendu": true,
+              "retenues": 0
+            },
+            {
+              "pid": "4",
+              "canal": "4611686018427387907",
+              "unite": "13f41000",
+              "incarnation": 2,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "rendu": true,
+              "retenues": 0
+            }
+          ],
+          "invalidations": 10
+        }
+      },
+      "perte-active-alx": {
+        "sha256": "30049b3475dd29924e7c7bbc22fabf26d9a3b1865ada36c0d8641a91a5113be5",
+        "bilan": {
+          "cas": "perte-active-alx",
+          "famille": "alx",
+          "baux": [
+            {
+              "pid": "1",
+              "canal": "4611686018427387905",
+              "unite": "13f41000",
+              "incarnation": 1,
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "rendu": true,
+              "retenues": 0
+            },
+            {
+              "pid": "4",
+              "canal": "4611686018427387907",
+              "unite": "13f41000",
+              "incarnation": 2,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "rendu": true,
+              "retenues": 0
+            }
+          ],
+          "invalidations": 10
+        }
+      },
+      "perte-due-tgp": {
+        "sha256": "ad22f23ba3ac71d633e746d6662c952f33caed5327acd59ecc7f5ea1f35f3ad4",
+        "bilan": {
+          "cas": "perte-due-tgp",
+          "famille": "tgp",
+          "baux": [
+            {
+              "pid": "1",
+              "canal": "4611686018427387905",
+              "unite": "13f41000",
+              "incarnation": 1,
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "rendu": false,
+              "retenues": 258
+            }
+          ],
+          "invalidations": 2
+        }
+      },
+      "perte-due-alx": {
+        "sha256": "18e199bacbb9ae940c4e60f3eb148f55d80b76bf6ff63fab1fcb13b0e915e4d2",
+        "bilan": {
+          "cas": "perte-due-alx",
+          "famille": "alx",
+          "baux": [
+            {
+              "pid": "1",
+              "canal": "4611686018427387905",
+              "unite": "13f41000",
+              "incarnation": 1,
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "rendu": false,
+              "retenues": 259
+            }
+          ],
+          "invalidations": 2
+        }
+      },
+      "wait-avis-tgp": {
+        "sha256": "344ca4fcbbb76e7e0c26c13b1bde5cb73d675c7357815795325693d6a668dbc2",
+        "bilan": {
+          "cas": "wait-avis-tgp",
+          "famille": "tgp",
+          "pid": "1",
+          "canal": "4611686018427387905",
+          "incarnation": "1",
+          "epoque": "1",
+          "envois": 4,
+          "recoltes": 4,
+          "reveils": 1,
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "retenues": 258,
+          "empreintes": [
+            "df5e44a522f9462e",
+            "59fa745b677abb3b"
+          ]
+        }
+      },
+      "wait-avis-alx": {
+        "sha256": "f7f1fb250d0c00f41f5ccf7b8cf9a3f2626f0271f79c22e30aa048b14a830ed1",
+        "bilan": {
+          "cas": "wait-avis-alx",
+          "famille": "alx",
+          "pid": "1",
+          "canal": "4611686018427387905",
+          "incarnation": "1",
+          "epoque": "1",
+          "envois": 4,
+          "recoltes": 4,
+          "reveils": 1,
+          "comptes": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "retenues": 259,
+          "empreintes": [
+            "df5e44a522f9462e",
+            "59fa745b677abb3b"
+          ]
+        }
+      }
+    }
+  },
+  "automatique": {
+    "elf": "f578a50be8f550c014d760193cb9b0a7292e7ca65475891e4d9f32226291234e",
+    "noyau": "9656dd8b2c4002c333e66a8b481f6fb38dc03d9a10340543e5fe3b847e978a9c",
+    "acteur": "88954a685b246a7ebfd40b73a3b9bdc8b853f60ff7b7d63e4365291b3b752b7e",
+    "baux": 6,
+    "rendus": 4,
+    "series": {
+      "auto-descente-tgp": {
+        "sha256": "dce6c0988961752c87ed079bb8fb31557a6b1bb62a96c5cb3a7f46dd23d09eaa",
+        "bilan": {
+          "cas": "auto-descente-tgp",
+          "famille": "tgp",
+          "baux": [
+            {
+              "pid": "1",
+              "canal": "4611686018427387905",
+              "unite": "13f41000",
+              "incarnation": 1,
+              "epoque": 1,
+              "premier": "13eaa000",
+              "dernier": "13d9c000",
+              "mode": 24,
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "resolution": 131,
+              "commun": 1000,
+              "observe": 1000,
+              "proposition": 1000,
+              "origine": 1,
+              "source": 1,
+              "mac": [
+                {
+                  "offset": 20488,
+                  "masque": 32768,
+                  "depot": 32768,
+                  "relu": 32768
+                },
+                {
+                  "offset": 256,
+                  "masque": 4294967295,
+                  "depot": 67108864,
+                  "relu": 67108864
+                },
+                {
+                  "offset": 1024,
+                  "masque": 4294967295,
+                  "depot": 262392,
+                  "relu": 262392
+                }
+              ],
+              "prises": 1,
+              "mbits": 1000,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "recus": 4,
+              "reveils": 1,
+              "rendu": true,
+              "retenues": 0,
+              "invalidations": 5
+            },
+            {
+              "pid": "4",
+              "canal": "4611686018427387907",
+              "unite": "13f41000",
+              "incarnation": 2,
+              "epoque": 2,
+              "premier": "13eab000",
+              "dernier": "13ea4000",
+              "mode": 27,
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "resolution": 67,
+              "commun": 100,
+              "observe": 100,
+              "proposition": 100,
+              "origine": 3,
+              "source": 3,
+              "mac": [
+                {
+                  "offset": 20488,
+                  "masque": 32768,
+                  "depot": 32768,
+                  "relu": 32768
+                },
+                {
+                  "offset": 256,
+                  "masque": 4294967295,
+                  "depot": 67108864,
+                  "relu": 67108864
+                },
+                {
+                  "offset": 1024,
+                  "masque": 4294967295,
+                  "depot": 262392,
+                  "relu": 262392
+                }
+              ],
+              "prises": 1,
+              "mbits": 100,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "recus": 4,
+              "reveils": 1,
+              "rendu": true,
+              "retenues": 0,
+              "invalidations": 10
+            }
+          ],
+          "invalidations": 10
+        }
+      },
+      "auto-descente-alx": {
+        "sha256": "cdc93099ac8b14faab3a1c1cb71354abb6fe0f925d16ae70e0f99a6f381fab4f",
+        "bilan": {
+          "cas": "auto-descente-alx",
+          "famille": "alx",
+          "baux": [
+            {
+              "pid": "1",
+              "canal": "4611686018427387905",
+              "unite": "13f41000",
+              "incarnation": 1,
+              "epoque": 1,
+              "premier": "13eaa000",
+              "dernier": "13d9b000",
+              "mode": 24,
+              "annonces": [
+                481,
+                16705,
+                512,
+                14336
+              ],
+              "resolution": 43008,
+              "commun": 1000,
+              "observe": 1000,
+              "proposition": 1000,
+              "origine": 1,
+              "source": 1,
+              "mac": [
+                {
+                  "offset": 5248,
+                  "masque": 103873775,
+                  "depot": 2104544,
+                  "relu": 2104544
+                }
+              ],
+              "prises": 1,
+              "mbits": 1000,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "recus": 4,
+              "reveils": 1,
+              "rendu": true,
+              "retenues": 0,
+              "invalidations": 5
+            },
+            {
+              "pid": "4",
+              "canal": "4611686018427387907",
+              "unite": "13f41000",
+              "incarnation": 2,
+              "epoque": 2,
+              "premier": "13eab000",
+              "dernier": "13ea4000",
+              "mode": 27,
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "resolution": 26624,
+              "commun": 100,
+              "observe": 100,
+              "proposition": 100,
+              "origine": 3,
+              "source": 3,
+              "mac": [
+                {
+                  "offset": 5248,
+                  "masque": 103873775,
+                  "depot": 1055968,
+                  "relu": 1055968
+                }
+              ],
+              "prises": 1,
+              "mbits": 100,
+              "comptes": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "empreintes": [
+                "c202f98121a0da15",
+                "30f0508574c18f9d"
+              ],
+              "recus": 4,
+              "reveils": 1,
+              "rendu": true,
+              "retenues": 0,
+              "invalidations": 10
+            }
+          ],
+          "invalidations": 10
+        }
+      },
+      "auto-due-tgp": {
+        "sha256": "b0893f12a751503ce514eec7f8dea78b2536833228bbd6e6cb2d3ca1dc5f28f6",
+        "bilan": {
+          "cas": "auto-due-tgp",
+          "famille": "tgp",
+          "baux": [
+            {
+              "pid": "1",
+              "canal": "4611686018427387905",
+              "unite": "13f41000",
+              "incarnation": 1,
+              "epoque": 1,
+              "premier": "13eaa000",
+              "dernier": "13d9c000",
+              "mode": 25,
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "resolution": 67,
+              "commun": 100,
+              "observe": 100,
+              "proposition": 100,
+              "origine": 1,
+              "source": 1,
+              "mac": [
+                {
+                  "offset": 20488,
+                  "masque": 32768,
+                  "depot": 32768,
+                  "relu": 32768
+                },
+                {
+                  "offset": 256,
+                  "masque": 4294967295,
+                  "depot": 67108864,
+                  "relu": 67108864
+                },
+                {
+                  "offset": 1024,
+                  "masque": 4294967295,
+                  "depot": 262392,
+                  "relu": 262392
+                }
+              ],
+              "prises": 1,
+              "mbits": 100,
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "empreintes": [
+                "1068c97996788e9d",
+                "cbf29ce484222325"
+              ],
+              "recus": 1,
+              "reveils": 0,
+              "rendu": false,
+              "retenues": 258,
+              "invalidations": 2
+            }
+          ],
+          "invalidations": 2
+        }
+      },
+      "auto-due-alx": {
+        "sha256": "e95de3eeb8e3c40574ceea694199f69f4d83c480b3784c7b9d1dcdcde92d1511",
+        "bilan": {
+          "cas": "auto-due-alx",
+          "famille": "alx",
+          "baux": [
+            {
+              "pid": "1",
+              "canal": "4611686018427387905",
+              "unite": "13f41000",
+              "incarnation": 1,
+              "epoque": 1,
+              "premier": "13eaa000",
+              "dernier": "13d9b000",
+              "mode": 25,
+              "annonces": [
+                481,
+                16705,
+                512,
+                0
+              ],
+              "resolution": 26624,
+              "commun": 100,
+              "observe": 100,
+              "proposition": 100,
+              "origine": 1,
+              "source": 1,
+              "mac": [
+                {
+                  "offset": 5248,
+                  "masque": 103873775,
+                  "depot": 1055968,
+                  "relu": 1055968
+                }
+              ],
+              "prises": 1,
+              "mbits": 100,
+              "comptes": [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0
+              ],
+              "empreintes": [
+                "1068c97996788e9d",
+                "cbf29ce484222325"
+              ],
+              "recus": 1,
+              "reveils": 0,
+              "rendu": false,
+              "retenues": 259,
+              "invalidations": 2
+            }
+          ],
+          "invalidations": 2
+        }
+      }
+    }
+  },
+  "voisin": {
+    "nvme": {
+      "elf": "0c91b3a2ec17483bc06f6f5eda1c36681f45cd6565c366d33bff742dd6a81da4",
+      "acteur": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+      "pe": "aa7b778221aa19d0b1068f5ed30fa18ebf5d3fc91e454cf497d6799345aea722",
+      "serie": "3f5495a972986f417c7ca01f0a9e75d387921fec82e5e94b676a2efee1334938",
+      "essai": {
+        "cas": "n",
+        "instance": "42cb12ab7f17c693",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 5,
+        "pages_conservees": 0,
+        "rendu": true
+      }
+    },
+    "ahci": {
+      "elf": "e19ecdf18f1018e0aa99b4d4e94277856c8bd5d0c738350fc56b07736e89929b",
+      "acteur": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
+      "pe": "a6a228b26af02c22a34f2ae8560fb0916db76eba4490989b4b298de4140b8324",
+      "serie": "4fa9d251b9286d3c5001419d4eab89f58fc1c9d8f3e75d1f72db3818b58fdf79",
+      "essai": {
+        "cas": "n",
+        "instance": "d737e9c56af4644",
+        "lectures_soumises": 3,
+        "remappages_stockage_apres_K": 3,
+        "pages_conservees": 0,
+        "rendu": true
+      }
+    }
+  },
+  "fins": {
+    "journal": "d8260f004468983784e1e3970cb926fa1053289ef615aa5625c7e415ee1e6bcf",
+    "phases": {
+      "aarch64/tgp/Lecture/Avant": "Rendre",
+      "aarch64/tgp/Lecture/Inconnue": "Repos",
+      "aarch64/tgp/Lecture/Apres": "Sources",
+      "aarch64/tgp/Interruption/Avant": "Repos",
+      "aarch64/tgp/Interruption/Inconnue": "Repos",
+      "aarch64/tgp/Interruption/Apres": "Sources",
+      "aarch64/alx/Lecture/Avant": "Rendre",
+      "aarch64/alx/Lecture/Inconnue": "Repos",
+      "aarch64/alx/Lecture/Apres": "Sources",
+      "aarch64/alx/Interruption/Avant": "Repos",
+      "aarch64/alx/Interruption/Inconnue": "Repos",
+      "aarch64/alx/Interruption/Apres": "Sources",
+      "x86_64/tgp/Lecture/Avant": "Rendre",
+      "x86_64/tgp/Lecture/Inconnue": "Repos",
+      "x86_64/tgp/Lecture/Apres": "Sources",
+      "x86_64/tgp/Interruption/Avant": "Repos",
+      "x86_64/tgp/Interruption/Inconnue": "Repos",
+      "x86_64/tgp/Interruption/Apres": "Sources",
+      "x86_64/alx/Lecture/Avant": "Rendre",
+      "x86_64/alx/Lecture/Inconnue": "Repos",
+      "x86_64/alx/Lecture/Apres": "Sources",
+      "x86_64/alx/Interruption/Avant": "Repos",
+      "x86_64/alx/Interruption/Inconnue": "Repos",
+      "x86_64/alx/Interruption/Apres": "Sources"
+    }
+  },
+  "initial_tx_avant_tgp": "1e51352e34fb6a82b58f41dd22f48e9a061b75717fd2b655b66aee1874ff134c",
+  "precedent": {
+    "revision": "2dec6d854c6fa208ae1f2fef9913d12cfdf60545",
+    "noyau": "bfc8abb4cd88ab506d3c29c8fe9ab23f6f984afb20f46343719e3c81d74455af",
+    "pilote": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
+    "profil": "historique",
+    "scenarios": {
+      "multi-msi": {
+        "cycles": [
+          {
+            "annonces": 2,
+            "remappages": 4,
+            "rappels": null,
+            "appels_apic": null,
+            "pid": 1,
+            "incarnation": 1,
+            "epoque": 2,
+            "sid": 56,
+            "did": 1,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 3,
+            "icr": "0x80000083",
+            "drainage": [],
+            "ecart_au_dd": 1,
+            "ecart_a_la_sortie": null,
+            "avis": null,
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "ec53241804b0b4e8fc36e0fab394e6d95477a859d7af62d73a8fd89c0b6b085a",
+              "e5ae50d17e7dab10703944e9e0de5dd39bccb0fbc1306dd5658b28810f13e16c"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              3,
+              14,
+              18,
+              23
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 313,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 1573,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [
+                  "annonce:1",
+                  "remappage",
+                  "remappage",
+                  "annonce:80",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 11,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 1731,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 1889,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 1968,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 2284,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 4,
+                "remappages_depuis_admission": 4
+              }
+            ]
+          },
+          {
+            "annonces": 1,
+            "remappages": 2,
+            "rappels": null,
+            "appels_apic": null,
+            "pid": 2,
+            "incarnation": 2,
+            "epoque": 4,
+            "sid": 56,
+            "did": 3,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 2,
+            "icr": "0x80000083",
+            "drainage": [],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": null,
+            "avis": null,
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "ec53241804b0b4e8fc36e0fab394e6d95477a859d7af62d73a8fd89c0b6b085a",
+              "e5ae50d17e7dab10703944e9e0de5dd39bccb0fbc1306dd5658b28810f13e16c"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              24,
+              118,
+              121,
+              125
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 2363,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 9984,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [
+                  "annonce:1",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 94,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 10063,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 10221,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 10300,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 10537,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 3,
+                "remappages_depuis_admission": 2
+              }
+            ]
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          3,
+          14,
+          18,
+          23,
+          24,
+          118,
+          121,
+          125,
+          125,
+          125
+        ],
+        "sources": {
+          "serie.log": "69a4f3a964a8b4fc059a4d3e2a5a76a48f392d39db15e7632ec4e472c3e288ad",
+          "qemu.log": "d3f5e3e5d146e92d005fe06a55e45c624605bd40ed7379669a14b71d5da53f10",
+          "ethernet.pcap": "a53a3c440ec743c39a832de99a10756f20f8013ef4eeb4bcc8433b5397d5b7d3",
+          "controle.json": "8f861c231105dba5cf870155d5c127b9ec1b3515fad461bb1595729a91854239",
+          "entrees.json": "48701ce2f3d88071233f3e56d4c3056c77bbdc5f32978859dd69a33b94c9c90d"
+        }
+      },
+      "multi-msix": {
+        "cycles": [
+          {
+            "annonces": 2,
+            "remappages": 4,
+            "rappels": null,
+            "appels_apic": null,
+            "pid": 1,
+            "incarnation": 1,
+            "epoque": 2,
+            "sid": 56,
+            "did": 1,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 4,
+            "icr": "0x80500002",
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": null,
+            "avis": null,
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "8e5075d11f0513e2c2e037e05abe762d89022f46be81271b85a9f70d9737bccf",
+              "7af775f0691f5599911892ec47a1c5be326e40c97ac4ec5c2b947addd08bdee7"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              3,
+              133,
+              136,
+              138
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 313,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 10792,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 130,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 11080,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 11238,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 11238,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 11396,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              }
+            ]
+          },
+          {
+            "annonces": 2,
+            "remappages": 4,
+            "rappels": null,
+            "appels_apic": null,
+            "pid": 2,
+            "incarnation": 2,
+            "epoque": 4,
+            "sid": 56,
+            "did": 3,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 4,
+            "icr": "0x80500002",
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": null,
+            "avis": null,
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "8e5075d11f0513e2c2e037e05abe762d89022f46be81271b85a9f70d9737bccf",
+              "7af775f0691f5599911892ec47a1c5be326e40c97ac4ec5c2b947addd08bdee7"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              138,
+              265,
+              268,
+              270
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 11396,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 21638,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 127,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 21926,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 22084,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 22084,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 22242,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              }
+            ]
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          3,
+          133,
+          136,
+          138,
+          138,
+          265,
+          268,
+          270,
+          270,
+          270
+        ],
+        "sources": {
+          "serie.log": "5959870e5015ddda518021a8ab8559b2642bc61dbdc55ef710616cfafecbe086",
+          "qemu.log": "658954f6c9479a4368151c0fd460b6c85ed87e11e415ec027e977af425909ca7",
+          "ethernet.pcap": "4c55ad81b534c78021921e6c4a5a9da7a184ec687009ae8f5a8ad366f6515d9f",
+          "controle.json": "d8dbef92ae02292c7e00d2b58850f8636006b53d0acb2950b9d8ebd9aee6220b",
+          "entrees.json": "387e3b1551a8c940f3c85eca8a2c910832f5ad7d366e8a11511a37d254cf4a2f"
+        }
+      }
+    }
+  },
+  "reference": {
+    "revision": "298dc25f03519ccd9299c81ea8d09445fcb0a910",
+    "noyau": "21c926f1837a5e75c29c8407c4ea6e287b2d5477e910992cda56706dca6218a5",
+    "pilote": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
+    "profil": "reference",
+    "scenarios": {
+      "multi-msi": {
+        "cycles": [
+          {
+            "annonces": 1,
+            "remappages": 2,
+            "rappels": null,
+            "appels_apic": null,
+            "pid": 1,
+            "incarnation": 1,
+            "epoque": 2,
+            "sid": 56,
+            "did": 1,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 2,
+            "icr": "0x80000083",
+            "drainage": [],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": 0,
+            "avis": {
+              "pid": 1,
+              "generation": 1,
+              "index": 6,
+              "base": 0,
+              "irq": 2,
+              "soumissions": 1,
+              "soldes": 1,
+              "reveils": 0,
+              "rx_separes": 0,
+              "attente_purgee": 0,
+              "dette": 0,
+              "tcg": {
+                "avant": 2,
+                "apres": 2,
+                "remappages_au_retour": 2,
+                "ancien": 5
+              }
+            },
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "138cdd85271539bf70fb9f2828059b5d45e5f5a8a8dbe6df6c1de8489befc53c",
+              "549b0a059b61cb34ed665809dce43b65b8f74fc5c94a275db22d7e7b371dc622"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              2,
+              133,
+              137,
+              140
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 2073,
+                "irq_cumule": 0,
+                "irq_depuis_admission": 0,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 12617,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [
+                  "annonce:1",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 131,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "attente",
+                "octets_trace": 12617,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "livraison",
+                "octets_trace": 12696,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 12696,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 13138,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 3,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 13771,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "ancienne",
+                "octets_trace": 13771,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "perimee",
+                "octets_trace": 13771,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 13929,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 2
+              }
+            ]
+          },
+          {
+            "annonces": 1,
+            "remappages": 2,
+            "rappels": null,
+            "appels_apic": null,
+            "pid": 2,
+            "incarnation": 2,
+            "epoque": 4,
+            "sid": 56,
+            "did": 3,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 2,
+            "icr": "0x80000083",
+            "drainage": [],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": 0,
+            "avis": {
+              "pid": 2,
+              "generation": 2,
+              "index": 6,
+              "base": 2,
+              "irq": 4,
+              "soumissions": 1,
+              "soldes": 1,
+              "reveils": 0,
+              "rx_separes": 0,
+              "attente_purgee": 0,
+              "dette": 0,
+              "tcg": {
+                "avant": 4,
+                "apres": 4,
+                "remappages_au_retour": 2,
+                "ancien": 5
+              }
+            },
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "138cdd85271539bf70fb9f2828059b5d45e5f5a8a8dbe6df6c1de8489befc53c",
+              "549b0a059b61cb34ed665809dce43b65b8f74fc5c94a275db22d7e7b371dc622"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              140,
+              269,
+              271,
+              273
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 14965,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 0,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 25351,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [
+                  "annonce:1",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 129,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "attente",
+                "octets_trace": 25351,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "livraison",
+                "octets_trace": 25351,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 25351,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 25714,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 26272,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "ancienne",
+                "octets_trace": 26272,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "perimee",
+                "octets_trace": 26272,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 26430,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 2
+              }
+            ]
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          133,
+          137,
+          140,
+          140,
+          269,
+          271,
+          273,
+          273,
+          273
+        ],
+        "sources": {
+          "serie.log": "59f64bdd85384a1fc214e9138a800cba3c2e6ca81b8c9b4f50151e89ba3b75b1",
+          "qemu.log": "2df092a0af3b6692341ae57f4ab2d34b9b87da83558adb93faf4ffd915d92881",
+          "ethernet.pcap": "18b1d8ba84ee40184af5e605c5d21751ed0c9b4c600756611f31a8fce080768f",
+          "controle.json": "a983b7c9f4e7d16c0d9a842ca6118c34d5ec44467db7f071d8b0e9479b1379a6",
+          "entrees.json": "68305d8a8447968bc8e6fd89d5c320992020530c6f6348ca15129ede1d2216c8"
+        }
+      },
+      "multi-msix": {
+        "cycles": [
+          {
+            "annonces": 2,
+            "remappages": 4,
+            "rappels": null,
+            "appels_apic": null,
+            "pid": 1,
+            "incarnation": 1,
+            "epoque": 2,
+            "sid": 56,
+            "did": 1,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 4,
+            "icr": "0x80500002",
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": 0,
+            "avis": {
+              "pid": 1,
+              "generation": 1,
+              "index": 6,
+              "base": 0,
+              "irq": 2,
+              "soumissions": 1,
+              "soldes": 1,
+              "reveils": 1,
+              "rx_separes": 0,
+              "attente_purgee": 0,
+              "dette": 0,
+              "tcg": {
+                "avant": 2,
+                "apres": 2,
+                "remappages_au_retour": 2,
+                "ancien": 5
+              }
+            },
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "9a38977cd5f62d32459b1b6b22a15dea4ec0b9a6644165625f5bf025a6b87440",
+              "81312eb78d1c650d686c49f06ba0ce9e40eb87713bcb2343b0ccfb7be2192f74"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              2,
+              132,
+              137,
+              139
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 2073,
+                "irq_cumule": 0,
+                "irq_depuis_admission": 0,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 12552,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 130,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "attente",
+                "octets_trace": 12552,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "livraison",
+                "octets_trace": 12631,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 12998,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 13361,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 13915,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "ancienne",
+                "octets_trace": 13915,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "perimee",
+                "octets_trace": 13915,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 14073,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              }
+            ]
+          },
+          {
+            "annonces": 2,
+            "remappages": 4,
+            "rappels": null,
+            "appels_apic": null,
+            "pid": 2,
+            "incarnation": 2,
+            "epoque": 4,
+            "sid": 56,
+            "did": 3,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 4,
+            "icr": "0x80500002",
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": 0,
+            "avis": {
+              "pid": 2,
+              "generation": 2,
+              "index": 6,
+              "base": 4,
+              "irq": 6,
+              "soumissions": 1,
+              "soldes": 1,
+              "reveils": 1,
+              "rx_separes": 0,
+              "attente_purgee": 0,
+              "dette": 0,
+              "tcg": {
+                "avant": 6,
+                "apres": 6,
+                "remappages_au_retour": 2,
+                "ancien": 5
+              }
+            },
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "9a38977cd5f62d32459b1b6b22a15dea4ec0b9a6644165625f5bf025a6b87440",
+              "81312eb78d1c650d686c49f06ba0ce9e40eb87713bcb2343b0ccfb7be2192f74"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              139,
+              266,
+              270,
+              272
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 15109,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 0,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 25351,
+                "irq_cumule": 6,
+                "irq_depuis_admission": 2,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 127,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "attente",
+                "octets_trace": 25351,
+                "irq_cumule": 6,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "livraison",
+                "octets_trace": 25430,
+                "irq_cumule": 6,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 25718,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "remappage"
+                ],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 26081,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 26639,
+                "irq_cumule": null,
+                "irq_depuis_admission": null,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "ancienne",
+                "octets_trace": 26639,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "perimee",
+                "octets_trace": 26639,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 26797,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              }
+            ]
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          132,
+          137,
+          139,
+          139,
+          266,
+          270,
+          272,
+          272,
+          272
+        ],
+        "sources": {
+          "serie.log": "89059e1c0e62af69098cb015e69e3546933a8028c31c5bd9837c1d0d93e3ff0c",
+          "qemu.log": "0709c01fb96a96f84d04c51afe89cf47e2560570e8d82a47e5fdad01caf9c2f7",
+          "ethernet.pcap": "41461d5ff95adff31b978fe396511bdd215d42c99157e8a8b2eaf799d6deac05",
+          "controle.json": "eef1e7d745153234dcdff3f77eab93acc3312dca89fe1eb9cc8613f2876d2b10",
+          "entrees.json": "e51713d748dc92b983b1243de6498c9fc8b9ae54e1fa6733e91e66ec76260172"
+        }
+      }
+    }
+  },
+  "fenetres": [
+    {
+      "annonces_remappages": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "bornes": [
+        2,
+        3,
+        "perte",
+        "coupe",
+        8,
+        9
+      ],
+      "compteurs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "epoque": 2,
+      "incarnation": 1,
+      "indices": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ]
+      ],
+      "lectures": [
+        0,
+        2,
+        2,
+        129,
+        132,
+        132,
+        132
+      ],
+      "mio": 384,
+      "pid": 1,
+      "profil": "multi-attente",
+      "rendus": 0,
+      "retenus": [
+        1564672,
+        1560576,
+        1622016,
+        1626112,
+        1581056,
+        1576960,
+        1572864,
+        1568768
+      ],
+      "sources": {
+        "controle.json": "f291e58d8e50561ef7bbdf4f8088fc0b8958e62e9768e7cb57c0276ebe9353c2",
+        "entrees.json": "0b797285b69dbd87331706426481a6934b8d7cdb6f552a35c1971b447aac9052",
+        "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "qemu.log": "d7851685861748f03e8785d78d859674010889cfc372e0180ecf267f7c90f0e4",
+        "serie.log": "73bf8b21ae69e0994d48aa448ee559d781598c6c40188cebe300948e06f3e6b8"
+      },
+      "trames": 0,
+      "wait": [
+        7,
+        7,
+        7,
+        7,
+        8,
+        11
+      ]
+    },
+    {
+      "annonces_remappages": [
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "bornes": [
+        2,
+        3,
+        4,
+        13,
+        14,
+        8,
+        9
+      ],
+      "compteurs": [
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "epoque": 2,
+      "incarnation": 1,
+      "indices": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "lectures": [
+        0,
+        2,
+        2,
+        130,
+        132,
+        132,
+        132,
+        134,
+        134,
+        134
+      ],
+      "mio": 384,
+      "pid": 1,
+      "profil": "multi-scelle",
+      "rendus": 0,
+      "retenus": [
+        1564672,
+        1560576,
+        1622016,
+        1626112,
+        1581056,
+        1576960,
+        1572864,
+        1568768
+      ],
+      "sources": {
+        "controle.json": "3b759518ed392acc41b79a5de829156c9473bfcfb99abcfb4f5f2e30271fe9be",
+        "entrees.json": "cef68ef40cdb6d3009d30d1f7e101e2f40a582b97abb1393d0b3d64bb423cdb1",
+        "ethernet.pcap": "3d1a531c737fa933412ab0d1f29ff6d46a15ff32c91b953b072edf27d6625ee8",
+        "qemu.log": "fbe299bf60e6b54328c67a46372b8ad9e97e70de57f5ab44a36d50747164a55a",
+        "serie.log": "3bb1752e00bafa56743e244a6c77d2fd6dd3b2f96a8f7d7fc280586ee35fd3a2"
+      },
+      "trames": 3,
+      "wait": [
+        7,
+        7,
+        8,
+        10,
+        10,
+        10,
+        13
+      ]
+    },
+    {
+      "annonces_remappages": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "bornes": [
+        2,
+        3,
+        15,
+        16,
+        17,
+        8,
+        9
+      ],
+      "compteurs": [
+        0,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "epoque": 2,
+      "incarnation": 1,
+      "indices": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "lectures": [
+        0,
+        2,
+        2,
+        133,
+        136,
+        136,
+        136,
+        138,
+        138,
+        138
+      ],
+      "mio": 384,
+      "pid": 1,
+      "profil": "multi-pendant-msix",
+      "rendus": 0,
+      "retenus": [
+        1564672,
+        1560576,
+        1622016,
+        1626112,
+        1581056,
+        1576960,
+        1572864,
+        1568768
+      ],
+      "sources": {
+        "controle.json": "47bc631a2eb442de9c8acd6618831c1ee5492b5610512e530a1d31d57489fafe",
+        "entrees.json": "64ecfdf6c00c45fefc1430912bb4980f871174f817ab008bc295ee55d8fc4577",
+        "ethernet.pcap": "0ae0fe6539eb5b49cf804aa9328d6236a5cef959204f3e690d11f5a76921d12b",
+        "qemu.log": "f31adcd2a9bccb1aff3ff07000eb4b2c5a62e624e32fc1073965272971d46dbb",
+        "serie.log": "94c62cf7fbb01053279ac2ab4754106b24e72324b6056a17797b1423298a53d3"
+      },
+      "trames": 2,
+      "wait": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        8,
+        11
+      ]
+    }
+  ],
+  "mesures": {
+    "revision": "e7285990afe580c44cae6eeaec37d066d45df431",
+    "noyau": "ad7cd94b2628374c4fb26d4d8318690102a5ff1db1bd406a6c142e3a8cac6700",
+    "pilote": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
+    "profil": "mesure",
+    "scenarios": {
+      "multi-msi": {
+        "cycles": [
+          {
+            "annonces": 1,
+            "remappages": 2,
+            "rappels": 1,
+            "appels_apic": 2,
+            "apres_dd": 0,
+            "apres_appel": 0,
+            "apres_gel": 0,
+            "pid": 1,
+            "incarnation": 1,
+            "epoque": 2,
+            "sid": 56,
+            "did": 1,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 2,
+            "icr": "0x80000083",
+            "drainage": [],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": 0,
+            "avis": {
+              "pid": 1,
+              "generation": 1,
+              "index": 6,
+              "base": 0,
+              "irq": 2,
+              "soumissions": 1,
+              "soldes": 1,
+              "reveils": 0,
+              "rx_separes": 0,
+              "attente_purgee": 0,
+              "dette": 0,
+              "tcg": {
+                "avant": 2,
+                "apres": 2,
+                "remappages_au_retour": 2,
+                "ancien": 5
+              }
+            },
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "9642c9c2defa83d2163680a20d6d9f3746ceca4709dfb5653aeaf542b8f8d73e",
+              "31915b60f15da44544c8bad292a804ce9e1319548ffc4ad785c18a656e529201"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              2,
+              131,
+              134,
+              137
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 2303,
+                "irq_cumule": 0,
+                "irq_depuis_admission": 0,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 22837,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [
+                  "annonce:1",
+                  "remappage",
+                  "apic",
+                  "rappel",
+                  "remappage",
+                  "apic"
+                ],
+                "remappages_voisin": 129,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "attente",
+                "octets_trace": 22837,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "livraison",
+                "octets_trace": 22837,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 22993,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 23510,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 24064,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "ancienne",
+                "octets_trace": 24064,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "perimee",
+                "octets_trace": 24220,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 24532,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 2
+              }
+            ]
+          },
+          {
+            "annonces": 1,
+            "remappages": 2,
+            "rappels": 1,
+            "appels_apic": 2,
+            "apres_dd": 0,
+            "apres_appel": 0,
+            "apres_gel": 0,
+            "pid": 2,
+            "incarnation": 2,
+            "epoque": 4,
+            "sid": 56,
+            "did": 3,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 2,
+            "icr": "0x80000083",
+            "drainage": [],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": 0,
+            "avis": {
+              "pid": 2,
+              "generation": 2,
+              "index": 6,
+              "base": 2,
+              "irq": 4,
+              "soumissions": 1,
+              "soldes": 1,
+              "reveils": 0,
+              "rx_separes": 0,
+              "attente_purgee": 0,
+              "dette": 0,
+              "tcg": {
+                "avant": 4,
+                "apres": 4,
+                "remappages_au_retour": 2,
+                "ancien": 5
+              }
+            },
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "9642c9c2defa83d2163680a20d6d9f3746ceca4709dfb5653aeaf542b8f8d73e",
+              "31915b60f15da44544c8bad292a804ce9e1319548ffc4ad785c18a656e529201"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              137,
+              266,
+              269,
+              271
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 25568,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 0,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 46102,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [
+                  "annonce:1",
+                  "remappage",
+                  "apic",
+                  "rappel",
+                  "remappage",
+                  "apic"
+                ],
+                "remappages_voisin": 129,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "attente",
+                "octets_trace": 46102,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "livraison",
+                "octets_trace": 46102,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 46102,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 46775,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 3,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 47333,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "ancienne",
+                "octets_trace": 47333,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "perimee",
+                "octets_trace": 47333,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 47645,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 2
+              }
+            ]
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          2,
+          131,
+          134,
+          137,
+          137,
+          266,
+          269,
+          271,
+          271,
+          271
+        ],
+        "sources": {
+          "serie.log": "960490176a0156e5a6c07b09a33e059ae59f3605e8dcfd2f2e48ef8fabbabb28",
+          "qemu.log": "5f079ba3d5a6f976c9591104398554054d959aa93b1318f692bbed45690bd9a7",
+          "ethernet.pcap": "5ae606a6d5a6464b7b6b5e50ed8f09aaa7d45020655f8301092c33a58d538f32",
+          "controle.json": "2685a970d1765ce859acca6ff74ff8bd6b614cf62195c88334aacc41a7e052b8",
+          "entrees.json": "eecb880d6736eb94615d17fdb3d460688d67955c49461c0c24c0f2f9c5ede5a8"
+        }
+      },
+      "multi-msix": {
+        "cycles": [
+          {
+            "annonces": 2,
+            "remappages": 4,
+            "rappels": 2,
+            "appels_apic": 4,
+            "apres_dd": 0,
+            "apres_appel": 0,
+            "apres_gel": 0,
+            "pid": 1,
+            "incarnation": 1,
+            "epoque": 2,
+            "sid": 56,
+            "did": 1,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 4,
+            "icr": "0x80500002",
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": 0,
+            "avis": {
+              "pid": 1,
+              "generation": 1,
+              "index": 6,
+              "base": 0,
+              "irq": 2,
+              "soumissions": 1,
+              "soldes": 1,
+              "reveils": 1,
+              "rx_separes": 0,
+              "attente_purgee": 0,
+              "dette": 0,
+              "tcg": {
+                "avant": 2,
+                "apres": 2,
+                "remappages_au_retour": 2,
+                "ancien": 5
+              }
+            },
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "3f0c8ef805bb571f3b3b23e7a24570fedc3e1e42adec4e9ee6ca6c0431c1a86a",
+              "7b742fe766c64536d8222529a90aeb7c714ff36a99c99284f9411c31693d8005"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              3,
+              132,
+              137,
+              139
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 2459,
+                "irq_cumule": 0,
+                "irq_depuis_admission": 0,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 23018,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "apic",
+                  "rappel",
+                  "remappage",
+                  "apic"
+                ],
+                "remappages_voisin": 129,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "attente",
+                "octets_trace": 23018,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "livraison",
+                "octets_trace": 23174,
+                "irq_cumule": 2,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 23765,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "apic",
+                  "rappel",
+                  "remappage",
+                  "apic"
+                ],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 24438,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 3,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 24992,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "ancienne",
+                "octets_trace": 24992,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "perimee",
+                "octets_trace": 24992,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 25304,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              }
+            ]
+          },
+          {
+            "annonces": 2,
+            "remappages": 4,
+            "rappels": 2,
+            "appels_apic": 4,
+            "apres_dd": 0,
+            "apres_appel": 0,
+            "apres_gel": 0,
+            "pid": 2,
+            "incarnation": 2,
+            "epoque": 4,
+            "sid": 56,
+            "did": 3,
+            "route": {
+              "index": 6,
+              "vecteur": 86,
+              "destination": 0
+            },
+            "dd": 4,
+            "icr": "0x80500002",
+            "drainage": [
+              [
+                "400000",
+                "2"
+              ],
+              [
+                "100000",
+                "4"
+              ]
+            ],
+            "ecart_au_dd": 0,
+            "ecart_a_la_sortie": 0,
+            "avis": {
+              "pid": 2,
+              "generation": 2,
+              "index": 6,
+              "base": 4,
+              "irq": 6,
+              "soumissions": 1,
+              "soldes": 1,
+              "reveils": 1,
+              "rx_separes": 0,
+              "attente_purgee": 0,
+              "dette": 0,
+              "tcg": {
+                "avant": 6,
+                "apres": 6,
+                "remappages_au_retour": 2,
+                "ancien": 5
+              }
+            },
+            "recoltes": {
+              "tx": 1,
+              "rx": 1
+            },
+            "trames": [
+              "3f0c8ef805bb571f3b3b23e7a24570fedc3e1e42adec4e9ee6ca6c0431c1a86a",
+              "7b742fe766c64536d8222529a90aeb7c714ff36a99c99284f9411c31693d8005"
+            ],
+            "cadres_rendus": 8,
+            "lectures_voisin": [
+              139,
+              268,
+              272,
+              274
+            ],
+            "bornes": [
+              {
+                "borne": "admission",
+                "octets_trace": 26340,
+                "irq_cumule": 4,
+                "irq_depuis_admission": 0,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 0
+              },
+              {
+                "borne": "actif",
+                "octets_trace": 46899,
+                "irq_cumule": 6,
+                "irq_depuis_admission": 2,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "apic",
+                  "rappel",
+                  "remappage",
+                  "apic"
+                ],
+                "remappages_voisin": 129,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "attente",
+                "octets_trace": 46899,
+                "irq_cumule": 6,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "livraison",
+                "octets_trace": 47055,
+                "irq_cumule": 6,
+                "irq_depuis_admission": 2,
+                "evenements": [],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 2
+              },
+              {
+                "borne": "appel",
+                "octets_trace": 47646,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [
+                  "annonce:0",
+                  "remappage",
+                  "apic",
+                  "rappel",
+                  "remappage",
+                  "apic"
+                ],
+                "remappages_voisin": 1,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "gel",
+                "octets_trace": 48163,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "retour",
+                "octets_trace": 48721,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "ancienne",
+                "octets_trace": 48721,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "perimee",
+                "octets_trace": 48721,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 0,
+                "remappages_depuis_admission": 4
+              },
+              {
+                "borne": "sortie",
+                "octets_trace": 49033,
+                "irq_cumule": 8,
+                "irq_depuis_admission": 4,
+                "evenements": [],
+                "remappages_voisin": 2,
+                "remappages_depuis_admission": 4
+              }
+            ]
+          }
+        ],
+        "lectures": [
+          0,
+          2,
+          3,
+          132,
+          137,
+          139,
+          139,
+          268,
+          272,
+          274,
+          274,
+          274
+        ],
+        "sources": {
+          "serie.log": "97627e293823445432c9f9609ba6e17d0232630283ab8f46c2f7b628efebd051",
+          "qemu.log": "348bab41ff24d588b744e20a3ba7f6d946fffd3ded2c8f948c9d67b4ff1c4145",
+          "ethernet.pcap": "9adcd50d3eef268cc3e55b0a5adf12914fb4081fa340d08b2b9a924ee9eaf038",
+          "controle.json": "21482f4a2cf1180b81c253dc797c4c7ed542074c3c0e1cd9a31682685a40102a",
+          "entrees.json": "561e8367b9b8fb4c1ad243bc0c6b076d1eb7a39076520f067c348e7e97c5a74f"
+        }
+      }
+    }
+  },
+  "mutations_msi": 80,
+  "irq82574": "0e5f007ff2da9e768e33d0f7a9ed59bdb03c4876e76d5e29b8d2e9808ad6ce61",
+  "localisations": {
+    "passifs/live-admission-a8": 65,
+    "passifs/live-admission-a8.stripped": 65,
+    "passifs/photo-decodeurs": 65,
+    "passifs/photo-decodeurs.stripped": 65,
+    "produits/arm": 57,
+    "produits/arm.stripped": 57,
+    "produits/q35": 99,
+    "produits/q35.stripped": 99,
+    "produits/x86": 65,
+    "produits/x86.stripped": 65
+  },
+  "comparaisons": {
+    "82574-candidat.elf": {
+      "reference": "82574-candidat.elf",
+      "sha256": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
+      "identique": true,
+      "charge_identique": true,
+      "entree_identique": true
+    },
+    "elf-1/acteur.elf": {
+      "reference": "elf-2/acteur.elf",
+      "sha256": "bee032906e51f128d86b0bf6546f26a5c21b3cfb24bec25613af6383079b35f0",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "elf-1/novaos": {
+      "reference": "elf-2/novaos",
+      "sha256": "369cc2607b2d9084c33d9f84870d42323e74eed8512e91b9c3b2c69e898c5c75",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": false
+    },
+    "elf-2/acteur.elf": {
+      "reference": "elf-1/acteur.elf",
+      "sha256": "88954a685b246a7ebfd40b73a3b9bdc8b853f60ff7b7d63e4365291b3b752b7e",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "elf-2/novaos": {
+      "reference": "elf-1/novaos",
+      "sha256": "9656dd8b2c4002c333e66a8b481f6fb38dc03d9a10340543e5fe3b847e978a9c",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": false
+    },
+    "passifs/live-admission-a8": {
+      "reference": "passifs/live-admission-a8",
+      "sha256": "9c5889c3ac6c5f1251f64b1da1cfb98aab4114c7f705b835cdf99a8e0a8bfa20",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "passifs/live-admission-a8.stripped": {
+      "reference": "passifs/live-admission-a8.stripped",
+      "sha256": "6044698abda468925e8ea4ee7a4b80c4470b94e78f6d42cd55f8bbea0a1c9cff",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "passifs/photo-decodeurs": {
+      "reference": "passifs/photo-decodeurs",
+      "sha256": "168d74dee17a61cc6d138e35c7bd471807638a95e5dbca05afdbc9de86739baa",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "passifs/photo-decodeurs.stripped": {
+      "reference": "passifs/photo-decodeurs.stripped",
+      "sha256": "d6d4205cbb0b438a17f4ebc5b4787c8fdff14d8466b2d88b71579f6b3f80208f",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "produits/arm": {
+      "reference": "produits/arm",
+      "sha256": "4ac23db8b103aa057583a27fd46cfdd7237f4f78a0a4d02aa5bac3fcf8b3ea75",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "produits/arm.stripped": {
+      "reference": "produits/arm.stripped",
+      "sha256": "cef417520209243eb44d22498695b34c20213272aebf11af85bfdfe635764461",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "produits/modele.elf": {
+      "reference": "produits/modele.elf",
+      "sha256": "0850524635b26a8574cc4c6e551931c6d1756ed4e7b02b697b2b0c02d383695d",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "produits/q35": {
+      "reference": "produits/q35",
+      "sha256": "ad7cd94b2628374c4fb26d4d8318690102a5ff1db1bd406a6c142e3a8cac6700",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "produits/q35.stripped": {
+      "reference": "produits/q35.stripped",
+      "sha256": "046e2d88c890136a212564be0e6b02bec5e4cf059b7985e68224baded745e10d",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "produits/x86": {
+      "reference": "produits/x86",
+      "sha256": "45eb89e30caf999abee569aca96ff2e57b09df80aca63950e5a4071b272589e0",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    },
+    "produits/x86.stripped": {
+      "reference": "produits/x86.stripped",
+      "sha256": "bffbecc980fba297f6c7bca9d17b8aedbcdc06fc966c6c99b340bc692ca0c5bc",
+      "identique": false,
+      "charge_identique": false,
+      "entree_identique": true
+    }
+  },
+  "incorpores": {
+    "elf-1/novaos": null,
+    "elf-2/novaos": null,
+    "passifs/live-admission-a8": {
+      "autres": 67,
+      "differents": 12,
+      "internes": 179615,
+      "intervalles": 32
+    },
+    "passifs/live-admission-a8.stripped": {
+      "autres": 67,
+      "differents": 12,
+      "internes": 179615,
+      "intervalles": 32
+    },
+    "passifs/photo-decodeurs": {
+      "autres": 67,
+      "differents": 12,
+      "internes": 179615,
+      "intervalles": 32
+    },
+    "passifs/photo-decodeurs.stripped": {
+      "autres": 67,
+      "differents": 12,
+      "internes": 179615,
+      "intervalles": 32
+    },
+    "produits/arm": {
+      "autres": 59,
+      "differents": 11,
+      "internes": 471650,
+      "intervalles": 29
+    },
+    "produits/arm.stripped": {
+      "autres": 59,
+      "differents": 11,
+      "internes": 471650,
+      "intervalles": 29
+    },
+    "produits/modele.elf": null,
+    "produits/q35": {
+      "autres": 102,
+      "differents": 11,
+      "internes": 172936,
+      "intervalles": 34
+    },
+    "produits/q35.stripped": {
+      "autres": 102,
+      "differents": 11,
+      "internes": 172936,
+      "intervalles": 34
+    },
+    "produits/x86": {
+      "autres": 67,
+      "differents": 11,
+      "internes": 172936,
+      "intervalles": 30
+    },
+    "produits/x86.stripped": {
+      "autres": 67,
+      "differents": 11,
+      "internes": 172936,
+      "intervalles": 30
+    }
+  },
+  "executables": {
+    "82574-candidat.elf": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
+    "elf-1/NOVAOS.ELF": "550416be72bfec3bc12fa592fea53d8969e59fdea1db1cea2e211687903ae5b7",
+    "elf-1/acteur.elf": "bee032906e51f128d86b0bf6546f26a5c21b3cfb24bec25613af6383079b35f0",
+    "elf-1/novaos": "369cc2607b2d9084c33d9f84870d42323e74eed8512e91b9c3b2c69e898c5c75",
+    "elf-2/NOVAOS.ELF": "f578a50be8f550c014d760193cb9b0a7292e7ca65475891e4d9f32226291234e",
+    "elf-2/acteur.elf": "88954a685b246a7ebfd40b73a3b9bdc8b853f60ff7b7d63e4365291b3b752b7e",
+    "elf-2/novaos": "9656dd8b2c4002c333e66a8b481f6fb38dc03d9a10340543e5fe3b847e978a9c",
+    "hotes-1/aarch64/auto-oem": "97347d04cd15f9fe56c72361931b9caab2ada9a35c195557a53ae3cf7407ddb3",
+    "hotes-1/aarch64/automatique": "8fc058ac20277cd1782be257c5e617147f6d5881f8de6f1dce7787ec1f02a7c8",
+    "hotes-1/aarch64/fixe": "1309aee5911d3741af8f3c91143b113c9dc6982f4d2d82b9ea75e57837558eed",
+    "hotes-1/aarch64/oem": "9299e326fb27e789049da155ce3b604b2a5a5ee657eff33deca9761c9536258f",
+    "hotes-1/aarch64/renegociation": "98b8d9b3f596d1a6227a70b580d96a4a64933e67c8f216bca29cddcaddb872d2",
+    "hotes-1/aarch64/service": "0d109568ebb5336a1fcb574053800170b314d545c83e12ddf904c711f1a3a34d",
+    "hotes-1/aarch64/vitesse_service": "78001f8d26696fa635801de7102e833daf7dcf3bfcce3387027033732d603a40",
+    "hotes-1/dialogue/aarch64-auto": "7b88ee0f4443bce44add3837159854ad7e5515646f12c2ca67bb7cb716fe8112",
+    "hotes-1/dialogue/aarch64-fixe": "184df4eb4ec64604b7f18f68772f06f9a75c5835701b71fb721baec2636ba110",
+    "hotes-1/dialogue/x86_64-auto": "adef4021162d7edaa17081be0547a7664233ab4e3865be04730eada99a03dcd9",
+    "hotes-1/dialogue/x86_64-fixe": "04b8c0265a0779848e1e3d775708aa4f8ece5ca1713de43a97e57149e50046c8",
+    "hotes-1/x86_64/auto-oem": "b9888980bebf0ee9658b090fcd87854e4995e2715fd6f8878dd401e2c651e210",
+    "hotes-1/x86_64/automatique": "9347011ad6febcbf683347775dd9f5ff7d09183ce5ce19d69538c1913c404438",
+    "hotes-1/x86_64/fixe": "47c050472ebb0e1834f2196e1a8966b06407544bc6b610fc4311ba617a786459",
+    "hotes-1/x86_64/oem": "a859e9c3660935cf559b87ea15ed5c9ecc15aaddc3c5adfd16531e3a13d5c993",
+    "hotes-1/x86_64/renegociation": "180304728b7e24f3fc9ba5fc6481720d513af9a15be93c1eeba0250367350dbc",
+    "hotes-1/x86_64/service": "b193aa151ad5c344d53f4873ee1453cfdf3c0f1e71bb8db62027a40a6685c828",
+    "hotes-1/x86_64/vitesse_service": "c35876fc15384feced9a7c68d877da95afa4f37f1eafa80bcf93aef9762034d2",
+    "passifs/live-admission-a8": "9c5889c3ac6c5f1251f64b1da1cfb98aab4114c7f705b835cdf99a8e0a8bfa20",
+    "passifs/live-admission-a8.stripped": "6044698abda468925e8ea4ee7a4b80c4470b94e78f6d42cd55f8bbea0a1c9cff",
+    "passifs/photo-decodeurs": "168d74dee17a61cc6d138e35c7bd471807638a95e5dbca05afdbc9de86739baa",
+    "passifs/photo-decodeurs.stripped": "d6d4205cbb0b438a17f4ebc5b4787c8fdff14d8466b2d88b71579f6b3f80208f",
+    "produits/aarch64/validation": "464db087f2959251ece107e15c79619ddb8d08d93d9d0bd0a8a3f84d7dbc6298",
+    "produits/aarch64/validation.txt": "61fcb895d3b78aa81af10a1e9540a70caf56f43a351f2a8d9904f1601f9086ea",
+    "produits/arm": "4ac23db8b103aa057583a27fd46cfdd7237f4f78a0a4d02aa5bac3fcf8b3ea75",
+    "produits/arm.stripped": "cef417520209243eb44d22498695b34c20213272aebf11af85bfdfe635764461",
+    "produits/modele.elf": "0850524635b26a8574cc4c6e551931c6d1756ed4e7b02b697b2b0c02d383695d",
+    "produits/q35": "ad7cd94b2628374c4fb26d4d8318690102a5ff1db1bd406a6c142e3a8cac6700",
+    "produits/q35.stripped": "046e2d88c890136a212564be0e6b02bec5e4cf059b7985e68224baded745e10d",
+    "produits/x86": "45eb89e30caf999abee569aca96ff2e57b09df80aca63950e5a4071b272589e0",
+    "produits/x86.stripped": "bffbecc980fba297f6c7bca9d17b8aedbcdc06fc966c6c99b340bc692ca0c5bc",
+    "produits/x86_64/validation": "73fdfcfbb3067a97fa9c689d389827a5fc8b401d97c6822512aee28ac2d75f83",
+    "produits/x86_64/validation.txt": "58571c964e0b41d1cec8a7be7a7341d3ba4d28944c39ce07c2cf21904773268a",
+    "q35-1/trames-alx/BOOTX64.EFI": "1fba0668c678035d1db4ec3294cb270bf7744f0445cfced3c10fb3c5a04633d4",
+    "q35-1/trames-tgp/BOOTX64.EFI": "7901b6fc0d85fa9ac9427cacc378692a9e15218dfe2ea0ed09abfdeb00f4c7ff",
+    "q35-1/tx-avant-tgp/BOOTX64.EFI": "8a9dd7dda74c177ddaa52c50740004c1bc780a124f0eebd70d70a0ab86d20f97",
+    "q35-suite-1/mort-trames-alx/BOOTX64.EFI": "fe51c409e5e3301c1745b807b44229b001cb0b154eb2d93613ec5111203ed3f9",
+    "q35-suite-1/mort-trames-tgp/BOOTX64.EFI": "6eba34d0272af99119bf43584df715e790b43d43cd0615edf859475002ec6ed5",
+    "q35-suite-1/perte-active-alx/BOOTX64.EFI": "5fd85abd6abbedc1f32355dbd72218f3100caad0e1c9be4b5830bdcb47fee7bb",
+    "q35-suite-1/perte-active-tgp/BOOTX64.EFI": "d083e97be9a79a199d3802d873c8d50ce3be48f7ccc23c731534d6e53c8804cf",
+    "q35-suite-1/perte-due-alx/BOOTX64.EFI": "07d13c1891b658d95a0e107e86c2a6a92d7ffb4549194a0a487a4ba920139a4b",
+    "q35-suite-1/perte-due-tgp/BOOTX64.EFI": "4bcc23f55cbbd4cd22025474527be526177289da6b0dd63af20e5ce00d250ace",
+    "q35-suite-1/tx-apres-alx/BOOTX64.EFI": "fdcab1f9ab5c1caa5573889d250ecc286478eae7752b9194605b1dc682e0d6c7",
+    "q35-suite-1/tx-apres-tgp/BOOTX64.EFI": "4c4be4835419601be67378a51b91ff81cd0f8eafba22c8f94d69a47c857f2909",
+    "q35-suite-1/tx-avant-alx/BOOTX64.EFI": "3dc72ba35742d539261c9808cca142a9e0b06cc336be7d0f0eb39471b104c3a0",
+    "q35-suite-1/tx-avant-tgp/BOOTX64.EFI": "8a9dd7dda74c177ddaa52c50740004c1bc780a124f0eebd70d70a0ab86d20f97",
+    "q35-suite-1/tx-sans-fin-alx/BOOTX64.EFI": "9cf6785b6696d4a70f5fdc35d3706e49bf96ed86ff92dc8ba968f771cc03974a",
+    "q35-suite-1/tx-sans-fin-tgp/BOOTX64.EFI": "8a49cc6c4fffa6a32fa9d96d34178db9d69011ad109a58ab8a5866a0396c78e6",
+    "q35-suite-1/tx-tardif-alx/BOOTX64.EFI": "8f2fece7956151c08b20490ad877803e62311113a88a688efa848eb4ce7c7a6e",
+    "q35-suite-1/tx-tardif-tgp/BOOTX64.EFI": "c5093ac98584e38510fc90301315a2e3e0538ec2e92e9d3cf51d28922c367438",
+    "q35-suite-1/wait-avis-alx/BOOTX64.EFI": "3756c187b5c48db7588f8ccf91c192ae8d7977ba510171546c9a0f190061b4ba",
+    "q35-suite-1/wait-avis-tgp/BOOTX64.EFI": "89da43438fd5fac647c7974837436cb0a805b829ea9dd4e17e252ab0b71f43fe",
+    "q35-suite-2/auto-descente-alx/BOOTX64.EFI": "88814bd3b7fb3fd9d7b109807adf21b626b3a4559fe71354f11be253ef48371a",
+    "q35-suite-2/auto-descente-tgp/BOOTX64.EFI": "bc66426717e10aa4ea027e0ac8b157d91163f0494ea4d2eeb7ed76dfb0bb74d1",
+    "q35-suite-2/auto-due-alx/BOOTX64.EFI": "04155c57eab6beec9389ade29eaaee4d3c1fe6820a82a1f4cec211c9d0e2db88",
+    "q35-suite-2/auto-due-tgp/BOOTX64.EFI": "9697fc33ec4a82d5c920c80ee34b4eee488b264909934bd2c4d8c630df2a4cf9",
+    "reservation-1/aarch64": "07e36246dfc65cc9941b81d1fb55bc1fc5e84119138322a0beb806a71cd66b0b",
+    "reservation-1/x86_64": "2723641478e514340f70269240b92d0f4cfa181098dd4df3d0eb523aea90db17",
+    "temoin82574/multi-msi.efi": "ae9bb211f53d4a0f158616f6db339b82946958c4c24f6e877135e5f4712c3da3",
+    "temoin82574/multi-msix.efi": "dc49a92dcc35832faba6001001fe3626f1dfa71afe4f6da3443a292f8fc2cbdf",
+    "temoin82574/multi-neuf.efi": "fe27424e75047c215a7deb2e8eeb262c2cb46b509c82ca5aad6056c046d75ec9",
+    "temoin82574/multi-reprise.efi": "be8b07da3b4411263bbd17c044402c74999e3e73519ce8447fda269d2a5f429f",
+    "temoin82574/retard.efi": "a82c142a75abf1f67670a84cbca4802fc4dbe9c27c40fd9b5b6463ec684dac51"
+  }
+}
