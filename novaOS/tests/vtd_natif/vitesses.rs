@@ -58,6 +58,10 @@ fn observer(pair: u16) -> Lien {
 }
 
 pub(super) struct Dialogue {
+    #[cfg(feature = "ethernet-renegociation-ram")]
+    generation: Cell<u64>,
+    #[cfg(feature = "ethernet-renegociation-ram")]
+    rejets: Cell<[bool; 3]>,
     pair: Cell<u16>,
     preparation: Cell<Option<phy::Configuration>>,
     // Champs configurés du modèle, relus indépendamment de la proposition.
@@ -70,6 +74,10 @@ pub(super) struct Dialogue {
 impl Dialogue {
     pub(super) fn neuf() -> Self {
         Self {
+            #[cfg(feature = "ethernet-renegociation-ram")]
+            generation: Cell::new(1),
+            #[cfg(feature = "ethernet-renegociation-ram")]
+            rejets: Cell::new([false; 3]),
             pair: Cell::new(0),
             preparation: Cell::new(None),
             mac: Cell::new([0; 9]),
@@ -98,6 +106,8 @@ impl Dialogue {
         }
         let i = usize::try_from(g.checked_sub(10)?).ok()?;
         let annonce = *ANNONCES.get(i)?;
+        #[cfg(feature = "ethernet-renegociation-ram")]
+        let annonce = if g == 11 { 127 } else { annonce };
         let pair = self.pair.get();
         let resolu = observer(pair);
         if phy::preparer(PORT, SUPPORT, pair, resolu).is_none() {
@@ -110,12 +120,18 @@ impl Dialogue {
             return None;
         }
         let Lien::Actif { mbits, duplex } = resolu else { return None };
+        self.ecrire_offre(w, resolu)?;
+        self.etat.set(Etat::Offre);
+        Some((PORT, SUPPORT, pair, mbits, duplex))
+    }
+
+    fn ecrire_offre(&self, w: &mut [u8; 128], resolu: Lien) -> Option<()> {
+        let pair = self.pair.get();
         w[16..18].copy_from_slice(&PORT.to_le_bytes());
         w[18..20].copy_from_slice(&SUPPORT.to_le_bytes());
         w[20..22].copy_from_slice(&pair.to_le_bytes());
         w[22..31].copy_from_slice(&resolu.encoder()?);
-        self.etat.set(Etat::Offre);
-        Some((PORT, SUPPORT, pair, mbits, duplex))
+        Some(())
     }
 
     fn lire(&self) -> Option<Lien> {
@@ -173,5 +189,72 @@ impl Dialogue {
 
     pub(super) fn actif(&self) -> bool {
         self.etat.get() == Etat::Actif && self.lire().is_some()
+    }
+}
+
+// La génération de configuration appartient au même lot. Seul le courtier
+// passe d'une annonce à la suivante. Aucun rang de trame ne donne le mode.
+#[cfg(feature = "ethernet-renegociation-ram")]
+impl Dialogue {
+    pub(super) fn initial(&self) -> bool {
+        self.generation.get() == 1
+    }
+
+    pub(super) fn generation(&self) -> u64 {
+        self.generation.get()
+    }
+
+    pub(super) fn suspendre(&self, cfg: u64, w: &mut [u8; 128]) -> Option<(u16, u64)> {
+        if !self.actif() || cfg != self.generation.get().checked_add(1)?
+            || w[16..32].iter().any(|&v| v != 0) {
+            return None;
+        }
+        // Dernière modification des annonces sans changement du meilleur mode.
+        const PARTENAIRE: [u16; 3] = [15, 95, 127];
+        let pair = *PARTENAIRE.get(usize::try_from(cfg.checked_sub(2)?).ok()?)?;
+        // Ferme le passage actif, y compris si l'observation suivante échoue.
+        self.etat.set(Etat::Incident);
+        self.generation.set(cfg);
+        self.preparation.set(None);
+        self.pair.set(pair);
+        self.rejets.set([false; 3]);
+        let resolu = observer(pair);
+        phy::preparer(PORT, SUPPORT, pair, resolu)?;
+        let Lien::Actif { mbits, .. } = resolu else { return None };
+        self.ecrire_offre(w, resolu)?;
+        self.etat.set(Etat::Offre);
+        Some((pair, mbits))
+    }
+
+    // Les trois indicateurs sont de l'instrumentation des refus, jamais
+    // une précondition pour accepter la nouvelle configuration.
+    pub(super) fn accord(&self, cfg: u64, w: &[u8; 128]) -> Option<()> {
+        let mut rejets = self.rejets.get();
+        if self.etat.get() == Etat::Configure && cfg.checked_add(1) == Some(self.generation()) {
+            rejets[0] = true;
+        } else if cfg != self.generation() || self.initial() {
+            return None;
+        } else if self.pret() {
+            rejets[2] = true;
+        } else if self.etat.get() == Etat::Configure {
+            if self.confirmer(w).is_some() {
+                return Some(());
+            }
+            rejets[1] = true;
+        }
+        self.rejets.set(rejets);
+        None
+    }
+
+    pub(super) fn rejets(&self) -> [bool; 3] {
+        self.rejets.get()
+    }
+
+    pub(super) fn applicable(&self, cfg: u64, w: &[u8; 128]) -> Option<u64> {
+        (cfg == self.generation() && !self.initial() && self.pret()).then_some(())?;
+        let lu = self.lire()?;
+        (lu.encoder()? == w[16..25]).then_some(())?;
+        let Lien::Actif { mbits, duplex: true } = lu else { return None };
+        Some(mbits)
     }
 }

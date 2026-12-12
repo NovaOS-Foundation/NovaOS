@@ -19,9 +19,10 @@ def commande(*args, env):
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--vitesses"], ["--oem"]):
-        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--vitesses|--oem]")
-    auto = sys.argv[1:] == ["--vitesses"]
+    if sys.argv[1:] not in ([], ["--net2"], ["--net3"], ["--net4"], ["--vitesses"], ["--renegociation"], ["--oem"]):
+        raise SystemExit("usage: construire_isolation.py [--net2|--net3|--net4|--vitesses|--renegociation|--oem]")
+    renegociation = sys.argv[1:] == ["--renegociation"]
+    auto = renegociation or sys.argv[1:] == ["--vitesses"]
     net4 = auto or sys.argv[1:] == ["--net4"]
     net3 = net4 or sys.argv[1:] == ["--net3"]
     oem = sys.argv[1:] == ["--oem"]
@@ -57,6 +58,8 @@ def main():
             flags.extend(("--cfg", "net4_ram"))
         if auto:
             flags.extend(("--cfg", "vitesses_ram"))
+        if renegociation:
+            flags.extend(("--cfg", "renegociation_ram"))
         if target.startswith("x86"):
             flags.append("-Cno-redzone=yes")
         for lib, src in (("ethernet_v1", "tests/ethernet_v1/lib.rs"),
@@ -65,11 +68,20 @@ def main():
             commande(*flags, "--crate-name", lib, "--crate-type=rlib", src, "-o", dest, env=env)
             flags.extend(("--extern", f"{lib}={dest}"))
         actor = out / "acteur.elf"
+        script = Path("user/gestionnaire-4d/acteur.ld")
+        if renegociation:
+            # L'Endpoint du service et les temporaires de ses appels viennent
+            # s'ajouter à la pile du pilote, dans cet acteur de laboratoire seul.
+            original = (ROOT / "novaOS" / script).read_text()
+            if original.count(". += 64K;") != 1:
+                raise ValueError("Réserve de pile de référence inconnue")
+            script = out / "acteur-service.ld"
+            script.write_text(original.replace(". += 64K;", ". += 256K;"))
         commande(*flags, "--cfg", "bail_ram", "-Cstrip=symbols", "-Clink-arg=-zmax-page-size=4096",
-                 "-Clink-arg=-Tuser/gestionnaire-4d/acteur.ld", "-L", out,
+                 f"-Clink-arg=-T{script}", "-L", out,
                  "user/ethernet-pci/acteur.rs", "-o", actor, env=env)
         commande("cargo", "build", "--release", "--locked", "--offline", "--target", target,
-                 "-p", "novaos", "--features", "ethernet-oem-ram" if oem else "ethernet-vitesses-ram" if auto else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
+                 "-p", "novaos", "--features", "ethernet-oem-ram" if oem else "ethernet-renegociation-ram" if renegociation else "ethernet-vitesses-ram" if auto else "ethernet-net4-ram" if net4 else "ethernet-net3-ram" if net3 else "ethernet-net2-ram" if net2 else "ethernet-bail-ram",
                  env=dict(env, NOVA_THREAD_PROBE_ELF=str(actor)))
         kernel = out / "novaos"
         shutil.copyfile(BASE / "iso-cargo" / target / "release/novaos", kernel)

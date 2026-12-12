@@ -76,7 +76,7 @@ def parcours(serie, cycles):
                     prendre(f"REN suspension {titulaire} cfg={cfg} pair={annonce} "
                             f"tx={tx-1} rx={rx} observe={mbits}")
                     prendre(f"REN reprise {titulaire} cfg={cfg} mbits={mbits} duplex=1 "
-                            f"relu={mbits} ancien=1 discordant=1 double=1")
+                            f"relu={mbits} ancien=1 discordant=1 double=1 tardif=1")
                 palier = dict(cfg=cfg, pair=annonce, mbits=mbits, bps=bps, etroit=etroit,
                               tx_debut=tx, rx_debut=rx+1, tx=0, rx=0, octets_tx=0,
                               octets_rx=0, consultations=0)

@@ -1,6 +1,11 @@
 {
-  "approved_sha256": "5f4b4f2f476a404d0d06a88caa0a9b559252af694e750a0914c18e622c0e5b37",
-  "commit": "2ec802c3eac30bafda509eaa32a383b2714567de",
+  "anchor": {
+    "metadata": {
+      "approved_sha256": "5f4b4f2f476a404d0d06a88caa0a9b559252af694e750a0914c18e622c0e5b37"
+    },
+    "sha256": "7cf02886a6878392d46f420009176ec380e5b252059f8f4f726bce678a9eac51"
+  },
+  "commit": "49ce100194e023f55b8c1f25c69ec48801125ae6",
   "files": {
     "novaOS/tests/ethernet_v1/auto_tests.rs": {
       "blob": "29aeab96a2581fefb59dea0d234b0db9781499ee",
@@ -241,11 +246,11 @@
       "sha256": "1fa0b6766a2d3338f70b4bcd4f5c92d2a38e1ade868efa6ff99e48ecb2ded73c"
     },
     "novaOS/user/ethernet/backend.rs": {
-      "blob": "5c22740159b690e4e9c8939a44844ec2c7f87c6e",
-      "bytes": 982,
+      "blob": "cbd2cc1f2a5b3db29894b80919d1fca1fa79aeae",
+      "bytes": 24225,
       "mode": "100644",
       "role": "net",
-      "sha256": "7dfc61c085c8c32d7023d9570a25a237119c3df03d0961407fa70346e690b1e5"
+      "sha256": "0170134858ad88217a102431feab8318272e605a826bb8906bcacb80ae76249c"
     },
     "novaOS/user/ethernet/baux_pci.rs": {
       "blob": "802258642081b8fd54a0b5c7cfc37ee365bd36c5",
@@ -416,11 +421,11 @@
       "sha256": "92e7775f81c2b246d5795101af02f7069dcb1d98631b7ee6df0cb7a6597d4eb4"
     },
     "novaOS/user/ethernet/service.rs": {
-      "blob": "1516103634b7384fe3bd0613d79a75e7a93c4546",
-      "bytes": 25435,
+      "blob": "89bb906f694a2f02dd72ad77a3c9b246d5092428",
+      "bytes": 25371,
       "mode": "100644",
       "role": "net",
-      "sha256": "fb122803d38d75e5441beae2cac9f0144ad463fc1505af785937f3a6ae1fcfef"
+      "sha256": "f2ef2bed9a2018d2cd491d9a6524aa479893f96931a4e8f9294938b82d0271dd"
     },
     "novaOS/user/ethernet/servir_backend.rs": {
       "blob": "fa44daefe1c3df5e6a4011a3956c44b4f2ed491a",
@@ -500,6 +505,7 @@
       "sha256": "d4556f821692d65c202fc8a8a6ffd2d38d261db4516630f8cd57990efb7c1454"
     }
   },
+  "format": "nova-source-replacements-v2",
   "inventory_sha256": "0046f6e4f480a5f3197a145348b44763756db05e1fc37f44b8e9fa3d4094ecd7",
   "manifest_sha256": "ae70f200768086132f87da35b9bdf1b4fba3378739c8a125bd61199faccb7d9e",
   "notices": {
@@ -514,5 +520,27 @@
   "projection": "ca9b8dbff198fa36f43909d765cb23721d60a3f6",
   "projection_tree": "66937db89e8987caac97486e5c9c59c7c471bd73",
   "repository": "https://github.com/NovaOS-Foundation/NovaNet.git",
-  "tree": "b50fde6dbc3b2ba56b02c0bf73bcccf9ba1f10e1"
+  "steps": [
+    {
+      "commit": "2ec802c3eac30bafda509eaa32a383b2714567de",
+      "previous": {
+        "novaOS/user/ethernet/backend.rs": {
+          "blob": "5c22740159b690e4e9c8939a44844ec2c7f87c6e",
+          "bytes": 982,
+          "mode": "100644",
+          "role": "net",
+          "sha256": "7dfc61c085c8c32d7023d9570a25a237119c3df03d0961407fa70346e690b1e5"
+        },
+        "novaOS/user/ethernet/service.rs": {
+          "blob": "1516103634b7384fe3bd0613d79a75e7a93c4546",
+          "bytes": 25435,
+          "mode": "100644",
+          "role": "net",
+          "sha256": "fb122803d38d75e5441beae2cac9f0144ad463fc1505af785937f3a6ae1fcfef"
+        }
+      },
+      "tree": "b50fde6dbc3b2ba56b02c0bf73bcccf9ba1f10e1"
+    }
+  ],
+  "tree": "42e630611c73241b9162d62f68c256fa3992ba71"
 }

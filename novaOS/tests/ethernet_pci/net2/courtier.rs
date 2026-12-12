@@ -185,6 +185,13 @@ fn pair(c: &mut Canal, j: &mut Journal, intel: bool) {
         }
     }
 }
+// Le service s'intercale uniquement sur le préfixe du dialogue non mesuré.
+// Les deux extrémités suivent le rang des trames, pas celui des fragments IPC.
+#[cfg(renegociation_ram)]
+fn desservi(g: u64, s: u64) -> bool {
+    matches!(g, 10 | 11) && (1..=16).contains(&s)
+}
+
 struct Poste<'a> {
     station: Station<'a>,
     dernier: Trame,
@@ -198,10 +205,28 @@ impl Lien for Poste<'_> {
         if s == 1 {
             assert_eq!(donner(34, s, 0, [0; 16], &[]), Err(rt::REFUSED));
         }
+        #[cfg(renegociation_ram)]
+        let client = desservi(self.station.c.g, s);
+        #[cfg(renegociation_ram)]
+        if client {
+            renegociation::client_avant(s, f.len());
+        }
         donner(20, s, f.len(), [0; 16], f).unwrap();
         let r = self.station.aller_retour(f);
+        let n = r.len();
         donner(29, s, r.len(), [0; 16], r).unwrap();
-        r
+        #[cfg(renegociation_ram)]
+        if client {
+            // Le client rend compte après réception des réponses du service.
+            // Le pilote ne passe au palier suivant qu'après ce rendez-vous.
+            let bilan = renegociation::client_apres(s, r.len());
+            for (i, mot) in bilan.into_iter().enumerate() {
+                publier(223 + i, mot);
+            }
+            signal(222, s);
+            self.station.c.envoyer(&[0x76]);
+        }
+        &self.station.r[..n]
     }
     fn mesure(&mut self, debut: bool) {
         self.station.mesure(debut)
@@ -249,6 +274,8 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
         fil.envoyer(&[10]);
     }
     let mut p = ouvrir(b, intel);
+    #[cfg(renegociation_ram)]
+    let mut service = desservi(c.g, 1).then(|| renegociation::Service::neuf(b, A));
     if court() && c.g >= 16 {
         assert_eq!(
             p.emettre(b, 0, &temoin(1), &mut [0; 60]),
@@ -264,8 +291,17 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
     loop {
         c.suivant();
         fil.suivant();
-        let mut n = c.lire(&mut f);
         let s = credits + 1;
+        #[cfg(renegociation_ram)]
+        let mut courant = service.as_mut().filter(|_| desservi(c.g, s));
+        #[cfg(renegociation_ram)]
+        if let Some(svc) = courant.as_deref_mut() {
+            if matches!(s, 5 | 9 | 13) {
+                crate::relais::renegocier(&mut p, b).unwrap();
+            }
+            svc.avant(s, p.generation_ram(), p.mode_ram().unwrap().vers_ouverture().unwrap());
+        }
+        let mut n = c.lire(&mut f);
         if n == 0 {
             assert!(!incident());
             fil.envoyer(&[0; 3]);
@@ -306,6 +342,10 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
                 Ok(EtatLien::Actif { .. })
             ));
         }
+        #[cfg(renegociation_ram)]
+        if let Some(svc) = courant.as_deref_mut() {
+            svc.deposer(&mut f[..n]);
+        }
         let d = p.emettre(b, 0, &f[..n], &mut t).unwrap();
         assert_eq!(d.serie, s);
         assert_eq!(p.emettre(b, 0, &f[..n], &mut t), Err(Erreur::Etat));
@@ -318,6 +358,13 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
             t[0] ^= 1;
         }
         donner(21, s, n, d.octets, &t[..n]).unwrap();
+        #[cfg(renegociation_ram)]
+        if let Some(svc) = courant.as_deref_mut() {
+            svc.publier();
+            if s == 1 {
+                crate::relais::transition_occupee(&mut p, b);
+            }
+        }
         if s == 1 {
             assert_eq!(donner(34, s, 0, [0; 16], &[]), Err(rt::REFUSED));
         }
@@ -381,6 +428,10 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
         };
         assert_eq!(credit, Ok(1));
         ordre(32, s);
+        #[cfg(renegociation_ram)]
+        if let Some(svc) = courant.as_deref_mut() {
+            svc.solder_tx();
+        }
         if s == 1 {
             assert_eq!(donner(32, s, 0, [0; 16], &[]), Err(rt::REFUSED));
         }
@@ -396,6 +447,10 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
             let pret = p.preter_rx(b).unwrap();
             assert_eq!(pret.serie, retours + 1);
             donner(25, s, 0, pret.octets, &[]).unwrap();
+            #[cfg(renegociation_ram)]
+            if s == 1 && courant.is_some() {
+                crate::relais::transition_occupee(&mut p, b);
+            }
             fil.envoyer(&[5]);
             assert_eq!(fil.exact::<1>(), [6]);
             notification(&mut p, b, intel, false, &mut recus);
@@ -405,6 +460,10 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
                 Ok(Reception::Trame(m))
             );
             ordre(33, s);
+            #[cfg(renegociation_ram)]
+            if let Some(svc) = courant.as_deref_mut() {
+                svc.recevoir(&mut t[..m]);
+            }
             #[cfg(net4_ram)]
             if s == 4 {
                 robuste::pression(b, intel, &f[..n], &t[..m], &fil);
@@ -415,6 +474,11 @@ fn pilote(c: &mut Canal, j: &mut Journal, intel: bool) -> ! {
         }
         assert_eq!(p.en_vol_ram(), [0, 0]);
         c.envoyer(&t[..m]);
+        #[cfg(renegociation_ram)]
+        if let Some(svc) = courant {
+            svc.apres();
+            assert_eq!(c.exact::<1>(), [0x76]);
+        }
     }
     publier(32, recus);
     publier(33, delais);

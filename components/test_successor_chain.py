@@ -117,6 +117,11 @@ class Chain(unittest.TestCase):
     def test_kernel(self):
         self.exercise(nc.kernel, args.kernel)
 
+    def test_net(self):
+        if args.net is None:
+            self.skipTest("supply --net to test NovaNet")
+        self.exercise(nc.net, args.net)
+
     def test_drivers(self):
         self.exercise(nc.drivers, args.drivers)
 
@@ -125,5 +130,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("kernel", "drivers", "scratch"):
         cli.add_argument(name, type=Path)
+    cli.add_argument("--net", type=Path)
     args = cli.parse_args()
     unittest.main(argv=[__file__], verbosity=2)

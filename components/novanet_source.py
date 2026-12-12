@@ -8,6 +8,7 @@ import stat
 import projection_source as projection
 
 LOCK = Path(__file__).resolve().with_name("novanet.lock.json")
+REVIEWED = "7cf02886a6878392d46f420009176ec380e5b252059f8f4f726bce678a9eac51"
 URL = "https://github.com/NovaOS-Foundation/NovaNet.git"
 NOTICE = "novaOS/LICENSE"
 USER = "novaOS/user/ethernet/"
@@ -71,18 +72,21 @@ def require(ok, message):
 def pin():
     require(not LOCK.is_symlink() and LOCK.is_file(), "missing or linked lock")
     lock = json.loads(LOCK.read_bytes(), object_pairs_hook=projection.unique)
-    require(set(lock) == {"repository", "commit", "tree", "projection", "projection_tree",
-                          "inventory_sha256", "approved_sha256", "manifest_sha256", "files", "notices"}, "lock fields")
+    # Keep the 07A inventory immutable. Successors replace only already owned paths.
+    base = lock
+    if lock.get("format") == projection.CHAIN:
+        base, _ = projection.replacements(lock, REVIEWED)
+    require(set(base) == projection.DELIVERY | {"approved_sha256"}, "lock fields")
     require(lock["repository"] == URL, "repository")
     for key in ("commit", "tree", "projection", "projection_tree"):
         require(re.fullmatch("[0-9a-f]{40}", lock[key]) and int(lock[key], 16), key)
     for key in ("inventory_sha256", "approved_sha256", "manifest_sha256"):
-        require(re.fullmatch("[0-9a-f]{64}", lock[key]), key)
+        require(re.fullmatch("[0-9a-f]{64}", base[key]), key)
     files = lock["files"]
     require(len(files) == 71 and set(lock["notices"]) == {NOTICE} and NOTICE not in files, "scope")
     require([sum(n.startswith(p) for n in files) for p in (USER, TEST)] == [41, 30], "subtrees")
     rows = files | lock["notices"]
-    raw = (json.dumps(rows, indent=2, sort_keys=True) + "\n").encode()
+    raw = projection.canonical(base["files"] | base["notices"])
     require(projection.digest(raw) == lock["inventory_sha256"], "inventory")
     for name, row in rows.items():
         require(name == NOTICE or re.fullmatch(r"novaOS/(user/ethernet|tests/ethernet_v1)/[a-z0-9_]+\.(rs|py|c|bin)", name), name)
@@ -117,7 +121,14 @@ def owners(lock, sdk, kernel, drivers, shell):
 
 
 def export(repo, root, lock, git):
-    projection.install(repo, root, lock, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
+    if lock.get("format") == projection.CHAIN:
+        base, edges = projection.replacements(lock, REVIEWED)
+        projection.install_chain(repo, root, base, edges, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
+        # approved.json describes only the original projection. Every successor
+        # and its complete tree have just been checked against the direct parent.
+        lock = base
+    else:
+        projection.install(repo, root, lock, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
     raw = git(repo, "show", lock["commit"] + ":migration/approved.json")
     require(projection.digest(raw) == lock["approved_sha256"], "approved inventory")
     approved = json.loads(raw, object_pairs_hook=projection.unique)
@@ -164,7 +175,9 @@ def checked_receipt(root, revision, lock, sdk, kernel, drivers, shell):
             projection.match(name, expected, data)
         entries[name] = dict(owner=owner, mode=mode, blob=projection.oid("blob", data),
                              sha256=projection.digest(data))
-    return dict(projection.receipt(lock, LOCK), novaOS=revision,
+    receipt = (projection.chain_receipt(lock, LOCK, *projection.replacements(lock, REVIEWED))
+               if lock.get("format") == projection.CHAIN else projection.receipt(lock, LOCK))
+    return dict(receipt, novaOS=revision,
                 providers={name: pkg["commit"] for name, pkg in
                            (("NovaSDK", sdk), ("NovaDrivers", drivers), ("NovaNet", lock))},
                 mixed=entries)

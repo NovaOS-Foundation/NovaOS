@@ -42,7 +42,7 @@ def candidate(owner, repo, parent, child, names):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("owner", choices=("kernel", "drivers"))
+    cli.add_argument("owner", choices=("kernel", "drivers", "net"))
     cli.add_argument("repo", type=Path)
     cli.add_argument("parent")
     cli.add_argument("child")
