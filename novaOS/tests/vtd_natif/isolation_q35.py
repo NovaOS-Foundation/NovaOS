@@ -145,6 +145,10 @@ def relire(texte, niveau="Ring3"):
         from lire_vitesses import transitions
         exiger("net4" in bilan, "Vitesses hors NET4")
         bilan["vitesses"] = transitions(serie, bilan["net4"])
+    if any(s.startswith("REN") for s in serie):
+        from lire_renegociation import parcours
+        exiger("vitesses" in bilan, "Renégociation sans armement automatique")
+        bilan["renegociation"] = parcours(serie, bilan["net4"])
     return bilan
 
 
