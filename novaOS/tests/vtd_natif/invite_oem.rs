@@ -236,8 +236,29 @@ fn installer(pid: u64, alx: bool, perdre: bool) -> Result<Token> {
 
 // Les seuls observateurs partageables sont des compteurs de diagnostic.
 // Ni titre, ni pointeur de trame, ni droit de décision ne sort de la régie.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum InjectionAlx {
+    Aucune,
+    MemeTx,
+    AutreRx,
+}
+
+// Chronologie du banc relue après la sortie de l'enfant ; le Port et le
+// courtier n'en reçoivent aucun champ pour autoriser ou solder une opération.
+#[derive(Default)]
+struct TraceIntercale {
+    avant: AtomicU64,
+    ajout: AtomicU64,
+    apres: AtomicU64,
+    fins: [AtomicU64; 2],
+    brut: AtomicU64,
+    depot: AtomicU64,
+    residu: AtomicU64,
+    terminee: AtomicU64,
+}
 #[derive(Default)]
 pub(crate) struct Trace {
+    intercale: TraceIntercale,
     comptes: [AtomicU64; 6],
     cause: AtomicU64,
     captures: [AtomicU64; 2],
@@ -258,6 +279,15 @@ impl Trace {
         self.prises.load(SeqCst)
     }
     pub(crate) fn rapporter_causes(&self, pid: u64) {
+        let i = &self.intercale;
+        if i.ajout.load(SeqCst) != 0 {
+            hal::log(format_args!(
+                "OEM intercale RAM pid={pid} rang_tx=1 brut={:x} avant={:x} ajout={:x} apres={:x} fins={:?} w1c={:x} residu={:x} terminee={}",
+                i.brut.load(SeqCst), i.avant.load(SeqCst), i.ajout.load(SeqCst), i.apres.load(SeqCst),
+                i.fins.each_ref().map(|n| n.load(SeqCst)), i.depot.load(SeqCst), i.residu.load(SeqCst),
+                i.terminee.load(SeqCst)
+            ));
+        }
         let [tx, rx] = self.captures.each_ref().map(|n| n.load(SeqCst));
         let masque = self.masque_cause.load(SeqCst);
         let w1c = self.w1c.load(SeqCst);
@@ -337,6 +367,7 @@ pub(crate) struct Regie {
     dernier_tx: Option<(u64, [u8; TRAME_MAX])>,
     longueurs: [u16; 2],
     mode: u64,
+    injection: InjectionAlx,
     cause: Cell<u32>,
     fin: Option<Constat<C>>,
     revoque: bool,
@@ -871,7 +902,42 @@ impl ActivitePersistante<'static, u64> for Regie {
             vue,
             origine,
         };
-        self.consulter_port(|p| p.traiter_cause(cle, vue.bar, origine, &droit, capture, ouvert))?;
+        let injection = match (self.injection, self.alx, origine.rx, origine.rang) {
+            (InjectionAlx::MemeTx, true, false, 1) => Some(1 << 15),
+            (InjectionAlx::AutreRx, true, false, 1) => Some(1 << 16),
+            _ => None,
+        };
+        let intercale = &self.etat.observations.intercale;
+        let mut borne = 0;
+        let resultat = self.consulter_port(|p| {
+            p.traiter_cause(cle, vue.bar, origine, &droit, capture, || {
+                let autorise = ouvert();
+                borne += 1;
+                // Le troisième contrôle suit la capture et précède le W1C.
+                // L'injection modifie seulement le verrou de causes du modèle.
+                if let Some(bit) = injection.filter(|_| autorise && borne == 3) {
+                    let avant = self.cause.get();
+                    self.cause.set(avant | bit);
+                    self.fenetre.poser(0x1600, self.cause.get());
+                    intercale.avant.store(avant.into(), SeqCst);
+                    intercale.ajout.store(bit.into(), SeqCst);
+                    intercale.apres.store(self.fenetre.mot(0x1600).into(), SeqCst);
+                    for (dst, fin) in intercale.fins.iter().zip(self.fins) {
+                        dst.store(fin, SeqCst);
+                    }
+                }
+                autorise
+            })
+        });
+        if injection.is_some() {
+            if let Some(mot) = capture.as_ref() {
+                intercale.brut.store(mot.brut.into(), SeqCst);
+                intercale.depot.store(mot.w1c.map(u64::from).unwrap_or(u64::MAX), SeqCst);
+                intercale.residu.store(mot.residu.map(u64::from).unwrap_or(u64::MAX), SeqCst);
+                intercale.terminee.store(u64::from(mot.terminee), SeqCst);
+            }
+        }
+        resultat?;
         let mot = capture.as_ref()?;
         (mot.terminee && mot.residu == Some(0) && self.cause.get() == 0).then_some(())?;
         let o = &self.etat.observations;
@@ -1147,6 +1213,7 @@ pub(crate) fn preparer(l: &Lancement) -> Option<Preparation> {
         dernier_tx: None,
         longueurs: [0; 2],
         mode: l.mode(),
+        injection: l.injection(),
         cause: Cell::new(0),
         fin: None,
         revoque: false,

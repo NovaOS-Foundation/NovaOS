@@ -145,7 +145,8 @@ def relire(texte, niveau="Ring3"):
 def image(b, dossier, *, oem=None):
     cmdline = "ethernet-bail-ram"
     if oem is not None:
-        exiger(oem in ("tgp", "alx", "perte-tgp", "perte-alx", "wait", "revocation")
+        exiger(oem in ("tgp", "alx", "perte-tgp", "perte-alx", "wait", "revocation",
+                       "intercale-meme-alx", "intercale-autre-alx")
                or re.fullmatch(r"(avis|257|513|mort-avis|ferme-avis|wait-avis|trames|capacite|longueur|mort-trames|incomplet|cent|proposition|relecture|copie|retour|resolution|coupure|fermeture|bmsr-final)-(tgp|alx)", oem),
                "Scénario OEM RAM inconnu")
         cmdline = "ethernet-oem-ram-" + oem
