@@ -16,6 +16,7 @@ def main():
     profil = {(): "ethernet-oem-ferme-ram",
               ("--amont",): "ethernet-oem-amont-ram",
               ("--froid",): "ethernet-oem-froid-ram",
+              ("--vues",): "nvme-vues-lab",
               ("--registre",): "nvme-registre-lab"}[tuple(sys.argv[1:])]
     x86 = "x86_64-unknown-none"
     essais = [("aarch64-unknown-none-softfloat", "", "OEM RAM réservé à Q35"),
@@ -25,11 +26,14 @@ def main():
                 "ethernet-oem-auto-ram", "ethernet-oem-mixte-ram",
                 "ethernet-net4-ram", "mmio-temoin-q35", "suite-pcie"):
         essais.append((x86, nom, "Remise fermée incompatible avec "))
-    if profil == "nvme-registre-lab":
+    if profil in ("nvme-registre-lab", "nvme-vues-lab"):
         essais = [("aarch64-unknown-none-softfloat", "", "Registre NVMe réservé à Q35")]
         for nom in ("live-admission-a8", "collecte-pci", "vtd-natif-q35", "voisin-nvme",
                     "voisin-ahci", "ethernet-oem-froid-ram", "ethernet-net4-ram",
                     "net-q35-lab", "suite-pcie"):
+            essais.append((x86, nom, "Registre NVMe incompatible avec "))
+    if profil == "nvme-vues-lab":
+        for nom in ("ethernet-oem-ram", "ethernet-oem-auto-ram", "voisin-oem-q35", "thread-probe"):
             essais.append((x86, nom, "Registre NVMe incompatible avec "))
     for arch, autre, motif in essais:
         options = ",".join(filter(None, (profil, autre)))
