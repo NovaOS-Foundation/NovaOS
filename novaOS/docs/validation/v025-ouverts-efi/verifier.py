@@ -219,10 +219,32 @@ def comparer_magasins(a):
     return dict(code=origine["firmware"], magasin=origine["original"], series=tailles)
 
 
+def verifier_sources(a, index):
+    # Le journal des exécutables ne prouve pas la présence des sources projetées.
+    pe = RACINE / "novaOS/tests/efi_cooperation"
+    attendus = {nom: sha(pe / nom) for nom in ("dxe.rs", "liaison.rs", "ouvertures.rs")}
+    attendus.update({
+        "Cargo.lock": sha(a / "import/Cargo.lock"),
+        "Cargo.toml": "ab97b369e4b2b97d2af2a8cac9e4831fa96251b69ebc134d111a5c4b48bed15f",
+        "firmware_pages.rs": "e5a1b03210d64ed78b0d432a2a29be1648e5443fd79fe3bb1b8180b1784f3320",
+    })
+    lignes = (a / "sonde").read_text().splitlines()
+    projections = [s.split()[-1] for s in lignes if s.startswith("projection sha256 ")]
+    exiger(len(projections) == 1, "projection de la sonde")
+    attendus["import.rs"] = projections[0]
+    presents = {k: v for k, v in index.items() if k.startswith("sonde/")}
+    exiger(presents == {"sonde/" + k: v for k, v in attendus.items()}, "sources de la sonde")
+    with zipfile.ZipFile(a / "sondes.zip") as z:
+        for h in presents.values():
+            exiger(hashlib.sha256(z.read(h)).hexdigest() == h, "fichier de la sonde")
+
+
 def verifier(a):
     h = composition(a)
     journaux = Journaux(a)
-    enfant["verifier_sondes"](journaux, lire(a / "sondes.json"))
+    index = lire(a / "sondes.json")
+    verifier_sources(a, index)
+    enfant["verifier_sondes"](journaux, index)
     precedent = enfant["precedent"]
     pc = precedent["plateformes"](a.parent / "v025-courtier-passif/physique/rapports")
     exiger(pc == lire(a.parent / "v025-remise-fermee-1212/pieces/plateformes.json"), "dossiers séparés")
