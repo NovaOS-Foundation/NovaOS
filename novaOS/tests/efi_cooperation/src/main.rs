@@ -22,6 +22,7 @@ use sha2::{Digest, Sha256};
 use vtd::remise_plateforme::{self as remise, partage as p};
 macro_rules! log {($($x:tt)*)=>{writeln!(Trace,$($x)*).unwrap()}}
 mod modele;
+mod usages;
 fn ok(s: Status) -> Option<()> {
     if s == Status::SUCCESS {
         Some(())
@@ -216,6 +217,10 @@ struct Transport<'a> {
     agents: [Agent; 2],
     liens: [(u64, u64); 2],
     lignes: Vec<(Ouverture, u32)>,
+    auxiliaire: u64,
+    origine_gel: Option<OrigineUsages>,
+    reference: usages::Vue,
+    lecture: usages::Vue,
     enfant: bool,
     solde: Option<Solde>,
     mon: &'a modele::Moniteur,
@@ -226,12 +231,18 @@ struct Transport<'a> {
     termine: bool,
 }
 impl Transport<'_> {
-    unsafe fn relire(&mut self, avant: bool) -> Option<()> {
+    unsafe fn relire(&mut self, q: Point, avant: bool) -> Option<()> {
         let bs = &*self.bs;
-        if disques(bs)? != self.disques {
+        let releve = disques(bs)?;
+        if releve != self.disques {
             return None;
         }
         let [root, nic, leaf, aux] = (*self.parc).h;
+        if [root as u64, nic as u64, aux as u64] != [self.c.racine, self.c.nic, self.auxiliaire]
+            || (avant && leaf as u64 != self.c.enfant)
+        {
+            return None;
+        }
         for i in [0, 1, 3] {
             if !present(bs, i as u32, (*self.parc).h[i])? {
                 return None;
@@ -252,6 +263,25 @@ impl Transport<'_> {
         let r = lignes(bs, root, 0)?;
         let n = lignes(bs, nic, 1)?;
         let x = lignes(bs, aux, 3)?;
+        // Les deux vues conservent les usages complets avant la sélection
+        // historique du trio. Ni ouverture nouvelle ni seconde lecture EFI.
+        let origine = OrigineUsages {
+            boot: q.portee.origine.boot,
+            generation: q.portee.origine.generation,
+            incarnation: q.portee.bail.incarnation,
+            rang: q.rang,
+        };
+        self.lecture.initialiser(agents, origine);
+        self.lecture.voisin(&releve)?;
+        self.lecture.ajouter(root as u64, Protocole::Racine, &r)?;
+        self.lecture.ajouter(nic as u64, Protocole::Pci, &n)?;
+        self.lecture.ajouter(aux as u64, Protocole::Auxiliaire, &x)?;
+        self.reference.initialiser(self.agents, OrigineUsages {
+            rang: if avant { 1 } else { 2 },
+            ..self.origine_gel?
+        });
+        self.reference.voisin(&self.disques)?;
+        self.reference.plan(self.c, self.auxiliaire, avant)?;
         let mut attendu = [gestion(b, root), enfant(b, nic)];
         attendu.sort();
         let voisin = r == attendu;
@@ -301,15 +331,19 @@ impl Transport<'_> {
         }
         Some(())
     }
-    fn graphe(&self) -> Graphe<'_> {
-        Graphe {
+    fn graphe(&self) -> Option<Graphe<'_>> {
+        Some(Graphe {
+            dependances: Dependances {
+                lecture: self.lecture.inventaire()?,
+                reference: self.reference.inventaire()?,
+            },
             lignes: &self.lignes,
             images: &self.agents,
             liaisons: &self.liens,
             complet: true,
             enfant_present: self.enfant,
             dependance_demarrage: false,
-        }
+        })
     }
     fn constater(&self, q: Point) -> Constat {
         self.mon.constat(q, self.solde)
@@ -409,12 +443,24 @@ impl Transport<'_> {
     }
 }
 impl Producteur for Transport<'_> {
+    fn auxiliaire(&self) -> Option<u64> {
+        Some(self.auxiliaire)
+    }
     fn geler(&mut self, t: Portee, p: p::Patrimoine<'_>, lot: &[vtd::Mapping]) -> bool {
-        t.cible == self.c && self.mon.geler(t, p, lot)
+        if self.origine_gel.is_some() || t.cible != self.c || !self.mon.geler(t, p, lot) {
+            return false;
+        }
+        self.origine_gel = Some(OrigineUsages {
+            boot: p.vue.lien.boot,
+            generation: p.vue.lien.generation,
+            incarnation: t.bail.incarnation,
+            rang: 0,
+        });
+        true
     }
     fn inventaire(&mut self, q: Point) -> Option<(Constat, Graphe<'_>)> {
-        unsafe { self.relire(true)? }
-        Some((self.constater(q), self.graphe()))
+        unsafe { self.relire(q, true)? }
+        Some((self.constater(q), self.graphe()?))
     }
     fn detacher(&mut self, q: Point) -> Option<(Constat, Graphe<'_>)> {
         if q.operation
@@ -433,11 +479,11 @@ impl Producteur for Transport<'_> {
                 self.c.enfant as Handle,
             );
             log!("DISCONNECT {}", s.as_usize());
-            self.relire(false)?;
+            self.relire(q, false)?;
             ok(s)?;
         }
         self.solde = self.mon.vider();
-        Some((self.constater(q), self.graphe()))
+        Some((self.constater(q), self.graphe()?))
     }
     fn avancer(&mut self, q: Point) -> Option<(Constat, Reponse)> {
         let r = match q.operation {
@@ -520,6 +566,10 @@ pub unsafe extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> S
         agents: [bus, pilote],
         liens: [(bus.binding, bus.image), (pilote.binding, pilote.image)],
         lignes: vec![],
+        auxiliaire: aux as u64,
+        origine_gel: None,
+        reference: usages::Vue::default(),
+        lecture: usages::Vue::default(),
         enfant: false,
         solde: None,
         mon: &mon,

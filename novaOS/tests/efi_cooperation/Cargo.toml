@@ -8,7 +8,7 @@ license = "MIT"
 [dependencies]
 r-efi = "=6.0.0"
 sha2 = {version="=0.10.9",default-features=false}
-vtd = {package="novaos-vtd-multi",path="../../boot/diagnostic-5u",optional=true}
+vtd = {package="novaos-vtd-multi",path="../../boot/diagnostic-5u",optional=true,features=["observation-efi"]}
 [features]
 bus = []
 amont-efi-ram = []
