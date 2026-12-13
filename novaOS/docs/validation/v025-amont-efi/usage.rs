@@ -51,6 +51,15 @@ mod memory {
 }
 
 #[test]
+fn passage_compact_apres_lecture() {
+    use core::mem::size_of;
+    let passage = size_of::<amont::Passage>();
+    let lien = size_of::<amont::Lien>();
+    std::println!("BSP import={} passage={passage} lien={lien}", size_of::<liaison::Import>());
+    assert!(passage <= 512 && lien <= 512);
+}
+
+#[test]
 fn usage_education_et_reseau_distincts() {
     let edu: &[u8; 288] = include_bytes!(env!("RECU_EDU"));
     for famille in [1, 2] {
