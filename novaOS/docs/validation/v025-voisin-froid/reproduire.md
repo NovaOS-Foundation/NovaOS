@@ -153,7 +153,7 @@ espace
 | `15f688ea9c0a06611ce3136ebe32e38c839d8de3b42bfe96cfa3c868ace3d579` | froid x86_64 |
 | `76e72fd07ede99f15fc924ead643e1e26ad01f74041a122089cdcd513a439b07` | remise_plateforme.rs |
 | `4e415bbe9e7ecb80d38bca442c129af31b41a25da4f99744d68d8ce11054d567` | physical_dma.rs |
-| `2b3bc66213be8238da91811793e7b7e8bb4c9b1f0be205e5d34c5950b8d21d0c` | novakernel.lock.json |
+| `626deb36e52984496ee26444a206987072c0acbfbd25c6d7d5199ae905a945b9` | novakernel.lock.json |
 | `4b38cc9606518668bc916182ca5b529069cd68b7649f8027e8a6076c81b8833c` | MANIFESTE, 48 pièces / items |
 
 **FR.** Archive privée `OS-archives/v025-voisin-froid-1312`, 1 424 Kio ajoutés. Les 12 empreintes d'exécution figurent dans `produits`. Voir `froid.log`, `perimetre.log`, `pci_inventory-*.log`, `5u-*.log`, `cooperation.log`, `trajets.log`, `abi`, `inventaire-local` et `retrait`. Contrôle des dépendances sur 34 espaces puis retrait vérifié de 4 459 164 Kio d'intermédiaires du seul lot. Espace libre à l'entrée 190,01 Gio, minimum journalisé 187,62, après scellement 189,47. L'espace du volume partagé varie indépendamment de la taille des fichiers retirés. Archives totales 135,83 Gio, supérieures à l'objectif de 100 Gio. Conserver les preuves protégées jusqu'à la revue de leurs dépendances. Aucun processus ni verrou QEMU constaté à la clôture du banc.

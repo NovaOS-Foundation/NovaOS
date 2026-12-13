@@ -96,7 +96,7 @@ def ajouter_froid(path):
 """))
 
 
-def main(dest, froid=False):
+def main(dest, froid=False, emprunt=False):
     path = preparer(dest)
     options = ["--cfg", "remise_fermee", "--test"]
     refus_attendus = [("doubler", "E0382"), ("fabriquer", "E0451")]
@@ -108,6 +108,13 @@ def main(dest, froid=False):
                                ("lien_double", "E0382"), ("confrontation_double", "E0382"),
                                ("titre_lu", "E0308")])
         filtres.extend(["remise_froide::", "amont::remise_mac_tests::"])
+    if emprunt:
+        import emprunt_nvme
+        emprunt_nvme.ajouter(path, unique)
+        options.extend(["--cfg", "emprunt_nvme", "--cfg", 'feature="nvme-lab"'])
+        filtres.extend(["hardware::acpi_source::tests::drhd_q35", "hardware::vtd_lab::format::tests::",
+                        "hardware::pci_inventory::tests::profil_nvme_q35"])
+        refus_attendus.extend([("domaine_emprunte", "E0506"), ("bail_emprunte", "E0506")])
     for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
         rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
                 "-Dwarnings", "-Coverflow-checks=yes", "-O"]
@@ -141,6 +148,6 @@ def main(dest, froid=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--prise-froide"]):
-        raise SystemExit("remise_fermee.py SORTIE [--prise-froide]")
-    main(Path(sys.argv[1]).resolve(), froid=len(sys.argv) == 3)
+    if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--prise-froide"], ["--emprunt-nvme"]):
+        raise SystemExit("remise_fermee.py SORTIE [--prise-froide|--emprunt-nvme]")
+    main(Path(sys.argv[1]).resolve(), froid=len(sys.argv) == 3, emprunt=sys.argv[2:] == ["--emprunt-nvme"])

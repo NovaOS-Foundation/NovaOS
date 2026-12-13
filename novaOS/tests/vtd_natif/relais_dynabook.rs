@@ -255,8 +255,20 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
 }
 
 fn exercer_nvme(cas: Cas, ecart: EcartNvme) -> (Verdict<()>, Etapes) {
-    use self::Cas::*;
     let superviseur = Stockage::detenu(ecart);
+    let source = (ecart != EcartNvme::SansReference).then_some(&superviseur as &dyn Superviseur);
+    exercer_source(cas, ecart, source, Some(&superviseur))
+}
+
+// Un seul fournisseur choisi avant le contrôle. Seul le témoin complet
+// peut représenter l'étape suivante. Aucune reprise si la vue est absente.
+fn exercer_source(
+    cas: Cas,
+    ecart: EcartNvme,
+    source_stockage: Option<&dyn Superviseur>,
+    suite: Option<&Stockage>,
+) -> (Verdict<()>, Etapes) {
+    use self::Cas::*;
     let octets = if ecart == EcartNvme::BarEtendu {
         0x8000
     } else {
@@ -374,13 +386,14 @@ fn exercer_nvme(cas: Cas, ecart: EcartNvme) -> (Verdict<()>, Etapes) {
             &mut journal,
             4,
             (cas != SansContinuite).then(|| stockage(4, 41, octets)),
-            (ecart != EcartNvme::SansReference).then_some(&superviseur as &dyn Superviseur),
+            source_stockage,
         )?;
         etapes.preparations += 1;
 
         // L'état protégé est désormais représenté dans le registre du
         // laboratoire. L'installateur, les barrières et le matériel restent
         // hors du parcours. Les pages du réseau ne sont jamais engagées.
+        let superviseur = suite.expect("aucune transition pour un simple emprunt");
         let token = superviseur.proteger();
         let mut session = Session::creer();
         if cas == Dette {
@@ -574,6 +587,9 @@ fn exercer_nvme(cas: Cas, ecart: EcartNvme) -> (Verdict<()>, Etapes) {
     }
     if etapes.preparations == 0 {
         assert!(UNITES.lock().is_empty());
+        let Some(superviseur) = suite else {
+            return (verdict, etapes);
+        };
         let local = superviseur.local.borrow();
         let d = local.as_ref().expect("le détenteur conserve le NVMe");
         assert_eq!((d.titulaire, d.incarnation, d.did), (0x423e, 1, 3));
@@ -587,3 +603,7 @@ fn exercer_nvme(cas: Cas, ecart: EcartNvme) -> (Verdict<()>, Etapes) {
 include!("contre_relais.rs");
 include!("nvme_froid.rs");
 include!("contre_nvme_froid.rs");
+#[cfg(emprunt_nvme)]
+include!("emprunt_nvme.rs");
+#[cfg(emprunt_nvme)]
+include!("contre_emprunt_nvme.rs");
