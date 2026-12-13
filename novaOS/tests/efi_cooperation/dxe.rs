@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Témoin DXE du disque de démarrage, uniquement sur demande DXE001.
+//! Témoin DXE du disque de démarrage, sur demande DXE001 ou OUV001.
 //! Deux domaines sans transfert de droit. Le transport vérifie la provenance
 //! dans le banc et l'intégrité, le BSP examine séparément l'attribution.
 use super::{Demande, FIN, SCELLE, TAILLE};
@@ -49,13 +49,36 @@ impl ObservationDxe {
     // Une ligne par relevé, puis une par intersection, sans adresses de
     // handles, pointeurs de service, données disque ou repère de lancement.
     pub fn tracer(&self, source: &str, generation: u64, mut ligne: impl FnMut(fmt::Arguments<'_>)) {
-        ligne(format_args!("DXE {source} generation={generation} etape={} statut={} segment={} bus={} devfn={} ident={} classe={} racine={} chemin={} bar0={} index={} registre={} brut={} hote={} octets={} traduction={} granularite={} attributs={} nombre={}",
-        self.etape,self.statut,self.segment,self.bus,self.devfn,self.ident,self.classe,self.racine,self.chemin,self.bar0,self.index,self.registre,self.brut,self.hote,self.octets,self.traduction,self.granularite,self.attributs,self.nombre));
+        ligne(format_args!(
+            "DXE {source} generation={generation} etape={} statut={} segment={} bus={} devfn={} ident={} classe={} racine={} chemin={} bar0={} index={} registre={} brut={} hote={} octets={} traduction={} granularite={} attributs={} nombre={}",
+            self.etape,
+            self.statut,
+            self.segment,
+            self.bus,
+            self.devfn,
+            self.ident,
+            self.classe,
+            self.racine,
+            self.chemin,
+            self.bar0,
+            self.index,
+            self.registre,
+            self.brut,
+            self.hote,
+            self.octets,
+            self.traduction,
+            self.granularite,
+            self.attributs,
+            self.nombre
+        ));
         for (i, g) in self.gcd.iter().enumerate() {
             if i as u64 >= self.nombre {
                 break;
             }
-            ligne(format_args!("DXE {source} gcd={i} base={} octets={} genre={} attributs={} capacites={} image={} appareil={}",g.base,g.octets,g.genre,g.attributs,g.capacites,g.image,g.appareil));
+            ligne(format_args!(
+                "DXE {source} gcd={i} base={} octets={} genre={} attributs={} capacites={} image={} appareil={}",
+                g.base, g.octets, g.genre, g.attributs, g.capacites, g.image, g.appareil
+            ));
         }
     }
 
@@ -64,7 +87,12 @@ impl ObservationDxe {
         if !d.dxe
             || self.nombre > self.gcd.len() as u64
             || p[SCELLE..].iter().any(|&v| v != 0)
-            || p[..8] != super::PIECE_DXE[..]
+            || p[..8]
+                != (if d.ouvertures {
+                    super::PIECE_OUV
+                } else {
+                    super::PIECE_DXE
+                })[..]
         {
             return false;
         }

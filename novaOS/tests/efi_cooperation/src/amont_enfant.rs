@@ -92,11 +92,17 @@ pub fn tracer(
         " usage={} defi={} generation={} epoque={} parent={},{} fonction={},{},{} ident={} classe={} bar={},{}",
         core::str::from_utf8(&e.usage).map_err(|_| fmt::Error)?,
         u8::from(e.defi == d.defi),
-        e.generation, e.epoque,
-        e.racine.0, e.racine.1,
-        e.adresse.0, e.adresse.1, e.adresse.2,
-        e.ident, e.classe,
-        e.bar.0, e.bar.1,
+        e.generation,
+        e.epoque,
+        e.racine.0,
+        e.racine.1,
+        e.adresse.0,
+        e.adresse.1,
+        e.adresse.2,
+        e.ident,
+        e.classe,
+        e.bar.0,
+        e.bar.1,
     )?;
     for (i, p) in e.plages.iter().enumerate() {
         write!(
@@ -118,6 +124,7 @@ mod tests {
             variante,
             defi: [0xab; 16],
             dxe: false,
+            ouvertures: false,
             generation: u64::MAX,
         }
     }

@@ -58,12 +58,13 @@ def repere(cas, faits):
     return generation, defi + suite, entree + suite
 
 
-def demande_dxe(ligne, entree):
-    # Les scénarios v4 utilisent le même repère dans le fichier et la demande.
+def demande_dxe(ligne, entree, *, ouvertures=False):
+    # Les scénarios v4 et v5 utilisent le même repère dans le fichier et la demande.
     # Aucune conversion silencieuse d'une entrée ancienne ou déjà préparée.
     exiger(len(ligne) == 32 and ligne == entree and ligne[26:] == bytes(6),
            "Entrée du témoin DXE")
-    return ligne[:26] + b"DXE001", entree[:26] + b"DXE001"
+    usage = b"OUV001" if ouvertures else b"DXE001"
+    return ligne[:26] + usage, entree[:26] + usage
 
 
 def produits_v2(noyau, relais):
@@ -80,7 +81,8 @@ def produits_v3(noyau, relais):
     exiger(b"ENFANT efi " in relais, "Émetteur enfant")
 
 
-def preparer(q, memoire, *, dxe=False):
+def preparer(q, memoire, *, dxe=False, ouvertures=False):
+    exiger(dxe or not ouvertures, "Ouvertures sans constat DXE")
     f = q.f
     racine = f.BASE / "amont-efi"
     pe = racine / "BOOTX64.EFI"
@@ -96,7 +98,7 @@ def preparer(q, memoire, *, dxe=False):
     def image(b, dossier, *, oem):
         generation, ligne, entree = repere(oem, faits)
         if dxe:
-            ligne, entree = demande_dxe(ligne, entree)
+            ligne, entree = demande_dxe(ligne, entree, ouvertures=ouvertures)
         stage = dossier / "stage"
         stage.mkdir(mode=0o700)
         noyau = stage / "NOVAOS.ELF"
@@ -122,6 +124,8 @@ def preparer(q, memoire, *, dxe=False):
                        fichier_efi=q.empreinte(entree), format_nvs=3)
         if dxe:
             preuves.update(format_nvs=4, usage_dxe="DXE001")
+            if ouvertures:
+                preuves.update(format_nvs=5, usage_ouvertures="OUV001")
         (dossier / "entrees.json").write_text(json.dumps(preuves, indent=2) + "\n")
         return digest
     return SimpleNamespace(f=f, image=image, original_inactif=q.original_inactif)

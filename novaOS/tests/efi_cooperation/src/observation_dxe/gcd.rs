@@ -81,6 +81,8 @@ unsafe fn service(m: &Carte<'_>, tables: *const efi::ConfigurationTable, n: usiz
     m.methode(table, DESCRIPTEUR, 17)
 }
 
+pub(super) type Detenteurs = [(Handle, Handle); 4];
+
 // Comparer les handles eux-mêmes avant de les classer. Deux producteurs
 // inconnus différents donneraient le même code de sortie « autre ».
 fn relever(
@@ -88,7 +90,7 @@ fn relever(
     pci: Handle,
     racine: Handle,
     mut lire: impl FnMut(u64) -> R<Brut>,
-) -> R<()> {
+) -> R<Detenteurs> {
     let mut notes = [Brut::default(); 4];
     let borne = o.hote.checked_add(o.octets).ok_or((19, INCONNU))?;
     exiger(o.hote < borne, 19)?;
@@ -148,7 +150,7 @@ fn relever(
         };
     }
     o.nombre = nombre as u64;
-    Ok(())
+    Ok(notes.map(|e| (e.image, e.appareil)))
 }
 
 pub(super) unsafe fn observer(
@@ -156,7 +158,7 @@ pub(super) unsafe fn observer(
     m: &Carte<'_>,
     cible: &pci::Cible,
     o: &mut ObservationDxe,
-) -> R<()> {
+) -> R<Detenteurs> {
     let get = service(m, st.configuration_table, st.number_of_table_entries)?;
     relever(o, cible.enfant, cible.racine, |p| {
         let mut d = Brut::default();
@@ -182,7 +184,7 @@ mod tests {
         let racine = core::ptr::without_provenance_mut(90);
         let mut o = lot();
         let mut appels = Vec::new();
-        relever(&mut o, pci, racine, |p| {
+        let proprietaires = relever(&mut o, pci, racine, |p| {
             appels.push(p);
             let d = Brut {
                 capacites: 1 << 60,
@@ -209,6 +211,8 @@ mod tests {
         .unwrap();
         assert_eq!(appels, [0x8000, 0x87ff, 0x8800, 0x8fff].repeat(2));
         assert_eq!(o.nombre, 2);
+        assert_eq!(&proprietaires[..2], &[(racine, pci); 2]);
+        assert_eq!(&proprietaires[2..], &[(null_mut(), null_mut()); 2]);
         assert_eq!((o.gcd[0].base, o.gcd[1].octets), (0x7000, 0x4800));
         assert_eq!((o.gcd[0].capacites, o.gcd[1].attributs), (1 << 60, 1 << 62));
         assert_eq!((o.gcd[0].image, o.gcd[0].appareil), (2, 1));

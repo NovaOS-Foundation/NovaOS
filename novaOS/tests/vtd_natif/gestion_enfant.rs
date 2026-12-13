@@ -315,6 +315,7 @@ mod tests_gestion {
                 defi: [17; 16],
                 generation: 97,
                 dxe: false,
+                ouvertures: false,
                 famille,
                 variante: 0,
             };

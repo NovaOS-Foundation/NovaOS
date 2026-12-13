@@ -5,6 +5,10 @@ use sha2::{Digest, Sha256};
 
 #[path = "dxe.rs"]
 pub mod dxe;
+#[path = "ouvertures.rs"]
+pub mod ouvertures;
+const PIECE_OUV: &[u8; 8] = b"NETAM005";
+const TEMOIN_OUV: &[u8; 8] = b"NETOB005";
 const PIECE_DXE: &[u8; 8] = b"NETAM004";
 const TEMOIN_DXE: &[u8; 8] = b"NETOB004";
 
@@ -12,7 +16,7 @@ pub const BASE: u64 = 0x0610_0000;
 pub const TAILLE: usize = 4096;
 const PIECE: &[u8; 8] = b"NETAM003";
 const TEMOIN: &[u8; 8] = b"NETOB003";
-// Partie réseau v3, identique dans le conteneur v4 avec constat DXE. Les éditions antérieures ne désignaient pas d’enfant.
+// Partie réseau v3, identique dans les conteneurs v4 et v5 avec constat DXE. Les éditions antérieures ne désignaient pas d’enfant.
 // Chaque observation couvre 2 descripteurs de 40 octets, dans l'ordre des usages.
 const PROJECTIONS: usize = 160;
 const PAS: usize = 40;
@@ -192,6 +196,7 @@ pub struct Demande {
     pub famille: u8,
     pub variante: u8,
     pub dxe: bool,
+    pub ouvertures: bool,
 }
 
 impl Demande {
@@ -202,13 +207,16 @@ impl Demande {
             && generation != 0
             && matches!(b[24], 1 | 2)
             && b[25] <= DERNIERE
-            && (b[26..] == [0; 6] || b[26..] == dxe::DEMANDE[..]))
+            && (b[26..] == [0; 6]
+                || b[26..] == dxe::DEMANDE[..]
+                || b[26..] == ouvertures::DEMANDE[..]))
             .then_some(Self {
                 defi,
                 generation,
                 famille: b[24],
                 variante: b[25],
-                dxe: b[26..] == dxe::DEMANDE[..],
+                dxe: b[26..] != [0; 6],
+                ouvertures: b[26..] == ouvertures::DEMANDE[..],
             })
     }
 }
@@ -241,7 +249,16 @@ fn deposer(
 ) {
     p.fill(0);
     p[..8].copy_from_slice(type_page);
-    p[8..12].copy_from_slice(&if d.dxe { 4u32 } else { VERSION }.to_le_bytes());
+    p[8..12].copy_from_slice(
+        &if d.ouvertures {
+            5u32
+        } else if d.dxe {
+            4u32
+        } else {
+            VERSION
+        }
+        .to_le_bytes(),
+    );
     p[12..16].copy_from_slice(&(SCELLE as u32).to_le_bytes());
     p[16..32].copy_from_slice(&d.defi);
     p[32..40].copy_from_slice(&d.generation.to_le_bytes());
@@ -280,7 +297,13 @@ pub fn emettre_projete(
 ) {
     deposer(
         p,
-        if d.dxe { PIECE_DXE } else { PIECE },
+        if d.ouvertures {
+            PIECE_OUV
+        } else if d.dxe {
+            PIECE_DXE
+        } else {
+            PIECE
+        },
         d,
         c,
         plages,
@@ -313,7 +336,13 @@ pub fn temoin_projete(
 ) {
     deposer(
         p,
-        if d.dxe { TEMOIN_DXE } else { TEMOIN },
+        if d.ouvertures {
+            TEMOIN_OUV
+        } else if d.dxe {
+            TEMOIN_DXE
+        } else {
+            TEMOIN
+        },
         d,
         c,
         plages,
@@ -323,7 +352,7 @@ pub fn temoin_projete(
 
 #[cfg(any(test, target_os = "uefi"))]
 pub fn signaler(p: &mut [u8; TAILLE]) {
-    if (p[..8] != TEMOIN[..] && p[..8] != TEMOIN_DXE[..])
+    if (p[..8] != TEMOIN[..] && p[..8] != TEMOIN_DXE[..] && p[..8] != TEMOIN_OUV[..])
         || p[FIN..SCELLE] != Sha256::digest(&p[..FIN])[..]
     {
         p.fill(0);
@@ -339,6 +368,8 @@ pub fn signaler(p: &mut [u8; TAILLE]) {
 // processus. Le chemin noyau est seul à pouvoir extraire l'import NVS.
 pub struct Import {
     edition_dxe: bool,
+    edition_ouvertures: bool,
+    usages: Option<ouvertures::Ouverts>,
     observation: Option<dxe::ObservationDxe>,
     enfant: EnfantEfi,
     defi: [u8; 16],
@@ -350,6 +381,10 @@ pub struct Import {
 }
 
 impl Import {
+    pub fn retirer_ouvertures(&mut self) -> Option<ouvertures::Ouverts> {
+        self.usages.take()
+    }
+
     pub fn retirer_dxe(&mut self) -> Option<dxe::ObservationDxe> {
         self.observation.take()
     }
@@ -364,6 +399,7 @@ impl Import {
 
     pub fn correspond(&self, d: &Demande) -> bool {
         self.edition_dxe == d.dxe
+            && self.edition_ouvertures == d.ouvertures
             && self.defi == d.defi
             && self.generation == d.generation
             && self.famille == d.famille
@@ -395,7 +431,9 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         return Err("sans");
     }
     // La sélection provient de la demande indépendante. Aucun repli v3.
-    let (piece, temoin, version, fin) = if d.dxe {
+    let (piece, temoin, version, fin) = if d.ouvertures {
+        (PIECE_OUV, TEMOIN_OUV, 5u32, ouvertures::LIMITE)
+    } else if d.dxe {
         (PIECE_DXE, TEMOIN_DXE, 4u32, SCELLE + dxe::TAILLE_DXE)
     } else {
         (PIECE, TEMOIN, VERSION, SCELLE)
@@ -466,7 +504,13 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
     }
     Ok(Import {
         edition_dxe: d.dxe,
+        edition_ouvertures: d.ouvertures,
         observation: if d.dxe { Some(dxe::lire(p, d)?) } else { None },
+        usages: if d.ouvertures {
+            Some(ouvertures::lire(p, d)?)
+        } else {
+            None
+        },
         enfant: enfant(p, d)?,
         plages,
         defi: p[16..32].try_into().unwrap(),
@@ -529,6 +573,7 @@ mod tests_liaison {
             defi: [34; 16],
             generation: 200,
             dxe: false,
+            ouvertures: false,
             famille: 1,
             variante: 0,
         }
@@ -548,6 +593,129 @@ mod tests_liaison {
         temoin(&mut t, d, &carte());
         signaler(&mut t);
         (p, t)
+    }
+
+    #[test]
+    fn ouverts_edition_liaison_et_retrait_unique() {
+        let mut b = [0u8; 32];
+        b[0] = 1;
+        b[16] = 1;
+        b[24] = 2;
+        b[26..].copy_from_slice(ouvertures::DEMANDE);
+        let d = Demande::lire(&b).unwrap();
+        assert!(d.dxe && d.ouvertures);
+        b[31] ^= 1;
+        assert!(Demande::lire(&b).is_none());
+        let mut dx = dxe::ObservationDxe {
+            etape: 100,
+            ident: 0x10011af4,
+            ..Default::default()
+        };
+        let mut o = ouvertures::Ouverts {
+            etape: 100,
+            nombres: [1, 0, 1, 0],
+            images: [7, 0, 0, 0],
+            ..Default::default()
+        };
+        o.lignes[0] = ouvertures::Ligne {
+            agent: 4,
+            controleur: 2,
+            attributs: 8,
+            compte: 1,
+        };
+        o.lignes[1] = o.lignes[0];
+        let (mut p, t) = pages(&d);
+        assert!(!o.joindre(&mut p, &d));
+        assert!(dx.joindre(&mut p, &d));
+        assert!(verifier(&d, &p, &t).is_err());
+        assert!(o.joindre(&mut p, &d));
+        assert!(!o.joindre(&mut p, &d));
+        let mut r = verifier(&d, &p, &t).unwrap();
+        assert!(r.correspond(&d));
+        assert_eq!(r.retirer_dxe(), Some(dx));
+        let lu = r.retirer_ouvertures().unwrap();
+        assert_eq!(lu, o);
+        assert_eq!(r.retirer_ouvertures(), None);
+        let mut tr = std::vec::Vec::new();
+        lu.tracer("bsp", 1, |v| tr.push(std::format!("{v}")));
+        assert_eq!(tr.len(), 3);
+        assert_eq!(
+            tr[2],
+            "OUV bsp liste=2 agent=4 controleur=2 attributs=8 compte=1"
+        );
+        let base = SCELLE + dxe::TAILLE_DXE;
+        for i in [
+            base,
+            base + 8,
+            base + 12,
+            base + 16,
+            base + 24,
+            base + 40,
+            base + 72,
+            base + 120,
+            base + 136,
+            ouvertures::LIMITE - 1,
+            ouvertures::LIMITE,
+        ] {
+            let mut x = p;
+            x[i] ^= 1;
+            assert!(verifier(&d, &x, &t).is_err());
+        }
+        let (mut x, u) = pages(&d);
+        dx.devfn = 1;
+        assert!(dx.joindre(&mut x, &d));
+        x[base..].copy_from_slice(&p[base..]);
+        assert_eq!(verifier(&d, &x, &u).err(), Some("origine ouvertures"));
+        for autre in [
+            Demande { defi: [9; 16], ..d },
+            Demande { generation: 2, ..d },
+        ] {
+            let (mut x, u) = pages(&autre);
+            assert!(dx.joindre(&mut x, &autre));
+            x[base..].copy_from_slice(&p[base..]);
+            assert_eq!(verifier(&autre, &x, &u).err(), Some("origine ouvertures"));
+        }
+        let v4 = Demande {
+            ouvertures: false,
+            ..d
+        };
+        assert!(!r.correspond(&v4));
+        assert!(verifier(&v4, &p, &t).is_err());
+        let (mut x, u) = pages(&v4);
+        assert!(dx.joindre(&mut x, &v4));
+        assert!(!o.joindre(&mut x, &v4));
+        assert!(verifier(&d, &x, &u).is_err());
+        x[base..].copy_from_slice(&p[base..]);
+        assert!(verifier(&v4, &x, &u).is_err());
+    }
+
+    #[test]
+    fn ouverts_borne_globale_et_queue() {
+        let d = Demande {
+            dxe: true,
+            ouvertures: true,
+            ..entree()
+        };
+        let (mut p, t) = pages(&d);
+        assert!(dxe::ObservationDxe::default().joindre(&mut p, &d));
+        let mut o = ouvertures::Ouverts::default();
+        o.lignes[63].compte = 1;
+        for n in [[0; 4], [0, 0, 0, 63], [64, 0, 0, 1], [u32::MAX; 4]] {
+            o.nombres = n;
+            assert!(!o.joindre(&mut p, &d));
+        }
+        o.nombres = [16; 4];
+        assert!(o.joindre(&mut p, &d));
+        assert_eq!(verifier(&d, &p, &t).unwrap().retirer_ouvertures(), Some(o));
+        let base = SCELLE + dxe::TAILLE_DXE;
+        let fin = ouvertures::LIMITE - 32;
+        for n in [15u32, 17, u32::MAX] {
+            let mut x = p;
+            x[base + 120..base + 124].copy_from_slice(&n.to_le_bytes());
+            let h = Sha256::digest(&x[base..fin]);
+            x[fin..fin + 32].copy_from_slice(&h);
+            assert_eq!(verifier(&d, &x, &t).err(), Some("limite ouvertures"));
+        }
     }
 
     #[test]
@@ -592,7 +760,10 @@ mod tests_liaison {
         lu.tracer("bsp", d.generation, |v| lignes.push(v.to_string()));
         assert_eq!(lignes.len(), 2);
         assert!(lignes[0].starts_with("DXE bsp generation=1 etape=100 statut=0 "));
-        assert_eq!(lignes[1], "DXE bsp gcd=0 base=4096 octets=4096 genre=3 attributs=1 capacites=18446744073709551615 image=3 appareil=2");
+        assert_eq!(
+            lignes[1],
+            "DXE bsp gcd=0 base=4096 octets=4096 genre=3 attributs=1 capacites=18446744073709551615 image=3 appareil=2"
+        );
         assert_eq!(recu.retirer_dxe(), None);
         assert!(recu.correspond(&d));
         let ancien = Demande { dxe: false, ..d };
