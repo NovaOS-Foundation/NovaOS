@@ -88,3 +88,41 @@ fn emprunt_conditions_independantes_sur_le_temoin_complet() {
     }
     assert!(vue().reference().is_some());
 }
+
+include!("avant_titres.rs");
+include!("titres_nvme.rs");
+
+// Le dernier octet peut atteindre la limite d'adressage. Une plage
+// débordante rend le registre des titres inexploitable.
+#[test]
+fn titres_nvme_bornes_inclusives_et_registre_ordonne() {
+    use p::voisin::{CouvertureBar, couverture_bar};
+    for bits in [32, 48, 64] {
+        let dernier = u64::MAX >> (64 - bits);
+        let bar = Plage {
+            debut: dernier - 8191,
+            octets: 8192,
+        };
+        let page = |debut, octets| TitreBar {
+            adresse: adresse(24),
+            did: 3,
+            plage: Plage { debut, octets },
+            proprietaire: 0x423e,
+            generation: 1,
+        };
+        let a = page(dernier - 8191, 4096);
+        let b = page(dernier - 4095, 4096);
+        let verifier = |titres: &[TitreBar]| {
+            couverture_bar(adresse(24), 3, bar, bits, 0x423e, 1, Some(titres))
+        };
+        assert_eq!(verifier(&[a, b]), CouvertureBar::Complete);
+        assert_eq!(verifier(&[b, a]), CouvertureBar::Invalide);
+        assert_eq!(verifier(&[a, b, b]), CouvertureBar::Invalide);
+        for n in [0, 4095, 8192] {
+            assert_eq!(
+                verifier(&[a, page(dernier - 4095, n)]),
+                CouvertureBar::Invalide
+            );
+        }
+    }
+}
