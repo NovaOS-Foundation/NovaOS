@@ -29,7 +29,12 @@ ISO = PRODUIT/"laboratoire.iso"
 FIN = b"Expiration / aucun diagnostic"
 
 
-def verifier_produit():
+def verifier_produit(unique=False):
+    if unique:
+        from construire_unique import UNIQUE, structure
+        pe = (PRODUIT/"BOOTX64.EFI").read_bytes()
+        exiger(h(pe) == UNIQUE and not (PRODUIT/"diagnostic.efi").exists(), "PE autonome")
+        return dict(unique=UNIQUE, taille=structure(pe))
     enfant = (PRODUIT/"diagnostic.efi").read_bytes()
     appel = (PRODUIT/"BOOTX64.EFI").read_bytes()
     exiger(h(enfant) == PHOTO and h(appel) == APPEL and appel.count(enfant) == 1, "Couple PE")
@@ -37,8 +42,8 @@ def verifier_produit():
                 taille=taille(appel), charge=taille(enfant))
 
 
-def support():
-    recu = verifier_produit()
+def support(unique=False):
+    recu = verifier_produit(unique)
     pe = (PRODUIT/"BOOTX64.EFI").read_bytes()
     racine = PRODUIT/"cd"
     racine.mkdir(mode=0o700)
@@ -164,9 +169,9 @@ def vm(d,fds,code,rapport):
     exiger(rapport["sortie"] == 0,"Sortie QEMU")
 
 
-def campagne():
+def campagne(unique=False):
     recu = json.loads((PRODUIT/"support.json").read_text())
-    exiger(recu == dict(verifier_produit(), iso=lab.digest(ISO),
+    exiger(recu == dict(verifier_produit(unique), iso=lab.digest(ISO),
                         esp=lab.digest(PRODUIT/"cd/esp.bin")), "Support modifié")
     exiger(sp.check_output(["/usr/bin/tar","-xOf",ISO,"esp.bin"]) == (PRODUIT/"cd/esp.bin").read_bytes(),
            "Vérifier le CD avant tout démarrage")
@@ -228,6 +233,7 @@ def campagne():
 if __name__ == "__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("phase",choices=["support","campagne"])
+    cli.add_argument("--unique",action="store_true")
     args=cli.parse_args()
     exiger(not sys.flags.optimize and lab.NOVA == NOVA and
            NOVA.parent.name == "candidat" and lab.BASE.parent.name == "NovaOS" and
@@ -235,6 +241,6 @@ if __name__ == "__main__":
            shutil.disk_usage(RACINE).free > 31*1024**3,"Assemblage privé")
     sp.run([sys.executable,"-B",NOVA.parent/"components/novacoreutils.py","check"],check=True)
     if args.phase == "support":
-        support()
+        support(args.unique)
     else:
-        campagne()
+        campagne(args.unique)

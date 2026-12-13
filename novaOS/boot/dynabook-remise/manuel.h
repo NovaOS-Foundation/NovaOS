@@ -66,7 +66,11 @@ static int inviter(EFI_SYSTEM_TABLE *st, struct format *f, SIMPLE_INPUT_INTERFAC
         return 0;
     }
     if (!entree || !entree->ReadKeyStroke) return refuser(st,u"REFUS / sans entree EFI\r\n");
+#ifdef NOVA_PE_UNIQUE
+    if (annoncer(st,u"NovaOS / LAB 6 / DYNABOOK / confirmation manuelle\r\n"
+#else
     if (annoncer(st,u"NovaOS / LAB 5 / DYNABOOK / confirmation manuelle\r\n"
+#endif
                     u"Relacher les touches. Attendre les invitations. Echap annule.\r\n") ||
         !saisir(st,entree,0)) return 0;
     if (annoncer(st,u"1/2 Appuyer sur D puis relacher (12 s).\r\n") ||
@@ -76,8 +80,7 @@ static int inviter(EFI_SYSTEM_TABLE *st, struct format *f, SIMPLE_INPUT_INTERFAC
     return stable(st,f);
 }
 
-// Après chargement, toute entrée supplémentaire, sortie dégradée ou
-// substitution bloque StartImage. On décharge alors l'enfant non démarré.
+// Une touche supplémentaire ou une substitution bloque la suite.
 static int pret(EFI_SYSTEM_TABLE *st, const struct format *f, SIMPLE_INPUT_INTERFACE *entree) {
     EFI_INPUT_KEY k = {0,0};
     return stable(st,f) && !f->sortie->ClearScreen(f->sortie) && origine(f->sortie) &&
@@ -89,7 +92,11 @@ static void photo(EFI_SYSTEM_TABLE *st, const struct format *f) {
     if (!stable(st,f)) return;
     SIMPLE_TEXT_OUTPUT_MODE *m = f->sortie->Mode;
     if (m->CursorColumn || m->CursorRow <= 0 || m->CursorRow > 23) return;
+#ifdef NOVA_PE_UNIQUE
+    if (annoncer(st,u"Photo 15 s puis retour au firmware / EFI_ABORTED.")) return;
+#else
     if (annoncer(st,u"Retour au parent / EFI_ABORTED / Photo 15 s puis retour au firmware.")) return;
+#endif
     // Le curseur reste sur la ligne du message pendant le délai.
     if (!st->BootServices->Stall(15000000) && stable(st,f) &&
         f->sortie->Mode->CursorRow >= 0 && f->sortie->Mode->CursorRow <= 23)

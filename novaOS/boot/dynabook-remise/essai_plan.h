@@ -37,7 +37,11 @@ static EFI_STATUS complement(unsigned i, EFI_PCI_IO_PROTOCOL_WIDTH largeur, UINT
         mode == STOCKAGE_INCONNU || (mode == AUTRE_CLASSE && i == 2) ? 0x02000001 : 0x01080201;
     return 0;
 }
+#ifdef NOVA_PE_UNIQUE
+static _Alignas(4096) uint8_t espace[6*4096+NOVA_ETENDUE];
+#else
 static _Alignas(4096) uint8_t espace[6*4096];
+#endif
 #define ADR(i) (espace+(i)*4096)
 static uint8_t *const tete = ADR(1), *const xsdt = ADR(1)+128, *const dm = ADR(1)+512;
 static bool panne(unsigned i, bool retour) {
