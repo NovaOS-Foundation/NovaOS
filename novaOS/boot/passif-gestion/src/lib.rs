@@ -13,6 +13,7 @@ use r_efi::{
     protocols::{block_io, disk_io, driver_binding, loaded_image, pci_io, simple_file_system},
 };
 use sha2::{Digest, Sha256};
+pub mod dependances;
 #[allow(dead_code)]
 #[path = "../../../user/ethernet-pci/selection.rs"]
 pub mod selection;
