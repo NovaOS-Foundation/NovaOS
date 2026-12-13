@@ -31,15 +31,22 @@ def ajouter(path, unique):
     d = (hw / "nvme_domain.rs").read_text()
     n = (hw / "nvme/mod.rs").read_text()
     p = (hw / "nvme_domain/reuse.rs").read_text()
+    b = (hw.parent / "sched/process/nvme/broker.rs").read_text()
+    suivi = entre(b, "// Debut suivi emprunt.", "// Fin suivi emprunt.")
+    suivi = unique(suivi, "use crate::hardware::nvme::Memory;\n"
+                   "use crate::hardware::nvme_domain::{Domain, Origine};",
+                   "use super::{Domain, Memory, Origine};")
     moteur = (
         f'#[path = {chemin(hw / "vtd_lab/format.rs")}] mod format;\n'
         + entre(m, "use format::{DID,", "const TE:")
         + entre(m, "const ANCHORS:", "const MMIO_SLOT:")
+        + entre(m, "#[derive(Clone, Copy, Debug, Eq, PartialEq)]\npub(crate) enum Error", "/// Capacite interne.")
         + entre(m, "#[derive(Clone, Copy, Debug, Eq, PartialEq)]\npub(crate) struct Lease", "#[derive(Clone, Copy, Eq, PartialEq)]\npub(crate) struct FrameStamp")
         + entre(m, "#[derive(Clone, Copy, PartialEq, Eq)]\nenum State", "impl Mapping")
         + entre(m, "pub(crate) struct Engine {", "// Fin emprunt NVMe.")
         + "impl Engine {\n"
         + entre(m, "    fn lire_did(", "    pub(crate) fn parked(")
+        + entre(m, "    pub(crate) fn close(", "    /// Annule une préparation")
         + "}\n"
     )
     domaine = (
@@ -48,7 +55,7 @@ def ajouter(path, unique):
         + entre(d, "enum DataPage {", "impl DataPage")
         + entre(d, "enum State {", "/// Une instance physique")
         + entre(d, "pub(crate) struct Domain {", "// Fin emprunt voisin.")
-        + entre(n, "pub(crate) struct Memory {", "\n}") + "\n}\n"
+        + entre(n, "#[derive(Clone, Copy, PartialEq, Eq)]\npub(crate) struct Memory {", "\n}") + "\n}\n"
         + "mod reuse { use super::{Lease, super::block::io::Frame};\n"
         + constante(p, "const SLOTS")
         + entre(p, "pub(super) struct Probe {", "\n}") + "\n}\n}\n"
@@ -79,7 +86,7 @@ def ajouter(path, unique):
         + "assert!(d.explicit); (d.base, d.host_bits)\n}\n}\n"
     )
     hote = (r.ICI / "source_emprunt.rs").read_text()
-    for nom, texte in (("moteur", moteur), ("domaine", domaine), ("inventaire", inventaire)):
+    for nom, texte in (("moteur", moteur), ("domaine", domaine), ("inventaire", inventaire), ("suivi", suivi)):
         if any(mot in texte for mot in ("unsafe ", ".regs.", "read_volatile", "write_volatile",
                                          "map_io(", "impl Drop", "fn publish(")):
             raise ValueError("accès hors projection " + nom)

@@ -127,7 +127,7 @@ espace
 | `83f6a900b4a2e89c9aa6b461cc4a0378aea381e1c24d9839fcfe94d82f1dce22` | nvme_domain.rs |
 | `9e38d0afcd22c703d37fa2446e56abf1b91b5cb49e3bad625df6c8aa8b431b1f` | vtd_lab.rs |
 | `10af2d0130ba8491683b6d02c5577dc90c97df7ddfa7a13e2f7fe94c1dcab6f0` | physical_dma.rs |
-| `a793c79d534693e5fc770c2995682e68e0f9c120fdc3409728eeeb8a6f591cd2` | novakernel.lock.json |
+| `468c5a13449dedf3bb442b24dff32940b60982cb05b6a59718624fb8370ef16d` | novakernel.lock.json |
 | `8d2c5089400f64e9a42d69e4bd0107634316a84abdd6ded92e7c75288b2781c9` | MANIFESTE, 37 pièces / items |
 
 **FR** — Archive privée `OS-archives/v025-emprunt-nvme-1312`, 1 540 Kio ajoutés. Les dix empreintes d'exécution figurent dans `produits`. Voir `emprunt.log`, `froid.log`, `cooperation.log`, `trajets.log`, `abi`, `types-*.log`, `inventaire-local` et `retrait`. Deux contrôles des dépendances sur 34 espaces avant retrait vérifié de 4 572 504 Kio d'intermédiaires du seul lot. Disponibilité initiale journalisée 189,38 Gio, minimum 186,95, après scellement 188,89. La variation de l'espace libre sur le volume partagé diffère de la taille des fichiers retirés. Archives totales 135,83 Gio, au-dessus du budget initial de 100 Gio. Conserver les preuves protégées jusqu'à la revue de leurs dépendances. Aucun processus ni verrou QEMU constaté à la clôture du banc.
