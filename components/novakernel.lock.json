@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "31027e10b2a8374c79c7d0a7df2094c87c37b807",
+  "commit": "e603fad22d7bec854332311ec36810d490051a0b",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -120,11 +120,11 @@
       "sha256": "c1910d05545bbce628c32128c595280cd5a17b28dfbbbba49a04a2c611c4d5bd"
     },
     "novaOS/boot/diagnostic-5u/remise_plateforme.rs": {
-      "blob": "140494de3182ddae6e974dea5e310be85c56beee",
-      "bytes": 132634,
+      "blob": "cd44e16551c8714ed617b8a750f019eebb55c46d",
+      "bytes": 132796,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "58a975c7938061f39c1176c09d20b988bcf19fcf308d77a83b1171e19e326d22"
+      "sha256": "e6b864aa33a9d37ee63300ac50dfd647896ebd51e13375666c3940325af0a6be"
     },
     "novaOS/boot/diagnostic-5u/reprise_native.rs": {
       "blob": "a0d7334f1f3ac0ff2a13a722623e565576742d56",
@@ -771,11 +771,11 @@
       "sha256": "28e1ad23be986c42c186d2e8ded1b276e63ec98e6f0491dd54cb06a655ae7283"
     },
     "novaOS/kernel/src/hardware/mod.rs": {
-      "blob": "21b5fb9f9ded7badb031efcc382761db149a0125",
-      "bytes": 20818,
+      "blob": "e6a33734a62572753c6af5a20d7d0129647f9520",
+      "bytes": 20923,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "444d96a033579b32caac06fcb1276bd41928cbcde899e660f0ac4c6a30b764ca"
+      "sha256": "48854efe4f2adec68fabdbae367c37ae9be696446805e336ffc4f2175e13af8e"
     },
     "novaOS/kernel/src/hardware/net_q35.rs": {
       "blob": "7e45b9c6dc88784d07417937867175a6828b447a",
@@ -820,11 +820,11 @@
       "sha256": "10f5c415bea2ede93f098960c0f0c52de4adb1b6d64b41721f118e30fa5c955b"
     },
     "novaOS/kernel/src/hardware/nvme_domain.rs": {
-      "blob": "4e1ede928cf9fbcb7183a60d2702eed3eeec3861",
-      "bytes": 53604,
+      "blob": "ca338202890caf1ef82a9065b962c5028df05f3d",
+      "bytes": 59152,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "8b358633e488a8a85fb9d3898ee3bdc53e37bea70e1e65b71e66b1fd764c328d"
+      "sha256": "3eff90977f945d77f35706078ff68a263ab89130154e90887d35efee6c8f51e1"
     },
     "novaOS/kernel/src/hardware/nvme_domain/reuse.rs": {
       "blob": "3d779ffee7c17ff1d03aeac3164baa99007a6f14",
@@ -834,11 +834,11 @@
       "sha256": "ff91d290b7f930af138a6eca5699407d6739fc8eca8e63487173831db725f7a3"
     },
     "novaOS/kernel/src/hardware/pci_inventory.rs": {
-      "blob": "26ca61119076721ee2ff89a4b8aa5abca2443b0d",
-      "bytes": 13103,
+      "blob": "7b79316f57fe7536f57d738631a78efc77662126",
+      "bytes": 41349,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "eefc9d1f0b8d84339f9a086ba6d4dd5824e4825deccedfb3acfa2c614462549e"
+      "sha256": "9507e4db016561c3e3ba946df8fe1349a32690da6fe67b720abb9cb9b5240297"
     },
     "novaOS/kernel/src/hardware/pci_inventory/lab_resources.rs": {
       "blob": "752f1f1dc36b54eca897a89d3dfd351716f2824a",
@@ -869,11 +869,11 @@
       "sha256": "2f91b19c1f04d434f4999600f4e6f23b40ef802949fe485c81459ad81f24fc99"
     },
     "novaOS/kernel/src/hardware/physical_dma.rs": {
-      "blob": "f3b453aac7c03f3c7c8794b6f6c0f6063f1ca0e6",
-      "bytes": 147574,
+      "blob": "c18dd5b51244c5fb7c6bd7b6d74747aa72db60da",
+      "bytes": 154289,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "7a17156eb8e512196a40fd3fbc74a84940ec55542124d59184831ec841cc9c40"
+      "sha256": "1bba59e516b1ed50283129e67bb87efd70bf5abb21794da5ac1d2b43e6f9252a"
     },
     "novaOS/kernel/src/hardware/physical_dma/banc_q35.rs": {
       "blob": "8a4f41bf95bc9d69f9ce98d359fa38629dd0bf50",
@@ -1681,11 +1681,11 @@
       "sha256": "afbe99a0cae0f9dc3240b8e44e8bf6dad5e428335f10266905c2a09d49bd13fd"
     },
     "novaOS/kernel/src/sched/process/nvme.rs": {
-      "blob": "6c6c332fc29a726699b4ce885a62411f0a571b85",
-      "bytes": 66081,
+      "blob": "8a9b645b2243eda02d929eb413f57056b6bc231c",
+      "bytes": 66424,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "5f6eb4f88c2d13daf540ebcffc6133984649de10f7a4a9adea96c4aa41a5f267"
+      "sha256": "278ce4b822dfb78e6d3bb3e54d19b02ef0d50080d7a88ded04acb49c833c76df"
     },
     "novaOS/kernel/src/sched/process/nvme/broker.rs": {
       "blob": "d363699a7839c79e3e6d0b0136a17dc199df4654",
@@ -4736,7 +4736,55 @@
         }
       },
       "tree": "15b5a0e6959dc3241232a9058ae1208656aa8b8b"
+    },
+    {
+      "commit": "31027e10b2a8374c79c7d0a7df2094c87c37b807",
+      "previous": {
+        "novaOS/boot/diagnostic-5u/remise_plateforme.rs": {
+          "blob": "140494de3182ddae6e974dea5e310be85c56beee",
+          "bytes": 132634,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "58a975c7938061f39c1176c09d20b988bcf19fcf308d77a83b1171e19e326d22"
+        },
+        "novaOS/kernel/src/hardware/mod.rs": {
+          "blob": "21b5fb9f9ded7badb031efcc382761db149a0125",
+          "bytes": 20818,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "444d96a033579b32caac06fcb1276bd41928cbcde899e660f0ac4c6a30b764ca"
+        },
+        "novaOS/kernel/src/hardware/nvme_domain.rs": {
+          "blob": "4e1ede928cf9fbcb7183a60d2702eed3eeec3861",
+          "bytes": 53604,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "8b358633e488a8a85fb9d3898ee3bdc53e37bea70e1e65b71e66b1fd764c328d"
+        },
+        "novaOS/kernel/src/hardware/pci_inventory.rs": {
+          "blob": "26ca61119076721ee2ff89a4b8aa5abca2443b0d",
+          "bytes": 13103,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "eefc9d1f0b8d84339f9a086ba6d4dd5824e4825deccedfb3acfa2c614462549e"
+        },
+        "novaOS/kernel/src/hardware/physical_dma.rs": {
+          "blob": "f3b453aac7c03f3c7c8794b6f6c0f6063f1ca0e6",
+          "bytes": 147574,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "7a17156eb8e512196a40fd3fbc74a84940ec55542124d59184831ec841cc9c40"
+        },
+        "novaOS/kernel/src/sched/process/nvme.rs": {
+          "blob": "6c6c332fc29a726699b4ce885a62411f0a571b85",
+          "bytes": 66081,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "5f6eb4f88c2d13daf540ebcffc6133984649de10f7a4a9adea96c4aa41a5f267"
+        }
+      },
+      "tree": "edc90b692b8ce4584b8c5341e53b2837095a275b"
     }
   ],
-  "tree": "edc90b692b8ce4584b8c5341e53b2837095a275b"
+  "tree": "2aa67316b0422772a5b9c1ff16c3639f0d521259"
 }
