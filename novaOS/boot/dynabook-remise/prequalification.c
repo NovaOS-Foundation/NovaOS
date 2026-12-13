@@ -13,7 +13,7 @@
 // Limites privées de travail, reprises du lecteur A8. Aucun écrêtage
 // d'une liste de descripteurs. Une chaîne incomplète reste inconnue.
 enum { BUDGET = 1024 * 1024, PAS_MAX = 1024, ENREGISTREMENT_MAX = 65535 };
-enum constat { INCONNU, EXACT, DIFFERENT, ABSENT, AMBIGU, INVALIDE, BORNE, SERVICE };
+enum constat { INCONNU, EXACT, DIFFERENT, ABSENT, AMBIGU, INVALIDE, BORNE, SERVICE, NON_GERE };
 struct cible { enum constat produit, bios, pci; };
 
 typedef struct smbios smbios;
@@ -42,7 +42,8 @@ static bool table(const EFI_TABLE_HEADER *h, uint64_t signature, size_t taille) 
 
 // LoadOptions privé, UTF-16 aligné, NUL final compris. Aucun argument
 // d'un autre profil, aucun préfixe et aucune sélection par défaut.
-static bool selection(EFI_HANDLE image, EFI_SYSTEM_TABLE *st) {
+struct image_pe { uintptr_t adresse; uint64_t taille; };
+static bool selection(EFI_HANDLE image, EFI_SYSTEM_TABLE *st, struct image_pe *pe) {
     static const CHAR16 attendu[] = u"dynabook-remise-v1";
     EFI_GUID guid = EFI_LOADED_IMAGE_PROTOCOL_GUID;
     EFI_LOADED_IMAGE_PROTOCOL *li = NULL;
@@ -53,6 +54,7 @@ static bool selection(EFI_HANDLE image, EFI_SYSTEM_TABLE *st) {
     const CHAR16 *options = li->LoadOptions;
     for (size_t i = 0; i < sizeof attendu / sizeof *attendu; ++i)
         if (options[i] != attendu[i]) return false;
+    *pe = (struct image_pe){(uintptr_t)li->ImageBase,li->ImageSize};
     return true;
 }
 
@@ -218,7 +220,8 @@ static bool distinctes(struct cle_pci *v, size_t n, unsigned k) {
     return true;
 }
 
-static enum constat configuration(EFI_PCI_IO_PROTOCOL *io, enum etape *etape) {
+static enum constat configuration(EFI_PCI_IO_PROTOCOL *io, enum etape *etape,
+                                   UINT32 *classe) {
     static const struct { UINT32 position, masque, attendu; } mots[] = {
         {0, 0xffffffff, 0x15fc8086}, {8, 0xffffffff, 0x02000020}, {12, 0x00ff0000, 0},
     };
@@ -229,11 +232,18 @@ static enum constat configuration(EFI_PCI_IO_PROTOCOL *io, enum etape *etape) {
             return SERVICE;
         if (v == UINT32_MAX || (i == 0 && (v & 65535) == 65535)) return ABSENT;
         if ((v & mots[i].masque) != mots[i].attendu) return DIFFERENT;
+        if (i == 1) *classe = v;
     }
     return EXACT;
 }
 
-static enum constat ethernet(EFI_BOOT_SERVICES *bs, enum etape *etape) {
+static const CHAR16 *motif(enum constat);
+static void texte(EFI_SYSTEM_TABLE *, const CHAR16 *);
+#include "inventaire.h"
+
+static enum constat ethernet(EFI_SYSTEM_TABLE *st, enum etape *etape, struct plan *plan,
+                              struct image_pe pe) {
+    EFI_BOOT_SERVICES *bs = st->BootServices;
     EFI_GUID guid = EFI_PCI_IO_PROTOCOL_GUID;
     EFI_HANDLE *liste = NULL;
     UINTN n = 0;
@@ -266,7 +276,13 @@ static enum constat ethernet(EFI_BOOT_SERVICES *bs, enum etape *etape) {
     *etape = UNICITE;
     for (unsigned k = 0; k < 3; ++k)
         if (!distinctes(cles, n, k)) { r = AMBIGU; goto fin; }
-    r = cible ? configuration(cible, etape) : ABSENT;
+    UINT32 classe = 0;
+    r = cible ? configuration(cible, etape, &classe) : ABSENT;
+    if (r == EXACT) {
+        struct zone z = {pe.adresse,0};
+        if (pe.taille <= UINTPTR_MAX-pe.adresse) z.fin = pe.adresse+pe.taille;
+        relever_plan(st,plan,z,cles,n,classe);
+    }
 fin:
     if (cles && bs->FreePool(cles)) { *etape = LIBERATION; r = SERVICE; }
     if (bs->FreePool(liste)) { *etape = LIBERATION; r = SERVICE; }
@@ -282,6 +298,7 @@ static const CHAR16 *motif(enum constat c) {
         case INVALIDE: return u"inconnu (champ invalide)";
         case BORNE: return u"inconnu (borne ou troncature)";
         case SERVICE: return u"inconnu (service EFI)";
+        case NON_GERE: return u"inconnu (non pris en charge)";
         default: return u"non examine";
     }
 }
@@ -292,7 +309,7 @@ static void texte(EFI_SYSTEM_TABLE *st, const CHAR16 *msg) {
     (void)st->ConOut->OutputString(st->ConOut, (CHAR16 *)msg);
 }
 
-static void afficher(EFI_SYSTEM_TABLE *st, struct cible c, enum etape e) {
+static void afficher(EFI_SYSTEM_TABLE *st, struct cible c, enum etape e, const struct plan *plan) {
     static const CHAR16 *const noms[] = {
         u"non lance", u"liste", u"localisation", u"unicite", u"ID", u"classe/revision",
         u"en-tete", u"liberation"
@@ -301,13 +318,13 @@ static void afficher(EFI_SYSTEM_TABLE *st, struct cible c, enum etape e) {
     texte(st, u"\r\nBIOS : "); texte(st, motif(c.bios));
     texte(st, u"\r\nPCI ("); texte(st, noms[e]); texte(st, u") : "); texte(st, motif(c.pci));
     if (c.produit == EXACT && c.bios == EXACT && c.pci == EXACT) {
-        texte(st, u"\r\nCible conforme. Confiance firmware supposee avant reprise.\r\n"
-                  u"REFUS : couverture de transition DMA/IRQ inconnue.\r\n"
-                  u"Limite : avant le premier ExitBootServices, reprise comprise.\r\n");
+        texte(st, u"\r\nCible conforme. Confiance firmware supposee avant reprise.\r\n");
+        bilan_plan(st,plan);
+        texte(st, u"Limite : avant le premier ExitBootServices, reprise comprise.\r\n");
     } else {
         texte(st, u"\r\nREFUS de cible. Hypothese non appliquee.\r\n");
     }
-    texte(st, u"Maitres, IRQ, garde NVMe, exclusivite BAR et repos MAC/PHY inconnus.\r\n"
+    texte(st, u"Garde DMA/IRQ et NVMe, exclusivite BAR et repos MAC/PHY inconnus.\r\n"
               u"Aucun ExitBootServices, BSP ou pilote. Retour au firmware.\r\n");
 }
 
@@ -321,7 +338,8 @@ EFI_STATUS EFIAPI nova_prequalification(EFI_HANDLE image, EFI_SYSTEM_TABLE *st) 
     if (st->ConOut->OutputString(st->ConOut,
             u"\r\nNovaOS - DYNABOOK - diagnostic prive avant remise\r\n"))
         return EFI_ABORTED;
-    if (!bs->HandleProtocol || !selection(image, st)) {
+    struct image_pe pe;
+    if (!bs->HandleProtocol || !selection(image, st, &pe)) {
         texte(st, u"Selection absente ou invalide. Retour sans remise.\r\n");
         return EFI_ABORTED;
     }
@@ -329,7 +347,10 @@ EFI_STATUS EFIAPI nova_prequalification(EFI_HANDLE image, EFI_SYSTEM_TABLE *st) 
     enum etape etape = AUCUNE;
     if (bs->LocateHandleBuffer && bs->GetMemoryMap && bs->AllocatePool && bs->FreePool)
         identite(bs, &c);
-    if (c.produit == EXACT && c.bios == EXACT) c.pci = ethernet(bs, &etape);
-    afficher(st, c, etape);
+    struct plan plan;
+    volatile uint8_t *octets = (volatile uint8_t *)&plan;
+    for (size_t i = 0; i < sizeof plan; ++i) octets[i] = 0;
+    if (c.produit == EXACT && c.bios == EXACT) c.pci = ethernet(st,&etape,&plan,pe);
+    afficher(st,c,etape,&plan);
     return EFI_ABORTED;
 }
