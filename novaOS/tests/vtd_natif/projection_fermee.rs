@@ -13,6 +13,12 @@ compile_error!("projection réservée au contrôle fermé de laboratoire");
 use crate::admission_a8::rapport::{
     Fonction, apertures::Ressources, decodeurs::Portee, natives::Registre, photo_decodeurs::Photo,
 };
+#[cfg(feature = "ethernet-oem-amont-ram")]
+#[path = "gestion_enfant.rs"]
+mod gestion;
+#[cfg(feature = "ethernet-oem-amont-ram")]
+pub(crate) use gestion::{acces, mot_lu};
+
 use alloc::vec::Vec;
 use core::cell::Cell;
 use novaos_vtd_multi::CouvertureDeclaree;
@@ -133,6 +139,10 @@ impl Bus {
             }
         }
         self.presente = Some(p);
+        #[cfg(feature = "ethernet-oem-amont-ram")]
+        if (BASE..BASE + N).contains(&p) {
+            gestion::poser();
+        }
         Ok(())
     }
     fn descriptor(&self, _: &Frames, va: *mut Page) -> Result<u64, Error> {
@@ -145,7 +155,12 @@ impl Bus {
         if va != SCRATCH {
             return Err(Error::Verification);
         }
-        self.presente.take().ok_or(Error::Missing)
+        let p = self.presente.take().ok_or(Error::Missing)?;
+        #[cfg(feature = "ethernet-oem-amont-ram")]
+        if (BASE..BASE + N).contains(&p) {
+            gestion::retirer();
+        }
+        Ok(p)
     }
 }
 
@@ -276,6 +291,9 @@ pub(crate) fn avec_unite<T>(
     registres: [u64; 8],
     boot: [u8; 32],
     expirer: bool,
+    #[cfg(feature = "ethernet-oem-amont-ram")] lien: &crate::amont::Lien,
+    #[cfg(feature = "ethernet-oem-amont-ram")] continu: &dyn Fn() -> bool,
+    #[cfg(feature = "ethernet-oem-amont-ram")] usages: (Option<u64>, bool, bool),
     preparer: impl FnOnce(&Etat<'_>) -> R<T>,
     action: impl FnOnce(T, &RemiseMac<'_>) -> R<()>,
 ) -> R<()> {
@@ -378,54 +396,110 @@ pub(crate) fn avec_unite<T>(
         carte,
         pas: 40,
         enfant,
+        #[cfg(not(feature = "ethernet-oem-amont-ram"))]
         concurrents: &[],
-    };
-    let perime = Cell::new(false);
-    let courant = || {
-        if perime.get() {
-            Err("titre perime")
+        #[cfg(feature = "ethernet-oem-amont-ram")]
+        concurrents: if lien.variante() == 20 {
+            &[(BASE + N - PAGE, PAGE)]
         } else {
-            Ok(epoque)
-        }
+            &[]
+        },
     };
-    // Les cinq protections ne concernent que le graphe fermé en RAM, sans
-    // écrivain concurrent, après le relais du gestionnaire synthétique.
-    let protection = |condition, cible| {
-        if cible != enfant {
-            return Err("autre cible de gel");
-        }
-        match condition {
-            Protection::SortieServices
-            | Protection::FinProducteurBoot
-            | Protection::AgentsPersistantsExclus
-            | Protection::MemoireContinue
-            | Protection::RouteEtCacheExclusifs => courant(),
-        }
-    };
-    let pret = preparer(&etat)?;
-    let mut diagnostic = Vec::new();
-    let resultat = o.avec_remise_mac(
-        &h,
-        Ok(d),
-        &photo,
-        inventaire.fonctions == fs.len(),
-        &mut diagnostic,
-        (etat, &[UNITE; 3], &releve),
-        |titre| {
-            // Sûreté: la simulation possède l'unique fenêtre RAM et le
-            // graphe isolé pendant ce prêt. Aucune mémoire PCI n'est accessible.
-            let gel = unsafe { Gel::reprendre(titre, &courant, &protection) };
-            if expirer {
-                perime.set(true);
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    let mesures = gestion::Mesures::default();
+    let resultat = (|| {
+        let pret = preparer(&etat)?;
+        #[cfg(feature = "ethernet-oem-amont-ram")]
+        let garde = {
+            let route = registre.route_ethernet(enfant.adresse, &[], enfant.bar.0)?;
+            gestion::rapprocher(
+                lien.enfant(),
+                lien.generation(),
+                &etat,
+                ressources,
+                route,
+                &mesures,
+            )?;
+            let mut garde = gestion::Garde::ouvrir(&etat, route, usages, continu);
+            garde.perturber(lien.variante());
+            garde
+        };
+        let perime = Cell::new(false);
+        let courant = || {
+            if perime.get() {
+                Err("titre perime")
+            } else {
+                #[cfg(feature = "ethernet-oem-amont-ram")]
+                {
+                    garde.courant()
+                }
+                #[cfg(not(feature = "ethernet-oem-amont-ram"))]
+                {
+                    Ok(epoque)
+                }
             }
-            Ok(gel)
-        },
-        |mac| {
-            heap::verifier(alx)?;
-            mac.verifier_carte(carte, 40)?;
-            action(pret, mac)
-        },
-    );
-    resultat?;
-    heap::verifier(alx)
+        };
+        // Les cinq protections ne concernent que le graphe fermé en RAM, sans
+        // écrivain concurrent, après le relais du gestionnaire synthétique.
+        let protection = |condition, cible| {
+            if cible != enfant {
+                return Err("autre cible de gel");
+            }
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            {
+                courant()?;
+                garde.proteger(condition, cible)
+            }
+            #[cfg(not(feature = "ethernet-oem-amont-ram"))]
+            match condition {
+                Protection::SortieServices
+                | Protection::FinProducteurBoot
+                | Protection::AgentsPersistantsExclus
+                | Protection::MemoireContinue
+                | Protection::RouteEtCacheExclusifs => courant(),
+            }
+        };
+        let mut diagnostic = Vec::new();
+        let resultat = o.avec_remise_mac(
+            &h,
+            Ok(d),
+            &photo,
+            inventaire.fonctions == fs.len(),
+            &mut diagnostic,
+            (etat, &[UNITE; 3], &releve),
+            |titre| {
+                #[cfg(feature = "ethernet-oem-amont-ram")]
+                garde.avant_transfert(&titre, &mesures)?;
+                // Sûreté: la simulation possède l'unique fenêtre RAM et le
+                // graphe isolé pendant ce prêt. Aucune mémoire PCI n'est accessible.
+                let gel = unsafe { Gel::reprendre(titre, &courant, &protection) };
+                #[cfg(feature = "ethernet-oem-amont-ram")]
+                mesures.transfert.set(true);
+                if expirer {
+                    perime.set(true);
+                }
+                Ok(gel)
+            },
+            |mac| {
+                heap::verifier(alx)?;
+                mac.verifier_carte(carte, 40)?;
+                action(pret, mac)
+            },
+        );
+        resultat?;
+        heap::verifier(alx)
+    })();
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    {
+        let (poses, lectures) = acces();
+        crate::hal::log(format_args!(
+            "ENFANT gestion pages={} protections={} transferts={} poses={poses} lectures={lectures} retraits={} motif={}",
+            mesures.pages.get(),
+            mesures.protections.get(),
+            u8::from(mesures.transfert.get()),
+            gestion::retraits(),
+            resultat.as_ref().err().copied().unwrap_or("ok")
+        ));
+    }
+    resultat
 }

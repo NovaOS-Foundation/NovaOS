@@ -168,6 +168,11 @@ pub(crate) fn executer(
             if phase == "avant" {
                 fermer(&enfant, canal, evenement, phase);
             }
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            {
+                let (poses, mots) = crate::projection_fermee::acces();
+                hal::log(format_args!("ENFANT avant poses={poses} mots={mots}"));
+            }
             hal::log(format_args!(
                 "FERME preuve pid={pid} source={source} issue={issue:?}"
             ));
@@ -190,6 +195,11 @@ pub(crate) fn executer(
     let titre = with(|s| s.ipc.titre_prive(p, canal).is_some());
     let conserve = retenu_oem() == Some((p, n));
     let eligible = retour && garde.continue_jusque_ici();
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    {
+        let (poses, mots) = crate::projection_fermee::acces();
+        hal::log(format_args!("ENFANT fin poses={poses} mots={mots}"));
+    }
     hal::log(format_args!(
         "FERME retour pid={pid} titre={titre} eligible={eligible} conserve={conserve}"
     ));

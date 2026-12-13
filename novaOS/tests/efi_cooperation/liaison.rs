@@ -5,14 +5,16 @@ use sha2::{Digest, Sha256};
 
 pub const BASE: u64 = 0x0610_0000;
 pub const TAILLE: usize = 4096;
-const PIECE: &[u8; 8] = b"NETAM002";
-const TEMOIN: &[u8; 8] = b"NETOB002";
-// V2 uniquement. L'ancien contrôle n'a jamais reçu ces projections.
+const PIECE: &[u8; 8] = b"NETAM003";
+const TEMOIN: &[u8; 8] = b"NETOB003";
+// V3 uniquement. Les éditions antérieures ne désignaient pas d’enfant.
 // Chaque observation couvre 2 descripteurs de 40 octets, dans l'ordre des usages.
 const PROJECTIONS: usize = 160;
 const PAS: usize = 40;
-const FIN: usize = PROJECTIONS + 2 * PAS;
-const VERSION: u32 = 2;
+const ENFANT: usize = PROJECTIONS + 2 * PAS;
+const FIN: usize = ENFANT + 184;
+const VERSION: u32 = 3;
+const DERNIERE: u8 = 38;
 const USAGES: [[u8; 4]; 2] = [*b"PIEC", *b"TEMO"];
 const ADRESSES: [u64; 2] = [BASE, BASE + TAILLE as u64];
 
@@ -43,6 +45,142 @@ impl Plage {
 const SCELLE: usize = FIN + 32;
 const NOTIFICATION: usize = 152;
 
+// Cette désignation décrit le bus de laboratoire. L'époque du titre PI
+// est distincte de la génération du lancement et de la clé GetMemoryMap.
+// L'enregistrement ne transporte ni identité BSP ni titre utilisable.
+#[derive(Debug, PartialEq, Eq)]
+pub struct EnfantEfi {
+    pub producteur: [u8; 32],
+    pub usage: [u8; 8],
+    pub defi: [u8; 16],
+    pub generation: u64,
+    pub epoque: u64,
+    pub racine: (u64, u64),
+    pub adresse: (u16, u8, u8),
+    pub ident: u32,
+    pub classe: u32,
+    pub bar: (u64, u64),
+    pub plages: [TitreEfi; 2],
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TitreEfi {
+    pub debut: u64,
+    pub octets: u64,
+    pub attributs: u64,
+    pub detenteur: u64,
+}
+
+#[cfg(any(test, target_os = "uefi"))]
+fn inscrire(p: &mut [u8; TAILLE], e: &EnfantEfi) {
+    let v = &mut p[ENFANT..FIN];
+    v[..32].copy_from_slice(&e.producteur);
+    v[32..40].copy_from_slice(&e.usage);
+    v[40..56].copy_from_slice(&e.defi);
+    for (i, n) in [
+        e.generation,
+        e.epoque,
+        e.racine.0,
+        e.racine.1,
+        e.bar.0,
+        e.bar.1,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let j = 56 + i * 8;
+        v[j..j + 8].copy_from_slice(&n.to_le_bytes());
+    }
+    v[104..106].copy_from_slice(&e.adresse.0.to_le_bytes());
+    v[106] = e.adresse.1;
+    v[107] = e.adresse.2;
+    v[108..112].copy_from_slice(&e.ident.to_le_bytes());
+    v[112..116].copy_from_slice(&e.classe.to_le_bytes());
+    // 116..120 réservés. Deux segments dans cette édition du banc.
+    for (i, t) in e.plages.iter().enumerate() {
+        for (k, n) in [t.debut, t.octets, t.attributs, t.detenteur]
+            .into_iter()
+            .enumerate()
+        {
+            let j = 120 + 32 * i + 8 * k;
+            v[j..j + 8].copy_from_slice(&n.to_le_bytes());
+        }
+    }
+}
+
+fn enfant(p: &[u8; TAILLE], d: &Demande) -> Result<EnfantEfi, &'static str> {
+    let v = &p[ENFANT..FIN];
+    if v.iter().all(|&b| b == 0) {
+        return Err("absent-enfant");
+    }
+    if v[32..40] != *b"ENFANT01" || v[116..120] != [0; 4] {
+        return Err("usage-enfant");
+    }
+    if v[40..56] != d.defi {
+        return Err("demarrage");
+    }
+    let lire = |i| entier(p, ENFANT + i);
+    if lire(56) != d.generation {
+        return Err("generation-enfant");
+    }
+    let bar = (lire(88), lire(96));
+    let fin = |(b, n): (u64, u64)| {
+        let z = b.checked_add(n).ok_or("etendue")?;
+        if n == 0
+            || (b | n) % TAILLE as u64 != 0
+            || z > 1 << 48
+            || (b < BASE + 2 * TAILLE as u64 && z > BASE)
+        {
+            return Err("etendue");
+        }
+        Ok(z)
+    };
+    let limite = fin(bar)?;
+    let segment = |j| TitreEfi {
+        debut: lire(j),
+        octets: lire(j + 8),
+        attributs: lire(j + 16),
+        detenteur: lire(j + 24),
+    };
+    let plages = [segment(120), segment(152)];
+    // Ordre canonique, sans compter deux fois une page adjacente. La taille
+    // annoncée ne commande ni allocation ni boucle proportionnelle au BAR.
+    let mut suivant = bar.0;
+    for t in plages {
+        let z = fin((t.debut, t.octets))?;
+        if t.debut < suivant || z > limite {
+            return Err("recouvrement");
+        }
+        if t.debut != suivant {
+            return Err("trou");
+        }
+        suivant = z;
+    }
+    if suivant != limite {
+        return Err("trou");
+    }
+    let racine = (lire(72), lire(80));
+    if racine.0 > bar.0 || fin(racine)? < limite {
+        return Err("parent");
+    }
+    Ok(EnfantEfi {
+        producteur: v[..32].try_into().unwrap(),
+        usage: v[32..40].try_into().unwrap(),
+        defi: v[40..56].try_into().unwrap(),
+        generation: lire(56),
+        epoque: lire(64),
+        racine,
+        bar,
+        adresse: (
+            u16::from_le_bytes(v[104..106].try_into().unwrap()),
+            v[106],
+            v[107],
+        ),
+        ident: u32::from_le_bytes(v[108..112].try_into().unwrap()),
+        classe: u32::from_le_bytes(v[112..116].try_into().unwrap()),
+        plages,
+    })
+}
+
 pub struct Demande {
     pub defi: [u8; 16],
     pub generation: u64,
@@ -57,7 +195,7 @@ impl Demande {
         (defi != [0; 16]
             && generation != 0
             && matches!(b[24], 1 | 2)
-            && b[25] <= 15
+            && b[25] <= DERNIERE
             && b[26..] == [0; 6])
             .then_some(Self {
                 defi,
@@ -86,7 +224,14 @@ fn sceller(p: &mut [u8; TAILLE]) {
 // Deux échantillons distincts après LoadImage et avant StartImage. Aucun
 // des deux n'est la carte acceptée par ExitBootServices dans le chargeur.
 #[cfg(any(test, target_os = "uefi"))]
-fn deposer(p: &mut [u8; TAILLE], type_page: &[u8; 8], d: &Demande, c: &Carte, plages: [Plage; 2]) {
+fn deposer(
+    p: &mut [u8; TAILLE],
+    type_page: &[u8; 8],
+    d: &Demande,
+    c: &Carte,
+    plages: [Plage; 2],
+    enfant: Option<&EnfantEfi>,
+) {
     p.fill(0);
     p[..8].copy_from_slice(type_page);
     p[8..12].copy_from_slice(&VERSION.to_le_bytes());
@@ -102,7 +247,7 @@ fn deposer(p: &mut [u8; TAILLE], type_page: &[u8; 8], d: &Demande, c: &Carte, pl
     p[80..88].copy_from_slice(&c.pas.to_le_bytes());
     p[88..92].copy_from_slice(&c.version.to_le_bytes());
     p[96..128].copy_from_slice(&c.empreinte);
-    p[128..144].copy_from_slice(b"Q35-RELAIS-EFI02");
+    p[128..144].copy_from_slice(b"Q35-RELAIS-EFI03");
     for (i, v) in plages.iter().enumerate() {
         let j = PROJECTIONS + i * PAS;
         p[j..j + 4].copy_from_slice(&USAGES[i]);
@@ -112,12 +257,21 @@ fn deposer(p: &mut [u8; TAILLE], type_page: &[u8; 8], d: &Demande, c: &Carte, pl
         p[j + 24..j + 32].copy_from_slice(&v.octets.to_le_bytes());
         p[j + 32..j + 40].copy_from_slice(&v.attributs.to_le_bytes());
     }
+    if let Some(e) = enfant {
+        inscrire(p, e);
+    }
     sceller(p);
 }
 
 #[cfg(any(test, target_os = "uefi"))]
-pub fn emettre_projete(p: &mut [u8; TAILLE], d: &Demande, c: &Carte, plages: [Plage; 2]) {
-    deposer(p, PIECE, d, c, plages);
+pub fn emettre_projete(
+    p: &mut [u8; TAILLE],
+    d: &Demande,
+    c: &Carte,
+    plages: [Plage; 2],
+    enfant: Option<&EnfantEfi>,
+) {
+    deposer(p, PIECE, d, c, plages, enfant);
     // Injections du seul producteur de test. L'import vérifie toujours
     // les mêmes conditions, indépendamment du verdict attendu.
     match d.variante {
@@ -136,8 +290,14 @@ pub fn emettre_projete(p: &mut [u8; TAILLE], d: &Demande, c: &Carte, plages: [Pl
 }
 
 #[cfg(any(test, target_os = "uefi"))]
-pub fn temoin_projete(p: &mut [u8; TAILLE], d: &Demande, c: &Carte, plages: [Plage; 2]) {
-    deposer(p, TEMOIN, d, c, plages);
+pub fn temoin_projete(
+    p: &mut [u8; TAILLE],
+    d: &Demande,
+    c: &Carte,
+    plages: [Plage; 2],
+    enfant: Option<&EnfantEfi>,
+) {
+    deposer(p, TEMOIN, d, c, plages, enfant);
 }
 
 #[cfg(any(test, target_os = "uefi"))]
@@ -155,6 +315,7 @@ pub fn signaler(p: &mut [u8; TAILLE]) {
 // Valeur détenue, sans Clone. Ne transporte aucune désignation d'un futur
 // processus. Le chemin noyau est seul à pouvoir extraire l'import NVS.
 pub struct Import {
+    enfant: EnfantEfi,
     defi: [u8; 16],
     generation: u64,
     famille: u8,
@@ -164,6 +325,10 @@ pub struct Import {
 }
 
 impl Import {
+    pub fn enfant(&self) -> &EnfantEfi {
+        &self.enfant
+    }
+
     pub fn plages(&self) -> [Plage; 2] {
         self.plages
     }
@@ -223,8 +388,8 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         if page[40] != d.famille
             || !matches!(d.famille, 1 | 2)
             || page[41] != d.variante
-            || d.variante > 15
-            || &page[128..144] != b"Q35-RELAIS-EFI02"
+            || d.variante > DERNIERE
+            || &page[128..144] != b"Q35-RELAIS-EFI03"
             || entier(page, 48) != BASE
             || entier(page, 56) != 2 * TAILLE as u64
         {
@@ -264,6 +429,7 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         return Err("carte");
     }
     Ok(Import {
+        enfant: enfant(p, d)?,
         plages,
         defi: p[16..32].try_into().unwrap(),
         generation: entier(p, 32),
@@ -276,6 +442,29 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
 // Fixtures des sondes hôtes qui ne projettent pas un producteur EFI.
 // Ces raccourcis sont absents des deux exécutables du banc.
 #[cfg(test)]
+fn exemple_enfant(d: &Demande) -> EnfantEfi {
+    let alx = d.famille == 2;
+    let titre = |debut, octets| TitreEfi {
+        debut,
+        octets,
+        attributs: 1,
+        detenteur: 4097,
+    };
+    EnfantEfi {
+        producteur: [3; 32],
+        usage: *b"ENFANT01",
+        defi: d.defi,
+        generation: d.generation,
+        epoque: 1,
+        racine: (0x6a00_0000, 0x1a42_0000),
+        adresse: (0, 0, 8),
+        ident: if alx { 0xe0a1_1969 } else { 0x15fc_8086 },
+        classe: if alx { 0x0200_0010 } else { 0x0200_0020 },
+        bar: (0x8000_0000, 0x20000),
+        plages: [titre(0x8000_0000, 0x1f000), titre(0x8001_f000, 0x1000)],
+    }
+}
+#[cfg(test)]
 fn exemple() -> [Plage; 2] {
     [Plage {
         debut: BASE,
@@ -286,11 +475,11 @@ fn exemple() -> [Plage; 2] {
 }
 #[cfg(test)]
 pub fn emettre(p: &mut [u8; TAILLE], d: &Demande, c: &Carte) {
-    emettre_projete(p, d, c, exemple());
+    emettre_projete(p, d, c, exemple(), Some(&exemple_enfant(d)));
 }
 #[cfg(test)]
 pub fn temoin(p: &mut [u8; TAILLE], d: &Demande, c: &Carte) {
-    temoin_projete(p, d, c, exemple());
+    temoin_projete(p, d, c, exemple(), Some(&exemple_enfant(d)));
 }
 
 // L'émetteur et la décision sont exercés côte à côte sur hôte seulement.
@@ -378,8 +567,8 @@ mod tests_liaison {
     fn lecture(plages: [Plage; 2]) -> Result<Import, &'static str> {
         let d = entree();
         let (mut p, mut t) = ([0; TAILLE], [0; TAILLE]);
-        emettre_projete(&mut p, &d, &carte(), plages);
-        temoin_projete(&mut t, &d, &carte(), plages);
+        emettre_projete(&mut p, &d, &carte(), plages, Some(&exemple_enfant(&d)));
+        temoin_projete(&mut t, &d, &carte(), plages, Some(&exemple_enfant(&d)));
         signaler(&mut t);
         verifier(&d, &p, &t)
     }
@@ -452,5 +641,110 @@ mod tests_liaison {
             page[160..192].copy_from_slice(&ancien);
         }
         assert_eq!(verifier(&d, &a, &b).err(), Some("usage"));
+    }
+
+    fn examiner(d: &Demande, e: Option<&EnfantEfi>) -> Result<Import, &'static str> {
+        let (mut p, mut t) = ([0; TAILLE], [0; TAILLE]);
+        emettre_projete(&mut p, d, &carte(), exemple(), e);
+        temoin_projete(&mut t, d, &carte(), exemple(), e);
+        signaler(&mut t);
+        verifier(d, &p, &t)
+    }
+
+    #[test]
+    fn edition_precedente_et_octets_reserves() {
+        let d = entree();
+        let (mut p, mut t) = pages(&d);
+        for page in [&mut p, &mut t] {
+            page[7] = b'2';
+            page[8..12].copy_from_slice(&2u32.to_le_bytes());
+            page[12..16].copy_from_slice(&272u32.to_le_bytes());
+            page[143] = b'2';
+            page[240..].fill(0);
+            let ancien = Sha256::digest(&page[..240]);
+            page[240..272].copy_from_slice(&ancien);
+        }
+        assert_eq!(verifier(&d, &p, &t).err(), Some("usage"));
+        let (mut p, mut t) = pages(&d);
+        for page in [&mut p, &mut t] {
+            page[ENFANT + 119] = 1;
+            sceller(page);
+        }
+        assert_eq!(verifier(&d, &p, &t).err(), Some("usage-enfant"));
+    }
+
+    #[test]
+    fn periodes_usages_et_champs_entiers() {
+        let mut d = entree();
+        for f in [1, 2] {
+            d.famille = f;
+            let mut e = exemple_enfant(&d);
+            assert_eq!(examiner(&d, None).err(), Some("absent-enfant"));
+            e.plages[1].attributs |= 1 << 62;
+            e.plages[1].detenteur |= 1 << 60;
+            e.adresse.0 = 0x100;
+            // Une projection bien formée préserve même les valeurs qui
+            // seront ensuite rejetées par le détenteur indépendant.
+            assert_eq!(examiner(&d, Some(&e)).unwrap().enfant(), &e);
+            e.defi[15] ^= 1;
+            assert_eq!(examiner(&d, Some(&e)).err(), Some("demarrage"));
+            e.defi = d.defi;
+            e.generation += 1;
+            assert_eq!(examiner(&d, Some(&e)).err(), Some("generation-enfant"));
+            e.generation = d.generation;
+            e.usage[7] = b'2';
+            assert_eq!(examiner(&d, Some(&e)).err(), Some("usage-enfant"));
+        }
+    }
+
+    #[test]
+    fn bar_et_transport_distincts_couverture_exacte() {
+        let d = entree();
+        for k in 0..10 {
+            let mut e = exemple_enfant(&d);
+            let attendu = match k {
+                0 => {
+                    e.plages[0].octets -= 4096;
+                    "trou"
+                }
+                1 => {
+                    e.plages[0].octets += 4096;
+                    "recouvrement"
+                }
+                2 => {
+                    e.bar.0 = BASE;
+                    "etendue"
+                }
+                3 => {
+                    e.racine.0 = BASE;
+                    "etendue"
+                }
+                4 => {
+                    e.plages[1].octets = 0;
+                    "etendue"
+                }
+                5 => {
+                    e.plages[0].debut += 1;
+                    "etendue"
+                }
+                6 => {
+                    e.racine.1 = 4096;
+                    "parent"
+                }
+                7 => {
+                    e.bar.0 = u64::MAX - 4095;
+                    "etendue"
+                }
+                8 => {
+                    e.bar.0 = 1 << 48;
+                    "etendue"
+                }
+                _ => {
+                    e.plages[1].octets = 8192;
+                    "recouvrement"
+                }
+            };
+            assert_eq!(examiner(&d, Some(&e)).err(), Some(attendu));
+        }
     }
 }

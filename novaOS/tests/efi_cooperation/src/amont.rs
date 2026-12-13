@@ -14,6 +14,7 @@
 compile_error!("amont EFI réservé au profil privé Q35 sans bail de stockage ni EDU");
 
 mod amont_carte;
+mod amont_enfant;
 #[cfg(not(test))]
 #[allow(dead_code)]
 mod commun;
@@ -45,10 +46,21 @@ impl Envoi {
         }
     }
 
-    fn preparer(&mut self, demande: &liaison::Demande, lectures: &[amont_carte::Observation; 2]) {
+    fn preparer(
+        &mut self,
+        demande: &liaison::Demande,
+        lectures: &[amont_carte::Observation; 2],
+        enfant: Option<&liaison::EnfantEfi>,
+    ) {
         let [piece, temoin] = lectures;
-        liaison::emettre_projete(&mut self.piece, demande, &piece.carte, piece.plages);
-        liaison::temoin_projete(&mut self.temoin, demande, &temoin.carte, temoin.plages);
+        liaison::emettre_projete(&mut self.piece, demande, &piece.carte, piece.plages, enfant);
+        liaison::temoin_projete(
+            &mut self.temoin,
+            demande,
+            &temoin.carte,
+            temoin.plages,
+            enfant,
+        );
     }
 
     // Les deux pointeurs sont ceux des pages réservées par ce PE, valables et
@@ -93,6 +105,7 @@ impl Envoi {
 mod relais {
     use super::{
         amont_carte::{observer, tracer, Observation, BUDGET},
+        amont_enfant,
         commun::{fin, labo, Trace},
         exacte,
         liaison::{Demande, BASE, TAILLE},
@@ -259,11 +272,13 @@ mod relais {
         // Aucun repli sur la première carte si la seconde manque ou diffère.
         // Le destinataire exige lui-même leur concordance.
         let envoi = &mut *(&raw mut ENVOI);
-        envoi.preparer(&d, &lectures);
+        let enfant = amont_enfant::designer(&d);
+        envoi.preparer(&d, &lectures, enfant.as_ref());
         if !envoi.deposer(PREMIERE, SECONDE) {
             return None;
         }
         tracer(&mut Trace, &lectures).ok()?;
+        amont_enfant::tracer(&mut Trace, &d, enfant.as_ref()).ok()?;
         writeln!(
             Trace,
             "AMONT efi famille={famille} variante={} generation={} etape=avant-relais",
@@ -313,16 +328,20 @@ mod tests {
 
     const ATTRIBUTS: u64 = 0x1_0000_000f;
 
-    fn pages(attributs_tardifs: u64) -> (liaison::Demande, Envoi, Page, Page) {
+    fn pages(
+        attributs_tardifs: u64,
+        famille: u8,
+        variante: u8,
+    ) -> (liaison::Demande, Envoi, Page, Page) {
         use amont_carte::{observer, segment};
         use liaison::BASE;
         use r_efi::efi::ACPI_MEMORY_NVS;
-        let d = liaison::Demande {
-            defi: [17; 16],
-            generation: 1,
-            famille: 2,
-            variante: 0,
-        };
+        let mut entree = [0; 32];
+        entree[..16].fill(17);
+        entree[16] = 1;
+        entree[24] = famille;
+        entree[25] = variante;
+        let d = liaison::Demande::lire(&entree).unwrap();
         let mut tampon = [
             segment(BASE + 4096, 3, ACPI_MEMORY_NVS, ATTRIBUTS),
             segment(BASE - 4096, 2, ACPI_MEMORY_NVS, 8),
@@ -331,7 +350,7 @@ mod tests {
         tampon[0] = segment(BASE + 4096, 3, ACPI_MEMORY_NVS, attributs_tardifs);
         let b = observer(tampon.as_flattened(), 42, 48, 1).unwrap();
         let mut envoi = Envoi::vide();
-        envoi.preparer(&d, &[a, b]);
+        envoi.preparer(&d, &[a, b], amont_enfant::designer(&d).as_ref());
         let mut p = [0; liaison::TAILLE];
         let mut t = [0; liaison::TAILLE];
         assert!(unsafe { envoi.deposer(&mut p, &mut t) });
@@ -339,8 +358,37 @@ mod tests {
     }
 
     #[test]
+    fn le_relais_preserve_aussi_les_defauts_a_confronter_au_gestionnaire() {
+        for famille in [1, 2] {
+            for variante in [0].into_iter().chain(16..=38) {
+                let (d, mut envoi, p, mut t) = pages(ATTRIBUTS, famille, variante);
+                unsafe { envoi.signaler(&p, &mut t) };
+                let import = liaison::verifier(&d, &p, &t);
+                let motif = match variante {
+                    16 => "absent-enfant",
+                    23 => "trou",
+                    24 => "recouvrement",
+                    25 => "demarrage",
+                    26 => "generation-enfant",
+                    38 => "usage-enfant",
+                    _ => {
+                        // La concordance des deux pages ne valide ni le
+                        // détenteur, ni les ressources, ni la provenance.
+                        assert_eq!(
+                            import.unwrap().enfant(),
+                            &amont_enfant::designer(&d).unwrap()
+                        );
+                        continue;
+                    }
+                };
+                assert_eq!(import.err(), Some(motif));
+            }
+        }
+    }
+
+    #[test]
     fn le_signal_est_necessaire_et_unique() {
-        let (d, mut envoi, p, mut t) = pages(ATTRIBUTS);
+        let (d, mut envoi, p, mut t) = pages(ATTRIBUTS, 2, 0);
         assert_eq!(liaison::verifier(&d, &p, &t).err(), Some("signal"));
         unsafe { envoi.signaler(&p, &mut t) };
         let recu = liaison::verifier(&d, &p, &t).unwrap();
@@ -361,7 +409,7 @@ mod tests {
 
     #[test]
     fn ne_pas_dupliquer_une_lecture_si_l_autre_differe() {
-        let (d, mut envoi, p, mut t) = pages(15);
+        let (d, mut envoi, p, mut t) = pages(15, 2, 0);
         unsafe { envoi.signaler(&p, &mut t) };
         assert_eq!(liaison::verifier(&d, &p, &t).err(), Some("carte"));
     }
@@ -369,7 +417,7 @@ mod tests {
     #[test]
     fn une_alteration_constatee_ne_se_repare_pas() {
         for piece in [true, false] {
-            let (d, mut envoi, mut p, mut t) = pages(ATTRIBUTS);
+            let (d, mut envoi, mut p, mut t) = pages(ATTRIBUTS, 2, 0);
             let original = (p, t);
             if piece {
                 p[0] ^= 1
