@@ -105,6 +105,10 @@ struct Banc<'a> {
     journal: RefCell<p::Chronique>,
     temps: Cell<u64>,
     operations: usize,
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    sortie: Option<u64>,
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    detache: bool,
     reserve: bool,
     ferme: bool,
     rang: usize,
@@ -195,6 +199,10 @@ impl c::Producteur for Banc<'_> {
         for dette in &mut self.dettes {
             *dette = dette.checked_sub(1)?;
         }
+        #[cfg(feature = "ethernet-oem-amont-ram")]
+        {
+            self.detache = self.dettes == [0; 5];
+        }
         Some((self.constat(q)?, self.graphe(1)))
     }
     fn avancer(&mut self, q: c::Point) -> Option<(c::Constat, c::Reponse)> {
@@ -204,7 +212,13 @@ impl c::Producteur for Banc<'_> {
         let r = match q.operation {
             O::Carte => R::Carte { cle, empreinte },
             O::Sortir { cle: k } if k == cle && !fin => R::CleRefusee,
-            O::Sortir { cle: k } if k == cle && fin => R::Sortie,
+            O::Sortir { cle: k } if k == cle && fin => {
+                #[cfg(feature = "ethernet-oem-amont-ram")]
+                if self.sortie.replace(k).is_some() {
+                    return None;
+                }
+                R::Sortie
+            }
             O::Relais if fin => R::Relais,
             O::Controle if fin => R::Controle,
             _ => return None,
@@ -462,12 +476,24 @@ pub(in crate::hardware::physical_dma) fn verifier<K, A: r::Publication<K>>(
         journal: RefCell::new(p::Chronique::nouvelle(p.vue.lien, p.garde)),
         temps: Cell::new(0),
         operations: 0,
+        #[cfg(feature = "ethernet-oem-amont-ram")]
+        sortie: None,
+        #[cfg(feature = "ethernet-oem-amont-ram")]
+        detache: false,
         reserve: false,
         ferme: false,
         rang: 0,
         invalide: Cell::new(false),
     };
     let preuve = c::produire(&inv, &mut banc, AGENTS, p, bail, pages, &[], false);
+    // Témoins de la coopération RAM, sans relation avec la clé finale
+    // du chargeur. Ils sont recoupés par recevoir puis par le gestionnaire.
+    #[cfg(feature = "ethernet-oem-amont-ram")]
+    let usages = (
+        banc.sortie,
+        banc.detache && banc.dettes == [0; 5],
+        banc.gel.is_some_and(|g| g.cible == AGENTS) && !banc.invalide.get(),
+    );
     p.vue.lien.carte_finale = SORTIES[1].1;
     banc.a = p;
     let carte = [0u64, 0xfed90000, 0, 1, 0].map(u64::to_le_bytes);
@@ -542,8 +568,20 @@ pub(in crate::hardware::physical_dma) fn verifier<K, A: r::Publication<K>>(
             s.registres,
             s.longue,
             s.cas == 5,
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            s.amont,
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            &|| s.periode.continue_jusque_ici(),
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            usages,
             |etat| suivi.confronter(etat),
             |suivi, mac| {
+                #[cfg(feature = "ethernet-oem-amont-ram")]
+                if s.amont.variante() == 33 {
+                    // Injection entre la dernière lecture interceptée et le
+                    // contrôle du domaine. Les valeurs d'époque restent les mêmes.
+                    s.periode.rompre();
+                }
                 if s.cas == 6 {
                     // L'événement est mémorisé par le détenteur, même après
                     // restauration apparente de l'époque annoncée par la source.

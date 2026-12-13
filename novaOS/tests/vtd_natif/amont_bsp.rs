@@ -8,7 +8,7 @@ use crate::{
 };
 use core::cell::Cell;
 
-const MODES: [&str; 16] = [
+const MODES: [&str; 39] = [
     "ok",
     "sans",
     "incomplete",
@@ -25,6 +25,29 @@ const MODES: [&str; 16] = [
     "attribut-temoin",
     "type-temoin",
     "trou-temoin",
+    "absent-enfant",
+    "producteur",
+    "parent",
+    "fonction",
+    "concurrent",
+    "detenteur",
+    "attribut",
+    "trou",
+    "recouvrement",
+    "demarrage",
+    "generation-enfant",
+    "epoque",
+    "sortie",
+    "boot",
+    "agents",
+    "memoire",
+    "route",
+    "rupture",
+    "identite",
+    "classe",
+    "bar",
+    "segment",
+    "usage-enfant",
 ];
 
 fn demande(ligne: &[u8]) -> Option<Demande> {
@@ -140,6 +163,17 @@ impl Passage {
     }
 }
 impl Lien {
+    // Références bornées au lien de cette tentative. Seule la pièce importée
+    // avant récupération de Limine peut désigner l'enfant du gestionnaire.
+    pub(crate) fn enfant(&self) -> &crate::liaison::EnfantEfi {
+        self.origine.recu.enfant()
+    }
+    pub(crate) fn generation(&self) -> u64 {
+        self.origine.lancement.generation
+    }
+    pub(crate) fn variante(&self) -> u8 {
+        self.origine.lancement.variante
+    }
     pub(crate) fn longue(&self) -> [u8; 32] {
         self.origine.longue
     }
@@ -155,6 +189,9 @@ impl Lien {
         let o = &self.origine;
         !self.utilise.replace(true)
             && o.recu.correspond(&o.lancement)
+            && self.enfant().defi == o.lancement.defi
+            && self.enfant().generation == o.lancement.generation
+            && (self.enfant().ident, self.enfant().classe) == pci
             && o.courte == courte
             && o.longue == longue
             && boot_id::current() == Some(courte)

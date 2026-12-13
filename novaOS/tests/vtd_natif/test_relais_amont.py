@@ -29,6 +29,17 @@ class Relais(unittest.TestCase):
             with self.assertRaises(ValueError):
                 a.produits_v2(k, p)
 
+    def test_designation_separee(self):
+        v2 = b"AMONT bsp NVS bsp NVS limine "
+        efi = b"NVS amont lecture=1 "
+        k = v2 + b"ENFANT avant ENFANT fin "
+        p = efi + b"ENFANT efi "
+        a.produits_v3(k, p)
+        for noyau, pe in ((v2, p), (k, efi), (v2, efi), (k + b"OEM armement", p),
+                          (k.replace(b"ENFANT fin ", b""), p), (k, b"ENFANT efi ")):
+            with self.assertRaises(ValueError):
+                a.produits_v3(noyau, pe)
+
     def test_reperes(self):
         faits = {}
         for cas in a.CAS:
@@ -43,7 +54,7 @@ class Relais(unittest.TestCase):
                 self.assertNotEqual(ligne, entree)
             else:
                 self.assertEqual(ligne, entree)
-        self.assertEqual(len(faits), 32)
+        self.assertEqual(len(faits), 78)
         with self.assertRaises(ValueError):
             a.repere("amont-autre-tgp", {})
         with self.assertRaises(ValueError):
