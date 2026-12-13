@@ -530,6 +530,14 @@ mod transition {
     #[cfg(remise_fermee)]
     mod continuite_efi {
         include!("remise_fermee.rs");
+        #[cfg(prise_froide)]
+        mod liaison_froide {
+            include!("liaison_froide.rs");
+        }
+        #[cfg(prise_froide)]
+        mod prise_froide {
+            include!("prise_froide.rs");
+        }
     }
     include!("reservation_duree.rs");
     include!("reservation_phy.rs");

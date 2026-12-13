@@ -23,6 +23,8 @@ const EPOQUE: Epoque = Epoque {
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Cas {
+    #[cfg(prise_froide)]
+    Froid(Variante),
     Nominal,
     Parent,
     Segment,
@@ -65,12 +67,63 @@ pub(crate) fn avec_unite<T>(
     projection(alx, Cas::Nominal, Some(registres), preparer, action)
 }
 
+#[cfg(prise_froide)]
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) enum Variante {
+    Conforme,
+    SansGel,
+    Concurrent,
+    DernierePage,
+    Manque(u8),
+    EpoqueRetour,
+}
+
+#[cfg(prise_froide)]
+pub(crate) fn sans_acces<T>(
+    alx: bool,
+    registres: [u64; 8],
+    variante: Variante,
+    preparer: impl FnOnce(&Etat<'_>) -> Result<T, &'static str>,
+    action: impl FnOnce(T, &mmio::mac_passif::TitreFroid<'_>) -> R,
+) -> R {
+    projeter(
+        alx,
+        Cas::Froid(variante),
+        Some(registres),
+        preparer,
+        |p, constat| match constat {
+            Constat::Froid(titre) => action(p, titre),
+            Constat::Lu(_) => Err("lecture inattendue"),
+        },
+    )
+}
+
 fn projection<T>(
     alx: bool,
     cas: Cas,
     registres: Option<[u64; 8]>,
     preparer: impl FnOnce(&Etat<'_>) -> Result<T, &'static str>,
     action: impl FnOnce(T, &RemiseMac<'_>) -> R,
+) -> R {
+    projeter(alx, cas, registres, preparer, |p, constat| match constat {
+        Constat::Lu(mac) => action(p, mac),
+        #[cfg(prise_froide)]
+        Constat::Froid(_) => Err("lecture MAC manquante"),
+    })
+}
+
+enum Constat<'a, 'b> {
+    Lu(&'a RemiseMac<'b>),
+    #[cfg(prise_froide)]
+    Froid(&'a mmio::mac_passif::TitreFroid<'b>),
+}
+
+fn projeter<T>(
+    alx: bool,
+    cas: Cas,
+    registres: Option<[u64; 8]>,
+    preparer: impl FnOnce(&Etat<'_>) -> Result<T, &'static str>,
+    action: impl FnOnce(T, Constat<'_, '_>) -> R,
 ) -> R {
     let _g = SERIE.lock().unwrap();
     // Les deux profils sont énumérés séparément sur la même topologie fictive.
@@ -235,6 +288,8 @@ fn projection<T>(
     }
 
     let conflit = [(BASE + N - 1, 1)];
+    #[cfg(prise_froide)]
+    let premier = [(BASE, PAGE)];
     let mut etat = Etat {
         epoque: EPOQUE,
         carte: &carte,
@@ -248,12 +303,29 @@ fn projection<T>(
         Cas::Fonction => etat.enfant.adresse.2 = 9,
         Cas::Longueur => etat.enfant.bar.1 /= 2,
         Cas::DernierePage => etat.concurrents = &conflit,
+        #[cfg(prise_froide)]
+        Cas::Froid(Variante::Concurrent) => etat.concurrents = &premier,
+        #[cfg(prise_froide)]
+        Cas::Froid(Variante::DernierePage) => etat.concurrents = &conflit,
         _ => (),
     }
     let epoque = Cell::new(EPOQUE);
     let courant = || Ok(epoque.get());
     let verifier = |condition, cible| {
         assert!(cible == enfant);
+        #[cfg(prise_froide)]
+        if let Cas::Froid(Variante::Manque(i)) = cas {
+            let absente = [
+                Protection::SortieServices,
+                Protection::FinProducteurBoot,
+                Protection::AgentsPersistantsExclus,
+                Protection::MemoireContinue,
+                Protection::RouteEtCacheExclusifs,
+            ][usize::from(i)];
+            if condition == absente {
+                return Err("protection absente");
+            }
+        }
         match (condition, cas) {
             (Protection::FinProducteurBoot, Cas::BootEncoreActif)
             | (Protection::AgentsPersistantsExclus, Cas::AgentPersistant) => {
@@ -278,6 +350,45 @@ fn projection<T>(
             );
         })
     })?;
+    #[cfg(prise_froide)]
+    if let Cas::Froid(variante) = cas {
+        let resultat = o.avec_titre_froid(
+            &h,
+            d,
+            &photo,
+            inventaire.fonctions == fs.len(),
+            etat,
+            &affectations,
+            &releve,
+            |titre| {
+                if variante == Variante::SansGel {
+                    return Err("absence de gel");
+                }
+                // SAFETY: tous les faits sont confinés au bus hôte synthétique.
+                Ok(unsafe { Gel::reprendre(titre, &courant, &verifier) })
+            },
+            |titre| {
+                let r = action(pret, Constat::Froid(titre));
+                if variante == Variante::EpoqueRetour {
+                    epoque.set(Epoque {
+                        generation: 2,
+                        ..EPOQUE
+                    });
+                }
+                r
+            },
+        );
+        heap::M.with_borrow(|m| {
+            assert!(m.space.presente.is_none());
+            assert!(
+                !m.space
+                    .lectures
+                    .iter()
+                    .any(|p| (BASE..BASE + N).contains(p))
+            );
+        });
+        return resultat;
+    }
     let verdict = o.avec_remise_mac(
         &h,
         Ok(d),
@@ -311,7 +422,7 @@ fn projection<T>(
             );
             preuve.verifier_carte(&carte, 40)?;
             heap::M.with_borrow(|m| assert!(m.space.presente.is_none()));
-            let r = action(pret, preuve);
+            let r = action(pret, Constat::Lu(preuve));
             let perime = Epoque {
                 generation: 2,
                 ..EPOQUE
@@ -415,6 +526,8 @@ fn transfert_uefi_cible_et_duree() {
         ] {
             let motif = match cas {
                 Nominal => unreachable!(),
+                #[cfg(prise_froide)]
+                Froid(_) => unreachable!(),
                 Parent | Longueur => "affectation du gestionnaire discordante",
                 Segment | Fonction => "cible MAC absente",
                 DernierePage => "titre concurrent",
