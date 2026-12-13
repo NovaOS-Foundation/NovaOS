@@ -8,7 +8,7 @@ use p::{
     AffectationBar, RegistresBar,
     voisin::{Detention, TitreBar},
 };
-use remise_froide::relais_froid::Superviseur;
+use remise_froide::relais_froid::{Attribution, Superviseur};
 use std::cell::{Cell, RefCell};
 
 #[derive(PartialEq, Eq, Clone, Copy)]
@@ -121,7 +121,7 @@ impl Stockage {
         token
     }
 
-    fn detenir(&self, d: &Domaine) -> Option<Detention<'_>> {
+    fn attribution(&self, d: &Domaine) -> Option<Attribution<'_>> {
         let [id] = d.identites.as_slice() else {
             return None;
         };
@@ -160,24 +160,21 @@ impl Stockage {
             }
             (u16::try_from(index).ok()?, destination)
         };
-        Some(Detention {
-            ressources: Ressources {
-                adresse: a,
-                unite: d.groupe.unit,
-                did: d.did,
-                bar: self.pci.pci,
-                index,
-                vecteur: d.vecteur,
-                destination,
-                generation: d.incarnation,
-            },
-            proprietaire: d.titulaire,
-            largeur: 48,
-            titres: &self.titres[..2],
-            producteur: [6; 32],
-            boot: EFI,
+        Some(Attribution {
+            adresse: a,
+            unite: (d.groupe.unit, 48),
+            bail: (d.titulaire, d.incarnation),
+            did: Some(d.did),
+            bar: self.pci.pci,
             mapping: self.mapping,
+            route: Some((index, d.vecteur, destination)),
+            titres: Some(&self.titres[..2]),
+            origine: Some((EFI, [6; 32])),
         })
+    }
+
+    fn detenir(&self, d: &Domaine) -> Option<Detention<'_>> {
+        self.attribution(d)?.reference()
     }
 }
 
