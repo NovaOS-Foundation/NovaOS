@@ -26,7 +26,7 @@ struct Stockage {
     // Deux fragments et un voisin adjacent dans cet exemple. Le contrat
     // emprunte une tranche sans quota de titres.
     titres: [TitreBar; 3],
-    dernier_etranger: [TitreBar; 2],
+    titres_alteres: [TitreBar; 2],
     injection: EcartNvme,
     borne: Cell<BorneStockage>,
 }
@@ -86,25 +86,25 @@ impl Stockage {
             proprietaire: 16,
             ..titre(fin, 4096)
         };
-        let mut titres = [premier, dernier, adjacent];
+        // Injecter les écarts sur la copie livrée après l'emprunt pour
+        // continuer à éprouver la seconde vérification par confronter.
+        // La même famille de défauts est testée dès la demande de référence.
+        let mut titres_alteres = [premier, dernier];
         match injection {
-            Trou => titres[0].plage.octets -= 4096,
-            Recouvrement => titres[0].plage.octets += 4096,
-            GenerationDerniere => titres[1].generation += 1,
+            Trou => titres_alteres[0].plage.octets -= 4096,
+            Recouvrement => titres_alteres[0].plage.octets += 4096,
+            GenerationDerniere => titres_alteres[1].generation += 1,
+            DerniereEtrangere | TransitionDerniere | RetourDerniere => {
+                titres_alteres[1].proprietaire = 0x423f
+            }
             _ => {}
         }
         Self {
             local: RefCell::new(Some(d)),
             pci,
             mapping,
-            titres,
-            dernier_etranger: [
-                premier,
-                TitreBar {
-                    proprietaire: 0x423f,
-                    ..dernier
-                },
-            ],
+            titres: [premier, dernier, adjacent],
+            titres_alteres,
             injection,
             borne: Cell::new(BorneStockage::Entree),
         }
@@ -206,9 +206,9 @@ impl Superviseur for Stockage {
         // d'injection ni le résultat attendu.
         match (borne, self.injection) {
             (Entree, SansReference) | (Retour, RetourSansReference) => return None,
-            (Entree, DerniereEtrangere)
+            (Entree, DerniereEtrangere | GenerationDerniere | Trou | Recouvrement)
             | (Passage, TransitionDerniere)
-            | (Retour, RetourDerniere) => vue.titres = &self.dernier_etranger,
+            | (Retour, RetourDerniere) => vue.titres = &self.titres_alteres,
             (_, Adjacente) => vue.titres = &self.titres,
             (Entree, BarTronque) => vue.ressources.bar.octets /= 2,
             (Entree, MappingCourt) => vue.mapping.octets /= 2,
