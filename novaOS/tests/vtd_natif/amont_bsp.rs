@@ -7,6 +7,8 @@ use crate::{
     memory::firmware::remise_oem::importer,
 };
 use core::cell::Cell;
+#[path = "constat_dxe.rs"]
+mod constat_dxe;
 
 const MODES: [&str; 39] = [
     "ok",
@@ -87,7 +89,19 @@ pub(crate) fn initialiser(ligne: &[u8]) -> Option<Passage> {
     let courte = boot_id::current();
     let longue = boot_id::retirer_origine_ram().ok();
     let paire = courte.is_some() && longue.is_some();
-    let import = importer(&lancement);
+    let mut import = importer(&lancement);
+    // Les deux cartes ont été contrôlées avant cet appel. Le constat
+    // appartient à ce démarrage seulement. Il ne rejoint ni le domaine
+    // OEM ni le titre passif et son attribution ne décide pas pour le réseau.
+    if let Ok(recu) = &mut import {
+        if let Some(v) = recu.retirer_dxe() {
+            v.tracer("bsp", lancement.generation, hal::log);
+            let constat = constat_dxe::examiner(&v);
+            hal::log(format_args!(
+                "DXE bsp constat={constat} exclusivite=inconnue droit=aucun"
+            ));
+        }
+    }
     let motif = match &import {
         Ok(_) if paire => "ok",
         Ok(_) => "epoque",

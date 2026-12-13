@@ -21,6 +21,7 @@ mod commun;
 #[allow(dead_code)]
 #[path = "../liaison.rs"]
 mod liaison;
+mod observation_dxe;
 
 // Vérifier aussi la fin de fichier. Une première lecture de 32 octets
 // n'établit pas à elle seule la longueur de l'entrée du banc.
@@ -235,7 +236,8 @@ mod relais {
         (&mut *(&raw mut ENVOI)).signaler(PREMIERE, SECONDE);
     }
 
-    unsafe fn preparer(image: Handle, bs: &BootServices) -> Option<Handle> {
+    unsafe fn preparer(image: Handle, st: &SystemTable) -> Option<Handle> {
+        let bs = &*st.boot_services;
         let charge =
             protocole(bs, image, loaded_image::PROTOCOL_GUID)?.cast::<loaded_image::Protocol>();
         let disque = (*charge).device_handle;
@@ -268,12 +270,28 @@ mod relais {
             return None;
         }
 
+        // Les protocoles EFI et leurs éventuels tampons temporaires restent
+        // dans observer. Réutiliser TAMPON avant les deux relevés de carte.
+        let observation = if d.dxe {
+            let v = super::observation_dxe::observer(st, disque, &mut *(&raw mut TAMPON));
+            v.tracer("efi", d.generation, |ligne| {
+                let _ = writeln!(Trace, "{ligne}");
+            });
+            Some(v)
+        } else {
+            None
+        };
         let lectures = [carte(bs)?, carte(bs)?];
         // Aucun repli sur la première carte si la seconde manque ou diffère.
         // Le destinataire exige lui-même leur concordance.
         let envoi = &mut *(&raw mut ENVOI);
         let enfant = amont_enfant::designer(&d);
         envoi.preparer(&d, &lectures, enfant.as_ref());
+        if let Some(o) = observation {
+            if !o.joindre(&mut envoi.piece, &d) {
+                return None;
+            }
+        }
         if !envoi.deposer(PREMIERE, SECONDE) {
             return None;
         }
@@ -293,12 +311,11 @@ mod relais {
         if !labo() || st.is_null() || (*st).boot_services.is_null() {
             return Status::UNSUPPORTED;
         }
-        let bs = &*(*st).boot_services;
-        let Some(chargeur) = preparer(image, bs) else {
+        let Some(chargeur) = preparer(image, &*st) else {
             let _ = writeln!(Trace, "AMONT efi refus");
             fin(31)
         };
-        (bs.start_image)(chargeur, null_mut(), null_mut());
+        ((*(*st).boot_services).start_image)(chargeur, null_mut(), null_mut());
         // Un retour du chargeur ne constitue jamais une sortie réussie.
         let _ = writeln!(Trace, "AMONT efi retour-limine");
         fin(31)

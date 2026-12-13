@@ -206,7 +206,10 @@ def consoles(serie, relais_efi):
 
 
 def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False, grand=False,
-             relais_efi=False):
+             relais_efi=False, constat_dxe=False):
+    if constat_dxe:
+        exiger(relais_efi and not compter and lecteur is not None and lecteur.name == "dxe_q35.py",
+               "Témoin DXE réservé au relais fermé")
     if precedent is None:
         precedent = b.OFF
     from confinement_local import restreindre
@@ -245,15 +248,31 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False,
                         "-device", "virtio-blk-pci,addr=05.0,drive=bootdisk,disable-modern=on,romfile=,bootindex=1"]
                 if compter:
                     args.extend(["-icount","shift=1,align=off,sleep=off"])
+                if constat_dxe:
+                    args.extend(["-qmp", "stdio"])
                 journal["commande"] = args
                 with (dossier / "qemu.log").open("xb") as log, sp.Popen(
-                        args, cwd=dossier, stdin=sp.DEVNULL, stdout=log, stderr=log,
+                        args, cwd=dossier, stdin=sp.PIPE if constat_dxe else sp.DEVNULL,
+                        stdout=sp.PIPE if constat_dxe else log, stderr=log,
+                        bufsize=0 if constat_dxe else -1,
                         pass_fds=(lecture.fileno(), fd.fileno())) as vm:
                     try:
                         fin = time.monotonic() + (600 if dossier.name.startswith(("257-", "513-")) else 150)
                         while vm.poll() is None and time.monotonic() < fin:
                             texte = serie.read_text(errors="replace") if serie.exists() else ""
                             if any(x in texte for x in ("SMP arret motif=", "Panique", "Erreur fatale")):
+                                if constat_dxe and "SMP arret motif=normal " in texte:
+                                    from mmio import live
+                                    # Le canal stdio est celui de ce processus sous verrou.
+                                    # La commande intervient après la décision, avant terminate.
+                                    pci = live.Qmp(vm).call("query-pci")
+                                    e = json.loads((dossier / "entrees.json").read_bytes())
+                                    exiger(e["image"] == digest and e["format_nvs"] == 4
+                                           and e["usage_dxe"] == "DXE001", "Provenance du relevé QMP")
+                                    with (dossier / "qmp.json").open("x") as sortie:
+                                        json.dump(dict(generation=e["generation"], image=digest,
+                                                       phase="arret-bsp", pci=pci), sortie)
+                                        sortie.write("\n")
                                 break
                             time.sleep(.15)
                     finally:
