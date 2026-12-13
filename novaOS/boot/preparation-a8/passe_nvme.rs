@@ -113,10 +113,31 @@ impl Drop for Fenetre {
     }
 }
 
-pub(crate) fn soumettre(
+// Les BAR du bus sont construits indépendamment du domaine de stockage.
+// Le premier profil conserve le bus historique, y compris son pont aval.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Fabric {
+    Historique,
+    Stockage,
+    Identite,
+    Taille,
+    MotHaut,
+}
+
+pub(crate) fn sur_stockage(
     cas: Essai,
-    consommer: impl FnOnce(ClePasse<'_>, PasseNvme<'_>),
-) -> (Mesure, Result<(), &'static str>) {
+    fabric: Fabric,
+    verifier: impl FnOnce(&mmio::Observation<'_>, &mmio::Pont),
+) {
+    sur_bus(cas, fabric, |obs, h, _, _garde, _| verifier(&obs, &h));
+}
+
+fn sur_bus<T>(
+    cas: Essai,
+    fabric: Fabric,
+    exercer: impl FnOnce(mmio::Observation<'_>, mmio::Pont, Adresse, Fenetre, u64) -> T,
+) -> T {
+    let stockage = fabric != Fabric::Historique;
     use Essai::*;
     let ecam = 0xc000_0000u64;
     let pci = ecam | 1;
@@ -127,6 +148,11 @@ pub(crate) fn soumettre(
         fonction(16, 0x15fc_8086, 0x0200_0020),
         fonction(24, 0x0001_1e0f, 0x0108_0200),
     ];
+    if stockage {
+        assert_ne!(cas, Aval);
+        let id = if fabric == Fabric::Identite { 0x0011_1b36 } else { 0x0010_1b36 };
+        fs[3] = fonction(48, id, 0x0108_0200);
+    }
     if cas == Aval {
         fs[2] = fonction(16, 0x1111_8086, 0x0604_0000);
         fs[2].pont = Some((1, 1));
@@ -171,18 +197,28 @@ pub(crate) fn soumettre(
         bus.mot(port + 24, 0x0001_0100);
         bus.mot(port + 32, 0x9000_9000 | (0xfff0 << 32));
         (ecam + (1 << 20), [0, 0, 1, 0, 1, 1, 16, 0])
+    } else if stockage {
+        (ecam + (48 << 12), [0, 0, 0, 48, 1, 1, 16, 0])
     } else {
         (ecam + (24 << 12), [0, 0, 0, 24, 1, 1, 16, 0])
     };
-    bus.mot(page + 16, 0x9000_0000);
+    let base_nvme = if stockage { 0xc0_0000_0000u64 } else { 0x9000_0000 };
+    let taille = if fabric == Fabric::Taille { 0x2000 } else { 0x4000 };
+    let mot = match fabric {
+        Fabric::Historique => 0x9000_0000,
+        Fabric::MotHaut => 0xc1_0000_0004,
+        _ => 0xc0_0000_0004,
+    };
+    bus.mot(page + 16, mot);
     let mut origines = Vec::new();
     let mut plages = Vec::new();
     for (base, n, champs) in [
         (0x8000_0000u64, 0x2000_0000u64, [0, 0, 0, 0, 0, 4, 0, 0]),
         (0x8000_0000, 0x20000, [0, 0, 0, 8, 1, 1, 16, 0]),
-        (0x9000_0000, 0x4000, enfant),
+        (base_nvme, taille, enfant),
     ]
     .into_iter()
+    .chain(stockage.then_some((0xc0_0000_0000, 0x100000, [0, 0, 0, 0, 0, 4, 0, 0])))
     .chain((cas == Aval).then_some((0x9000_0000, 0x100000, [0, 0, 0, 16, 4, 4, 32, 0])))
     {
         for v in [base, base, n] {
@@ -236,20 +272,48 @@ pub(crate) fn soumettre(
         Aval => (0, 1, 0),
         Absente => SUITE,
         Manquante => (0, 0, 25), // sœur non visitée d'une fonction zéro monofonction
+        _ if stockage => (0, 0, 48),
         _ => NVME,
     };
     match cas {
         Tardif => bus.mutation = Some((ecam + (255 << 12), ecam + 0x60, ecam)),
+        Retrait if stockage => bus.retrait_cible = Some(ecam + (56 << 12)),
         Retrait => bus.retrait_cible = Some(ecam + (32 << 12)),
         Epuise => traces.epuiser_nvme(SUITE),
         Veto => traces.imposer_veto_nvme(),
         _ => {}
     }
-    let mut fenetre = Some(Fenetre {
+    let fenetre = Fenetre {
         _garde: SERIE.lock().unwrap(),
         ancien: heap::M.with_borrow_mut(|m| std::mem::replace(&mut m.space, bus)),
-    });
+    };
     let h = obs.pont(&fs).unwrap();
+    exercer(obs, h, cible, fenetre, page)
+}
+
+pub(crate) fn soumettre(
+    cas: Essai,
+    consommer: impl FnOnce(ClePasse<'_>, PasseNvme<'_>),
+) -> (Mesure, Result<(), &'static str>) {
+    sur_bus(cas, Fabric::Historique, |obs, h, cible, garde, page| {
+        historique(cas, obs, h, cible, garde, page, consommer)
+    })
+}
+
+fn historique(
+    cas: Essai,
+    obs: mmio::Observation<'_>,
+    h: mmio::Pont,
+    cible: Adresse,
+    garde: Fenetre,
+    page: u64,
+    consommer: impl FnOnce(ClePasse<'_>, PasseNvme<'_>),
+) -> (Mesure, Result<(), &'static str>) {
+    use Essai::*;
+    let traces = obs.traces;
+    let ecam = obs.ecam[0].base;
+    let pci = ecam | 1;
+    let mut fenetre = Some(garde);
     if cas == Instable {
         // Un inventaire de référence distinct, jamais réutilisé pour
         // constituer la passe. Un bit de commande diffère sur la copie.
@@ -258,7 +322,7 @@ pub(crate) fn soumettre(
     }
     let mut mesure = None;
     let resultat = obs.recenser_nvme(&h, cible, |cle, passe| {
-        let m = Mesure::relever(&traces, cible, 1);
+        let m = Mesure::relever(traces, cible, 1);
         assert!(!m.presente && !m.refus && !m.veto && !m.doute);
         mesure = Some(m);
         if cas == Aval {
@@ -291,7 +355,7 @@ pub(crate) fn soumettre(
             consommer(cle, passe);
         }
     });
-    let mut m = mesure.unwrap_or_else(|| Mesure::relever(&traces, cible, 0));
+    let mut m = mesure.unwrap_or_else(|| Mesure::relever(traces, cible, 0));
     if cas == Abandon {
         let suite = obs.recenser_nvme(&h, cible, |_, _| panic!("rappel déjà abandonné"));
         assert_eq!(suite, Err("passe NVMe consommee"));
