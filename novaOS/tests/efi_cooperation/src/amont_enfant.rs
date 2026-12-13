@@ -117,6 +117,7 @@ mod tests {
             famille,
             variante,
             defi: [0xab; 16],
+            dxe: false,
             generation: u64::MAX,
         }
     }

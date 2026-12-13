@@ -314,6 +314,7 @@ mod tests_gestion {
             let d = Demande {
                 defi: [17; 16],
                 generation: 97,
+                dxe: false,
                 famille,
                 variante: 0,
             };

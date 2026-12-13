@@ -58,6 +58,14 @@ def repere(cas, faits):
     return generation, defi + suite, entree + suite
 
 
+def demande_dxe(ligne, entree):
+    # Les scénarios v4 utilisent le même repère dans le fichier et la demande.
+    # Aucune conversion silencieuse d'une entrée ancienne ou déjà préparée.
+    exiger(len(ligne) == 32 and ligne == entree and ligne[26:] == bytes(6),
+           "Entrée du témoin DXE")
+    return ligne[:26] + b"DXE001", entree[:26] + b"DXE001"
+
+
 def produits_v2(noyau, relais):
     # Refus avant création des supports si un des exécutables est celui
     # de l'ancien banc. Le contenu de la pièce reste vérifié dans l'invité.
@@ -72,7 +80,7 @@ def produits_v3(noyau, relais):
     exiger(b"ENFANT efi " in relais, "Émetteur enfant")
 
 
-def preparer(q, memoire):
+def preparer(q, memoire, *, dxe=False):
     f = q.f
     racine = f.BASE / "amont-efi"
     pe = racine / "BOOTX64.EFI"
@@ -87,6 +95,8 @@ def preparer(q, memoire):
 
     def image(b, dossier, *, oem):
         generation, ligne, entree = repere(oem, faits)
+        if dxe:
+            ligne, entree = demande_dxe(ligne, entree)
         stage = dossier / "stage"
         stage.mkdir(mode=0o700)
         noyau = stage / "NOVAOS.ELF"
@@ -110,6 +120,8 @@ def preparer(q, memoire):
         preuves.update(image=digest, revision=json.loads(recu.read_text())["novaOS"],
                        generation=generation, memoire_mio=memoire, config=q.empreinte(conf),
                        fichier_efi=q.empreinte(entree), format_nvs=3)
+        if dxe:
+            preuves.update(format_nvs=4, usage_dxe="DXE001")
         (dossier / "entrees.json").write_text(json.dumps(preuves, indent=2) + "\n")
         return digest
     return SimpleNamespace(f=f, image=image, original_inactif=q.original_inactif)

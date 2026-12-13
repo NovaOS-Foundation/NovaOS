@@ -59,6 +59,7 @@ fn usage_education_et_reseau_distincts() {
             generation: 1,
             famille,
             variante: 0,
+            dxe: false,
         };
         let (p, t) = pages(&d);
         let mut autre = [0; 4096];

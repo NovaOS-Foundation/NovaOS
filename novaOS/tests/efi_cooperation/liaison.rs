@@ -3,11 +3,16 @@
 // autorité. Le repère de lancement est transmis séparément par Limine.
 use sha2::{Digest, Sha256};
 
+#[path = "dxe.rs"]
+pub mod dxe;
+const PIECE_DXE: &[u8; 8] = b"NETAM004";
+const TEMOIN_DXE: &[u8; 8] = b"NETOB004";
+
 pub const BASE: u64 = 0x0610_0000;
 pub const TAILLE: usize = 4096;
 const PIECE: &[u8; 8] = b"NETAM003";
 const TEMOIN: &[u8; 8] = b"NETOB003";
-// V3 uniquement. Les éditions antérieures ne désignaient pas d’enfant.
+// Partie réseau v3, identique dans le conteneur v4 avec constat DXE. Les éditions antérieures ne désignaient pas d’enfant.
 // Chaque observation couvre 2 descripteurs de 40 octets, dans l'ordre des usages.
 const PROJECTIONS: usize = 160;
 const PAS: usize = 40;
@@ -186,6 +191,7 @@ pub struct Demande {
     pub generation: u64,
     pub famille: u8,
     pub variante: u8,
+    pub dxe: bool,
 }
 
 impl Demande {
@@ -196,12 +202,13 @@ impl Demande {
             && generation != 0
             && matches!(b[24], 1 | 2)
             && b[25] <= DERNIERE
-            && b[26..] == [0; 6])
+            && (b[26..] == [0; 6] || b[26..] == dxe::DEMANDE[..]))
             .then_some(Self {
                 defi,
                 generation,
                 famille: b[24],
                 variante: b[25],
+                dxe: b[26..] == dxe::DEMANDE[..],
             })
     }
 }
@@ -234,7 +241,7 @@ fn deposer(
 ) {
     p.fill(0);
     p[..8].copy_from_slice(type_page);
-    p[8..12].copy_from_slice(&VERSION.to_le_bytes());
+    p[8..12].copy_from_slice(&if d.dxe { 4u32 } else { VERSION }.to_le_bytes());
     p[12..16].copy_from_slice(&(SCELLE as u32).to_le_bytes());
     p[16..32].copy_from_slice(&d.defi);
     p[32..40].copy_from_slice(&d.generation.to_le_bytes());
@@ -271,7 +278,14 @@ pub fn emettre_projete(
     plages: [Plage; 2],
     enfant: Option<&EnfantEfi>,
 ) {
-    deposer(p, PIECE, d, c, plages, enfant);
+    deposer(
+        p,
+        if d.dxe { PIECE_DXE } else { PIECE },
+        d,
+        c,
+        plages,
+        enfant,
+    );
     // Injections du seul producteur de test. L'import vérifie toujours
     // les mêmes conditions, indépendamment du verdict attendu.
     match d.variante {
@@ -297,12 +311,21 @@ pub fn temoin_projete(
     plages: [Plage; 2],
     enfant: Option<&EnfantEfi>,
 ) {
-    deposer(p, TEMOIN, d, c, plages, enfant);
+    deposer(
+        p,
+        if d.dxe { TEMOIN_DXE } else { TEMOIN },
+        d,
+        c,
+        plages,
+        enfant,
+    );
 }
 
 #[cfg(any(test, target_os = "uefi"))]
 pub fn signaler(p: &mut [u8; TAILLE]) {
-    if p[..8] != TEMOIN[..] || p[FIN..SCELLE] != Sha256::digest(&p[..FIN])[..] {
+    if (p[..8] != TEMOIN[..] && p[..8] != TEMOIN_DXE[..])
+        || p[FIN..SCELLE] != Sha256::digest(&p[..FIN])[..]
+    {
         p.fill(0);
         return;
     }
@@ -315,6 +338,8 @@ pub fn signaler(p: &mut [u8; TAILLE]) {
 // Valeur détenue, sans Clone. Ne transporte aucune désignation d'un futur
 // processus. Le chemin noyau est seul à pouvoir extraire l'import NVS.
 pub struct Import {
+    edition_dxe: bool,
+    observation: Option<dxe::ObservationDxe>,
     enfant: EnfantEfi,
     defi: [u8; 16],
     generation: u64,
@@ -325,6 +350,10 @@ pub struct Import {
 }
 
 impl Import {
+    pub fn retirer_dxe(&mut self) -> Option<dxe::ObservationDxe> {
+        self.observation.take()
+    }
+
     pub fn enfant(&self) -> &EnfantEfi {
         &self.enfant
     }
@@ -334,7 +363,8 @@ impl Import {
     }
 
     pub fn correspond(&self, d: &Demande) -> bool {
-        self.defi == d.defi
+        self.edition_dxe == d.dxe
+            && self.defi == d.defi
             && self.generation == d.generation
             && self.famille == d.famille
             && self.variante == d.variante
@@ -364,17 +394,23 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
     if p.iter().all(|&b| b == 0) {
         return Err("sans");
     }
-    if p[..8] != PIECE[..] || t[..8] != TEMOIN[..] {
+    // La sélection provient de la demande indépendante. Aucun repli v3.
+    let (piece, temoin, version, fin) = if d.dxe {
+        (PIECE_DXE, TEMOIN_DXE, 4u32, SCELLE + dxe::TAILLE_DXE)
+    } else {
+        (PIECE, TEMOIN, VERSION, SCELLE)
+    };
+    if p[..8] != piece[..] || t[..8] != temoin[..] {
         return Err("usage");
     }
-    for page in [p, t] {
-        if page[8..12] != VERSION.to_le_bytes()
+    for (page, fin_page) in [(p, fin), (t, SCELLE)] {
+        if page[8..12] != version.to_le_bytes()
             || page[12..16] != (SCELLE as u32).to_le_bytes()
             || page[42..48] != [0; 6]
             || page[92..96] != [0; 4]
             || page[144..152] != [0; 8]
             || page[153..160] != [0; 7]
-            || page[SCELLE..].iter().any(|&b| b != 0)
+            || page[fin_page..].iter().any(|&b| b != 0)
             || page[FIN..SCELLE] != Sha256::digest(&page[..FIN])[..]
         {
             return Err("incomplete");
@@ -429,6 +465,8 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         return Err("carte");
     }
     Ok(Import {
+        edition_dxe: d.dxe,
+        observation: if d.dxe { Some(dxe::lire(p, d)?) } else { None },
         enfant: enfant(p, d)?,
         plages,
         defi: p[16..32].try_into().unwrap(),
@@ -490,6 +528,7 @@ mod tests_liaison {
         Demande {
             defi: [34; 16],
             generation: 200,
+            dxe: false,
             famille: 1,
             variante: 0,
         }
@@ -510,6 +549,114 @@ mod tests_liaison {
         signaler(&mut t);
         (p, t)
     }
+
+    #[test]
+    fn dxe_accord_explicite_et_retrait_unique() {
+        let mut demande = [0u8; 32];
+        demande[0] = 1;
+        demande[16] = 1;
+        demande[24] = 2;
+        demande[26..].copy_from_slice(dxe::DEMANDE);
+        let d = Demande::lire(&demande).unwrap();
+        assert!(d.dxe);
+        demande[31] ^= 1;
+        assert!(Demande::lire(&demande).is_none());
+        let o = dxe::ObservationDxe {
+            etape: 100,
+            ident: 0x10011af4,
+            nombre: 1,
+            gcd: [
+                dxe::Gcd {
+                    base: 0x1000,
+                    octets: 0x1000,
+                    genre: 3,
+                    attributs: 1,
+                    capacites: u64::MAX,
+                    image: 3,
+                    appareil: 2,
+                },
+                dxe::Gcd::default(),
+                dxe::Gcd::default(),
+                dxe::Gcd::default(),
+            ],
+            ..Default::default()
+        };
+        let (mut p, t) = pages(&d);
+        assert!(verifier(&d, &p, &t).is_err());
+        assert!(o.joindre(&mut p, &d));
+        assert!(!o.joindre(&mut p, &d));
+        let mut recu = verifier(&d, &p, &t).unwrap();
+        let lu = recu.retirer_dxe().unwrap();
+        assert_eq!(lu, o);
+        let mut lignes = Vec::new();
+        lu.tracer("bsp", d.generation, |v| lignes.push(v.to_string()));
+        assert_eq!(lignes.len(), 2);
+        assert!(lignes[0].starts_with("DXE bsp generation=1 etape=100 statut=0 "));
+        assert_eq!(lignes[1], "DXE bsp gcd=0 base=4096 octets=4096 genre=3 attributs=1 capacites=18446744073709551615 image=3 appareil=2");
+        assert_eq!(recu.retirer_dxe(), None);
+        assert!(recu.correspond(&d));
+        let ancien = Demande { dxe: false, ..d };
+        let (mut a, b) = pages(&ancien);
+        assert!(!o.joindre(&mut a, &ancien));
+        assert!(verifier(&ancien, &p, &t).is_err());
+        assert!(verifier(&d, &a, &b).is_err());
+        assert!(verifier(&d, &p, &b).is_err());
+        assert!(verifier(&ancien, &a, &b).unwrap().retirer_dxe().is_none());
+        a[SCELLE..].copy_from_slice(&p[SCELLE..]);
+        assert!(verifier(&ancien, &a, &b).is_err());
+        for i in [
+            0,
+            8,
+            12,
+            16,
+            24,
+            40,
+            72,
+            dxe::TAILLE_DXE - 1,
+            dxe::TAILLE_DXE,
+            TAILLE - SCELLE - 1,
+        ] {
+            let mut x = p;
+            x[SCELLE + i] ^= 1;
+            assert!(verifier(&d, &x, &t).is_err());
+        }
+    }
+
+    #[test]
+    fn dxe_non_transferable_entre_demarrages_et_usages() {
+        let mut d = entree();
+        d.dxe = true;
+        let (mut p, _) = pages(&d);
+        let mut o = dxe::ObservationDxe {
+            etape: 18,
+            statut: u64::MAX,
+            ..Default::default()
+        };
+        assert!(o.joindre(&mut p, &d));
+        for etranger in [
+            Demande {
+                generation: d.generation + 1,
+                ..d
+            },
+            Demande { defi: [7; 16], ..d },
+            Demande { famille: 2, ..d },
+        ] {
+            let (mut x, t) = pages(&etranger);
+            x[SCELLE..].copy_from_slice(&p[SCELLE..]);
+            assert_eq!(verifier(&etranger, &x, &t).err(), Some("origine DXE"));
+        }
+        let (mut x, mut y) = pages(&d);
+        y[SCELLE..].copy_from_slice(&p[SCELLE..]);
+        assert!(verifier(&d, &p, &y).is_err());
+        o.nombre = u64::MAX;
+        assert!(!o.joindre(&mut x, &d));
+        let (_, t) = pages(&d);
+        o.nombre = 0;
+        o.gcd[3].appareil = 1;
+        assert!(o.joindre(&mut x, &d));
+        assert_eq!(verifier(&d, &x, &t).err(), Some("capacite DXE"));
+    }
+
     #[test]
     fn repere_externe_et_duree() {
         let mut d = entree();
