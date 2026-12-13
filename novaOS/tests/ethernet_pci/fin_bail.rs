@@ -30,6 +30,7 @@ impl<const N: usize> Page<N> {
 enum Cas {
     StatutAbsent,
     IntxPendant,
+    GestionFermeture,
     GestionApresSceau,
     SwflagPerdu,
     Bon,
@@ -775,7 +776,7 @@ impl Autorite<Bail> for Gestion<'_> {
         if self.cas == Cas::IntxPendant {
             self.t.cfg.poser(4, self.t.cfg.lire(4) | (1 << 19))
         }
-        if self.cas == Cas::GestionApresSceau {
+        if self.cas == Cas::GestionFermeture {
             self.t.bar.poser(0x5b54, 64)
         }
         if self.cas == Cas::SwflagPerdu {
@@ -809,6 +810,12 @@ impl Autorite<Bail> for Gestion<'_> {
             assert!(suivi.scelle_avec(1));
             assert!(suivi.ouvrir() && suivi.geler());
             assert!(suivi.gele_avec(1));
+        }
+        // Même variation après la dernière observation locale du Port.
+        // La deuxième corroboration du profil doit encore la détecter.
+        if !apres && self.cas == Cas::GestionApresSceau {
+            assert!(self.t.irq.scelle_avec(1));
+            self.t.bar.poser(0x5b54, 64);
         }
         if apres && self.cas == Cas::MutationFinale {
             self.t.seq.set(self.t.seq.get() + 2)
@@ -1036,9 +1043,18 @@ fn parcours(profil: Variante, cas: Cas) -> usize {
             | Cas::Phy
             | Cas::AnneauxAbsents
             | Cas::VidangeRequise
-            | Cas::GestionApresSceau
             | Cas::StatutAbsent
             | Cas::AnneauxVariables => assert_eq!(dernier, Some("profil")),
+            Cas::GestionFermeture | Cas::GestionApresSceau => {
+                let fin: &[&str] = if cas == Cas::GestionFermeture {
+                    assert!(!journal.contains(&"scellé"));
+                    &["profil", "sources", "isolement"]
+                } else {
+                    &["profil", "sources", "scellé", "profil", "isolement"]
+                };
+                assert!(journal.ends_with(fin), "{cas:?} {journal:?}");
+                assert_eq!(t.bar.lire(0xf00), 0x12340020);
+            }
             Cas::AvantSceau | Cas::IntxPendant | Cas::SwflagPerdu => {
                 assert_eq!(dernier, Some("sources"), "{cas:?}")
             }
@@ -1224,6 +1240,7 @@ fn tgp_fin_de_bail() {
         Cas::Perte,
         Cas::Moteur,
         Cas::Gestion,
+        Cas::GestionFermeture,
         Cas::GestionApresSceau,
         Cas::SwflagPerdu,
         Cas::Imc,
