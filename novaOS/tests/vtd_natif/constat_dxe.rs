@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-//! Témoin du disque d'amorçage Q35, après vérification par liaison du
-//! format, de l'usage et du défi du lancement. Ni pointeur ni droit restitué.
-//! Aucun champ de cette observation ne désigne la cible réseau du banc.
+//! Témoins disjoints du disque et du 82574L Q35. L'appelant sélectionne
+//! l'entrée après vérification du format, de l'usage et du défi du lancement.
+//! Aucun droit restitué. Aucune de ces cibles ne désigne l'enfant OEM RAM.
 #[cfg(not(any(
     test,
     all(
@@ -20,9 +20,23 @@ const ENFANT: u8 = 1 << 1;
 const RACINE: u8 = 1 << 2;
 const OPPOSES: u8 = ENFANT | RACINE;
 
+enum Temoin {
+    Disque,
+    Ethernet82574,
+}
+
+/// L'entrée du disque garde sa cible stricte, sans repli sur le réseau.
+pub(crate) fn examiner(o: &ObservationDxe) -> &'static str {
+    relever(o, Temoin::Disque)
+}
+
+pub(super) fn reseau(o: &ObservationDxe) -> &'static str {
+    relever(o, Temoin::Ethernet82574)
+}
+
 /// Retourne le premier défaut constaté, ou le niveau d'attribution observé
 /// sur la totalité du BAR. Même « enfant » ne constate aucune exclusivité.
-pub(crate) fn examiner(o: &ObservationDxe) -> &'static str {
+fn relever(o: &ObservationDxe, temoin: Temoin) -> &'static str {
     match (o.etape, o.statut) {
         (100, 0) => {}
         (1..=22, 1..) => return "indisponible",
@@ -31,29 +45,37 @@ pub(crate) fn examiner(o: &ObservationDxe) -> &'static str {
     if o.chemin != 1 || o.racine != 1 {
         return "origine";
     }
-    // isolation_q35.py et hardware/physical_dma/banc_q35.rs. Seul profil
-    // de ce témoin : VirtIO-blk legacy sur 00:05.0. La révision reste brute.
-    if (o.segment, o.bus, o.devfn) != (0, 0, 5 << 3) {
+    // isolation_q35.py, banc.py et hardware/physical_dma/banc_q35.rs.
+    // La révision reste brute. Le BAR mémoire de chaque cible est un
+    // DWORD non préchargeable, aligné sur l'étendue de cette seule région.
+    let (devfn, ident, classe, index, taille) = match temoin {
+        Temoin::Disque => (5 << 3, 0x1001_1af4, 0x010000, 1, 4096),
+        Temoin::Ethernet82574 => (7 << 3, 0x10d3_8086, 0x020000, 0, 0x20000),
+    };
+    if (o.segment, o.bus, o.devfn) != (0, 0, devfn) {
         return "fonction";
     }
-    if o.ident != 0x1001_1af4 || o.classe >> 8 != 0x010000 {
+    if o.ident != ident || o.classe >> 8 != classe {
         return "identite";
     }
-    // BAR0 : ports (128), donc un seul DWORD avant le BAR mémoire.
-    if !(2..=0xffff).contains(&o.bar0) || o.bar0 & 127 != 1 {
+    // Disque seulement : BAR0 ports (128), donc un seul DWORD avant le BAR1.
+    if matches!(temoin, Temoin::Disque) && (!(2..=0xffff).contains(&o.bar0) || o.bar0 & 127 != 1) {
         return "ports";
     }
-    if o.index != 1 || o.registre != 0x14 {
+    if o.index != index || o.registre != 0x10 + index * 4 {
         return "index";
     }
-    // BAR1 mémoire 32 bits non préchargeable, aligné sur 4096.
-    if o.brut == 0 || o.brut > u64::from(u32::MAX) || o.brut & 4095 != 0 {
+    if o.brut == 0
+        || o.brut > u64::from(u32::MAX)
+        || o.brut & (taille - 1) != 0
+        || (matches!(temoin, Temoin::Ethernet82574) && o.bar0 != o.brut)
+    {
         return "bar";
     }
     let Some(fin) = o.hote.checked_add(o.octets) else {
         return "etendue";
     };
-    if o.octets != 4096 || o.granularite != 32 || o.hote == 0 || fin > 1 << 32 {
+    if o.octets != taille || o.granularite != 32 || o.hote == 0 || fin > 1 << 32 {
         return "etendue";
     }
     // Chemin direct Q35 uniquement. Ne pas déduire une translation nulle
@@ -350,6 +372,7 @@ mod tests_constat {
                 variante: 0,
                 dxe: true,
                 ouvertures: false,
+                agents: false,
             };
             for (source, motif) in [
                 (temoin(), "enfant"),

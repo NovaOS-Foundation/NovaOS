@@ -3,6 +3,10 @@
 // autorité. Le repère de lancement est transmis séparément par Limine.
 use sha2::{Digest, Sha256};
 
+#[path = "agents.rs"]
+pub mod agents;
+const PIECE_AGENTS: &[u8; 8] = b"NETAM006";
+const TEMOIN_AGENTS: &[u8; 8] = b"NETOB006";
 #[path = "dxe.rs"]
 pub mod dxe;
 #[path = "ouvertures.rs"]
@@ -197,6 +201,7 @@ pub struct Demande {
     pub variante: u8,
     pub dxe: bool,
     pub ouvertures: bool,
+    pub agents: bool,
 }
 
 impl Demande {
@@ -209,14 +214,16 @@ impl Demande {
             && b[25] <= DERNIERE
             && (b[26..] == [0; 6]
                 || b[26..] == dxe::DEMANDE[..]
-                || b[26..] == ouvertures::DEMANDE[..]))
+                || b[26..] == ouvertures::DEMANDE[..]
+                || (b[25] == 0 && b[26..] == agents::DEMANDE[..])))
             .then_some(Self {
                 defi,
                 generation,
                 famille: b[24],
                 variante: b[25],
                 dxe: b[26..] != [0; 6],
-                ouvertures: b[26..] == ouvertures::DEMANDE[..],
+                ouvertures: b[26..] == ouvertures::DEMANDE[..] || b[26..] == agents::DEMANDE[..],
+                agents: b[26..] == agents::DEMANDE[..],
             })
     }
 }
@@ -250,7 +257,9 @@ fn deposer(
     p.fill(0);
     p[..8].copy_from_slice(type_page);
     p[8..12].copy_from_slice(
-        &if d.ouvertures {
+        &if d.agents {
+            6u32
+        } else if d.ouvertures {
             5u32
         } else if d.dxe {
             4u32
@@ -297,7 +306,9 @@ pub fn emettre_projete(
 ) {
     deposer(
         p,
-        if d.ouvertures {
+        if d.agents {
+            PIECE_AGENTS
+        } else if d.ouvertures {
             PIECE_OUV
         } else if d.dxe {
             PIECE_DXE
@@ -336,7 +347,9 @@ pub fn temoin_projete(
 ) {
     deposer(
         p,
-        if d.ouvertures {
+        if d.agents {
+            TEMOIN_AGENTS
+        } else if d.ouvertures {
             TEMOIN_OUV
         } else if d.dxe {
             TEMOIN_DXE
@@ -352,7 +365,10 @@ pub fn temoin_projete(
 
 #[cfg(any(test, target_os = "uefi"))]
 pub fn signaler(p: &mut [u8; TAILLE]) {
-    if (p[..8] != TEMOIN[..] && p[..8] != TEMOIN_DXE[..] && p[..8] != TEMOIN_OUV[..])
+    if (p[..8] != TEMOIN[..]
+        && p[..8] != TEMOIN_DXE[..]
+        && p[..8] != TEMOIN_OUV[..]
+        && p[..8] != TEMOIN_AGENTS[..])
         || p[FIN..SCELLE] != Sha256::digest(&p[..FIN])[..]
     {
         p.fill(0);
@@ -369,6 +385,8 @@ pub fn signaler(p: &mut [u8; TAILLE]) {
 pub struct Import {
     edition_dxe: bool,
     edition_ouvertures: bool,
+    edition_agents: bool,
+    inventaire: Option<agents::Agents>,
     usages: Option<ouvertures::Ouverts>,
     observation: Option<dxe::ObservationDxe>,
     enfant: EnfantEfi,
@@ -381,6 +399,10 @@ pub struct Import {
 }
 
 impl Import {
+    pub fn retirer_agents(&mut self) -> Option<agents::Agents> {
+        self.inventaire.take()
+    }
+
     pub fn retirer_ouvertures(&mut self) -> Option<ouvertures::Ouverts> {
         self.usages.take()
     }
@@ -398,7 +420,8 @@ impl Import {
     }
 
     pub fn correspond(&self, d: &Demande) -> bool {
-        self.edition_dxe == d.dxe
+        self.edition_agents == d.agents
+            && self.edition_dxe == d.dxe
             && self.edition_ouvertures == d.ouvertures
             && self.defi == d.defi
             && self.generation == d.generation
@@ -431,7 +454,12 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         return Err("sans");
     }
     // La sélection provient de la demande indépendante. Aucun repli v3.
-    let (piece, temoin, version, fin) = if d.ouvertures {
+    let (piece, temoin, version, fin) = if d.agents {
+        if !d.dxe || !d.ouvertures || d.variante != 0 {
+            return Err("usage");
+        }
+        (PIECE_AGENTS, TEMOIN_AGENTS, 6u32, agents::LIMITE)
+    } else if d.ouvertures {
         (PIECE_OUV, TEMOIN_OUV, 5u32, ouvertures::LIMITE)
     } else if d.dxe {
         (PIECE_DXE, TEMOIN_DXE, 4u32, SCELLE + dxe::TAILLE_DXE)
@@ -505,9 +533,15 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
     Ok(Import {
         edition_dxe: d.dxe,
         edition_ouvertures: d.ouvertures,
+        edition_agents: d.agents,
         observation: if d.dxe { Some(dxe::lire(p, d)?) } else { None },
         usages: if d.ouvertures {
             Some(ouvertures::lire(p, d)?)
+        } else {
+            None
+        },
+        inventaire: if d.agents {
+            Some(agents::lire(p, d)?)
         } else {
             None
         },
@@ -574,6 +608,7 @@ mod tests_liaison {
             generation: 200,
             dxe: false,
             ouvertures: false,
+            agents: false,
             famille: 1,
             variante: 0,
         }
@@ -593,6 +628,100 @@ mod tests_liaison {
         temoin(&mut t, d, &carte());
         signaler(&mut t);
         (p, t)
+    }
+
+    #[test]
+    fn edition_agents_ordonnee_et_liee_au_meme_inventaire() {
+        let mut b = [0; 32];
+        b[0] = 4;
+        b[16] = 1;
+        b[24] = 2;
+        b[26..].copy_from_slice(agents::DEMANDE);
+        let d = Demande::lire(&b).unwrap();
+        assert!(d.agents && d.ouvertures && d.dxe);
+        b[25] = 1;
+        assert!(Demande::lire(&b).is_none());
+        let dx = dxe::ObservationDxe {
+            ident: 0x10d38086,
+            ..Default::default()
+        };
+        let mut o = ouvertures::Ouverts::default();
+        let mut a = agents::Agents {
+            etape: 100,
+            nombre: 32,
+            ..Default::default()
+        };
+        a.lignes[31] = agents::Agent {
+            agent: 9,
+            binding: 9,
+            image: 11,
+            parent: 8,
+            version: 3,
+            etape: 100,
+            statut: u64::MAX,
+            octets: u64::MAX - 2,
+            code: 7,
+            direct: 0,
+            statut_image: 0,
+        };
+        let (mut p, t) = pages(&d);
+        assert!(dx.joindre(&mut p, &d));
+        assert!(!a.joindre(&mut p, &d));
+        assert!(o.joindre(&mut p, &d));
+        assert!(verifier(&d, &p, &t).is_err());
+        assert!(a.joindre(&mut p, &d));
+        assert!(!a.joindre(&mut p, &d));
+        let mut r = verifier(&d, &p, &t).unwrap();
+        assert!(r.correspond(&d));
+        assert_eq!(r.retirer_agents(), Some(a));
+        assert_eq!(r.retirer_agents(), None);
+        let base = ouvertures::LIMITE;
+        for i in [
+            base,
+            base + 8,
+            base + 12,
+            base + 16,
+            base + 24,
+            base + 40,
+            base + 72,
+            base + 88,
+            base + 92,
+            base + 96,
+            agents::LIMITE - 1,
+            agents::LIMITE,
+        ] {
+            let mut x = p;
+            x[i] ^= 1;
+            assert!(verifier(&d, &x, &t).is_err());
+        }
+        let (mut x, u) = pages(&d);
+        assert!(dx.joindre(&mut x, &d));
+        o.nombres[0] = 1;
+        assert!(o.joindre(&mut x, &d));
+        a.nombre = 33;
+        assert!(!a.joindre(&mut x, &d));
+        a.nombre = 31;
+        assert!(!a.joindre(&mut x, &d));
+        x[base..].copy_from_slice(&p[base..]);
+        assert_eq!(verifier(&d, &x, &u).err(), Some("origine agents"));
+        for autre in [
+            Demande { defi: [8; 16], ..d },
+            Demande { generation: 2, ..d },
+        ] {
+            let (mut y, v) = pages(&autre);
+            assert!(dx.joindre(&mut y, &autre));
+            assert!(ouvertures::Ouverts::default().joindre(&mut y, &autre));
+            y[base..].copy_from_slice(&p[base..]);
+            assert_eq!(verifier(&autre, &y, &v).err(), Some("origine agents"));
+        }
+        let ancien = Demande { agents: false, ..d };
+        assert!(!r.correspond(&ancien));
+        assert_eq!(verifier(&ancien, &p, &t).err(), Some("usage"));
+        let (mut y, v) = pages(&ancien);
+        assert!(dx.joindre(&mut y, &ancien));
+        assert!(o.joindre(&mut y, &ancien));
+        assert_eq!(verifier(&d, &y, &v).err(), Some("usage"));
+        assert!(!agents::Agents::default().joindre(&mut y, &ancien));
     }
 
     #[test]

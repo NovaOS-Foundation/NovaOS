@@ -6,6 +6,7 @@ use super::liaison::dxe::{Gcd, ObservationDxe};
 use core::{ffi::c_void, mem::size_of, ptr::null_mut, slice};
 use r_efi::efi::{self, BootServices, Guid, Handle, Status, SystemTable};
 
+mod agents;
 mod gcd;
 mod pci;
 mod utilisateurs;
@@ -127,14 +128,17 @@ unsafe fn carte<'a>(bs: &BootServices, tampon: &'a mut [u64], etape: u64) -> R<C
 
 unsafe fn examiner(
     st: &SystemTable,
-    disque: Handle,
+    profil: pci::Profil,
     tampon: &mut [u64],
     o: &mut ObservationDxe,
     mut suivi: Option<&mut utilisateurs::Suivi>,
 ) -> R<()> {
-    exiger(!disque.is_null() && !st.boot_services.is_null(), 1)?;
+    exiger(!st.boot_services.is_null(), 1)?;
+    if let pci::Profil::Disque(disque) = profil {
+        exiger(!disque.is_null(), 1)?;
+    }
     let bs = &*st.boot_services;
-    let cible = pci::identifier(bs, disque, tampon, o, suivi.as_deref_mut())?;
+    let cible = pci::identifier(bs, profil, tampon, o, suivi.as_deref_mut())?;
     cible.ressources(bs, tampon, o)?;
     let m = carte(bs, tampon, 15)?;
     let detenteurs = gcd::observer(st, &m, &cible, o)?;
@@ -147,12 +151,12 @@ unsafe fn examiner(
 
 unsafe fn collecter(
     st: &SystemTable,
-    disque: Handle,
+    profil: pci::Profil,
     tampon: &mut [u64],
     suivi: Option<&mut utilisateurs::Suivi>,
 ) -> ObservationDxe {
     let mut o = ObservationDxe::default();
-    (o.etape, o.statut) = match examiner(st, disque, tampon, &mut o, suivi) {
+    (o.etape, o.statut) = match examiner(st, profil, tampon, &mut o, suivi) {
         Ok(()) => (100, 0),
         Err(arret) => arret,
     };
@@ -165,7 +169,7 @@ unsafe fn collecter(
 /// de l'appel. Le matériel représenté n'acquiert aucun droit par ce relevé.
 #[cfg_attr(test, allow(dead_code))]
 pub unsafe fn observer(st: &SystemTable, disque: Handle, tampon: &mut [u64]) -> ObservationDxe {
-    collecter(st, disque, tampon, None)
+    collecter(st, pci::Profil::Disque(disque), tampon, None)
 }
 
 /// # Safety
@@ -179,8 +183,29 @@ pub unsafe fn observer_ouverts(
     tampon: &mut [u64],
 ) -> (ObservationDxe, crate::liaison::ouvertures::Ouverts) {
     let mut suivi = utilisateurs::Suivi::nouveau(image);
-    let o = collecter(st, disque, tampon, Some(&mut suivi));
+    let o = collecter(st, pci::Profil::Disque(disque), tampon, Some(&mut suivi));
     (o, suivi.terminer(&o))
+}
+
+/// # Safety
+/// Depuis le PE privé Q35 à la demande AGT001 avant StartImage. Le PE
+/// conserve son handle, la table de Boot et l'usage exclusif du tampon.
+/// La sélection de la fonction réseau ne dépend pas du volume d'amorçage.
+#[cfg_attr(test, allow(dead_code))]
+pub unsafe fn observer_agents(
+    st: &SystemTable,
+    image: Handle,
+    tampon: &mut [u64],
+) -> (
+    ObservationDxe,
+    crate::liaison::ouvertures::Ouverts,
+    crate::liaison::agents::Agents,
+) {
+    let mut suivi = utilisateurs::Suivi::nouveau(image);
+    let o = collecter(st, pci::Profil::Ethernet, tampon, Some(&mut suivi));
+    let ouverts = suivi.terminer(&o);
+    let liens = agents::relever(st, tampon, &mut suivi, &ouverts);
+    (o, ouverts, liens)
 }
 
 #[cfg(test)]

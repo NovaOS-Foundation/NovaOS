@@ -316,6 +316,7 @@ mod tests_gestion {
                 generation: 97,
                 dxe: false,
                 ouvertures: false,
+                agents: false,
                 famille,
                 variante: 0,
             };

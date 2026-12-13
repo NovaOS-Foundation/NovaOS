@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Inventaires EFI bornés, exclusivement sur demande OUV001. Les numéros
+//! Inventaires EFI bornés, sur demande OUV001 ou AGT001. Les numéros
 //! désignent des handles du même relevé, jamais des adresses réutilisables.
 use core::fmt;
 pub const DEMANDE: &[u8; 6] = b"OUV001";
@@ -74,7 +74,9 @@ impl Ouverts {
 use super::{Demande, SCELLE, TAILLE, dxe};
 use sha2::{Digest, Sha256};
 
-const USAGE: &[u8; 8] = b"OUVPCI01";
+fn usage(d: &Demande) -> &'static [u8; 8] {
+    if d.agents { b"NICOUV01" } else { b"OUVPCI01" }
+}
 const BASE: usize = SCELLE + dxe::TAILLE_DXE;
 const ENTETE: usize = 72;
 const MOTS: usize = ENTETE + 16;
@@ -88,7 +90,12 @@ impl Ouverts {
     pub fn joindre(&self, p: &mut [u8; TAILLE], d: &Demande) -> bool {
         if !d.ouvertures
             || !self.bornes()
-            || p[..8] != super::PIECE_OUV[..]
+            || p[..8]
+                != (if d.agents {
+                    super::PIECE_AGENTS
+                } else {
+                    super::PIECE_OUV
+                })[..]
             || p[BASE..].iter().any(|&v| v != 0)
             || dxe::lire(p, d).is_err()
         {
@@ -96,7 +103,7 @@ impl Ouverts {
         }
         let (avant, suite) = p.split_at_mut(BASE);
         let b = &mut suite[..LONGUEUR];
-        b[..8].copy_from_slice(USAGE);
+        b[..8].copy_from_slice(usage(d));
         b[8..12].copy_from_slice(&1u32.to_le_bytes());
         b[12..16].copy_from_slice(&(LONGUEUR as u32).to_le_bytes());
         b[16..24].copy_from_slice(&d.generation.to_le_bytes());
@@ -130,7 +137,7 @@ pub(super) fn lire(p: &[u8; TAILLE], d: &Demande) -> Result<Ouverts, &'static st
     let b = &p[BASE..LIMITE];
     if !d.ouvertures
         || !d.dxe
-        || b[..8] != USAGE[..]
+        || b[..8] != usage(d)[..]
         || b[8..12] != 1u32.to_le_bytes()
         || b[12..16] != (LONGUEUR as u32).to_le_bytes()
         || b[FIN..] != Sha256::digest(&b[..FIN])[..]

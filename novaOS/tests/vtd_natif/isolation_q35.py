@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Q35 sans NIC. Une copie inactive par campagne, une vérification par démarrage."""
+"""Q35 sans NIC sauf profil fermé agents EFI explicitement isolé. Une copie inactive par campagne, une vérification par démarrage."""
 import hashlib
 import json
 import os
@@ -206,8 +206,15 @@ def consoles(serie, relais_efi):
 
 
 def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False, grand=False,
-             relais_efi=False, constat_dxe=False):
-    if constat_dxe:
+             relais_efi=False, constat_dxe=False, agents=False):
+    if agents:
+        exiger(constat_dxe and relais_efi and not compter and lecteur is not None
+               and lecteur.name == "agents_q35.py", "Sélection fermée des agents")
+        import agents_q35
+        e = json.loads((dossier / "entrees.json").read_bytes())
+        agents_q35.selection([dossier.name], 4096 if grand else 384)
+        agents_q35.contexte(e, digest)
+    elif constat_dxe:
         exiger(relais_efi and not compter and lecteur is not None
                and lecteur.name in ("dxe_q35.py", "ouvertures_q35.py"),
                "Témoin DXE réservé au relais fermé")
@@ -216,7 +223,8 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False,
     from confinement_local import restreindre
     journal, verrou = {}, {}
     try:
-        with b.qualification(f.PARTAGE, verrou, action="Ethernet IPC RAM Q35 sans NIC"):
+        action = "Observation EFI Q35 82574L sans backend" if agents else "Ethernet IPC RAM Q35 sans NIC"
+        with b.qualification(f.PARTAGE, verrou, action=action):
             restreindre()
             original = b.records(original_inactif()["inactif"])
             db, = (b.h(v[1]) for k, v in original.items() if k[0] == "db")
@@ -251,6 +259,8 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False,
                     args.extend(["-icount","shift=1,align=off,sleep=off"])
                 if constat_dxe:
                     args.extend(["-qmp", "stdio"])
+                if agents:
+                    args = agents_q35.isoler(args)
                 journal["commande"] = args
                 with (dossier / "qemu.log").open("xb") as log, sp.Popen(
                         args, cwd=dossier, stdin=sp.PIPE if constat_dxe else sp.DEVNULL,
@@ -268,11 +278,14 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False,
                                     # La commande intervient après la décision, avant terminate.
                                     pci = live.Qmp(vm).call("query-pci")
                                     e = json.loads((dossier / "entrees.json").read_bytes())
-                                    v5 = lecteur.name == "ouvertures_q35.py"
-                                    exiger(e["image"] == digest and e["format_nvs"] == (5 if v5 else 4)
-                                           and e["usage_dxe"] == "DXE001"
-                                           and e.get("usage_ouvertures") == ("OUV001" if v5 else None),
-                                           "Provenance du relevé QMP")
+                                    if agents:
+                                        agents_q35.contexte(e, digest)
+                                    else:
+                                        v5 = lecteur.name == "ouvertures_q35.py"
+                                        exiger(e["image"] == digest and e["format_nvs"] == (5 if v5 else 4)
+                                               and e["usage_dxe"] == "DXE001"
+                                               and e.get("usage_ouvertures") == ("OUV001" if v5 else None),
+                                               "Provenance du relevé QMP")
                                     with (dossier / "qmp.json").open("x") as sortie:
                                         json.dump(dict(generation=e["generation"], image=digest,
                                                        phase="arret-bsp", pci=pci), sortie)
