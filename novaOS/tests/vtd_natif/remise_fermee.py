@@ -169,11 +169,49 @@ def ajouter_vues(path):
                            table))
 
 
-def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=False, invite=False):
+def ajouter_domaine(path):
+    # Sondes depuis un consommateur du noyau, à l'extérieur du module privé.
+    with path.open("a") as source:
+        source.write("""
+#[cfg(feature = "nvme-domaine-lab")]
+mod bornes_ram {
+    #[allow(unused_imports)]
+    use crate::hardware::physical_dma::natif::domaine_vide::{AncienneIdentite, DomaineRam};
+    #[cfg(jeton_lu)]
+    fn lire(r: &DomaineRam) {
+        let _ = r.jeton;
+    }
+    #[cfg(ancien_lu)]
+    fn extraire(a: AncienneIdentite) {
+        let _ = a.0;
+    }
+    #[cfg(ancien_double)]
+    fn rejouer(r: &DomaineRam, a: AncienneIdentite) {
+        let _ = r.rejeter_ancien(a);
+        let _ = r.rejeter_ancien(a);
+    }
+    #[cfg(domaine_emprunt_actif)]
+    fn detacher(r: &mut DomaineRam, p: u64, g: u64, id: u32, classe: u32) {
+        let vue = r.controler(p, g, id, classe).unwrap();
+        r.invalider();
+        let _ = vue.did();
+    }
+}
+""")
+
+
+def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=False,
+         invite=False, domaine=False):
     path = preparer(dest)
     options = ["--cfg", "remise_fermee", "--test"]
     refus_attendus = [("doubler", "E0382"), ("fabriquer", "E0451")]
     filtres = ["continuite_efi::"]
+    if domaine:
+        ajouter_domaine(path)
+        options.extend(["--cfg", 'feature="nvme-domaine-lab"'])
+        filtres.append("hardware::physical_dma::natif::domaine_vide::tests::")
+        refus_attendus.extend([("jeton_lu", "E0616"), ("ancien_lu", "E0616"),
+                               ("ancien_double", "E0382"), ("domaine_emprunt_actif", "E0499")])
     if froid:
         ajouter_froid(path)
         options.extend(["--cfg", "prise_froide"])
@@ -241,9 +279,12 @@ def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=Fal
 
 
 if __name__ == "__main__":
+    if sys.argv[2:] == ["--domaine"]:
+        main(Path(sys.argv[1]).resolve(), domaine=True)
+        sys.exit(0)
     profils = ("--prise-froide", "--emprunt-nvme", "--registre-nvme", "--alias-nvme", "--vues-voisines", "--vues-invite")
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in profils):
-        raise SystemExit("remise_fermee.py SORTIE [" + "|".join(profils) + "]")
+        raise SystemExit("remise_fermee.py SORTIE [--domaine|" + "|".join(profils) + "]")
     main(Path(sys.argv[1]).resolve(), froid=len(sys.argv) == 3,
          emprunt=sys.argv[-1] in profils[1:] and len(sys.argv) == 3,
          registre=sys.argv[-1] in profils[2:] and len(sys.argv) == 3,
