@@ -259,6 +259,15 @@ mod nvme_domain {
         s.ferme(d, true);
     }
 
+    // Le refus de référence ne doit pas rendre le constat indépendant
+    // de la vie du domaine, même si les champs descriptifs sont copiables.
+    #[cfg(constat_emprunte)]
+    fn constat_perime(d: &mut Domain) -> (u64, u64) {
+        let c = super::physical_dma::superviseur_nvme::observer(d).unwrap();
+        d.state = State::Quarantine;
+        c.vue().bail()
+    }
+
     #[cfg(domaine_emprunte)]
     fn mutation_interdite(d: &mut Domain) -> bool {
         let vue = d.emprunter_voisin().unwrap();
