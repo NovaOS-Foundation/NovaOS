@@ -212,8 +212,7 @@ static void sceller(EFI_TABLE_HEADER *h, uint64_t type, size_t n) {
     h->CRC32 = (UINT32)crc32(0, (const Bytef *)h, (uInt)n);
 }
 
-static void verifier(enum cas c, const char *nom, const char *mot, unsigned liste, unsigned mots) {
-    ++numero;
+static void initialiser(enum cas c) {
     cas = c;
     ecran[0] = 0;
     appels = cartes = enumerations = localisations = lectures = reserves = rendus = 0;
@@ -255,7 +254,11 @@ static void verifier(enum cas c, const char *nom, const char *mot, unsigned list
     sceller(&bs.Hdr, EFI_BOOT_SERVICES_SIGNATURE, sizeof bs);
     if (cas == MAUVAIS_CRC) st.Hdr.CRC32 ^= 1;
     if (cas == MAUVAIS_BS) bs.Hdr.CRC32 ^= 1;
+}
 
+static void verifier(enum cas c, const char *nom, const char *mot, unsigned liste, unsigned mots) {
+    ++numero;
+    initialiser(c);
     EFI_STATUS resultat = nova_prequalification(image, &st);
     assert(resultat == EFI_ABORTED);
 #ifdef NOVA_TEST_PHOTO

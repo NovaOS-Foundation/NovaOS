@@ -52,6 +52,7 @@ static bool table(const EFI_TABLE_HEADER *h, uint64_t signature, size_t taille) 
 // LoadOptions privé, UTF-16 aligné, NUL final compris. Aucun argument
 // d'un autre profil, aucun préfixe et aucune sélection par défaut.
 struct image_pe { uintptr_t adresse; uint64_t taille; };
+#if !defined(NOVA_PE_UNIQUE) || defined(NOVA_ESSAI_DARWIN)
 static bool selection(EFI_HANDLE image, EFI_SYSTEM_TABLE *st, struct image_pe *pe) {
     static const CHAR16 attendu[] = u"dynabook-remise-v1";
     EFI_GUID guid = EFI_LOADED_IMAGE_PROTOCOL_GUID;
@@ -66,6 +67,8 @@ static bool selection(EFI_HANDLE image, EFI_SYSTEM_TABLE *st, struct image_pe *p
     *pe = (struct image_pe){(uintptr_t)li->ImageBase,li->ImageSize};
     return true;
 }
+
+#endif
 
 static enum constat champ(const uint8_t *p, size_t n, unsigned type, uint16_t handle) {
     if (n < 6 || (size_t)p[1] + 2 > n) return BORNE;
@@ -341,13 +344,16 @@ static void afficher(EFI_SYSTEM_TABLE *st, struct cible c, enum etape e, const s
         texte(st, u"\r\nREFUS de cible. Hypothese non appliquee.\r\n");
     }
     texte(st, u"Garde DMA/IRQ et NVMe, exclusivite BAR et repos MAC/PHY inconnus.\r\n"
-#ifdef NOVA_DYNABOOK_PHOTO
+#ifdef NOVA_PE_UNIQUE
+              u"Arret avant tout ExitBootServices. Aucun BSP ni pilote. Aucune reprise.\r\n");
+#elif defined(NOVA_DYNABOOK_PHOTO)
               u"Arret avant tout ExitBootServices. Aucun BSP ni pilote. Retour au parent.\r\n");
 #else
               u"Aucun ExitBootServices, BSP ou pilote. Retour au firmware.\r\n");
 #endif
 }
 
+#if !defined(NOVA_PE_UNIQUE) || defined(NOVA_ESSAI_DARWIN)
 // L'appelant EFI reste responsable. Aucun transfert, même sur concordance.
 // Sans source de continuité, ne jamais appeler EBS, StartImage ou un pilote.
 EFI_STATUS EFIAPI nova_prequalification(EFI_HANDLE image, EFI_SYSTEM_TABLE *st) {
@@ -367,14 +373,8 @@ EFI_STATUS EFIAPI nova_prequalification(EFI_HANDLE image, EFI_SYSTEM_TABLE *st) 
         texte(st, u"Selection absente ou invalide. Retour sans remise.\r\n");
         return EFI_ABORTED;
     }
-    struct cible c = {SERVICE, SERVICE, INCONNU};
-    enum etape etape = AUCUNE;
-    if (bs->LocateHandleBuffer && bs->GetMemoryMap && bs->AllocatePool && bs->FreePool)
-        identite(bs, &c);
-    struct plan plan;
-    volatile uint8_t *octets = (volatile uint8_t *)&plan;
-    for (size_t i = 0; i < sizeof plan; ++i) octets[i] = 0;
-    if (c.produit == EXACT && c.bios == EXACT) c.pci = ethernet(st,&etape,&plan,pe);
+    #include "diagnostiquer.inc"
     afficher(st,c,etape,&plan);
     return EFI_ABORTED;
 }
+#endif
