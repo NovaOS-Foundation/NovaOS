@@ -18,6 +18,8 @@ static EFI_STATUS annoncer(EFI_SYSTEM_TABLE *st, CHAR16 *message) {
     return st->ConOut->OutputString(st->ConOut, message);
 }
 
+#include "manuel.h"
+
 // La signature de la table et la présence des services sont nécessaires.
 // Le diagnostic vérifie également les CRC des tables avant son inventaire.
 EFI_STATUS EFIAPI nova_appel(EFI_HANDLE parent, EFI_SYSTEM_TABLE *st) {
@@ -29,8 +31,9 @@ EFI_STATUS EFIAPI nova_appel(EFI_HANDLE parent, EFI_SYSTEM_TABLE *st) {
         !bs->CalculateCrc32 || !bs->LoadImage || !bs->HandleProtocol ||
         !bs->UnloadImage || !bs->StartImage || !bs->Stall) return EFI_ABORTED;
 
-    if (st->ConOut->ClearScreen(st->ConOut) ||
-        annoncer(st, u"NovaOS / LAB Q35 / prediagnostic prive\r\n")) return EFI_ABORTED;
+    struct format f;
+    SIMPLE_INPUT_INTERFACE *entree = st->ConIn;
+    if (!inviter(st,&f,entree)) return EFI_ABORTED;
     // Détection de corruption en mémoire. Le CRC ne donne aucune autorité.
     UINT32 crc = 0;
     if (bs->CalculateCrc32((void *)diagnostic,sizeof diagnostic,&crc) || crc != CRC_ATTENDU) {
@@ -51,10 +54,14 @@ EFI_STATUS EFIAPI nova_appel(EFI_HANDLE parent, EFI_SYSTEM_TABLE *st) {
     if (bs->HandleProtocol(enfant,&guid,(void **)&li) || !li ||
         li->Revision != EFI_LOADED_IMAGE_PROTOCOL_REVISION || li->ParentHandle != parent ||
         li->SystemTable != st || !li->ImageBase || li->ImageSize != TAILLE_CHARGEE ||
-        li->LoadOptions || li->LoadOptionsSize ||
-        annoncer(st,u"Selection : dynabook-remise-v1 / PE integre\r\n")) {
+        li->LoadOptions || li->LoadOptionsSize) {
         if (bs->UnloadImage(enfant)) annoncer(st,u"REFUS / dechargement\r\n");
         annoncer(st,u"REFUS / identite du chargeur ou options\r\n");
+        return EFI_ABORTED;
+    }
+    if (!pret(st,&f,entree)) {
+        if (bs->UnloadImage(enfant)) annoncer(st,u"REFUS / dechargement\r\n");
+        if (stable(st,&f)) annoncer(st,u"REFUS / console ou touche residuelle\r\n");
         return EFI_ABORTED;
     }
     li->LoadOptions = option;
@@ -67,13 +74,6 @@ EFI_STATUS EFIAPI nova_appel(EFI_HANDLE parent, EFI_SYSTEM_TABLE *st) {
         annoncer(st,u"REFUS / retour EFI inattendu\r\n");
         return EFI_ABORTED;
     }
-    if (annoncer(st,u"\r\nRetour au laboratoire : EFI_ABORTED\r\n"
-                    u"Photo : 15 secondes. Puis retour au firmware.\r\n")) return EFI_ABORTED;
-    // Un seul délai demandé. Le watchdog reste sous responsabilité EFI.
-    if (bs->Stall(15000000)) {
-        annoncer(st,u"Delai interrompu / retour au firmware\r\n");
-        return EFI_ABORTED;
-    }
-    annoncer(st,u"Fin du delai / retour au firmware\r\n");
+    photo(st,&f);
     return EFI_ABORTED;
 }

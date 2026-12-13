@@ -10,7 +10,7 @@ import subprocess as sp
 import sys
 import time
 
-from construire_appel import ICI, PIN, taille
+from construire_appel import ICI, PHOTO, taille
 NOVA = ICI.parents[1]
 sys.path.insert(0,str(NOVA/"boot/passif-cible"))
 import laboratoire as lab
@@ -21,19 +21,19 @@ from archiver import png
 exiger = lab.exiger
 b = lab.b
 h = b.h
-APPEL = "dcae82488212b6c1a2b2ec24fcd13edb9cea18ea8832071aea8ce1ec970e1d87"
+APPEL = "95b6c68db4ad4abba6423e61c84dd83e3a94bcb1091399d3193c2fc32a9bc3cf"
 QEMU = "b333f1df65c746ee63425d1fee34ec5d27bd5ef8478bfe5d354e0f67a4ba221b"
 RACINE = lab.BASE/"OS-build"
 PRODUIT = RACINE/"produit"
 ISO = PRODUIT/"laboratoire.iso"
-FIN = b"Fin du delai / retour au firmware"
+FIN = b"Expiration / aucun diagnostic"
 
 
 def verifier_produit():
     enfant = (PRODUIT/"diagnostic.efi").read_bytes()
     appel = (PRODUIT/"BOOTX64.EFI").read_bytes()
-    exiger(h(enfant) == PIN and h(appel) == APPEL and appel.count(enfant) == 1, "Couple PE")
-    return dict(appel=APPEL, enfant=PIN, position=appel.index(enfant),
+    exiger(h(enfant) == PHOTO and h(appel) == APPEL and appel.count(enfant) == 1, "Couple PE")
+    return dict(appel=APPEL, enfant=PHOTO, position=appel.index(enfant),
                 taille=taille(appel), charge=taille(enfant))
 
 
@@ -64,13 +64,24 @@ def support():
 
 
 def pixels(q,d,rapport,debut):
-    # Captures QMP du framebuffer existant, aucun périphérique d'entrée.
-    # Deux échantillons identiques sont conservés avec leurs instants.
+    # Une seule paire d'actions sur le clavier virtuel, dans l'ordre des
+    # invitations du premier parent. Aucun renvoi lors du repli du firmware.
+    saisie = rapport["saisie"] = []
+    marqueurs = (b"1/2 Appuyer sur D", b"2/2 Appuyer sur V")
+    attente = None
+    def touche(code):
+        for enfoncee in (True,False):
+            q.call("input-send-event", events=[{"type":"key","data":{
+                "down":enfoncee,"key":{"type":"qcode","data":code}}}])
+            saisie.append([code,enfoncee,round(time.monotonic()-debut,3)])
+            if enfoncee:
+                time.sleep(0.08)
+
     chemin = d/"vue.ppm"
     dernier = None
     groupes = rapport["ecrans"] = []
     fin = None
-    while time.monotonic() - debut < 50:
+    while time.monotonic() - debut < 60:
         q.call("screendump",filename=chemin.name)
         p = chemin.read_bytes()
         instant = round(time.monotonic()-debut,3)
@@ -87,15 +98,28 @@ def pixels(q,d,rapport,debut):
             with (d/nom).open("xb") as f:
                 f.write(image)
             g.update(png=nom,sha256=h(image))
-        if not fin and FIN in (d/"serie.log").read_bytes():
+        s = (d/"serie.log").read_bytes()
+        etape = len(saisie)//2
+        if etape < 2:
+            if (s.count(marqueurs[etape]) == 1 and
+                s.count(b"confirmation manuelle") == 1 and b"REFUS" not in s and
+                FIN not in s and b"dynabook-remise-v1" not in s):
+                if attente is None:
+                    attente = instant
+                    rapport.setdefault("invitations",[]).append(instant)
+                elif instant - attente >= 1:
+                    touche("dv"[etape])
+                    attente = None
+        if b"Photo 15 s" in s:
+            rapport.setdefault("photo",instant)
+        if b"Fin photo." in s:
+            rapport.setdefault("retour",instant)
+        if not fin and FIN in s:
             fin = instant
-            rapport["fin_serie"] = instant
-        if fin and instant >= fin+3:
+            rapport["expiration"] = instant
+        if fin and instant >= fin+1:
             break
-        # Sous console purement graphique, observer aussi l'écran suivant.
-        if not fin and any(x["fin"]-x["debut"] > 10 for x in groupes[:-1]) and instant > 26:
-            break
-        time.sleep(0.55)
+        time.sleep(0.35)
 
 
 def vm(d,fds,code,rapport):
@@ -153,7 +177,7 @@ def campagne():
     verrou = {}
     rapport = dict(verrou=verrou,passage=passage,support=recu)
     try:
-        with lab.qualification(lab.PARTAGE,verrou,action="Dynabook lot 4, appel EFI Q35 sans NIC"):
+        with lab.qualification(lab.PARTAGE,verrou,action="Dynabook lot 5, confirmation EFI Q35 sans NIC"):
             lab.restreindre()
             original = lab.original_inactif()["inactif"]
             initial = b.records(original)

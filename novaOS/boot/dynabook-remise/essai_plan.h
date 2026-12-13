@@ -189,6 +189,7 @@ static void exemple(void) {
     if (mode == DMAR_SOMME) dm[9]++;
 }
 
+#ifndef NOVA_ESSAI_AFFICHAGE
 static void essais_gestion(void) {
     const struct unite u[] = {{0x101000,0,false,1},{0x102000,0,true,2}};
     const struct bilan b = {.localises=3,.commandes=3,.stockage=1,.chemin=EXACT,.explicites=1,.par_defaut=2,
@@ -263,6 +264,8 @@ static void essais_gestion(void) {
     assert(nova_preparer(&instant,NULL).manques == (toujours|INSTANT|PROPRIETAIRE));
     puts("inerte RTPS=2 TES=0 PREPARER=2 mixte=1 PMR=partielle,complete IRQ=distinctes periode=refusee");
 }
+
+#endif
 
 static void temoin(unsigned k, const char *nom, const char *mot) {
     mode = k;
@@ -354,7 +357,9 @@ static void tester_plan(void) {
         PLAN(VALEUR_CLASSE,"classe stockage - inconnu (champ");
         assert(commandes == 4 && classes == defaut);
     }
+#ifndef NOVA_ESSAI_AFFICHAGE
     essais_gestion();
+#endif
     printf("plans=%u EBS=0 reprise=0 lancement=0 minuterie=0 ecritures=0\n",serie_plan);
 }
 // Seule entrée sur fichier du banc. Lire DMAR seule sur stdin, sans

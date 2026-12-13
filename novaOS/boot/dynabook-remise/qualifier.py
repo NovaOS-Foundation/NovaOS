@@ -47,11 +47,14 @@ def entetes(archive, cible):
     verifier((cible / "efi.h").is_file(), "En-têtes EFI")
 
 
-def programme(o, lld):
+def programme(o, lld, *, photo=False):
     options = ["-std=c17", "-Wall", "-Wextra", "-Werror", "-O2", "-isystem", o / "inc"]
     option = "-DNOVA_DYNABOOK_REMISE_V1=1"
     clang = ["/opt/homebrew/opt/llvm/bin/clang", "--target=x86_64-pc-windows-msvc",
              *options, "-fshort-wchar", "-ffreestanding", "-fno-stack-protector", "-mno-red-zone"]
+    if photo:
+        options.append("-DNOVA_DYNABOOK_PHOTO=1")
+        clang.append(options[-1])
     source = ICI / "prequalification.c"
     for extra in ([], ["-DNOVA_DYNABOOK_REMISE_V1=0"]):
         r = sp.run([*clang, *extra, "-fsyntax-only", source], capture_output=True)

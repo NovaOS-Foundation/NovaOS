@@ -258,6 +258,9 @@ static void verifier(enum cas c, const char *nom, const char *mot, unsigned list
 
     EFI_STATUS resultat = nova_prequalification(image, &st);
     assert(resultat == EFI_ABORTED);
+#ifdef NOVA_TEST_PHOTO
+    verifier_texte(ecran);
+#endif
     if (mot && !strstr(ecran,mot)) fprintf(stderr,"%s attend %s, recu %s\n",nom,mot,ecran);
     assert(mot ? strstr(ecran, mot) != NULL : !ecran[0]);
     assert(!strstr(ecran, "PRIVE") && !strstr(ecran, "Version 2.90") && !strstr(ecran, "TECRA"));
