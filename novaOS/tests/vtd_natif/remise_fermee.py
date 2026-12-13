@@ -169,7 +169,7 @@ def ajouter_vues(path):
                            table))
 
 
-def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=False):
+def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=False, invite=False):
     path = preparer(dest)
     options = ["--cfg", "remise_fermee", "--test"]
     refus_attendus = [("doubler", "E0382"), ("fabriquer", "E0451")]
@@ -205,6 +205,9 @@ def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=Fal
                     ajouter_vues(path)
                     options.extend(["--cfg", "vues_voisines"])
                     filtres.append("prise_froide::relais::vues_voisines::")
+                    if invite:
+                        options.extend(["--cfg", 'feature="nvme-vues-lab"'])
+                        filtres.append("hardware::nvme_domain::plan_invite::")
     for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
         rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
                 "-Dwarnings", "-Coverflow-checks=yes", "-O"]
@@ -238,11 +241,12 @@ def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=Fal
 
 
 if __name__ == "__main__":
-    profils = ("--prise-froide", "--emprunt-nvme", "--registre-nvme", "--alias-nvme", "--vues-voisines")
+    profils = ("--prise-froide", "--emprunt-nvme", "--registre-nvme", "--alias-nvme", "--vues-voisines", "--vues-invite")
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in profils):
         raise SystemExit("remise_fermee.py SORTIE [" + "|".join(profils) + "]")
     main(Path(sys.argv[1]).resolve(), froid=len(sys.argv) == 3,
          emprunt=sys.argv[-1] in profils[1:] and len(sys.argv) == 3,
          registre=sys.argv[-1] in profils[2:] and len(sys.argv) == 3,
          alias=sys.argv[-1] in profils[3:] and len(sys.argv) == 3,
-         vues=sys.argv[2:] == ["--vues-voisines"])
+         vues=sys.argv[-1] in profils[4:] and len(sys.argv) == 3,
+         invite=sys.argv[2:] == ["--vues-invite"])

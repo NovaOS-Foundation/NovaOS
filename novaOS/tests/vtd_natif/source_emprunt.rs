@@ -237,6 +237,138 @@ mod nvme_domain {
     }
     use suivi::Suivi;
 
+    #[cfg(feature = "nvme-vues-lab")]
+    mod plan_invite {
+        use super::*;
+        use lab::vues::{Affectation, Plan, Refus};
+        const BAIL: (u64, u64) = (83, 7);
+        const BASE: u64 = 0xc0_0000_0000;
+        const UC: u64 = (1 << 63) | 0x1b;
+
+        fn table() -> [(usize, u64); 2] {
+            let va = memory::IO_BASE as usize + 324 * PAGE;
+            [(va, BASE | UC), (va + PAGE, (BASE + 4096) | UC)]
+        }
+
+        #[test]
+        fn seulement_les_deux_feuilles_nvme_du_domaine() {
+            for cas in [EcartEmprunt::Prepare, EcartEmprunt::Actif] {
+                let d = exemple(cas);
+                memory::feuilles(&table());
+                let v = d.verifier_vues(BAIL).unwrap().unwrap();
+                assert_eq!(
+                    (v.index, v.base, v.octets, v.mapping),
+                    (0, BASE, 16384, 8192)
+                );
+                assert_eq!((v.sid, v.tgp, v.tiers), (48, 0x81000000, BASE + 12288));
+                assert_eq!((v.offsets, v.feuilles), ([0, 0x5000], 2));
+                assert_eq!(v.alias, Refus::ConflitVirtuel);
+                assert_eq!(v.suffixe, Refus::ConflitPci);
+                assert_eq!(memory::lectures(), 2);
+                // Deuxième appel sur le même registre, après les deux conflits.
+                assert!(d.verifier_vues(BAIL).unwrap().is_some());
+                assert_eq!(memory::lectures(), 4);
+                assert_eq!(d.registre_nvme().unwrap().bail(), BAIL);
+            }
+        }
+
+        #[test]
+        fn refus_avant_la_premiere_lecture() {
+            memory::feuilles(&[]);
+            let d = exemple(EcartEmprunt::Prepare);
+            for b in [(82, 6), (83, 6), (82, 7), (0, 0)] {
+                assert!(d.verifier_vues(b).unwrap().is_none());
+            }
+            for cas in [EcartEmprunt::Retire, EcartEmprunt::Quarantaine] {
+                let d = exemple(cas);
+                assert!(d.verifier_vues(BAIL).unwrap().is_none());
+            }
+            for cas in [
+                EcartEmprunt::Partiel,
+                EcartEmprunt::MauvaiseAdresse,
+                EcartEmprunt::SansBail,
+                EcartEmprunt::PublicationAncienne,
+                EcartEmprunt::Memoire,
+            ] {
+                assert!(exemple(cas).verifier_vues(BAIL).is_err());
+            }
+            let mut incoherent = exemple(EcartEmprunt::Actif);
+            incoherent.bar.poses[1] = None;
+            assert!(incoherent.verifier_vues(BAIL).is_err());
+            assert_eq!(memory::lectures(), 0);
+        }
+
+        #[test]
+        fn feuille_effective_distincte_du_recu_de_pose() {
+            let d = exemple(EcartEmprunt::Prepare);
+            for i in 0..2 {
+                for masque in [0x1000, 2, 8, 1 << 63] {
+                    let mut pages = table();
+                    pages[i].1 ^= masque;
+                    memory::feuilles(&pages);
+                    assert_eq!(
+                        d.verifier_vues(BAIL).err(),
+                        Some("feuille NVMe discordante")
+                    );
+                    assert_eq!(memory::lectures(), i + 1);
+                }
+            }
+        }
+
+        #[test]
+        fn registre_origine_et_priorite_pci() {
+            let mut d = exemple(EcartEmprunt::Prepare);
+            // La fixture PCI hôte n'a pas le BAR5 AHCI de QMP. Inscrire
+            // ici un demandeur de test distinct à cette seule adresse.
+            d.demander_bar(84, 0x80000000, 4096).unwrap();
+            let autre = exemple(EcartEmprunt::Prepare);
+            let registre = d.registre.as_ref().unwrap();
+            let reservation = d.registre_nvme().unwrap();
+            let etrangere = autre.registre_nvme().unwrap();
+            assert_eq!(reservation.bail(), etrangere.bail());
+            let va = table()[0].0;
+            let nvme = Plan {
+                base_cpu: va,
+                offsets: &[0, PAGE],
+                pages: &[(0, BASE, va), (PAGE, BASE + 4096, va + PAGE)],
+            };
+            let tgp = Affectation {
+                fonction: (0, 8, 0x15fc_8086, 0x020000),
+                index: 0,
+                bus: 0x8100_0000,
+                physique: 0x8100_0000,
+                octets: 128 * 1024,
+                parent: (0x8100_0000, 128 * 1024),
+            };
+            let tester = |r: &lab::ReservationNvme<'_>, base: u64, v: usize| {
+                let nic = Affectation {
+                    bus: base,
+                    physique: base,
+                    parent: (base, tgp.octets),
+                    ..tgp
+                };
+                let mac = Plan {
+                    base_cpu: v,
+                    offsets: &[0, 0x5000],
+                    pages: &[(0, base, v), (0x5000, base + 0x5000, v + 0x5000)],
+                };
+                registre.separer_vues(r, 48, nic, &[], mac, nvme)
+            };
+            let libre = va + 2 * PAGE;
+            assert_eq!(tester(&reservation, tgp.bus, libre), Ok(()));
+            assert_eq!(tester(&etrangere, tgp.bus, libre), Err(Refus::Provenance));
+            assert_eq!(
+                tester(&reservation, tgp.bus, va),
+                Err(Refus::ConflitVirtuel)
+            );
+            assert_eq!(tester(&reservation, BASE, va), Err(Refus::ConflitPci));
+            assert_eq!(
+                tester(&reservation, 0x80000000, libre),
+                Err(Refus::ConflitPci)
+            );
+        }
+    }
+
     fn origine() -> Origine {
         Origine::fictive(
             &super::pci_fictive::inventaire(),
