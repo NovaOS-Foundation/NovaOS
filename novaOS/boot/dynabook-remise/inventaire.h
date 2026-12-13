@@ -4,10 +4,17 @@
 #include "preparation.h"
 #include "chemins.h"
 #include "tables.h"
+#include "pages_boot.h"
+#ifdef NOVA_TEST_BOOT
+#include "service_boot.h"
+static struct emprunt_boot *service_hote(const struct periode *);
+#endif
 
 struct plan {
     struct bilan bilan;
     struct decision decision;
+    unsigned pages_mmio, absentes, types, acces, conflits;
+    enum etat_source source;
     enum phase_plan phase;
     enum constat etat;
 };
@@ -114,6 +121,38 @@ static enum constat construire(EFI_SYSTEM_TABLE *st, struct plan *plan, struct z
     }
     plan->phase = PREPARATION;
     const struct periode instant = {st,w->unites,b,image,m->cle,m->index,m->nombre};
+    const struct ressources_boot r = pages_boot(&instant,m,w);
+    plan->pages_mmio = r.presentes;
+    plan->absentes = r.absentes;
+    plan->types = r.type;
+    plan->acces = r.interdites;
+    plan->conflits = r.conflits;
+    plan->source = prealable(&instant,&r);
+#ifdef NOVA_TEST_BOOT
+    // Seule la liaison Darwin possède le service inerte. Le chemin PE
+    // n'embarque ni ce service, ni son lecteur ni une adresse de repli.
+    struct emprunt_boot *e = plan->source == PAS_DE_SOURCE ? service_hote(&instant) : NULL;
+    if (e) {
+        struct capture_boot capture;
+        plan->source = nova_observer_boot(&instant,&r,e,&capture);
+        if (plan->source == OBSERVATION) {
+            plan->phase = STABILITE;
+            c = carte_stable(st->BootServices,m,seconde,capacite);
+            if (c != EXACT) { e->usage = PERDU; return c; }
+            plan->phase = PREPARATION;
+            if (nova_consommable(&instant,e,&capture)) {
+                struct decision d = nova_preparer(&instant,&capture.emission);
+                if (nova_consommable(&instant,e,&capture)) {
+                    e->usage = CONSOMME;
+                    plan->decision = d;
+                    return EXACT;
+                }
+            }
+            plan->source = PERIODE_PERDUE;
+        }
+    }
+#endif
+    // Aucun nouvel emprunt en cas de refus. Seuls les manques sont rendus.
     plan->decision = nova_preparer(&instant,NULL);
     return EXACT;
 }
@@ -215,6 +254,30 @@ static void bilan_plan(EFI_SYSTEM_TABLE *st, const struct plan *p) {
     nombre(st,b->pages); texte(st,u"/"); nombre(st,b->pages_boot); texte(st,u"/"); nombre(st,b->pages_runtime);
     texte(st,u"\r\nMinimum a proteger (Boot, Runtime, ACPI) : ");
     nombre(st,b->pages_initiales); texte(st,u" pages, plages "); nombre(st,b->intervalles);
+    texte(st,u"\r\nDRHD pages MMIO UC possibles "); nombre(st,p->pages_mmio);
+    texte(st,u" absentes "); nombre(st,p->absentes);
+    texte(st,u" type "); nombre(st,p->types);
+    texte(st,u" acces "); nombre(st,p->acces);
+    texte(st,u" conflits "); nombre(st,p->conflits);
+    texte(st,u"\r\nEtat Boot : ");
+    static const CHAR16 *const raisons[] = {
+        u"aucun canal du detenteur",u"perimetre non resolu",u"ressource non etablie",
+        u"reference absente ou etrangere",u"methode ou champ non garanti",
+        u"periode perdue",u"lecture partielle",u"revision inconnue",
+        u"etat divergent",u"limites PMR inconnues",u"instantane sans mandat"
+    };
+    texte(st,raisons[p->source]);
+    if (p->source == OBSERVATION) {
+        const struct decision *d = &p->decision;
+        texte(st,u"\r\nRTPS/TES/IRES "); nombre(st,d->racines); texte(st,u"/");
+        nombre(st,d->traductions); texte(st,u"/"); nombre(st,d->remappages);
+        texte(st,u" PMR actives/PE/minimum "); nombre(st,d->pmr_actives);
+        texte(st,u"/"); nombre(st,d->pe_couverts); texte(st,u"/"); nombre(st,d->pmr_ensemble);
+        texte(st,u"\r\nMaintien a verifier "); nombre(st,d->conserver);
+        texte(st,u" traductions a preparer "); nombre(st,d->preparer);
+        texte(st,u" IRQ a preparer "); nombre(st,d->irq_a_preparer);
+        if (d->manques & PROTECTION_PARTIELLE) texte(st,u" PMR partielles");
+    }
     texte(st,u"\r\nREFUS : ");
     unsigned m = p->decision.manques;
     if (m & TOPOLOGIE) texte(st,u"perimetre incomplet. ");

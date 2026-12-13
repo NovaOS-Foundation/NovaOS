@@ -13,7 +13,10 @@
 // Limites privées de travail, reprises du lecteur A8. Aucun écrêtage
 // d'une liste de descripteurs. Une chaîne incomplète reste inconnue.
 enum { BUDGET = 1024 * 1024, PAS_MAX = 1024, ENREGISTREMENT_MAX = 65535 };
-enum constat { INCONNU, EXACT, DIFFERENT, ABSENT, AMBIGU, INVALIDE, BORNE, SERVICE, NON_GERE };
+#include "descriptions.h"
+#if defined(NOVA_TEST_BOOT) && (defined(_WIN32) || !defined(__APPLE__) || !defined(NOVA_ESSAI_DARWIN))
+#error Services inertes reserves aux essais Darwin
+#endif
 struct cible { enum constat produit, bios, pci; };
 
 typedef struct smbios smbios;
@@ -195,7 +198,7 @@ static void identite(EFI_BOOT_SERVICES *bs, struct cible *c) {
 
 // Pas de second parcours du bus. Conserver les clés jusqu'à l'examen
 // des doublons, puis rendre les deux allocations avant de quitter le PE.
-struct cle_pci { uintptr_t valeur[3]; };
+// La même clé sert à trier la carte dans chemins.h.
 enum etape { AUCUNE, LISTE, LOCALISATION, UNICITE, IDENTIFIANT, CLASSE, ENTETE, LIBERATION };
 
 static void descendre(struct cle_pci *v, size_t i, size_t n, unsigned k) {

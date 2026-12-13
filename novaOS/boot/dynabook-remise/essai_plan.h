@@ -52,7 +52,7 @@ static void somme_ok(uint8_t *p, unsigned n, unsigned k) {
 }
 static EFI_STATUS carte_plan(UINTN *n, EFI_MEMORY_DESCRIPTOR *d, UINTN *cle,
                               UINTN *pas, UINT32 *ver) {
-    assert(cartes <= 7 && lectures == 3 && requetes == fonctions);
+    assert(cartes <= 8 && lectures == 3 && requetes == fonctions);
     *cle = 700 + (mode == CARTE_CLE && cartes == 6) + (mode == CLE_APRES && cartes == 7);
     *pas = sizeof *d; *ver = 1;
     if (!d) { *n = mode == MEMOIRE_EPUISEE ? BUDGET*2 : 4*sizeof *d; return EFI_BUFFER_TOO_SMALL; }
@@ -65,6 +65,9 @@ static EFI_STATUS carte_plan(UINTN *n, EFI_MEMORY_DESCRIPTOR *d, UINTN *cle,
         d[3-i] = (EFI_MEMORY_DESCRIPTOR){.Type=i == 1 ? EfiACPIReclaimMemory :
             i == 3 ? EfiLoaderCode : EfiBootServicesData,
             .PhysicalStart=(uintptr_t)ADR(i), .NumberOfPages=i == 3 ? 2 : 1};
+#ifdef NOVA_TEST_BOOT
+    ajouter_pages(n,d,cle);
+#endif
     if (mode == LECTURE_REFUSEE) d[2].Attribute = EFI_MEMORY_RP;
     if (mode == CARTE_DOUBLE) ++d[2].NumberOfPages;
     if (mode == IMAGE_TYPE) d[0].Type = EfiMemoryMappedIO;
@@ -164,6 +167,14 @@ static void exemple(void) {
         }
         r += 24;
     }
+#ifdef NOVA_TEST_BOOT
+    if (serie_boot) {
+        // Autre unité sans fonction présentée. Jamais de crédit pour
+        // un maître qui ne serait pas énuméré.
+        r[2]=16; r[4]=1; r[6]=1;
+        placer(r+8,0x103000,8); r += 16;
+    }
+#endif
     if (mode == EXTENSION) { r[0] = 9; r[2] = 4; r += 4; }
     if (mode == RMRR_INVERSE || mode == SUR_PE) {
         r[0] = 1; r[2] = 32;
@@ -190,7 +201,7 @@ static void essais_gestion(void) {
         {&instant,u,5,96,8,0x40000000,&arret,NULL,NULL},
         {&instant,u+1,5,96,8,0x40000000,&arret,NULL,NULL}
     };
-    struct mandat_boot boot = {&instant,m,2,5,ETUDE_MAINTIEN};
+    struct releve_boot boot = {&instant,m,2,5,ETUDE_MAINTIEN};
     struct decision d = nova_preparer(&instant,&boot);
     unsigned toujours = MAITRES|STOCKAGE|INTERRUPTIONS|CONTINUITE|TABLES;
     assert(d.suite == DEMANDER_MANDAT);
