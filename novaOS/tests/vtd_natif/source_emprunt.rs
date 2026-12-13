@@ -165,6 +165,100 @@ mod nvme_domain {
         })
     }
 
+    mod suivi {
+        include!("suivi.rs");
+    }
+    use suivi::Suivi;
+
+    fn origine() -> Origine {
+        Origine::fictive(
+            &super::pci_fictive::inventaire(),
+            super::dmar_fictive::unite(),
+            48,
+            false,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn titulaire_avant_controleur() {
+        let o = origine();
+        let d = exemple(EcartEmprunt::Prepare);
+        let m = d.memory.unwrap();
+        assert!(Suivi::ouvrir(&d, &o, 83, &m).is_some());
+        assert!(Suivi::ouvrir(&d, &o, 84, &m).is_none());
+        for i in 0..6 {
+            let mut autre = origine();
+            match i {
+                0 => autre.identite.2 ^= 1,
+                1 => autre.bar.0 += 16384,
+                2 => autre.bar.1 /= 2,
+                3 => autre.unite.0 += 4096,
+                4 => autre.sid ^= 1,
+                _ => autre.phase2_media = true,
+            }
+            assert!(Suivi::ouvrir(&d, &autre, 83, &m).is_none());
+            let mut r = m;
+            match i {
+                0 => r.epoch += 1,
+                1 => r.phase2_media = true,
+                2 => r.bar += 4096,
+                3 => r.len -= 4096,
+                4 => r.cpu[4] ^= 4096,
+                _ => r.iova[4] ^= 4096,
+            }
+            assert!(Suivi::ouvrir(&d, &o, 83, &r).is_none());
+        }
+    }
+
+    #[test]
+    fn titulaire_fermeture_et_quarantaine() {
+        let o = origine();
+        let mut d = exemple(EcartEmprunt::Prepare);
+        let m = d.memory.unwrap();
+        let suivi = Suivi::ouvrir(&d, &o, 83, &m).unwrap();
+        assert!(!suivi.actif(&d));
+        d.state = State::Active;
+        assert!(suivi.actif(&d));
+        assert!(Suivi::ouvrir(&d, &o, 83, &m).is_none());
+        assert!(!suivi.actif(&exemple(EcartEmprunt::PublicationAncienne)));
+        d.memory.as_mut().unwrap().iova[4] ^= 4096;
+        assert!(!suivi.actif(&d));
+        d.memory = Some(m);
+        // Le témoin impose l'état local et appelle le vrai close logiciel.
+        d.state = State::Quarantine;
+        assert!(!d.fin_emprunt(true, (83, 7), 1));
+        let bail = d.lease.unwrap();
+        d.engine.close(bail).unwrap();
+        assert!(!suivi.actif(&d));
+        assert!(!d.fin_emprunt(false, (83, 7), 1));
+        assert!(!d.fin_emprunt(true, (83, 6), 1));
+        assert!(suivi.ferme(&d, true));
+    }
+
+    #[test]
+    fn titulaire_retrait_sans_confusion_de_bail() {
+        let o = origine();
+        let d = exemple(EcartEmprunt::Prepare);
+        let m = d.memory.unwrap();
+        // L'état final est fourni. Le drainage n'est pas exercé sur hôte.
+        let fin = exemple(EcartEmprunt::Retire);
+        assert!(fin.emprunter_voisin().is_none());
+        for (bail, did) in [((82, 7), 1), ((83, 8), 1), ((83, 7), 2)] {
+            assert!(!fin.fin_emprunt(false, bail, did));
+        }
+        assert!(!fin.fin_emprunt(true, (83, 7), 1));
+        assert!(!exemple(EcartEmprunt::Vide).fin_emprunt(false, (83, 7), 1));
+        let suivi = Suivi::ouvrir(&d, &o, 83, &m).unwrap();
+        assert!(suivi.ferme(&fin, false));
+    }
+
+    #[cfg(suivi_double)]
+    fn double(s: Suivi<'_>, d: &Domain) {
+        s.ferme(d, false);
+        s.ferme(d, true);
+    }
+
     #[cfg(domaine_emprunte)]
     fn mutation_interdite(d: &mut Domain) -> bool {
         let vue = d.emprunter_voisin().unwrap();

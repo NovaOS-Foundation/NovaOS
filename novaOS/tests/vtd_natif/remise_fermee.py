@@ -113,8 +113,10 @@ def main(dest, froid=False, emprunt=False):
         emprunt_nvme.ajouter(path, unique)
         options.extend(["--cfg", "emprunt_nvme", "--cfg", 'feature="nvme-lab"'])
         filtres.extend(["hardware::acpi_source::tests::drhd_q35", "hardware::vtd_lab::format::tests::",
-                        "hardware::pci_inventory::tests::profil_nvme_q35"])
-        refus_attendus.extend([("domaine_emprunte", "E0506"), ("bail_emprunte", "E0506")])
+                        "hardware::pci_inventory::tests::profil_nvme_q35",
+                        "hardware::nvme_domain::titulaire_"])
+        refus_attendus.extend([("domaine_emprunte", "E0506"), ("bail_emprunte", "E0506"),
+                               ("suivi_double", "E0382")])
     for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
         rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
                 "-Dwarnings", "-Coverflow-checks=yes", "-O"]

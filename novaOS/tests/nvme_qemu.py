@@ -218,7 +218,7 @@ def trace_proof(trace, profile, sector, expected):
             "write": 0, "flush": 0, "traductions_vtd": trace.count("vtd_dmar_translate dev 00:06.0")}
 
 
-def run(profile, cpus, sector, iso, firmware, root):
+def run(profile, cpus, sector, iso, firmware, root, *, banque=None):
     out = Path(tempfile.mkdtemp(prefix=f"{profile}-{cpus}-{sector}-", dir=root))
     print(f"{profile} {cpus} vCPU {sector} octets — {out}", flush=True)
     serial, image = out/"serie.log", out/"image.raw"
@@ -232,9 +232,27 @@ def run(profile, cpus, sector, iso, firmware, root):
     local.settimeout(120)
     with local, child, (out/"sortie-qemu.log").open("wb") as stdout, (out/"trace.log").open("wb") as trace:
         command = qemu_command(profile, cpus, sector, iso, image, firmware, serial, child.fileno())
+        descripteurs = (child.fileno(),)
+        if banque is not None:
+            # L'appelant privé emprunte la copie 5M sous le verrou commun.
+            # Ne jamais donner à QEMU le chemin d'une banque inscriptible.
+            require(profile in ("lecture", "client", "retrait", "absent")
+                    and command[command.index("-nic")+1] == "none"
+                    and (profile == "absent" or
+                         f"if=none,id=source,format=raw,readonly=on,file={image}" in command),
+                    "Profil de la campagne en lecture seule")
+            lecteur, ecrivain = banque
+            descripteurs += (lecteur.fileno(), ecrivain.fileno())
+            pos = command.index(f"if=pflash,unit=1,format=raw,snapshot=on,file={firmware[1]}")
+            command[command.index("-machine")+1] += ",smm=on"
+            command[pos-1:pos+1] = [
+                "-global", "driver=cfi.pflash01,property=secure,value=on",
+                "-add-fd", f"fd={ecrivain.fileno()},set=95,opaque=banque-privee",
+                "-add-fd", f"fd={lecteur.fileno()},set=95,opaque=lecture-banque",
+                "-drive", "if=pflash,unit=1,format=raw,file.driver=file,file.filename=/dev/fdset/95,file.locking=off"]
         dump(out/"commande.json", command)
         vm = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stdout, stderr=trace,
-                              pass_fds=(child.fileno(),))
+                              pass_fds=descripteurs)
         child.close()
         try:
             with local.makefile("rwb", buffering=0) as stream:
