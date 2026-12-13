@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 import subprocess as sp
 import tarfile
-import tomllib
 
 ICI = Path(__file__).resolve().parent
 RACINE = ICI.parents[2]
@@ -115,6 +114,7 @@ def hotes(o, options, rustc):
 
 
 def exclusions(o, rustc):
+    import tomllib
     # Exercer le verrou de build.rs avant toute autre logique d'assemblage.
     source = NOYAU / "build.rs"
     exe = o / "selection"
