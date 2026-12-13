@@ -116,7 +116,7 @@ def main(dest, froid=False, emprunt=False):
                         "hardware::pci_inventory::tests::profil_nvme_q35",
                         "hardware::nvme_domain::titulaire_"])
         refus_attendus.extend([("domaine_emprunte", "E0506"), ("bail_emprunte", "E0506"),
-                               ("suivi_double", "E0382")])
+                               ("suivi_double", "E0382"), ("projection_perimee", "E0505")])
     for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
         rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
                 "-Dwarnings", "-Coverflow-checks=yes", "-O"]
