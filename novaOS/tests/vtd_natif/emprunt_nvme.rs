@@ -162,3 +162,4 @@ fn affectation_conditions_independantes_sur_le_temoin_complet() {
 
 include!("affectation_nvme.rs");
 include!("projection_nvme.rs");
+include!("passe_froide.rs");

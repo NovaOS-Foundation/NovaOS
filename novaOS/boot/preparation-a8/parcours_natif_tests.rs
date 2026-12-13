@@ -9,6 +9,8 @@ extern crate self as novaos_vtd_multi;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 mod garde_tas;
+#[cfg(all(test, emprunt_nvme, target_os = "macos"))]
+pub(crate) mod passe_nvme;
 pub(crate) mod remise_mac_tests;
 #[path = "../../kernel/src/hardware/physical_dma/lecture.rs"]
 pub(crate) mod lecture;
@@ -107,6 +109,8 @@ pub(crate) struct Bus {
     presente: Option<u64>,
     lectures: Vec<u64>,
     retrait_perdu: bool,
+    #[cfg(emprunt_nvme)]
+    retrait_cible: Option<u64>,
     mutation:Option<(u64,u64,u64)>,
     ecam: u64,
     secondaires:Vec<u8>,
@@ -141,6 +145,10 @@ impl Bus {
     }
     fn remove(&mut self, _: &mut Frames, _: *mut Page) -> Result<u64, Error> {
         garde_tas::lecture(false);
+        #[cfg(emprunt_nvme)]
+        if self.retrait_cible.is_some() && self.retrait_cible == self.presente {
+            return Err(Error::Verification);
+        }
         if self.retrait_perdu {return Err(Error::Verification)}
         let p=self.presente.take().ok_or(Error::Missing)?;
         if let Some((cible,mot,v))=self.mutation {

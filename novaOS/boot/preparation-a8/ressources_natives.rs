@@ -369,6 +369,17 @@ pub struct Vue {
     veille: Option<[u32;2]>,
 }
 impl Vue {
+    // Diagnostic par visite du banc. Le bilan d'enumerer garde ses
+    // compteurs séparés, même si plusieurs incertitudes touchent la page.
+    #[cfg(all(test, emprunt_nvme, target_os = "macos"))]
+    pub(crate) fn incertaine_nvme(&self) -> bool {
+        self.opaque.is_some()
+            || self.canaux.iter().flatten().any(|r| r.incertains != 0)
+            || self.sans_base()
+            || self.irq_ambigu
+            || self.pcie && self.isolation.is_none_or(|i| i.opaque)
+    }
+
     fn decrire(&self, d: &Cell<Option<Detail>>, o: usize, e: Option<Plage>) {
         let i = (o - 16) / 4;
         let nb = if self.entete & 127 == 1 { 2 } else { 6 };
