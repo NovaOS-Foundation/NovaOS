@@ -1,0 +1,34 @@
+# Ethernet v0.25.0 · Origin before the driver and the empty domain
+
+13 December 2026 · [Français](README.md) · [Recipe and evidence](reproduire.md)
+
+**Neither PC can be taken over and handed back, even without sending a frame.** The Darwin model resolves the sequencing conflict. No authenticated source for the initial interval has been identified on either machine. This work authorizes no active trial.
+
+| Target | First required external evidence | Further requirements |
+|---|---|---|
+| Dynabook TECRA A50-J, I219-V13, `00:1f.6` | Before exposure, the platform authority or its authenticated monitor must cover the unit shared with NVMe, all masters and aliases, ME, SMM and resume paths. | The manager must delegate the child and all 32 BAR0 pages. End of use, protections and power history remain open. The A117 query and H61 relationships cannot establish end of use or NVMe continuity. |
+| MSI GE62, E2400, `03:00.0` | The same timing requirement applies, with all aliases and decoders, local and DMI/PEG paths in both directions and GM107 non-interference. The GPU veto remains. | Child-specific delegation, end of uses including A234 and A335, sustained INTx masking and preservation of the separate SATA/AHCI lease. H23 alone cannot establish these. |
+
+The [prior review](../v025-gestion-p25/README.en.md) separates the five records. No new P25 inventory. The 40 and 30 directions still fail on unproven aliases. The first reason reported by the reader is distinct from the first temporal obligation. Firmware capabilities remain undetermined. These results do not qualify the earlier `e61efb0e` image.
+
+## Where the old sequence stopped
+
+In NovaKernel, `novaOS/boot/diagnostic-5u/remise_plateforme.rs`, `cooperation::produire` already requires the lease, holder and mappings. In `novaOS/kernel/src/hardware/physical_dma/natif.rs`, `reservation::reserver` calls `construire_prive` and assigns an interrupt and a private destination before issuing a receipt. `verifier_remise_fermee` (line 4712) requires that receipt. The domain already has resources even before publication. Both historical contracts are unchanged.
+
+The new host preflight shares `domaine_oem_vide` and `verifier_domaine_oem_vide` (lines 5338 and 5298) with `prendre_et_rendre_oem_ferme` (line 5387). Under `UNITES`, the complete token, current boot, group, segment, single SID, DID, incarnation, holder, epoch, vector and availability must agree. Quarantine blocks entry. The cycle requires its own quarantine on subsequent checks. A loan, active engine, context, leaf, page, tree, expected translation, route, interrupt or residual destination prevents an empty-domain verdict. No reserved domain is converted. Only the host preflight ran. The physical cycle has no new caller.
+
+## Host execution
+
+1. In the private `remise_froide` module in `hardware/physical_dma.rs`, a test period issues a single item before a holder exists. It identifies the simulated EFI epoch and producer, generation, key, memory map and stride, PCI child, root, BAR, unit and agents. It predicts no PID, SEND capability, lease or DMA mapping. A failed attempt also consumes the item. A broken period cannot be restored.
+2. The [domain fixture](../../../tests/vtd_natif/prise_froide.rs) prepares an already held unit in RAM, two network domains and a synthetic active AHCI neighbour. It opens the empty domain token. Initial acquisition of the unit is outside this test. The [integration](../../../tests/vtd_natif/liaison_froide.rs) removes the item from the single-use slot, then creates a local exclusive session. The [host table](../../../tests/vtd_natif/reservation_ipc.rs) uses the kernel body of `Domain::titre_prive`. The process, Child, table and timing are represented. There is no Ring 3 process, real scheduling or second deposit.
+3. The late synthetic provider is called after validating the holder. It associates the same period, both full 32-byte and 16-byte identities, token, DID, holder, incarnation, channel, node and endpoint. The fixture explicitly supplies the association. A common prefix grants no rights. The independent manager supplies the epoch, memory map, parent, child and competing claims. The agent designations remain model inputs without independent evidence of end of use.
+4. Comparison precedes the request for the freeze and repeats after handoff. The [host bus](../../../boot/preparation-a8/remise_mac_tests.rs) exercises `Etat::transferer`, closed PCI configuration, route, `delegation::ouvrir` and every page including gaps within the BAR. Exit from boot services, termination of the Boot producer, exclusion of persistent agents, memory continuity and exclusive route/cache are represented individually. Each can veto the decision. `sonder_mac` stops before opening the first MAC window. A `TitreFroid` cannot be used as `RemiseMac`.
+5. The RAM DRHD observation covers GSTS, faults, root, queue and interrupt remapping. Under `UNITES` the decision checks version/CAP/ECAP against the stored profile and rechecks boot and period. The registry does not supply live GSTS. No extra lock or IPC wait occurs in the callback. The host table remains local. The freeze, period and SEND are revalidated on return. No authorization escapes.
+
+The ten fixture frames remain in the nominal case. The neighbour's state, pages and entries are compared independently. Reserved cases keep 273 frames for TGP and 274 for ALX, including 258 or 259 network pages and five table frames in addition to the fixture. The 32 BAR pages are distinct from DMA pages. The new path performs no detach, MAC read, publication or frame release. A separate historical control still runs its own simulated reads and operations.
+
+## Remaining dependency
+
+The producer must cover masters and routes before their first exposure and corroborate continuity through return, including transient losses and resume events. It must attest origin, scope, protections and bounded exclusive delegation, then bind that history once to the current boot and actual holder. An immutable item, the BSP, a driver or late passive observation cannot reconstruct that interval.
+
+The next useful integration requires a verifiable specification for the producer and its handoff channel. Under a separate decision, the consumer would move from `admission_a8::capturer_avec_gel(None)` to checking an attested handoff. Live remains unchanged. Missing, stale or foreign evidence must stop before access, with continuous custody through return on a valid input. A new unit, an independently held dormant root and a unit already held retain their distinct `installer` requirements. Physical takeover and traffic each require a further decision. TX/RX also requires a valid reservation, actual MAC/PHY and interrupt providers, descriptors, settlement, drainage and proof that the neighbour is preserved.
