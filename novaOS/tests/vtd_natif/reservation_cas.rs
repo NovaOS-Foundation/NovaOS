@@ -883,21 +883,7 @@ mod transition {
         Veto(Etape),
         Fin(Etape),
     }
-    #[repr(align(4096))]
-    struct RegionRam(UnsafeCell<[u32; 32768]>);
-    impl RegionRam {
-        fn adresse(&self) -> usize {
-            self.0.get().cast::<u32>() as usize
-        }
-        fn lire(&self, o: usize) -> u32 {
-            assert!(o % 4 == 0 && o < 131072);
-            unsafe { self.0.get().cast::<u32>().add(o / 4).read_volatile() }
-        }
-        fn poser(&self, o: usize, v: u32) {
-            assert!(o % 4 == 0 && o < 131072);
-            unsafe { self.0.get().cast::<u32>().add(o / 4).write_volatile(v) }
-        }
-    }
+    use crate::hardware::block::io::RegionRam;
     // Seule l'instance de test crée les vues de RAM et l'autorité.
     // Les zones et le port restent détenus après le dernier contrôle.
     struct Transport {
@@ -934,6 +920,12 @@ mod transition {
             (128, 0x30001),
         ]
     }
+    #[cfg(not(remise_fermee))]
+    mod premier_acces {
+        use super::*;
+        include!("garde_premier_acces.rs");
+    }
+
     const TGP: [(u16, u32); 7] = titres(0x15fc8086, 0x02000020);
     const ALX: [(u16, u32); 7] = titres(0xe0a11969, 0x02000010);
     impl Transport {

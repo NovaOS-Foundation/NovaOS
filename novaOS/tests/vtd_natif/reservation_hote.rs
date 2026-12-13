@@ -34,6 +34,11 @@ mod memory {
     pub unsafe fn release_dma(pa: u64) {
         crate::hardware::block::io::rendre(pa)
     }
+    #[cfg(not(remise_fermee))]
+    pub fn vue_io_exacte(pa: u64, va: usize) -> bool {
+        crate::hardware::block::io::feuille(pa, va)
+    }
+    #[cfg(remise_fermee)]
     pub fn vue_io_exacte(_: u64, _: usize) -> bool {
         panic!("BAR")
     }
@@ -165,6 +170,65 @@ mod hardware {
                     r.rendus += 1;
                 })
             }
+            #[repr(align(4096))]
+            pub struct RegionRam(pub std::cell::UnsafeCell<[u32; 32768]>);
+            impl RegionRam {
+                pub fn adresse(&self) -> usize {
+                    self.0.get().cast::<u32>() as usize
+                }
+                pub fn lire(&self, o: usize) -> u32 {
+                    assert!(o % 4 == 0 && o < 131072);
+                    unsafe { self.0.get().cast::<u32>().add(o / 4).read_volatile() }
+                }
+                pub fn poser(&self, o: usize, v: u32) {
+                    assert!(o % 4 == 0 && o < 131072);
+                    unsafe { self.0.get().cast::<u32>().add(o / 4).write_volatile(v) }
+                }
+            }
+            // RAM du banc de réservation. Les zones restent possédées par
+            // le fil d'essai jusqu'au retour du courtier, y compris au refus.
+            struct Vues {
+                cfg: Region,
+                ecam: Box<RegionRam>,
+                bar: Box<RegionRam>,
+                pages: Vec<(usize, Region)>,
+                controles: usize,
+            }
+            thread_local! {
+                static VUES: RefCell<Option<Vues>> = const { RefCell::new(None) };
+            }
+            pub fn preter<const N: usize>(
+                cfg: Region,
+                ecam: Box<RegionRam>,
+                bar: Box<RegionRam>,
+                offsets: [usize; N],
+            ) -> [(usize, Region); N] {
+                let pages = offsets.map(|o| (o, Region::neuve()));
+                VUES.with_borrow_mut(|v| {
+                    assert!(v.is_none());
+                    *v = Some(Vues {
+                        cfg,
+                        ecam,
+                        bar,
+                        pages: pages.to_vec(),
+                        controles: 0,
+                    });
+                });
+                pages
+            }
+            pub fn reprendre() -> (usize, Box<RegionRam>) {
+                let v = VUES.take().unwrap();
+                (v.controles, v.bar)
+            }
+            pub fn feuille(pa: u64, va: usize) -> bool {
+                VUES.with_borrow_mut(|v| {
+                    let v = v.as_mut().expect("BAR non prêté");
+                    v.controles += 1;
+                    v.pages
+                        .iter()
+                        .any(|&(o, _)| pa == 0x80000000 + o as u64 && va == v.bar.adresse() + o)
+                })
+            }
             #[derive(Clone, Copy)]
             pub struct Region(usize);
             impl Region {
@@ -177,14 +241,32 @@ mod hardware {
                 pub fn map(_: u64, _: usize, _: usize) -> Result<Self, ()> {
                     panic!("publication MMIO")
                 }
-                pub fn sub(self, _: usize, _: usize) -> Result<Self, ()> {
-                    panic!("sous-vue BAR")
+                fn pret(self) -> Option<usize> {
+                    VUES.with_borrow(|v| {
+                        let v = v.as_ref()?;
+                        if self.0 == v.cfg.0 {
+                            return Some(v.ecam.adresse());
+                        }
+                        let (o, _) = v.pages.iter().find(|(_, r)| r.0 == self.0)?;
+                        Some(v.bar.adresse() + o)
+                    })
+                }
+                pub fn sub(self, o: usize, n: usize) -> Result<Self, ()> {
+                    assert!(o == 0 && n == 4096 && self.pret().is_some(), "sous-vue BAR");
+                    Ok(self)
                 }
                 pub fn base(self) -> usize {
-                    (self.0 + 1) * 4096
+                    self.pret().unwrap_or_else(|| (self.0 + 1) * 4096)
                 }
                 pub fn r64(self, i: usize) -> u64 {
                     assert_eq!(i % 8, 0);
+                    if let Some(mot) = VUES.with_borrow(|v| {
+                        let cfg = &v.as_ref().filter(|v| v.cfg.0 == self.0)?.ecam;
+                        assert!(i < 4096);
+                        Some(u64::from(cfg.lire(i)) | u64::from(cfg.lire(i + 4)) << 32)
+                    }) {
+                        return mot;
+                    }
                     RAM.with_borrow(|r| r.pages[self.0][i / 8])
                 }
                 fn lire(self, i: usize) -> u64 {
