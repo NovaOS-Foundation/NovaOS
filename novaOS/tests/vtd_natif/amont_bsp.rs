@@ -6,6 +6,7 @@ use crate::{
     liaison::{Demande, Import, PieceLiee},
     memory::firmware::remise_oem::importer,
 };
+#[cfg(not(feature = "ethernet-oem-froid-ram"))]
 use core::cell::Cell;
 #[path = "constat_agents.rs"]
 mod constat_agents;
@@ -14,6 +15,7 @@ mod constat_dxe;
 #[path = "constat_ouvertures.rs"]
 mod constat_ouvertures;
 
+#[cfg(not(feature = "ethernet-oem-froid-ram"))]
 const MODES: [&str; 39] = [
     "ok",
     "sans",
@@ -57,9 +59,12 @@ const MODES: [&str; 39] = [
 ];
 
 fn demande(ligne: &[u8]) -> Option<Demande> {
-    let (nom, valeur) = core::str::from_utf8(ligne)
-        .ok()?
-        .strip_prefix("ethernet-oem-ram-amont-")?
+    #[cfg(feature = "ethernet-oem-froid-ram")]
+    let prefixe = "ethernet-oem-ram-froid-";
+    #[cfg(not(feature = "ethernet-oem-froid-ram"))]
+    let prefixe = "ethernet-oem-ram-amont-";
+    let (nom, valeur) = core::str::from_utf8(ligne).ok()?
+        .strip_prefix(prefixe)?
         .split_once(':')?;
     let (mode, famille) = nom.rsplit_once('-')?;
     if valeur.len() != 64 || !valeur.as_bytes().iter().all(u8::is_ascii_hexdigit) {
@@ -70,7 +75,13 @@ fn demande(ligne: &[u8]) -> Option<Demande> {
         *b = u8::from_str_radix(&valeur[2 * i..2 * i + 2], 16).ok()?;
     }
     let d = Demande::lire(&octets)?;
-    (MODES.get(usize::from(d.variante)) == Some(&mode)
+    #[cfg(feature = "ethernet-oem-froid-ram")]
+    let admis = !d.dxe && !d.ouvertures && !d.agents && d.variante == 0
+        && matches!(mode, "ok" | "sans" | "rupture" | "epoque" | "sortie-avant"
+            | "retrait-retour" | "rupture-retour");
+    #[cfg(not(feature = "ethernet-oem-froid-ram"))]
+    let admis = MODES.get(usize::from(d.variante)) == Some(&mode);
+    (admis
         && famille == if d.famille == 1 { "tgp" } else { "alx" })
     .then_some(d)
 }
@@ -157,6 +168,7 @@ pub(crate) fn initialiser(ligne: &[u8]) -> Option<Passage> {
     Some(Passage { paire, origine })
 }
 
+#[cfg(not(feature = "ethernet-oem-froid-ram"))]
 pub(crate) struct Lien {
     origine: Origine,
     unite: u64,
@@ -170,13 +182,26 @@ pub(crate) struct Lien {
 // La qualification invitée demeure nécessaire pour contrôler les appelants.
 const _: () = {
     assert!(core::mem::size_of::<Passage>() <= 512);
+    #[cfg(not(feature = "ethernet-oem-froid-ram"))]
     assert!(core::mem::size_of::<Lien>() <= 512);
 };
 
 impl Passage {
+    #[cfg(feature = "ethernet-oem-froid-ram")]
+    pub(crate) fn retirer_froid(&mut self)
+        -> Result<(Demande, PieceLiee, [u8; 16], [u8; 32]), &'static str>
+    {
+        let o = self.origine.take().ok_or("import absent ou consomme")?;
+        if !self.paire {
+            return Err("paire BSP absente");
+        }
+        Ok((o.lancement, o.recu, o.courte, o.longue))
+    }
+    #[cfg(not(feature = "ethernet-oem-froid-ram"))]
     pub(crate) fn paire(&self) -> bool {
         self.paire
     }
+    #[cfg(not(feature = "ethernet-oem-froid-ram"))]
     pub(crate) fn rattacher(
         &mut self,
         courte: [u8; 16],
@@ -218,6 +243,7 @@ impl Passage {
         })
     }
 }
+#[cfg(not(feature = "ethernet-oem-froid-ram"))]
 impl Lien {
     // Références bornées au lien de cette tentative. Seule la pièce importée
     // avant récupération de Limine peut désigner l'enfant du gestionnaire.

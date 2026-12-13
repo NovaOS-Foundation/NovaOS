@@ -25,8 +25,9 @@ use novaos_vtd_multi::CouvertureDeclaree;
 
 #[path = "../../kernel/src/memory/mmio_passif.rs"]
 pub(crate) mod mmio;
+#[cfg(not(feature = "ethernet-oem-froid-ram"))]
+use mmio::mac_passif::RemiseMac;
 use mmio::mac_passif::{
-    RemiseMac,
     delegation::{Enfant, Epoque, Etat, Gel, Protection},
 };
 
@@ -195,7 +196,14 @@ pub(crate) mod heap {
     pub(super) fn verifier(alx: bool) -> R<()> {
         let slot = BUS.lock();
         let m = slot.as_ref().ok_or("projection absente")?;
-        if m.space.presente.is_some() || m.space.lectures != if alx { [0, 2] } else { [2, 2] } {
+        let lectures = if cfg!(feature = "ethernet-oem-froid-ram") {
+            [0, 0]
+        } else if alx {
+            [0, 2]
+        } else {
+            [2, 2]
+        };
+        if m.space.presente.is_some() || m.space.lectures != lectures {
             return Err("lectures ou retrait MAC");
         }
         Ok(())
@@ -291,11 +299,13 @@ pub(crate) fn avec_unite<T>(
     registres: [u64; 8],
     boot: [u8; 32],
     expirer: bool,
-    #[cfg(feature = "ethernet-oem-amont-ram")] lien: &crate::amont::Lien,
+    #[cfg(all(feature = "ethernet-oem-amont-ram", not(feature = "ethernet-oem-froid-ram")))] lien: &crate::amont::Lien,
+    #[cfg(feature = "ethernet-oem-froid-ram")] lien: &crate::hardware::physical_dma::remise_froide::Periode,
     #[cfg(feature = "ethernet-oem-amont-ram")] continu: &dyn Fn() -> bool,
     #[cfg(feature = "ethernet-oem-amont-ram")] usages: (Option<u64>, bool, bool),
     preparer: impl FnOnce(&Etat<'_>) -> R<T>,
-    action: impl FnOnce(T, &RemiseMac<'_>) -> R<()>,
+    #[cfg(not(feature = "ethernet-oem-froid-ram"))] action: impl FnOnce(T, &RemiseMac<'_>) -> R<()>,
+    #[cfg(feature = "ethernet-oem-froid-ram")] action: impl FnOnce(T, &mmio::mac_passif::TitreFroid<'_>) -> R<()>,
 ) -> R<()> {
     let h = fonction(0, 0x9a148086, 0x06000001);
     let spi = fonction(253, 0xa0a48086, 0x0c800020);
@@ -387,7 +397,8 @@ pub(crate) fn avec_unite<T>(
 
     let epoque = Epoque {
         boot,
-        generation: 1,
+        // Contre-épreuve sur l'état indépendant du gestionnaire uniquement.
+        generation: if cfg!(feature = "ethernet-oem-froid-ram") && expirer { 2 } else { 1 },
         cle_efi: 40,
         producteur: [3; 32],
     };
@@ -459,31 +470,47 @@ pub(crate) fn avec_unite<T>(
                 | Protection::RouteEtCacheExclusifs => courant(),
             }
         };
-        let mut diagnostic = Vec::new();
+        let donner = |titre| {
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            garde.avant_transfert(&titre, &mesures)?;
+            // Sûreté: la simulation possède l'unique fenêtre RAM et le
+            // graphe isolé pendant ce prêt. Aucune mémoire PCI n'est accessible.
+            let gel = unsafe { Gel::reprendre(titre, &courant, &protection) };
+            #[cfg(feature = "ethernet-oem-amont-ram")]
+            mesures.transfert.set(true);
+            if expirer {
+                perime.set(true);
+            }
+            Ok(gel)
+        };
+        #[cfg(not(feature = "ethernet-oem-froid-ram"))]
         let resultat = o.avec_remise_mac(
             &h,
             Ok(d),
             &photo,
             inventaire.fonctions == fs.len(),
-            &mut diagnostic,
+            &mut Vec::new(),
             (etat, &[UNITE; 3], &releve),
-            |titre| {
-                #[cfg(feature = "ethernet-oem-amont-ram")]
-                garde.avant_transfert(&titre, &mesures)?;
-                // Sûreté: la simulation possède l'unique fenêtre RAM et le
-                // graphe isolé pendant ce prêt. Aucune mémoire PCI n'est accessible.
-                let gel = unsafe { Gel::reprendre(titre, &courant, &protection) };
-                #[cfg(feature = "ethernet-oem-amont-ram")]
-                mesures.transfert.set(true);
-                if expirer {
-                    perime.set(true);
-                }
-                Ok(gel)
-            },
+            donner,
             |mac| {
                 heap::verifier(alx)?;
                 mac.verifier_carte(carte, 40)?;
                 action(pret, mac)
+            },
+        );
+        #[cfg(feature = "ethernet-oem-froid-ram")]
+        let resultat = o.avec_titre_froid(
+            &h,
+            d,
+            &photo,
+            inventaire.fonctions == fs.len(),
+            etat,
+            &[UNITE; 3],
+            &releve,
+            donner,
+            |titre| {
+                heap::verifier(alx)?;
+                action(pret, titre)
             },
         );
         resultat?;

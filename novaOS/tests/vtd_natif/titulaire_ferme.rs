@@ -2,7 +2,10 @@
 // Un seul BSP du banc privé. Les bornes d'injection ne sont atteintes
 // qu'après libération de Core et UNITES. Aucune opération active sur ce lot.
 use super::*;
+#[cfg(not(feature = "ethernet-oem-froid-ram"))]
 use crate::hardware::physical_dma::natif::invite::ferme as registre;
+#[cfg(feature = "ethernet-oem-froid-ram")]
+include!("titulaire_froid.rs");
 use core::cell::Cell;
 
 fn titulaire() -> (Child, u64) {
@@ -56,6 +59,7 @@ fn fermer(enfant: &Child, cle: u64, evenement: &str, borne: &str) {
     ));
 }
 
+#[cfg(not(feature = "ethernet-oem-froid-ram"))]
 fn refuse(enfant: &Child, cle: u64) -> bool {
     !controler_remise_oem(
         enfant,
@@ -65,6 +69,7 @@ fn refuse(enfant: &Child, cle: u64) -> bool {
     )
 }
 
+#[cfg(not(feature = "ethernet-oem-froid-ram"))]
 pub(crate) fn executer(
     scenario: &[u8],
     #[cfg(feature = "ethernet-oem-amont-ram")]

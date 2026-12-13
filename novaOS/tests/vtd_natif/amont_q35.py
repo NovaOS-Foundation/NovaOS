@@ -39,9 +39,15 @@ def construire(nova, cible):
     print(image.sha(pe))
 
 
-def repere(cas, faits):
-    exiger(cas in CAS and cas not in faits, "Variante inconnue ou réutilisée")
+def repere(cas, faits, *, froid=False):
+    choix = CAS
+    if froid:
+        from lire_froid_invite import CAS as choix
+    exiger(cas in choix and cas not in faits, "Variante inconnue ou réutilisée")
     mode, famille = cas[6:].rsplit("-", 1)
+    if froid:
+        # Les perturbations du superviseur restent étrangères au PE v3.
+        mode = "ok"
     defi = secrets.token_bytes(16)
     generation = secrets.randbits(64)
     exiger(defi != bytes(16) and generation and
@@ -82,7 +88,8 @@ def produits_v3(noyau, relais):
     exiger(b"ENFANT efi " in relais, "Émetteur enfant")
 
 
-def preparer(q, memoire, *, dxe=False, ouvertures=False, agents=False):
+def preparer(q, memoire, *, dxe=False, ouvertures=False, agents=False, froid=False):
+    exiger(not froid or not (dxe or ouvertures or agents), "Froid avec inventaire DXE")
     exiger(ouvertures or not agents, "Agents sans ouvertures")
     exiger(dxe or not ouvertures, "Ouvertures sans constat DXE")
     f = q.f
@@ -94,11 +101,12 @@ def preparer(q, memoire, *, dxe=False, ouvertures=False, agents=False):
     recu = f.NOVA.parent / "components/.novacoreutils.json"
     exiger(elf.read_bytes().count(acteur.read_bytes()) == 1, "Acteur embarqué")
     produits_v3(elf.read_bytes(), pe.read_bytes())
+    exiger((b"FROID domaine " in elf.read_bytes()) == froid, "Profil de remise")
     support = runpy.run_path(str(f.NOVA / "tests/efi_cooperation/retrait.py"))["support"]
     faits = {}
 
     def image(b, dossier, *, oem):
-        generation, ligne, entree = repere(oem, faits)
+        generation, ligne, entree = repere(oem, faits, froid=froid)
         if dxe:
             ligne, entree = demande_dxe(ligne, entree, ouvertures=ouvertures, agents=agents)
         stage = dossier / "stage"
@@ -124,6 +132,8 @@ def preparer(q, memoire, *, dxe=False, ouvertures=False, agents=False):
         preuves.update(image=digest, revision=json.loads(recu.read_text())["novaOS"],
                        generation=generation, memoire_mio=memoire, config=q.empreinte(conf),
                        fichier_efi=q.empreinte(entree), format_nvs=3)
+        if froid:
+            preuves.update(profil="froid")
         if dxe:
             preuves.update(format_nvs=4, usage_dxe="DXE001")
             if ouvertures:

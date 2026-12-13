@@ -297,7 +297,14 @@ fn installer(pid: u64, alx: bool, perdre: bool) -> Result<Token> {
     ouvrir(groupe, pid)
 }
 
-#[cfg(feature = "ethernet-oem-ferme-ram")]
+// Le seul lot construit est celui du voisin. Aucun appel de reserver
+// pour le domaine réseau, qui est identifié par le Child déjà présent.
+#[cfg(feature = "ethernet-oem-froid-ram")]
+pub(crate) fn domaine_froid(pid: u64, alx: bool) -> Option<Token> {
+    installer(pid, alx, false).ok()
+}
+
+#[cfg(all(feature = "ethernet-oem-ferme-ram", not(feature = "ethernet-oem-froid-ram")))]
 pub(crate) mod ferme {
     include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/vtd_natif/registre_ferme.rs"));
 }
