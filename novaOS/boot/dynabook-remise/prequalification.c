@@ -10,6 +10,12 @@
 #error Selection privee obligatoire
 #endif
 
+#ifdef NOVA_DYNABOOK_PHOTO
+#if NOVA_DYNABOOK_PHOTO != 1 || defined(NOVA_TEST_BOOT)
+#error Presentation manuelle sans fournisseur de test
+#endif
+#endif
+
 // Limites privées de travail, reprises du lecteur A8. Aucun écrêtage
 // d'une liste de descripteurs. Une chaîne incomplète reste inconnue.
 enum { BUDGET = 1024 * 1024, PAS_MAX = 1024, ENREGISTREMENT_MAX = 65535 };
@@ -318,17 +324,28 @@ static void afficher(EFI_SYSTEM_TABLE *st, struct cible c, enum etape e, const s
         u"en-tete", u"liberation"
     };
     texte(st, u"Produit : "); texte(st, motif(c.produit));
-    texte(st, u"\r\nBIOS : "); texte(st, motif(c.bios));
+#ifdef NOVA_DYNABOOK_PHOTO
+    texte(st, u"  BIOS : ");
+#else
+    texte(st, u"\r\nBIOS : ");
+#endif
+    texte(st, motif(c.bios));
     texte(st, u"\r\nPCI ("); texte(st, noms[e]); texte(st, u") : "); texte(st, motif(c.pci));
     if (c.produit == EXACT && c.bios == EXACT && c.pci == EXACT) {
         texte(st, u"\r\nCible conforme. Confiance firmware supposee avant reprise.\r\n");
         bilan_plan(st,plan);
+#ifndef NOVA_DYNABOOK_PHOTO
         texte(st, u"Limite : avant le premier ExitBootServices, reprise comprise.\r\n");
+#endif
     } else {
         texte(st, u"\r\nREFUS de cible. Hypothese non appliquee.\r\n");
     }
     texte(st, u"Garde DMA/IRQ et NVMe, exclusivite BAR et repos MAC/PHY inconnus.\r\n"
+#ifdef NOVA_DYNABOOK_PHOTO
+              u"Arret avant tout ExitBootServices. Aucun BSP ni pilote. Retour au parent.\r\n");
+#else
               u"Aucun ExitBootServices, BSP ou pilote. Retour au firmware.\r\n");
+#endif
 }
 
 // L'appelant EFI reste responsable. Aucun transfert, même sur concordance.
@@ -339,7 +356,11 @@ EFI_STATUS EFIAPI nova_prequalification(EFI_HANDLE image, EFI_SYSTEM_TABLE *st) 
         !st->ConOut || !st->ConOut->OutputString) return EFI_ABORTED;
     EFI_BOOT_SERVICES *bs = st->BootServices;
     if (st->ConOut->OutputString(st->ConOut,
+#ifdef NOVA_DYNABOOK_PHOTO
+            u"NovaOS v0.25 / LAB 5 / DYNABOOK A50-J 2.90 / I219-V13 / dynabook-remise-v1\r\n"))
+#else
             u"\r\nNovaOS - DYNABOOK - diagnostic prive avant remise\r\n"))
+#endif
         return EFI_ABORTED;
     struct image_pe pe;
     if (!bs->HandleProtocol || !selection(image, st, &pe)) {

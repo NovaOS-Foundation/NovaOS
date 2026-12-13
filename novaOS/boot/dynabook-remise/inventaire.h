@@ -214,6 +214,13 @@ static void nombre(EFI_SYSTEM_TABLE *st, uint64_t n) {
     do { s[--i] = '0'+n%10; n /= 10; } while (n);
     texte(st,s+i);
 }
+// Seuls les libellés et les retours à la ligne changent pour la photo.
+// La sortie historique reste celle du lot 3 hors sélection explicite.
+#ifdef NOVA_DYNABOOK_PHOTO
+#define LIBELLE(historique, photo) photo
+#else
+#define LIBELLE(historique, photo) historique
+#endif
 static void bilan_plan(EFI_SYSTEM_TABLE *st, const struct plan *p) {
     static const CHAR16 *const noms[] = {
         u"non lance",u"carte EFI / PE",u"RSDP",u"XSDT/RSDT",u"DMAR",
@@ -222,25 +229,30 @@ static void bilan_plan(EFI_SYSTEM_TABLE *st, const struct plan *p) {
     };
     if (p->etat != EXACT) {
         texte(st,u"REFUS : "); texte(st,noms[p->phase]); texte(st,u" - ");
-        texte(st,motif(p->etat)); texte(st,u". Plan indisponible.\r\n");
+        texte(st,motif(p->etat)); texte(st,LIBELLE(u". Plan indisponible.\r\n",u".\r\n"));
         return;
     }
     const struct bilan *b = &p->bilan;
     texte(st,u"Chemins PCI : "); texte(st,motif(b->chemin));
-    texte(st,u" (decodes/localises) "); nombre(st,b->chemins); texte(st,u"/"); nombre(st,b->localises);
-    texte(st,u" dont sous pont valides "); nombre(st,b->branches);
+    texte(st,LIBELLE(u" (decodes/localises) ",u"\r\nDecodes/localises ")); nombre(st,b->chemins); texte(st,u"/"); nombre(st,b->localises);
+    texte(st,LIBELLE(u" dont sous pont valides ",u"  sous pont valides ")); nombre(st,b->branches);
     texte(st,u"\r\nDRHD/INCLUDE_ALL "); nombre(st,b->unites); texte(st,u"/"); nombre(st,b->globales);
     texte(st,u"  RMRR "); nombre(st,b->exceptions);
-    texte(st,u"  sources IRQ declarees "); nombre(st,b->irq);
+    texte(st,LIBELLE(u"  sources IRQ declarees ",u"\r\nsources IRQ declarees ")); nombre(st,b->irq);
     texte(st,b->ir_demande ? u"  IR annonce" : u"  IR non annonce");
     texte(st,b->opt_in ? u"  opt-in\r\n" : u"\r\n");
-    texte(st,u"Fonctions explicites/residuelles/inconnues ");
+    texte(st,LIBELLE(u"Fonctions explicites/residuelles/inconnues ",u"Fn explicites/defaut/inconnues "));
     nombre(st,b->explicites); texte(st,u"/"); nombre(st,b->par_defaut);
     texte(st,u"/"); nombre(st,b->sans_portee);
+#ifndef NOVA_DYNABOOK_PHOTO
     texte(st,u"  clauses non resolues "); nombre(st,b->inconnus);
+#endif
     texte(st,u"\r\nI219 : ");
     texte(st,b->cible == EXPLICITE ? u"explicite" : b->cible == RESIDUEL ? u"INCLUDE_ALL" : u"inconnue");
     texte(st,u"  voisins possibles "); nombre(st,b->voisins);
+#ifdef NOVA_DYNABOOK_PHOTO
+    texte(st,u"  non resolus "); nombre(st,b->inconnus);
+#endif
     if (b->commandes) {
         texte(st,u"\r\nBME a 1 / lus "); nombre(st,b->actifs); texte(st,u"/"); nombre(st,b->commandes);
         texte(st,u"  dont sur unite I219 "); nombre(st,b->actifs_unite);
@@ -248,17 +260,17 @@ static void bilan_plan(EFI_SYSTEM_TABLE *st, const struct plan *p) {
         texte(st,u"\r\nClasses sous pont lues "); nombre(st,b->candidats);
         texte(st,!b->stockage ? u"  classe NVMe inconnue" :
               b->bme_nvme ? u"  classe NVMe, BME=1" : u"  classe NVMe, BME=0");
-    } else texte(st,u"  Command et classes voisines non lus");
+    } else texte(st,LIBELLE(u"  Command et classes voisines non lus",u"\r\nCommand et classes voisines non lus"));
     texte(st,u"\r\n");
-    texte(st,u"Pages PE / Boot (chargeur inclus) / Runtime ");
+    texte(st,LIBELLE(u"Pages PE / Boot (chargeur inclus) / Runtime ",u"Pages PE/Boot/Runtime "));
     nombre(st,b->pages); texte(st,u"/"); nombre(st,b->pages_boot); texte(st,u"/"); nombre(st,b->pages_runtime);
-    texte(st,u"\r\nMinimum a proteger (Boot, Runtime, ACPI) : ");
+    texte(st,LIBELLE(u"\r\nMinimum a proteger (Boot, Runtime, ACPI) : ",u"\r\nMinimum Boot/Runtime/ACPI "));
     nombre(st,b->pages_initiales); texte(st,u" pages, plages "); nombre(st,b->intervalles);
-    texte(st,u"\r\nDRHD pages MMIO UC possibles "); nombre(st,p->pages_mmio);
-    texte(st,u" absentes "); nombre(st,p->absentes);
-    texte(st,u" type "); nombre(st,p->types);
-    texte(st,u" acces "); nombre(st,p->acces);
-    texte(st,u" conflits "); nombre(st,p->conflits);
+    texte(st,LIBELLE(u"\r\nDRHD pages MMIO UC possibles ",u"\r\nDRHD UC? ")); nombre(st,p->pages_mmio);
+    texte(st,LIBELLE(u" absentes ",u" abs ")); nombre(st,p->absentes);
+    texte(st,LIBELLE(u" type ",u" typ ")); nombre(st,p->types);
+    texte(st,LIBELLE(u" acces ",u" acc ")); nombre(st,p->acces);
+    texte(st,LIBELLE(u" conflits ",u" con ")); nombre(st,p->conflits);
     texte(st,u"\r\nEtat Boot : ");
     static const CHAR16 *const raisons[] = {
         u"aucun canal du detenteur",u"perimetre non resolu",u"ressource non etablie",
@@ -280,9 +292,12 @@ static void bilan_plan(EFI_SYSTEM_TABLE *st, const struct plan *p) {
     }
     texte(st,u"\r\nREFUS : ");
     unsigned m = p->decision.manques;
-    if (m & TOPOLOGIE) texte(st,u"perimetre incomplet. ");
+    if (m & TOPOLOGIE) texte(st,LIBELLE(u"perimetre incomplet. ",u"perimetre partiel. "));
     if (m & ETENDUE) texte(st,u"portee physique inconnue. ");
     if (m & RESERVES) texte(st,b->conflit ? u"RMRR sur pages sensibles. " : u"RMRR a verifier. ");
+#ifdef NOVA_DYNABOOK_PHOTO
+    if (m & (TOPOLOGIE|ETENDUE|RESERVES)) texte(st,u"\r\n");
+#endif
     if (m & LOCALISATIONS) texte(st,u"BME inconnus.");
     else if (m & DMA_POSSIBLE) texte(st,u"DMA possible, confinement inconnu.");
     else texte(st,u"BME lus a zero, garde inconnue.");
@@ -299,3 +314,4 @@ static void bilan_plan(EFI_SYSTEM_TABLE *st, const struct plan *p) {
     texte(st,u"\r\nSuite : "); texte(st,suite[p->decision.suite]);
     texte(st,u". Aucune reprise.\r\n");
 }
+#undef LIBELLE
