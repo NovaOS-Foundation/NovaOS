@@ -3,6 +3,7 @@
 #![no_main]
 mod console;
 mod fixture;
+mod roles_dependances;
 mod transport;
 
 // Sur le seul LPC virtuel Q35, exercer aussi les services de rattachement
@@ -38,7 +39,14 @@ pub unsafe extern "efiapi" fn efi_main(
     unsafe {
         let mut w = console::Ecran((*st).con_out);
         writeln!(w, "LAB Q35 SEUL").unwrap();
-        let r = q35(&mut transport::Efi::nouveau(&*(*st).boot_services, image));
+        let r = transport::relever(|releve| {
+            let mut suivi = roles_dependances::Suivi::neuf();
+            let mut bus = transport::Efi::nouveau(&*(*st).boot_services, image, releve, &mut suivi);
+            let resultat = q35(&mut bus);
+            // Le format historique ne transporte pas ce diagnostic privé.
+            core::hint::black_box(suivi.terminer());
+            resultat
+        });
         if let Err(e) = r {
             writeln!(w, "STOP LAB {:?}", e).unwrap();
             console::terminer(st, 5)
