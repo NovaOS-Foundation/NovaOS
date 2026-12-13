@@ -1,0 +1,47 @@
+# Du premier relevé de l’I219 à la première lecture du BAR
+
+[English](parcours.en.md) · [Contrôle hors ligne](parcours.py) · 13 décembre 2026
+
+**Dynabook TECRA A50-J I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.**
+
+**MSI GE62 E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Le veto GM107 demeure. Une réservation NVMe ne renseigne ni les alias, ni les trajets DMI/PEG, ni le masquage INTx, ni le maintien du voisin AHCI du MSI.
+
+## Le premier manque précède le premier relevé
+
+Les [décisions de garde](../v025-garde-dynabook/README.md) et les [garanties D1 à D3](../v025-garanties-admission/README.md) exigent que le vérificateur, ses données et les premières allocations soient déjà protégés à leur première exposition. Une autorité de plateforme ou son moniteur authentifié doit pouvoir corroborer le filtrage ou l’inhibition préalable avec drainage, les maîtres et leurs alias, les agents persistants dont ME/SMM, les tentatives de sortie EFI et le recouvrement des protections jusqu’à la dernière invalidation. Il manque le fournisseur identifié et son canal lié à ce démarrage. Aucun document local n’établit que le BIOS soit incapable de ce service.
+
+Le courtier peut établir le titre après `ExitBootServices` sous garde continue. Il lui faut encore la délégation exclusive de l’enfant `00:1f.6`, ses décodeurs et les attributs des **32 pages** de BAR0 `[0x84400000, 0x84420000)`. La fenêtre parente ne donne pas cette attribution. L’I219 et le NVMe `58:00.0` derrière `00:1d.0` partagent l’unité `0xfed91000`. La [projection locale de R05 5725](../v025-projection-nvme/README.md) s’arrête au premier résultat de visite individuelle inconnu, `00:01.0`. Les dossiers P25 et les diagnostics passifs `e61efb0e` restent des acquisitions distinctes. Aucun ne fournit la continuité d’un transfert actuel. Une nouvelle photographie seule ne résoudrait pas cette question.
+
+## Appels du Live x86_64
+
+Les lignes ci-dessous se rapportent aux seize fichiers contrôlés depuis NovaOS `f5d3f9c8`, NovaKernel `31027e10` et NovaDrivers `af574708`. Les chemins Rust du noyau partent de `novaOS/kernel/src`.
+
+| Borne | Appel et résultat possible |
+|---|---|
+| Après la dernière sélection GOP, avant la sortie EFI | [Limine](../../../boot/preparation-a8/limine.patch) L9–20 appelle [nova_inventaire](../../../boot/preparation-a8/inventaire.h) L175–214. Le protocole PCI I/O donne l’emplacement et les mots de configuration aux décalages 0, 8 et 12. Cette première lecture identifiée de la fonction ne touche pas les registres MAC. L’activité antérieure du firmware reste inconnue. |
+| BSP avant restitution de la mémoire du chargeur | `main.rs` L79–90, 134–145, 179–180. `nova_start` puis `main_thread` initialisent `boot_id`. Avec `live-admission-a8` et `smp-test`, `admission_a8::capturer` appelle `capturer_avec_gel(None)`. `boot.rs` L52–79, 129–143, 301–323 et `memory/firmware.rs` L203–211 permettent de consulter la carte et la remise. Ni la demande de maintien de l’IOMMU, ni les 16 octets locaux, ni cette carte ne fournissent la clé effectivement acceptée à la sortie ou l’histoire des protections. |
+| Avant tout accès au BAR Ethernet | `admission_a8.rs` L278–311 et 408–465 lit l’inventaire sans titulaire et appelle selon les prérequis `Observation::recenser` puis `relever_mac`. `memory/mac_passif.rs` L348–399 et 427–565 peut arrêter `sonder_mac` plus tôt sur la configuration ou les décodeurs. À données par ailleurs cohérentes, `delegation exclusive absente` arrête le chemin avant `delegation::ouvrir`. Le refus reste une ligne du diagnostic passif. |
+| Après mise en ligne des processeurs | `main.rs` L216–221 et `admission_a8.rs` L679–735, 1117–1150 et 1308–1314. Si les prérequis sont réunis, `executer` et `bilan` peuvent atteindre l’identification en Ring 3. `sched/process.rs` L606–619 lance `observer_pci` sans remise puis attend la sortie. Aucun titulaire Ethernet durable ni titre SEND de prise ne subsiste. |
+
+Un futur `Gel` exige les cinq engagements de `memory/delegation_mac.rs` L36–84 et 102–130, portant sur la sortie EFI, la fin des usages Boot, les agents persistants, la continuité mémoire et l’exclusivité des routes et du cache. Le diagnostic avec titre contrôlerait tout le BAR avant la lecture de STATUS à `+8` et utiliserait les pages `+0` et `+0x5000` (`memory/mac_passif.rs` L565–628 et `user/ethernet-pci/lecture_bornee.rs` L50–59, 164–170). Le contrôle à froid `avec_titre_froid` du banc s’arrête avant cette lecture.
+
+**Une prise sans trame comporte déjà des effets.** Aucun appelant Live de `hardware/physical_dma/natif.rs` L5994–6060, `prendre_et_rendre_oem_ferme`, n’a été identifié. Il faudrait garantir le domaine vide drainé, la configuration, les titres et les exclusions **avant** `Port::lier`. Sous `UNITES`, la fonction vérifie le domaine et les vues puis `lier` contrôle la configuration et lit sur TGP `+0x5b54` et `+0x5820` avant le premier rappel de `cycle_ferme`. La prise utilise ensuite SWFLAG (`hardware/physical_dma/port_oem.rs` L263–303, 334–369, 403–429 et 550–608). Attendre ce rappel pour commencer la garde serait trop tard.
+
+## Ce que change la source de stockage
+
+- `hardware/pci_inventory.rs::attribution_pci` est compilable pour x86_64 sans OS. L’acquisition locale `Source::prendre` de `hardware/nvme_domain.rs::discover` appartient à `nvme-lab`. Après relecture de configuration, avant le premier alias du BAR NVMe, `Stockage::reserver` reçoit cette source unique liée à l’identité BSP. L’identité de la fonction et la taille proviennent du même BAR admis, sans relevé indépendant. `reserver` protège la plage PCI entière et refuse les conflits internes, y compris avec la page de base d’une unité connue, sous précondition d’une translation PCI vers PA nulle déjà établie. Le gestionnaire n’établit pas cette précondition. La source locale et le registre du banc ne constituent pas deux attestations de la plateforme.
+- `lier` associe propriétaire, génération croissante et DID. `emprunter` et `importer` passent par `vue`. `Emprunt::confronter` vérifie la réservation, le démarrage, l’émission indépendante et `couverture_bar` sur toute la plage. La perte d’identité de démarrage invalide la source. Une pièce manquante, tardive après refus, étrangère ou remplacée ne rétablit pas ce bail. `Domain::fin_stockage` utilise `retirer_confirme` et laisse le BAR réservé. Même après retrait des deux alias par `finish`, le remappeur détient des cadres de service. `Drop` conserve le gestionnaire dans `RETAINED`. Le banc n’appelle pas `liberer_confirme`. L’abandon du jeton et la quarantaine ne rendent pas la plage libre.
+- Sur le suivi de lecture, `sched/process/nvme.rs::exercise` appelle `tracer_voisin` aux bornes `prepare`, `actif` et `avant_fin`. `hardware/physical_dma.rs::superviseur_nvme::observer` emprunte le domaine détenu. `Constat::examiner` appelle `Dossier::exiger`. Sans DID, le premier motif est `Domaine`. Sur le contrôleur Q35 `00:06.0` (`1b36:0010`), avec le seul bail local, `TitresAbsents` précède la route, même si les 8 Kio CPU sont établis sur 16 Kio PCI dans le [profil Q35](../v025-domaine-vide-nvme/README.md). Une discordance reste `TitresInvalides`. Une délégation complète construite sous `cfg(test)` atteint `SansAffectation`. Le diagnostic trace séparément la disponibilité de l’emprunt local et la validité des titres. Un refus Ethernet ne commande aucune opération NVMe. Aucune preuve indépendante du BAR, de l’origine ou de la route ne vient de cet emprunt.
+- La prochaine jonction logicielle consiste à confronter, à la même période, la réservation conservée et les mots PCI, le chemin du pont et les fenêtres indépendamment observés sur un parcours complet. Une visite indéterminée, une dernière page étrangère ou un changement au retour doivent garder le refus. Il reste à obtenir du gestionnaire légitime les titres vivants par plage, puis à conserver le voisin réel sur l’unité partagée. `natif::installer` L489–554 ne traite ni `010802h` ni `010601h` comme `010000h`. Aucun changement de cette admission ne découle du banc.
+
+## Relecture reproductible
+
+Dans un assemblage contrôlé, avec Python 3.11 ou ultérieur, `OS` désigne sa racine, `dep` le fichier `.d` du typage Live A8 et `a` le répertoire des journaux `points-arm64` et `points-x86_64`.
+
+```sh
+python3 -B "$OS/novaOS/docs/validation/v025-attribution-stockage/parcours.py" "$OS" --dep-live "$dep" --points "$a"
+```
+
+Le lecteur vérifie le reçu, les sources verrouillées concernées, l’empreinte des seize fichiers, les profils Cargo et les références directes ciblées. Les options ajoutent la vérification des dépendances du typage et des deux résultats `--exact` par ISA. Sans elles, seule la revue statique est contrôlée. La recherche lexicale ne résout ni macros ni appels indirects. Le typage ne démontre aucune exécution du Live.
+
+[Le premier test](../../../boot/preparation-a8/parcours_natif_tests.rs) L687–806 vérifie sept cas sans titre, zéro lecture des deux pages MAC et aucune projection résiduelle. [Le second](../../../boot/preparation-a8/remise_mac_tests.rs) L495–555 couvre sur hôte un accord représenté et 25 refus par famille, dont la dernière page, le changement de carte et la perte au retour. Ces témoins n’exécutent ni le démarrage physique, ni une prise, ni la VM.
