@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zlib.h>
+#define NOVA_ESSAI_DARWIN 1
 #include "prequalification.c"
 
 static EFI_SYSTEM_TABLE st;
@@ -274,7 +275,14 @@ static void verifier(enum cas c, const char *nom, const char *mot, unsigned list
            sorties, chargements, minuterie, ecritures);
 }
 
+#ifdef NOVA_TEST_BOOT
+static unsigned serie_boot;
+static void ajouter_pages(UINTN *, EFI_MEMORY_DESCRIPTOR *, UINTN *);
+#endif
 #include "essai_plan.h"
+#ifdef NOVA_TEST_BOOT
+#include "essai_boot.h"
+#endif
 #define CAS(c,m,l,n) verifier(c,#c,m,l,n)
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1],"--dmar")) return dmar_seule();
@@ -340,5 +348,8 @@ int main(int argc, char **argv) {
     printf("scenarios=%u EBS=%u reprise=0 lancement=%u minuterie=%u ecritures=%u\n",
            numero, sorties, chargements, minuterie, ecritures);
     tester_plan();
+#ifdef NOVA_TEST_BOOT
+    tester_boot();
+#endif
     return 0;
 }
