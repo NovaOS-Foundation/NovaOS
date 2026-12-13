@@ -33,7 +33,7 @@
     },
     "sha256": "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
   },
-  "commit": "9bbee6fc05cde665cb81b31f49d293b807cad5b6",
+  "commit": "75d5d12952c92c6310bb616e0deab56ecb2922e0",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -379,11 +379,11 @@
       "sha256": "6e8ace1ed284882f7968df5efd9af2a098ae9d92d8853e97906ac144a417a38e"
     },
     "novaOS/kernel/src/boot.rs": {
-      "blob": "19ede5c031f39643d4f07a1d1314a047f8cdd446",
-      "bytes": 13739,
+      "blob": "550b8e1a53d591c266da13cf0ec5a3984f67f8ed",
+      "bytes": 15855,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "b14c190815a4da1b185d4aa03f5a4df795b28e43a064466e8c3d409665875003"
+      "sha256": "5671ce3ec479fbd99826ad4abbb9d9466a24d1412b3adf34327d9d09faff546d"
     },
     "novaOS/kernel/src/boot_id.rs": {
       "blob": "f1532670ac750a5f98b5d6e6b09b0885693aed87",
@@ -1100,11 +1100,11 @@
       "sha256": "240ec397fd95407040a198e0e1f5eeca0487945f6ec73a19eb00074d973c1a03"
     },
     "novaOS/kernel/src/memory/firmware.rs": {
-      "blob": "f7f8e0342c6416f4724b83a69a32c242d06eb70a",
-      "bytes": 17820,
+      "blob": "1a88cd8c2440d15502daadee8f6c2154bc6c4afc",
+      "bytes": 34230,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "2ebca9bfdb6d4181f149e87ba923d7d751bf0badec2392f4e56c480c5c20ab27"
+      "sha256": "f885bf36db0fb804e958dc34760bc507ccb558904930d9f2db0e39233ce02279"
     },
     "novaOS/kernel/src/memory/firmware_pages.rs": {
       "blob": "64260e25704bf80188250bacbbbb2334b4e2cf26",
@@ -4137,7 +4137,27 @@
         }
       },
       "tree": "e38516e3ae04e8e7de056db159ca53cfe8dc267b"
+    },
+    {
+      "commit": "9bbee6fc05cde665cb81b31f49d293b807cad5b6",
+      "previous": {
+        "novaOS/kernel/src/boot.rs": {
+          "blob": "19ede5c031f39643d4f07a1d1314a047f8cdd446",
+          "bytes": 13739,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "b14c190815a4da1b185d4aa03f5a4df795b28e43a064466e8c3d409665875003"
+        },
+        "novaOS/kernel/src/memory/firmware.rs": {
+          "blob": "f7f8e0342c6416f4724b83a69a32c242d06eb70a",
+          "bytes": 17820,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "2ebca9bfdb6d4181f149e87ba923d7d751bf0badec2392f4e56c480c5c20ab27"
+        }
+      },
+      "tree": "852c37abe34bb413a7375977e8d14eaac940c560"
     }
   ],
-  "tree": "852c37abe34bb413a7375977e8d14eaac940c560"
+  "tree": "3089d708636487a785c1ecac9d3452f22f0444ef"
 }

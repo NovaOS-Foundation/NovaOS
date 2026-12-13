@@ -19,6 +19,16 @@ class Relais(unittest.TestCase):
             "-chardev", "file,id=remise,path=serie.log,mux=on",
             "-serial", "chardev:remise", "-device", "isa-debugcon,iobase=0xe9,chardev=remise"])
 
+    def test_produits_de_la_meme_edition(self):
+        ancien = b"AMONT bsp "
+        actuel = ancien + b"NVS bsp NVS limine "
+        emetteur = b"NVS amont lecture=1 "
+        a.produits_v2(actuel, emetteur)
+        for k, p in ((ancien, emetteur), (actuel, b"AMONT efi "),
+                     (ancien, b"AMONT efi "), (actuel + b"OEM armement", emetteur)):
+            with self.assertRaises(ValueError):
+                a.produits_v2(k, p)
+
     def test_reperes(self):
         faits = {}
         for cas in a.CAS:
@@ -33,8 +43,13 @@ class Relais(unittest.TestCase):
                 self.assertNotEqual(ligne, entree)
             else:
                 self.assertEqual(ligne, entree)
+        self.assertEqual(len(faits), 32)
         with self.assertRaises(ValueError):
             a.repere("amont-autre-tgp", {})
+        with self.assertRaises(ValueError):
+            a.repere("amont-ok-tgp", faits)
+        with self.assertRaises(ValueError):
+            a.repere("amont-ok-autre", {})
 
 
 if __name__ == "__main__":

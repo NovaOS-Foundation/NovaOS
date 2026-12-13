@@ -8,7 +8,7 @@ use crate::{
 };
 use core::cell::Cell;
 
-const MODES: [&str; 12] = [
+const MODES: [&str; 16] = [
     "ok",
     "sans",
     "incomplete",
@@ -21,6 +21,10 @@ const MODES: [&str; 12] = [
     "retrait-avant",
     "retrait-retour",
     "signal",
+    "sans-carte",
+    "attribut-temoin",
+    "type-temoin",
+    "trou-temoin",
 ];
 
 fn demande(ligne: &[u8]) -> Option<Demande> {

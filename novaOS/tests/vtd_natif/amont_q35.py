@@ -12,7 +12,7 @@ import subprocess as sp
 import sys
 from types import SimpleNamespace
 
-from lire_amont_efi import CAS, MODES, relire, selection
+from lire_continuite_nvs import CAS, MODES, relire, selection
 from lire_remise_invitee import exiger
 
 
@@ -40,6 +40,7 @@ def construire(nova, cible):
 
 
 def repere(cas, faits):
+    exiger(cas in CAS and cas not in faits, "Variante inconnue ou réutilisée")
     mode, famille = cas[6:].rsplit("-", 1)
     defi = secrets.token_bytes(16)
     generation = secrets.randbits(64)
@@ -57,6 +58,14 @@ def repere(cas, faits):
     return generation, defi + suite, entree + suite
 
 
+def produits_v2(noyau, relais):
+    # Refus avant création des supports si un des exécutables est celui
+    # de l'ancien banc. Le contenu de la pièce reste vérifié dans l'invité.
+    exiger(b"AMONT bsp " in noyau and b"NVS bsp " in noyau
+           and b"NVS limine " in noyau and b"OEM armement" not in noyau, "Noyau NVS")
+    exiger(b"NVS amont lecture=" in relais, "Émetteur NVS")
+
+
 def preparer(q, memoire):
     f = q.f
     racine = f.BASE / "amont-efi"
@@ -66,7 +75,7 @@ def preparer(q, memoire):
     acteur = elf.with_name("acteur.elf")
     recu = f.NOVA.parent / "components/.novacoreutils.json"
     exiger(elf.read_bytes().count(acteur.read_bytes()) == 1, "Acteur embarqué")
-    exiger(b"AMONT bsp " in elf.read_bytes() and b"OEM armement" not in elf.read_bytes(), "Profil")
+    produits_v2(elf.read_bytes(), pe.read_bytes())
     support = runpy.run_path(str(f.NOVA / "tests/efi_cooperation/retrait.py"))["support"]
     faits = {}
 
@@ -94,7 +103,7 @@ def preparer(q, memoire):
         preuves = {p.name: q.empreinte(p.read_bytes()) for p in (elf, acteur, noyau, pe, boot, recu)}
         preuves.update(image=digest, revision=json.loads(recu.read_text())["novaOS"],
                        generation=generation, memoire_mio=memoire, config=q.empreinte(conf),
-                       fichier_efi=q.empreinte(entree))
+                       fichier_efi=q.empreinte(entree), format_nvs=2)
         (dossier / "entrees.json").write_text(json.dumps(preuves, indent=2) + "\n")
         return digest
     return SimpleNamespace(f=f, image=image, original_inactif=q.original_inactif)
@@ -104,6 +113,7 @@ def main(args):
     if len(args) == 2 and args[0] == "relire":
         serie = Path(args[1])
         d = json.loads(serie.with_name("entrees.json").read_bytes())
+        exiger(d["format_nvs"] == 2, "Version de remise NVS")
         print(json.dumps(relire(serie.read_text(errors="replace"), serie.parent.name,
                                 d["memoire_mio"], d["generation"])))
         return
@@ -118,7 +128,8 @@ def main(args):
     elif len(args) == 4 and args[0] == "boot" and args[1] in CAS:
         dst = q.f.R / args[1]
         d = json.loads((dst / "entrees.json").read_bytes())
-        exiger(d["image"] == args[3] and d["memoire_mio"] in (384,4096), "Paramètres Q35")
+        exiger(d["format_nvs"] == 2 and d["image"] == args[3]
+               and d["memoire_mio"] in (384,4096), "Paramètres Q35")
         q.demarrer(q.f.charger(False), dst, args[3], args[2], lecteur=lecteur,
                    grand=d["memoire_mio"] == 4096, relais_efi=True)
     else:
