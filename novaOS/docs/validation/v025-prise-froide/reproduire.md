@@ -54,7 +54,7 @@ zsh novaOS/docs/validation/v025-prise-froide/rejouer.zsh
 
 | Pièce / Item | SHA-256 |
 |---|---|
-| Verrou NovaKernel / pin | `1b9145c6efe5a9d7e74d367d0f2e0340f895a64758b1456de06d0f716a35a083` |
+| Verrou NovaKernel / pin | `9473a98a10eac28eda8daea5e857b10bd4705a217419e0b713688ca7502dbfc5` |
 | Reçu candidat / build receipt | `df550da01ca41d874ed51ee687a3cbe08151036dd5f08b3233165ac2f88990c7` |
 | Hôte ARM64 / host | `9f4ebe8bea1341671e324e5768e045ed0c891f00bb0c3e7e31f6876cc4b4f055` |
 | Hôte x86_64 / host | `584187e94dec5a15976028d673e99c8455633f5029e696b0821f7fee5782a8aa` |

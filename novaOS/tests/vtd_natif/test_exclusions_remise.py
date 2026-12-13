@@ -14,7 +14,8 @@ def main():
     if "OS-build" not in cible.parts or not cible.is_dir():
         raise ValueError("cible hors OS-build")
     profil = {(): "ethernet-oem-ferme-ram",
-              ("--amont",): "ethernet-oem-amont-ram"}[tuple(sys.argv[1:])]
+              ("--amont",): "ethernet-oem-amont-ram",
+              ("--froid",): "ethernet-oem-froid-ram"}[tuple(sys.argv[1:])]
     x86 = "x86_64-unknown-none"
     essais = [("aarch64-unknown-none-softfloat", "", "OEM RAM réservé à Q35"),
               (x86, "voisin-oem-q35", "un seul voisin Q35")]
