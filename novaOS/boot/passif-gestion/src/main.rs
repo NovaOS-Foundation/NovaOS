@@ -6,12 +6,11 @@
 extern crate alloc;
 use alloc::{format, string::String, vec, vec::Vec};
 use core::{
-    alloc::{GlobalAlloc, Layout},
     fmt::Write,
     mem,
     ptr::{self, null_mut},
     slice,
-    sync::atomic::{AtomicPtr, AtomicUsize, Ordering::SeqCst},
+    sync::atomic::{AtomicPtr, Ordering::SeqCst},
 };
 use p252::*;
 use r_efi::{
@@ -20,6 +19,7 @@ use r_efi::{
 };
 use sha2::{Digest, Sha256};
 mod ecran;
+mod raccord;
 use ecran::Ecran;
 
 const VERSION: &str = if cfg!(feature = "complement") {
@@ -53,33 +53,6 @@ fn arret() -> ! {
 fn panic(_: &core::panic::PanicInfo) -> ! {
     arret()
 }
-// Arène privée de cette application à durée bornée. Aucun recyclage.
-const MAX: usize = 16 << 20;
-static mut RAM: [u8; MAX] = [0; MAX];
-struct Tas(AtomicUsize);
-unsafe impl GlobalAlloc for Tas {
-    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
-        let p = (&raw mut RAM).cast::<u8>();
-        let mut i = self.0.load(SeqCst);
-        loop {
-            let pad = p.add(i).align_offset(l.align());
-            let Some(end) = i
-                .checked_add(pad)
-                .and_then(|n| n.checked_add(l.size()))
-                .filter(|n| *n <= MAX)
-            else {
-                return null_mut();
-            };
-            match self.0.compare_exchange(i, end, SeqCst, SeqCst) {
-                Ok(_) => return p.add(i + pad),
-                Err(j) => i = j,
-            }
-        }
-    }
-    unsafe fn dealloc(&self, _: *mut u8, _: Layout) {}
-}
-#[global_allocator]
-static TAS: Tas = Tas(AtomicUsize::new(0));
 fn ok(s: Status, e: &'static str) -> R<()> {
     check(s == Status::SUCCESS, e)
 }
@@ -396,9 +369,8 @@ impl Sonde<'_> {
         let (pc, carte) = profil(x.1, x.2, y.2)?;
         stable(&v, &self.vue(&b, y.0)?)?;
         stable(&b, &self.base()?)?;
-        #[cfg(feature = "complement")]
-        use complement::rapport;
-        let mut lignes = rapport(&b, x.0, &v, pc, &carte)?;
+        let (_, rapport) = raccord::observer_puis_rapport(&b, x.0, &v, self.moi as H, pc, &carte);
+        let mut lignes = rapport?;
         lignes.insert(
             1,
             format!(
