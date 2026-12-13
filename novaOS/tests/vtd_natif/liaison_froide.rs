@@ -27,7 +27,7 @@ pub(super) enum Incident {
 
 type Verdict<T> = core::result::Result<T, &'static str>;
 
-fn lire(s: &Session, token: Token) -> Verdict<f::TitreTardif> {
+pub(super) fn lire(s: &Session, token: Token) -> Verdict<f::TitreTardif> {
     let (titulaire, canal, noeud, endpoint) = s.constater().ok_or("Child ou SEND indisponible")?;
     Ok(f::TitreTardif {
         titulaire,
