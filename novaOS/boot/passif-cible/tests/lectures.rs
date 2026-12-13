@@ -240,6 +240,26 @@ fn msix_limites() {
 }
 
 #[test]
+fn format_debug_sans_handles() {
+    let mut r = Rattachement::default();
+    r.ajouter(1, 1, 8, 1, 9876543, 7654321).unwrap();
+    let rendu = std::format!("{r:?}");
+    assert!(!rendu.contains("9876543") && !rendu.contains("7654321"));
+    assert_eq!(rendu, "Rattachement { lignes: 1, total: 1, unique: true }");
+}
+
+#[test]
+fn photo_sans_identifiants_locaux_apres_comparaison() {
+    for d in [true, false] {
+        let mut b = Banc::neuf(d);
+        let r = observer(&mut b).unwrap().ouverts.racine;
+        assert_eq!((r.lignes, r.total), (1, 1));
+        assert!(r.unique.is_none());
+        assert_eq!(b.journal, ordre(d));
+    }
+}
+
+#[test]
 fn parent_sans_attribution_implicite() {
     let mut r = Rattachement::default();
     r.ajouter(1, 2, 8, 1, 5, 6).unwrap();

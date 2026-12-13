@@ -56,7 +56,7 @@ Darwin ARM64 et x86_64 sous Rosetta donnent les mêmes verdicts. Darwin ARM64 an
 | SHA-256 | Pièce / Evidence |
 |---|---|
 | `55d0ec7e693a98371ded5180d0670c4c5ebeb8fda62e05329c401f52c132ab56` | `remise_plateforme.rs` |
-| `db9615ca43cbfa8716acc0f2bd02dcb98ecbe913c1b040d1e103e27a925c25cd` | `components/novakernel.lock.json` |
+| `10a2b7229fc3b2a12bfed0234781e68b5e3766113f229fb5896b6ff89997c770` | `components/novakernel.lock.json` |
 | `2e8b15d858f4e92b1f5b24c81cc2c5430e0b7c913fb7af18fe8ddb921c686634` | [Synthèse / Summary](resultats.json) |
 | `8cd8b6fb085f6a0697faf01a8586b380de358d60de31ea3ef2b24a4f04a6dca8` | Rapport privé reproductible par ISA / reproducible private report per ISA |
 | `ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3` | `v025-agents-1213/elf-2/acteur.elf` |

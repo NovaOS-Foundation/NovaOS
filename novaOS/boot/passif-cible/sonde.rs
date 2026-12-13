@@ -21,11 +21,20 @@ pub const LPC: usize = 0;
 pub const TGP: usize = 1;
 pub const PONT: usize = 2;
 pub const ALX: usize = 3;
-#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub struct Rattachement {
     pub lignes: u64,
     pub total: u64,
     unique: Option<(usize, usize)>,
+}
+impl fmt::Debug for Rattachement {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Rattachement")
+            .field("lignes", &self.lignes)
+            .field("total", &self.total)
+            .field("unique", &self.unique.is_some())
+            .finish()
+    }
 }
 impl Rattachement {
     // Conserver les identités pour la comparaison locale du seul cas unique.
@@ -240,10 +249,14 @@ pub fn observer(b: &mut impl Bus) -> R<Photo> {
     if contexte(b)? != c {
         return Err(Erreur("CONTEXTE CHANGE", 2));
     }
+    // Seuls les comptes passent la borne du relevé. La comparaison
+    // de la racine et de son agent est terminée dans les trois contextes.
+    let mut ouverts = c.ouverts;
+    ouverts.racine.unique = None;
     Ok(Photo {
         dossier,
         commande: c.commande,
-        ouverts: c.ouverts,
+        ouverts,
     })
 }
 pub fn espi(v: u32) -> &'static str {

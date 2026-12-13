@@ -2,6 +2,7 @@
 #![no_std]
 #![no_main]
 mod console;
+mod roles_dependances;
 mod transport;
 use core::fmt::Write;
 use novapassif::*;
@@ -16,7 +17,15 @@ pub unsafe extern "efiapi" fn efi_main(
     unsafe {
         let mut w = console::Ecran((*st).con_out);
         if writeln!(w, "\nNOVAOS P25-1 PASSIF / ARRET DEMANDE APRES 90 S").is_ok() {
-            let r = observer(&mut transport::Efi::nouveau(&*(*st).boot_services, image));
+            let r = transport::relever(|releve| {
+                let mut suivi = roles_dependances::Suivi::neuf();
+                let mut bus =
+                    transport::Efi::nouveau(&*(*st).boot_services, image, releve, &mut suivi);
+                let resultat = observer(&mut bus);
+                // Le format historique ne transporte pas ce diagnostic privé.
+                core::hint::black_box(suivi.terminer());
+                resultat
+            });
             if afficher(&mut w, r).is_err() {
                 let _ = writeln!(w, "STOP ECRAN");
             }
