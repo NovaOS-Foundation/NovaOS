@@ -53,6 +53,14 @@ def module(dest):
     sonde = sonde.replace("// MODULES", brut + """
     #[allow(unused_imports)]
     use natif::{BorneRetrait, Cycle, DemandeActive, Detention, Issue, Persistance, Phase, Proposition, Publication, RecuPrive};
+    #[cfg(garde_lue)]
+    fn garde_lue(g: &natif::GardeTgp) {
+        let _ = &g.veille;
+    }
+    #[cfg(veille_fabriquee)]
+    fn veille_fabriquee() {
+        let _ = port_oem::VeilleTgp::temoin(0, 0, [0; 8]);
+    }
     #[cfg(intrus)]
     struct Intrus;
     #[cfg(sans_duree)]
@@ -178,7 +186,9 @@ fn conflit(t: self::physical_dma::Token,
         codes = [e["code"]["code"] for e in erreurs if e.get("code") and e["level"] == "error"]
         if simple.returncode == 0 or codes != ["E0599"] or "ProgrammationAnneaux" not in simple.stderr:
             raise RuntimeError(simple.stderr)
-        for cfg, code, cause in (("sans_retrait","E0599","FinProgrammee"),
+        for cfg, code, cause in (("garde_lue","E0616","veille"),
+                                 ("veille_fabriquee","E0599","temoin"),
+                                 ("sans_retrait","E0599","FinProgrammee"),
                                  ("double_port","E0382","port"),
                                  ("sans_fin","E0277","FinPersistante"),
                                  ("sans_activite","E0277","ActivitePersistante"),
