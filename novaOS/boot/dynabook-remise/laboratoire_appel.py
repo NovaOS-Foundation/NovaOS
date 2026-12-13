@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Un seul démarrage Q35. ISO de laboratoire sans fichier de configuration ni OS."""
+"""Un seul démarrage Q35. CD historique ou disque amovible privé, sans OS."""
 import argparse
 import json
 import os
@@ -127,11 +127,26 @@ def pixels(q,d,rapport,debut):
         time.sleep(0.35)
 
 
-def vm(d,fds,code,rapport):
+def vm(d,fds,code,rapport,disque=None):
     lecture,fd=fds
     qemu = Path(shutil.which("qemu-system-x86_64")).resolve(strict=True)
     exiger(lab.digest(qemu) == QEMU and "," not in str(ISO), "Émulateur")
-    args = [str(qemu),"-machine","q35,accel=tcg,smm=on",
+    machine = "q35,accel=tcg,smm=on"
+    transmettre = (lecture.fileno(),fd.fileno())
+    if disque is None:
+        support_vm = ["-drive",f"if=none,id=temoin,format=raw,readonly=on,file={ISO}",
+                      "-device","ide-cd,drive=temoin,bus=ide.0,bootindex=1"]
+    else:
+        # Seul le fichier ordinaire déjà ouvert et relu, sans réouverture par chemin.
+        machine += ",sata=off"
+        transmettre += (disque.fileno(),)
+        support_vm = ["-add-fd",f"fd={disque.fileno()},set=96,opaque=disque-prive",
+                      "-drive","if=none,id=temoin,format=raw,readonly=on,file.driver=file,"
+                      "file.filename=/dev/fdset/96,file.locking=off",
+                      "-device","qemu-xhci,id=xhci,addr=05.0",
+                      "-device","usb-storage,id=amovible,drive=temoin,bus=xhci.0,port=1,"
+                      "bootindex=1,removable=on"]
+    args = [str(qemu),"-machine",machine,
             "-global","driver=cfi.pflash01,property=secure,value=on","-cpu","max,-x2apic",
             "-smp","1","-m","384","-nodefaults","-nic","none","-display","none",
             "-monitor","none","-serial","file:serie.log","-no-reboot","-qmp","stdio",
@@ -139,20 +154,24 @@ def vm(d,fds,code,rapport):
             "-add-fd",f"fd={fd.fileno()},set=95,opaque=banque-privee",
             "-add-fd",f"fd={lecture.fileno()},set=95,opaque=lecture-banque",
             "-drive","if=pflash,unit=1,format=raw,file.driver=file,file.filename=/dev/fdset/95,file.locking=off",
-            "-device","VGA,addr=02.0","-drive",f"if=none,id=temoin,format=raw,readonly=on,file={ISO}",
-            "-device","ide-cd,drive=temoin,bus=ide.0,bootindex=1"]
+            "-device","VGA,addr=02.0",*support_vm]
     rapport.update(commande=args, emulateur=QEMU)
     debut=time.monotonic()
     with (d/"qemu.log").open("xb") as erreur, sp.Popen(
             args, cwd=d, stdin=sp.PIPE, stdout=sp.PIPE, stderr=erreur,bufsize=0,
-            pass_fds=(lecture.fileno(),fd.fileno())) as proc:
+            pass_fds=transmettre) as proc:
         try:
             q = b.live.Qmp(proc)
             rapport["blocs"] = q.call("query-block")
             rapport["classes"] = [x["class_info"]["class"] for bus in q.call("query-pci")
                                    for x in bus["devices"]]
             exiger(all(c >> 8 != 2 for c in rapport["classes"]),"NIC")
+            if disque is not None:
+                temoin, = [x["inserted"] for x in rapport["blocs"] if x.get("device")=="temoin"]
+                exiger(temoin["ro"] and temoin["drv"]=="raw","Lecture seule")
             pixels(q,d,rapport,debut)
+            if disque is not None:
+                rapport["usb"] = q.call("human-monitor-command", **{"command-line":"info usb"})
             rapport["compteurs"] = q.call("query-blockstats")
             q.call("quit")
             rapport["sortie"] = proc.wait(timeout=10)
@@ -175,6 +194,20 @@ def campagne(unique=False):
                         esp=lab.digest(PRODUIT/"cd/esp.bin")), "Support modifié")
     exiger(sp.check_output(["/usr/bin/tar","-xOf",ISO,"esp.bin"]) == (PRODUIT/"cd/esp.bin").read_bytes(),
            "Vérifier le CD avant tout démarrage")
+    campagne_fermee(recu,recu["iso"])
+
+
+def campagne_amovible():
+    from amovible import NOM, OCTETS, ouvrir, controler
+    with ouvrir(PRODUIT,NOM,OCTETS) as disque:
+        recu = controler(disque)
+        p = PRODUIT/"support.json"
+        exiger(p.is_file() and not p.is_symlink() and p.stat().st_nlink==1 and p.stat().st_size<=1024
+               and p.read_bytes()==(json.dumps(recu,indent=2)+"\n").encode(),"Reçu disque")
+        campagne_fermee(recu,recu["disque"],disque)
+
+
+def campagne_fermee(recu,empreinte,disque=None):
     racine = RACINE/"q35"
     racine.mkdir(mode=0o700)
     banque = racine/"inactif/admission.fd"
@@ -182,7 +215,8 @@ def campagne(unique=False):
     verrou = {}
     rapport = dict(verrou=verrou,passage=passage,support=recu)
     try:
-        with lab.qualification(lab.PARTAGE,verrou,action="Dynabook lot 5, confirmation EFI Q35 sans NIC"):
+        action = "Dynabook, confirmation EFI Q35 sans NIC " + ("CD" if disque is None else "USB émulé")
+        with lab.qualification(lab.PARTAGE,verrou,action=action):
             lab.restreindre()
             original = lab.original_inactif()["inactif"]
             initial = b.records(original)
@@ -203,18 +237,19 @@ def campagne(unique=False):
                 lab.accord(racine,profil,**param)
                 b.verifier_accord(profil,banque,**param)
 
-            appliquer("copie-execution-a8",magasin=b.OFF,firmware=b.FW_SHA,image=recu["iso"])
+            appliquer("copie-execution-a8",magasin=b.OFF,firmware=b.FW_SHA,image=empreinte)
             with banque.open("xb") as f:
                 ident=os.fstat(f.fileno())
                 f.write(original)
             try:
                 banque.chmod(0o400)
                 appliquer("initialisation-ovmf-a8",fichier=b.OFF,firmware=b.FW_SHA,
-                          image=recu["iso"],essai=str(racine))
+                          image=empreinte,essai=str(racine))
                 with b.utilisation(banque,passage,attendu=b.OFF,inscriptible=True,
                                    verifier_politique=inspecter) as fds:
-                    vm(racine,fds,code,passage)
-                exiger(lab.digest(ISO) == recu["iso"],"Support après démarrage")
+                    vm(racine,fds,code,passage,disque)
+                if disque is None:
+                    exiger(lab.digest(ISO) == empreinte,"CD après démarrage")
             finally:
                 rapport["original_final"]=h(lab.original_inactif()["inactif"])
                 exiger(rapport["original_final"]==b.OFF and lab.code_verifie(b.FW,b.FW_SHA)==code,
@@ -227,20 +262,36 @@ def campagne(unique=False):
                 banque.unlink()
                 rapport["retrait_sous_verrou"]=not banque.exists()
     finally:
-        lab.ecrire(racine/"controle.json",rapport)
+        try:
+            if disque is not None:
+                from amovible import controler
+                rapport["apres_disque"] = controler(disque)
+                exiger(recu==rapport["apres_disque"],"Disque après démarrage")
+        finally:
+            lab.ecrire(racine/"controle.json",rapport)
 
 
 if __name__ == "__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("phase",choices=["support","campagne"])
     cli.add_argument("--unique",action="store_true")
+    cli.add_argument("--amovible",action="store_true")
     args=cli.parse_args()
+    exiger(not args.amovible or args.unique,"Le disque exige le PE autonome")
     exiger(not sys.flags.optimize and lab.NOVA == NOVA and
            NOVA.parent.name == "candidat" and lab.BASE.parent.name == "NovaOS" and
            lab.BASE.parents[1].name == "OS-build" and RACINE.resolve(strict=True)==RACINE and
            shutil.disk_usage(RACINE).free > 31*1024**3,"Assemblage privé")
     sp.run([sys.executable,"-B",NOVA.parent/"components/novacoreutils.py","check"],check=True)
-    if args.phase == "support":
+    if args.amovible:
+        if args.phase == "support":
+            from amovible import construire
+            recu = construire(PRODUIT)
+            lab.ecrire(PRODUIT/"support.json",recu)
+            print(recu)
+        else:
+            campagne_amovible()
+    elif args.phase == "support":
         support(args.unique)
     else:
         campagne(args.unique)
