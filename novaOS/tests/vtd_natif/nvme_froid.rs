@@ -206,14 +206,16 @@ impl Stockage {
 
     // La lecture du domaine fournit des scalaires. La confrontation a lieu
     // après libération du registre, sans second verrou ni appel sous UNITES.
-    fn examiner_avec<'a>(
-        &'a self,
-        modifier: impl FnOnce(&mut Attribution<'a>),
-    ) -> Option<core::result::Result<Detention<'a>, remise_froide::relais_froid::MotifAttribution>>
-    {
-        let mut vue = if self.borne.get() == BorneStockage::Entree {
+    fn instantane(&self) -> Option<(Attribution<'_>, (u32, u32))> {
+        let extraire = |d: &Domaine| {
+            let [id] = d.identites.as_slice() else {
+                return None;
+            };
+            Some((self.attribution(d)?, (id.id, id.classe_revision)))
+        };
+        if self.borne.get() == BorneStockage::Entree {
             let local = self.local.borrow();
-            self.attribution(local.as_ref()?)?
+            extraire(local.as_ref()?)
         } else {
             let slot = UNITES.lock();
             let [u] = slot.as_slice() else { return None };
@@ -226,8 +228,16 @@ impl Stockage {
             {
                 return None;
             }
-            self.attribution(d)?
-        };
+            extraire(d)
+        }
+    }
+
+    fn examiner_avec<'a>(
+        &'a self,
+        modifier: impl FnOnce(&mut Attribution<'a>),
+    ) -> Option<core::result::Result<Detention<'a>, remise_froide::relais_froid::MotifAttribution>>
+    {
+        let (mut vue, _) = self.instantane()?;
         modifier(&mut vue);
         Some(vue.examiner())
     }
