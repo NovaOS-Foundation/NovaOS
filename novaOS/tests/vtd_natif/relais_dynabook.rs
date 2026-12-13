@@ -66,14 +66,14 @@ fn usager(sid: u16, domaine: u16) -> remise::Consommateur {
     }
 }
 
-fn voisin() -> Ressources {
+fn voisin(octets: u64) -> Ressources {
     Ressources {
         adresse: adresse(24),
         unite: UNITE,
         did: 3,
         bar: Plage {
             debut: 0x9000_0000,
-            octets: 0x4000,
+            octets,
         },
         index: 5,
         vecteur: 0x51,
@@ -82,7 +82,7 @@ fn voisin() -> Ressources {
     }
 }
 
-fn source(lien: remise::Liaison, usagers: &[remise::Consommateur]) -> Source<'_> {
+fn source(lien: remise::Liaison, usagers: &[remise::Consommateur], octets: u64) -> Source<'_> {
     Source {
         epoque: Epoque {
             boot: EFI,
@@ -98,7 +98,7 @@ fn source(lien: remise::Liaison, usagers: &[remise::Consommateur]) -> Source<'_>
         },
         garde: [5; 32],
         stockage: [6; 32],
-        voisin: voisin(),
+        voisin: voisin(octets),
     }
 }
 
@@ -116,15 +116,17 @@ fn intervalle(debut: u64, fin: u64, serie: u8) -> [Mesure; 4] {
     [0, 1, 2, 3].map(|i| mesure(debut, fin, serie + i))
 }
 
-fn stockage(fin: u64, piece: u8) -> Nvme {
+fn stockage(fin: u64, piece: u8, octets: u64) -> Nvme {
     Nvme {
+        proprietaire: 0x423e,
+        longueur_mappee: 0x2000,
         epoque: Epoque {
             boot: EFI,
             generation: 1,
             cle_efi: 40,
             producteur: [3; 32],
         },
-        voisin: voisin(),
+        voisin: voisin(octets),
         stockage: [6; 32],
         mesure: mesure(0, fin, piece),
     }
@@ -177,6 +179,7 @@ fn registre(
     attendu: &Perimetre,
     source: &Source<'_>,
     profil: (ProfilUnite, u8, bool),
+    proprietaire: u64,
 ) -> Verdict<()> {
     let mut slot = UNITES.lock();
     let refus = "registre protege discordant";
@@ -194,6 +197,7 @@ fn registre(
         || u.service[0].pa != l.rtaddr
         || r.r64(0x20) != l.rtaddr
         || r.r32(0x1c) != l.gsts
+        || !hors_bar(u, v.bar)
         || u.verifier().is_err()
         || !source.vue.consommateurs.iter().all(|c| {
             let mut ds = u.domaines.iter().filter(|d| d.sid == c.alias);
@@ -223,7 +227,16 @@ fn registre(
     };
     if id.rid != v.adresse.rid
         || id.classe_revision >> 8 != 0x010802
-        || u64::from(id.vue.r32(16)) != v.bar.debut
+        || (p::RegistresBar {
+            adresse: v.adresse,
+            mots: &core::array::from_fn::<_, 6, _>(|i| id.vue.r32(16 + 4 * i)),
+        })
+        .bases()
+        .map_err(|_| refus)?[0]
+            != Some(v.bar.debut)
+        || nvme.titulaire != proprietaire
+        || nvme.vecteur != v.vecteur
+        || nvme.emprunt
         || nvme.did != v.did
         || nvme.incarnation != v.generation
         || nvme.irq != Some((usize::from(v.index), v.vecteur))
@@ -238,7 +251,17 @@ fn registre(
 }
 
 fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
+    exercer_nvme(cas, EcartNvme::Conforme)
+}
+
+fn exercer_nvme(cas: Cas, ecart: EcartNvme) -> (Verdict<()>, Etapes) {
     use self::Cas::*;
+    let superviseur = Stockage::detenu(ecart);
+    let octets = if ecart == EcartNvme::BarEtendu {
+        0x8000
+    } else {
+        0x4000
+    };
     let mut etapes = Etapes::default();
     let carte = [0u64, 0xfed90000, 0, 1, 0].map(u64::to_le_bytes).concat();
     let periode = Periode::laboratoire();
@@ -273,6 +296,7 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
             } else {
                 &membres
             },
+            octets,
         );
         let mut journal = Chronique::nouvelle(
             remise::Liaison {
@@ -349,14 +373,15 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
             },
             &mut journal,
             4,
-            (cas != SansContinuite).then(|| stockage(4, 41)),
+            (cas != SansContinuite).then(|| stockage(4, 41, octets)),
+            (ecart != EcartNvme::SansReference).then_some(&superviseur as &dyn Superviseur),
         )?;
         etapes.preparations += 1;
 
         // L'état protégé est désormais représenté dans le registre du
         // laboratoire. L'installateur, les barrières et le matériel restent
         // hors du parcours. Les pages du réseau ne sont jamais engagées.
-        let token = peupler(false, false, true);
+        let token = superviseur.proteger();
         let mut session = Session::creer();
         if cas == Dette {
             UNITES.lock()[0].domaines[0].emprunt = true;
@@ -381,7 +406,7 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
             }),
             ..observation
         };
-        // Le contrat du banc fixe le premier cadre de service à 4 Kio.
+        // La page PCI du NVMe existe avant la racine, désormais à 8 Kio.
         // On le rapproche de la page détenue et du RTADDR relu, sans en
         // faire une preuve que la transition s'est déroulée sans lacune.
         let protege = remise::Liaison {
@@ -392,7 +417,7 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
             segment: 0,
             unite: UNITE,
             cible: 8,
-            rtaddr: 0x1000,
+            rtaddr: 0x2000,
             gsts: 0xc700_0000,
             perimetre: [9; 32],
         };
@@ -401,7 +426,7 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
             usager(8, if cas == SubstitutionRegistre { 4 } else { 1 }),
             usager(24, 3),
         ];
-        let courant = source(protege, &apres);
+        let courant = source(protege, &apres, octets);
         // Données distinctes de l'observateur de transition représenté.
         // Il ne reçoit ni les Sources ni la sortie du contrôle du registre.
         let nouveau_temoigne = remise::Liaison {
@@ -412,7 +437,7 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
             segment: 0,
             unite: 0xfed9_1000,
             cible: 8,
-            rtaddr: 0x1000,
+            rtaddr: 0x2000,
             gsts: 0xc700_0000,
             perimetre: [9; 32],
         };
@@ -431,7 +456,7 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
             apres: nouveau_temoigne,
             stockage: [6; 32],
             garde: [5; 32],
-            voisin: voisin(),
+            voisin: voisin(octets),
             mesure: mesure(
                 if cas == TrouDebut { 5 } else { 4 },
                 if cas == TrouFin { 7 } else { 8 },
@@ -459,7 +484,7 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
         let tranche = |debut, fin, serie, piece| Tranche {
             lien: nouveau_temoigne,
             mesures: intervalle(debut, fin, serie),
-            nvme: Some(stockage(fin, piece)),
+            nvme: Some(stockage(fin, piece, octets)),
         };
         // Conserver le suivi pour la dernière borne, après la revérification
         // du gel par le gestionnaire. Aucun objet ne sort de la session.
@@ -477,7 +502,13 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
                     tranche(4, 8, 17, 43),
                 )?;
                 etapes.confrontations += 1;
-                registre(token, &attendu, &courant, suivi.profil())?;
+                registre(
+                    token,
+                    &attendu,
+                    &courant,
+                    suivi.profil(),
+                    suivi.proprietaire(),
+                )?;
                 let suivi = suivi.rapprocher(&lien, token, 1, titre)?;
                 Ok((suivi, lien))
             },
@@ -486,7 +517,14 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
                     session.sortir();
                 }
                 revoir(&session)?;
-                registre(token, &attendu, &courant, suivi.profil())?;
+                registre(
+                    token,
+                    &attendu,
+                    &courant,
+                    suivi.profil(),
+                    suivi.proprietaire(),
+                )?;
+                superviseur.borne.set(BorneStockage::Decision);
                 suivi.decider(tranche(8, 9, 21, 44), mac, lien, token, 1, titre)?;
                 etapes.decisions += 1;
                 if cas == SendRetour {
@@ -498,7 +536,17 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
         )?;
         let suivi = retour.ok_or("suivi absent au retour")?;
         revoir(&session)?;
-        registre(token, &attendu, &courant, suivi.profil())?;
+        superviseur.borne.set(BorneStockage::Retour);
+        // Désaccords sur la référence présentée au registre, sans écriture
+        // dans le domaine, la table de routage ou les pièces de la période.
+        let mut relu = Source { ..courant };
+        let mut proprietaire = suivi.proprietaire();
+        match ecart {
+            EcartNvme::RegistreTitulaireRetour => proprietaire += 1,
+            EcartNvme::RegistreRouteRetour => relu.voisin.destination += 1,
+            _ => {}
+        }
+        registre(token, &attendu, &relu, suivi.profil(), proprietaire)?;
         let mut fin = tranche(9, 10, 25, 45);
         if cas == LienRetour {
             fin.lien.rtaddr += 4096;
@@ -524,7 +572,18 @@ fn exercer_relais(cas: Cas) -> (Verdict<()>, Etapes) {
     } else {
         assert_eq!(etapes.preparations, 0);
     }
+    if etapes.preparations == 0 {
+        assert!(UNITES.lock().is_empty());
+        let local = superviseur.local.borrow();
+        let d = local.as_ref().expect("le détenteur conserve le NVMe");
+        assert_eq!((d.titulaire, d.incarnation, d.did), (0x423e, 1, 3));
+        assert!(d.pages.is_empty() && d.arbre.is_empty() && !d.moteurs);
+        assert!(d.irq.is_none() && d.route.is_none() && !d.did_present);
+        assert!(d.identites[0].correspond(true));
+    }
     (verdict, etapes)
 }
 
 include!("contre_relais.rs");
+include!("nvme_froid.rs");
+include!("contre_nvme_froid.rs");

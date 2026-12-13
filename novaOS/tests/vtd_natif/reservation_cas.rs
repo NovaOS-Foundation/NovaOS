@@ -59,7 +59,7 @@ fn domaine(groupe: Group, did: u16, alx: bool, stockage: bool, nvme: bool) -> Do
         groupe,
         rid,
         segment: 0,
-        titulaire: rid as u64,
+        titulaire: if stockage && nvme { 0x423e } else { rid as u64 },
         registres: vue,
         largeur: 48,
         x2apic: false,
@@ -82,12 +82,18 @@ fn fixture(alx: bool) -> Token {
     avec_voisin(alx, false)
 }
 fn avec_voisin(alx: bool, actif: bool) -> Token {
-    peupler(alx, actif, false)
+    peupler(alx, actif, None)
 }
-fn peupler(alx: bool, actif: bool, nvme: bool) -> Token {
+fn peupler(alx: bool, actif: bool, voisin: Option<Domaine>) -> Token {
     let mut slot = UNITES.lock();
-    slot.clear();
-    initialiser();
+    let nvme = voisin.is_some();
+    if nvme {
+        // Le superviseur a déjà préparé le voisin et figé sa page PCI.
+        assert!(slot.is_empty());
+    } else {
+        slot.clear();
+        initialiser();
+    }
     let mut d = [0u8; 64];
     d[..4].copy_from_slice(b"DMAR");
     d[4] = 64;
@@ -141,16 +147,9 @@ fn peupler(alx: bool, actif: bool, nvme: bool) -> Token {
         domaines: vec![
             domaine(NIC, 1, alx, false, false),
             domaine(AUTRE, 2, alx, false, false),
-            domaine(
-                Group {
-                    unit: UNITE,
-                    group: 24,
-                },
-                3,
-                false,
-                true,
-                nvme,
-            ),
+            voisin.unwrap_or_else(|| {
+                domaine(Group { unit: UNITE, group: 24 }, 3, false, true, false)
+            }),
         ],
         boot: [13; 16],
         queue: 0,
