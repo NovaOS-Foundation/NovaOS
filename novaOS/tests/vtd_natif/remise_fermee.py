@@ -225,11 +225,13 @@ def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=Fal
         options.extend(["--cfg", "emprunt_nvme", "--cfg", 'feature="nvme-lab"'])
         filtres.extend(["hardware::acpi_source::tests::drhd_q35", "hardware::vtd_lab::format::tests::",
                         "hardware::pci_inventory::tests::profil_nvme_q35",
+                        "hardware::pci_inventory::attribution_pci::tests::",
+                        "hardware::physical_dma::superviseur_nvme::tests::",
                         "hardware::nvme_domain::titulaire_"])
         refus_attendus.extend([("domaine_emprunte", "E0506"), ("bail_emprunte", "E0506"),
                                ("suivi_double", "E0382"), ("projection_perimee", "E0505"),
                                ("passe_double", "E0382"), ("passe_echappee", "E0521"),
-                               ("constat_emprunte", "E0506")])
+                               ("constat_emprunte", "E0506"), ("titre_emprunte", "E0502")])
         if registre:
             options.extend(["--cfg", 'feature="nvme-registre-lab"'])
             filtres.append("hardware::nvme_domain::registre_nvme::")

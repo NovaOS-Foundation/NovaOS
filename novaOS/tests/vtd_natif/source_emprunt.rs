@@ -116,6 +116,8 @@ mod vtd_lab {
     }
 }
 
+pub(crate) use pci_inventory::attribution_pci;
+
 mod nvme_domain {
     use super::{
         EcartEmprunt,
@@ -162,6 +164,103 @@ mod nvme_domain {
 
     pub(crate) fn exemple(cas: EcartEmprunt) -> ManuallyDrop<Domain> {
         construire_exemple(cas, true)
+    }
+
+    use novaos_vtd_multi::remise_plateforme::partage::voisin::TitreBar;
+
+    // Faits de l'exemple déterminés par le fabric PCI, la table de test
+    // et les mots de contexte préparés séparément dans vtd_lab::exemple.
+    pub(crate) fn exemple_avec_titres(
+        cas: EcartEmprunt,
+        titres: Option<&[TitreBar]>,
+    ) -> ManuallyDrop<Domain> {
+        let mut d = exemple(cas);
+        let unite = super::dmar_fictive::unite();
+        let mut s =
+            Stockage::reserver(attribution_pci::Source::essai().unwrap(), &d.bar, unite).unwrap();
+        let (modele, bail) = super::vtd_lab::exemple(EcartEmprunt::Prepare, 48);
+        let moteur = modele.emprunter_nvme(bail).unwrap();
+        assert!(s.lier(&d.bar, &moteur));
+        if let Some(titres) = titres {
+            let fourniture = attribution_pci::Attribution {
+                demarrage: [13; 16],
+                identite: (0, 48, 0x0010_1b36, 0x010802),
+                index: 0,
+                bar: (0xc0_0000_0000, 16_384),
+                unite,
+                did: 1,
+                bail: (83, 7),
+            };
+            s.source
+                .deleguer_essai(&s.jeton, fourniture, titres)
+                .unwrap();
+        }
+        match cas {
+            EcartEmprunt::Retire => assert!(s.retirer(&d.bar, (83, 7))),
+            EcartEmprunt::Quarantaine => s.conserver(),
+            _ => {}
+        }
+        d.stockage = Some(s);
+        d
+    }
+
+    pub(crate) fn revoquer(d: &mut Domain) {
+        let s = d.stockage.as_mut().unwrap();
+        s.source.revoquer(&s.jeton).unwrap();
+    }
+
+    #[cfg(titre_emprunte)]
+    fn revoquer_pendant_emprunt(d: &mut Domain) -> u16 {
+        let vue = d.emprunter_voisin().unwrap();
+        let t = vue.titres().unwrap().unwrap();
+        revoquer(d);
+        t.local().did
+    }
+
+    #[test]
+    fn titulaire_attribution_et_duree() {
+        use super::EcartEmprunt::*;
+        use attribution_pci::Refus;
+        for cas in [Prepare, Actif] {
+            let mut d = exemple_avec_titres(cas, None);
+            let vue = d.emprunter_voisin().unwrap();
+            let t = vue.titres().unwrap().unwrap();
+            assert_eq!(t.local().bail, vue.bail());
+            assert_eq!(t.local().bar, vue.bar_pci());
+            assert_eq!(vue.mapping().1, 8192);
+            assert_eq!(t.local().bar.1, 16384);
+            assert_eq!(t.confronter(t.local()), Err(Refus::TitresAbsents));
+            let s = d.stockage.as_mut().unwrap();
+            // Autre demandeur, intersection limitée à la dernière page non mappée.
+            let autre = (0, 56, 0x0010_1b36, 0x010802);
+            let suffixe = (0xc0_0000_3000, 4096);
+            assert!(matches!(
+                s.source.reserver(autre, 0, suffixe, s.unite),
+                Err(Refus::Conflit)
+            ));
+            revoquer(&mut d);
+            assert!(matches!(
+                d.emprunter_voisin().unwrap().titres(),
+                Err(Refus::Conservee)
+            ));
+            let s = d.stockage.as_mut().unwrap();
+            assert!(matches!(
+                s.source.reserver(autre, 0, suffixe, s.unite),
+                Err(Refus::Conflit)
+            ));
+        }
+        for cas in [
+            Retire,
+            Quarantaine,
+            Fermeture,
+            SansBail,
+            Epoque,
+            PublicationAncienne,
+        ] {
+            let d = exemple_avec_titres(cas, None);
+            assert!(d.emprunter_voisin().is_none());
+        }
+        assert!(exemple_avec_titres(Retire, None).fin_emprunt(false, (83, 7), 1));
     }
 
     fn construire_exemple(cas: EcartEmprunt, _lier: bool) -> ManuallyDrop<Domain> {
@@ -217,6 +316,7 @@ mod nvme_domain {
             _ => {}
         }
         ManuallyDrop::new(Domain {
+            stockage: None,
             #[cfg(feature = "nvme-registre-lab")]
             registre: Some(registre),
             source: None,

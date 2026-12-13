@@ -12,7 +12,11 @@ import foundation_q35 as f
 from mesure_foundation import empreinte, exiger, original_inactif
 
 COEX = sys.argv[1:2] in (["preparer-coexistence"], ["campagne-coexistence"], ["boot-coexistence"])
-CAS = ("lecture", "retrait", "client", "absent") + (("pertes",) if COEX else ())
+# Sous-ensemble de la recette READ pour l'attribution. Même profil noyau
+# et même préparation. Aucun cas d'écriture ou de reprise supplémentaire.
+ATTRIBUTION = sys.argv[1:2] in (["preparer-attribution"], ["campagne-attribution"])
+CAS = (("lecture", "retrait") if ATTRIBUTION else
+       ("lecture", "retrait", "client", "absent") + (("pertes",) if COEX else ()))
 CIBLE = f.BASE / "OS-build/cargo/x86_64-unknown-none/release"
 
 
@@ -98,8 +102,13 @@ def verifier_acteurs(entrees):
     # rester identifiables après sérialisation des trois CD.
     brut = (f.R / "novaos.elf").read_bytes()
     exiger(empreinte(brut) == entrees["charge"], "Noyau chargé")
-    exiger(entrees.get("acteurs") == acteurs(brut) and "iso" in entrees["client"],
-           "Inventaire des acteurs ou CD client incomplet")
+    exiger(entrees.get("acteurs") == acteurs(brut), "Inventaire des acteurs incomplet")
+    if ATTRIBUTION:
+        exiger(set(entrees) == {"lecture", "retrait", "acteurs", "recu", "charge",
+                               "revision", "noyau"} and all("iso" in entrees[n] for n in CAS),
+               "Sélection READ attribution")
+    else:
+        exiger("iso" in entrees["client"], "CD client incomplet")
 
 
 def importer():
@@ -191,9 +200,9 @@ def campagne():
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1:] in (["preparer"], ["preparer-coexistence"]):
+    if sys.argv[1:] in (["preparer"], ["preparer-coexistence"], ["preparer-attribution"]):
         preparer()
-    elif sys.argv[1:] in (["campagne"], ["campagne-coexistence"]):
+    elif sys.argv[1:] in (["campagne"], ["campagne-coexistence"], ["campagne-attribution"]):
         campagne()
     elif len(sys.argv) == 5 and sys.argv[1] in ("boot", "boot-coexistence"):
         demarrer(*sys.argv[2:])
