@@ -5,9 +5,41 @@ use sha2::{Digest, Sha256};
 
 pub const BASE: u64 = 0x0610_0000;
 pub const TAILLE: usize = 4096;
-const PIECE: &[u8; 8] = b"NETAM001";
-const TEMOIN: &[u8; 8] = b"NETOB001";
-const FIN: usize = 160;
+const PIECE: &[u8; 8] = b"NETAM002";
+const TEMOIN: &[u8; 8] = b"NETOB002";
+// V2 uniquement. L'ancien contrôle n'a jamais reçu ces projections.
+// Chaque observation couvre 2 descripteurs de 40 octets, dans l'ordre des usages.
+const PROJECTIONS: usize = 160;
+const PAS: usize = 40;
+const FIN: usize = PROJECTIONS + 2 * PAS;
+const VERSION: u32 = 2;
+const USAGES: [[u8; 4]; 2] = [*b"PIEC", *b"TEMO"];
+const ADRESSES: [u64; 2] = [BASE, BASE + TAILLE as u64];
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Plage {
+    pub debut: u64,
+    pub octets: u64,
+    pub genre: u32,
+    pub attributs: u64,
+}
+
+impl Plage {
+    fn fin(self) -> Option<u64> {
+        self.debut.checked_add(self.octets)
+    }
+
+    fn couvre(self, adresse: u64) -> bool {
+        // r-efi 6.0.0, src/system.rs : ACPI_MEMORY_NVS et exclusions
+        // du producteur (MEMORY_RP, MEMORY_RO, MEMORY_RUNTIME).
+        self.genre == 10
+            && self.attributs & (0x2000 | 0x20000 | 1 << 63) == 0
+            && self.debut % TAILLE as u64 == 0
+            && self.octets % TAILLE as u64 == 0
+            && self.debut <= adresse
+            && self.fin().is_some_and(|fin| fin >= adresse + TAILLE as u64)
+    }
+}
 const SCELLE: usize = FIN + 32;
 const NOTIFICATION: usize = 152;
 
@@ -25,7 +57,7 @@ impl Demande {
         (defi != [0; 16]
             && generation != 0
             && matches!(b[24], 1 | 2)
-            && b[25] <= 11
+            && b[25] <= 15
             && b[26..] == [0; 6])
             .then_some(Self {
                 defi,
@@ -54,10 +86,10 @@ fn sceller(p: &mut [u8; TAILLE]) {
 // Deux échantillons distincts après LoadImage et avant StartImage. Aucun
 // des deux n'est la carte acceptée par ExitBootServices dans le chargeur.
 #[cfg(any(test, target_os = "uefi"))]
-fn deposer(p: &mut [u8; TAILLE], type_page: &[u8; 8], d: &Demande, c: &Carte) {
+fn deposer(p: &mut [u8; TAILLE], type_page: &[u8; 8], d: &Demande, c: &Carte, plages: [Plage; 2]) {
     p.fill(0);
     p[..8].copy_from_slice(type_page);
-    p[8..12].copy_from_slice(&1u32.to_le_bytes());
+    p[8..12].copy_from_slice(&VERSION.to_le_bytes());
     p[12..16].copy_from_slice(&(SCELLE as u32).to_le_bytes());
     p[16..32].copy_from_slice(&d.defi);
     p[32..40].copy_from_slice(&d.generation.to_le_bytes());
@@ -70,13 +102,22 @@ fn deposer(p: &mut [u8; TAILLE], type_page: &[u8; 8], d: &Demande, c: &Carte) {
     p[80..88].copy_from_slice(&c.pas.to_le_bytes());
     p[88..92].copy_from_slice(&c.version.to_le_bytes());
     p[96..128].copy_from_slice(&c.empreinte);
-    p[128..144].copy_from_slice(b"Q35-RELAIS-EFI01");
+    p[128..144].copy_from_slice(b"Q35-RELAIS-EFI02");
+    for (i, v) in plages.iter().enumerate() {
+        let j = PROJECTIONS + i * PAS;
+        p[j..j + 4].copy_from_slice(&USAGES[i]);
+        p[j + 4..j + 8].copy_from_slice(&v.genre.to_le_bytes());
+        p[j + 8..j + 16].copy_from_slice(&ADRESSES[i].to_le_bytes());
+        p[j + 16..j + 24].copy_from_slice(&v.debut.to_le_bytes());
+        p[j + 24..j + 32].copy_from_slice(&v.octets.to_le_bytes());
+        p[j + 32..j + 40].copy_from_slice(&v.attributs.to_le_bytes());
+    }
     sceller(p);
 }
 
 #[cfg(any(test, target_os = "uefi"))]
-pub fn emettre(p: &mut [u8; TAILLE], d: &Demande, c: &Carte) {
-    deposer(p, PIECE, d, c);
+pub fn emettre_projete(p: &mut [u8; TAILLE], d: &Demande, c: &Carte, plages: [Plage; 2]) {
+    deposer(p, PIECE, d, c, plages);
     // Injections du seul producteur de test. L'import vérifie toujours
     // les mêmes conditions, indépendamment du verdict attendu.
     match d.variante {
@@ -95,8 +136,8 @@ pub fn emettre(p: &mut [u8; TAILLE], d: &Demande, c: &Carte) {
 }
 
 #[cfg(any(test, target_os = "uefi"))]
-pub fn temoin(p: &mut [u8; TAILLE], d: &Demande, c: &Carte) {
-    deposer(p, TEMOIN, d, c);
+pub fn temoin_projete(p: &mut [u8; TAILLE], d: &Demande, c: &Carte, plages: [Plage; 2]) {
+    deposer(p, TEMOIN, d, c, plages);
 }
 
 #[cfg(any(test, target_os = "uefi"))]
@@ -119,9 +160,14 @@ pub struct Import {
     famille: u8,
     variante: u8,
     carte: [u8; 32],
+    plages: [Plage; 2],
 }
 
 impl Import {
+    pub fn plages(&self) -> [Plage; 2] {
+        self.plages
+    }
+
     pub fn correspond(&self, d: &Demande) -> bool {
         self.defi == d.defi
             && self.generation == d.generation
@@ -135,6 +181,20 @@ fn entier(p: &[u8; TAILLE], i: usize) -> u64 {
     u64::from_le_bytes(p[i..i + 8].try_into().unwrap())
 }
 
+fn plage(p: &[u8; TAILLE], i: usize) -> Result<Plage, &'static str> {
+    let j = PROJECTIONS + i * PAS;
+    if p[j..j + 4] != USAGES[i] || entier(p, j + 8) != ADRESSES[i] {
+        return Err("usage");
+    }
+    let v = Plage {
+        genre: u32::from_le_bytes(p[j + 4..j + 8].try_into().unwrap()),
+        debut: entier(p, j + 16),
+        octets: entier(p, j + 24),
+        attributs: entier(p, j + 32),
+    };
+    v.couvre(ADRESSES[i]).then_some(v).ok_or("carte")
+}
+
 pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Import, &'static str> {
     if p.iter().all(|&b| b == 0) {
         return Err("sans");
@@ -143,7 +203,7 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         return Err("usage");
     }
     for page in [p, t] {
-        if page[8..12] != 1u32.to_le_bytes()
+        if page[8..12] != VERSION.to_le_bytes()
             || page[12..16] != (SCELLE as u32).to_le_bytes()
             || page[42..48] != [0; 6]
             || page[92..96] != [0; 4]
@@ -163,8 +223,8 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         if page[40] != d.famille
             || !matches!(d.famille, 1 | 2)
             || page[41] != d.variante
-            || d.variante > 11
-            || &page[128..144] != b"Q35-RELAIS-EFI01"
+            || d.variante > 15
+            || &page[128..144] != b"Q35-RELAIS-EFI02"
             || entier(page, 48) != BASE
             || entier(page, 56) != 2 * TAILLE as u64
         {
@@ -187,13 +247,50 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
     if p[NOTIFICATION] != 0 || t[NOTIFICATION] != 1 {
         return Err("signal");
     }
+    // Les deux observations AVANT le relais restent concordantes entre elles.
+    // À la réception de la carte Limine, seules les couvertures ciblées,
+    // les types et les attributs seront rapprochés.
+    if p[PROJECTIONS..FIN] != t[PROJECTIONS..FIN] {
+        return Err("carte");
+    }
+    let plages = [plage(p, 0)?, plage(p, 1)?];
+    // Un même descripteur peut recouvrir les deux pages. Deux descriptions
+    // différentes de la même adresse rendraient la provenance ambiguë.
+    if plages[0] != plages[1]
+        && (plages[0].fin() != Some(ADRESSES[1])
+            || plages[1].debut != ADRESSES[1]
+            || taille / pas < 2)
+    {
+        return Err("carte");
+    }
     Ok(Import {
+        plages,
         defi: p[16..32].try_into().unwrap(),
         generation: entier(p, 32),
         famille: p[40],
         variante: p[41],
         carte: p[96..128].try_into().unwrap(),
     })
+}
+
+// Fixtures des sondes hôtes qui ne projettent pas un producteur EFI.
+// Ces raccourcis sont absents des deux exécutables du banc.
+#[cfg(test)]
+fn exemple() -> [Plage; 2] {
+    [Plage {
+        debut: BASE,
+        octets: 8192,
+        genre: 10,
+        attributs: 15,
+    }; 2]
+}
+#[cfg(test)]
+pub fn emettre(p: &mut [u8; TAILLE], d: &Demande, c: &Carte) {
+    emettre_projete(p, d, c, exemple());
+}
+#[cfg(test)]
+pub fn temoin(p: &mut [u8; TAILLE], d: &Demande, c: &Carte) {
+    temoin_projete(p, d, c, exemple());
 }
 
 // L'émetteur et la décision sont exercés côte à côte sur hôte seulement.
@@ -276,5 +373,84 @@ mod tests_liaison {
             signaler(&mut t);
             assert_eq!(verifier(&d, &p, &t).err(), Some("carte"));
         }
+    }
+
+    fn lecture(plages: [Plage; 2]) -> Result<Import, &'static str> {
+        let d = entree();
+        let (mut p, mut t) = ([0; TAILLE], [0; TAILLE]);
+        emettre_projete(&mut p, &d, &carte(), plages);
+        temoin_projete(&mut t, &d, &carte(), plages);
+        signaler(&mut t);
+        verifier(&d, &p, &t)
+    }
+
+    #[test]
+    fn projections_distinctes_ou_communes() {
+        let mut v = exemple();
+        v[0].debut -= 4096;
+        v[0].octets += 4096;
+        v[1] = v[0];
+        assert_eq!(lecture(v).unwrap().plages(), v);
+        v[1].debut = BASE + 4096;
+        v[1].octets = 4096;
+        assert_eq!(lecture(v).err(), Some("carte"));
+        v[0].octets = 8192;
+        v[1].attributs = 0x4000 | 1 << 60;
+        assert_eq!(lecture(v).unwrap().plages(), v);
+        for i in [0, 1] {
+            for attribut in [0x2000, 0x20000, 1 << 63] {
+                let mut m = v;
+                m[i].attributs |= attribut;
+                assert_eq!(lecture(m).err(), Some("carte"));
+            }
+            for cas in 0..5 {
+                let mut m = v;
+                match cas {
+                    0 => m[i].genre = 9,
+                    1 => m[i].debut += 1,
+                    2 => m[i].octets -= 1,
+                    3 => m[i].octets = 0,
+                    _ => m[i].octets = u64::MAX - 4095,
+                }
+                assert_eq!(lecture(m).err(), Some("carte"));
+            }
+        }
+        v.swap(0, 1);
+        assert!(lecture(v).is_err());
+    }
+
+    #[test]
+    fn aucun_repli_v1_et_controle_de_chaque_usage() {
+        let d = entree();
+        let (p, t) = pages(&d);
+        for i in [160, 168, 200, 208] {
+            let (mut a, mut b) = (p, t);
+            for page in [&mut a, &mut b] {
+                page[i] ^= 1;
+                sceller(page);
+            }
+            assert_eq!(verifier(&d, &a, &b).err(), Some("usage"));
+        }
+        for i in PROJECTIONS..FIN {
+            let mut a = p;
+            a[i] ^= 1;
+            sceller(&mut a);
+            assert_eq!(verifier(&d, &a, &t).err(), Some("carte"));
+        }
+        let (mut a, mut b) = (p, t);
+        for page in [&mut a, &mut b] {
+            page[8..12].copy_from_slice(&1u32.to_le_bytes());
+            sceller(page);
+        }
+        assert_eq!(verifier(&d, &a, &b).err(), Some("incomplete"));
+        for page in [&mut a, &mut b] {
+            page[7] = b'1';
+            page[12..16].copy_from_slice(&192u32.to_le_bytes());
+            page[143] = b'1';
+            page[160..].fill(0);
+            let ancien = Sha256::digest(&page[..160]);
+            page[160..192].copy_from_slice(&ancien);
+        }
+        assert_eq!(verifier(&d, &a, &b).err(), Some("usage"));
     }
 }

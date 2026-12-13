@@ -45,6 +45,12 @@ impl Envoi {
         }
     }
 
+    fn preparer(&mut self, demande: &liaison::Demande, lectures: &[amont_carte::Observation; 2]) {
+        let [piece, temoin] = lectures;
+        liaison::emettre_projete(&mut self.piece, demande, &piece.carte, piece.plages);
+        liaison::temoin_projete(&mut self.temoin, demande, &temoin.carte, temoin.plages);
+    }
+
     // Les deux pointeurs sont ceux des pages réservées par ce PE, valables et
     // disjointes pendant toute la durée du rappel. Aucune adresse de la pièce
     // n'est déréférencée. Les lectures volatiles constatent l'état aux bornes.
@@ -86,10 +92,10 @@ impl Envoi {
 #[cfg(not(test))]
 mod relais {
     use super::{
-        amont_carte::{paire, BUDGET},
+        amont_carte::{observer, tracer, Observation, BUDGET},
         commun::{fin, labo, Trace},
         exacte,
-        liaison::{self, Carte, Demande, BASE, TAILLE},
+        liaison::{Demande, BASE, TAILLE},
         Envoi, Page,
     };
     use core::{ffi::c_void, fmt::Write, ptr::null_mut};
@@ -97,7 +103,6 @@ mod relais {
         efi::*,
         protocols::{device_path, device_path_utilities, file, loaded_image, simple_file_system},
     };
-    use sha2::{Digest, Sha256};
 
     const _: () = assert!(BASE == 0x06100000 && TAILLE == 4096);
 
@@ -188,7 +193,7 @@ mod relais {
     // sur le tampon renvoyé. Effacer aussi les octets réservés entre appels.
     static mut TAMPON: [u64; BUDGET / 8] = [0; BUDGET / 8];
 
-    unsafe fn carte(bs: &BootServices) -> Option<Carte> {
+    unsafe fn carte(bs: &BootServices) -> Option<Observation> {
         let mut taille = BUDGET;
         let (mut cle, mut pas, mut version) = (0, 0, 0);
         let p = (&raw mut TAMPON).cast::<u8>();
@@ -204,16 +209,7 @@ mod relais {
             return None;
         }
         let brute = core::slice::from_raw_parts(p, taille);
-        if !paire(brute, pas, version, BASE) {
-            return None;
-        }
-        Some(Carte {
-            cle: cle as u64,
-            taille: taille as u64,
-            pas: pas as u64,
-            version,
-            empreinte: Sha256::digest(brute).into(),
-        })
+        observer(brute, cle, pas, version)
     }
 
     static mut ENVOI: Envoi = Envoi::vide();
@@ -259,16 +255,15 @@ mod relais {
             return None;
         }
 
-        let premiere = carte(bs)?;
-        let seconde = carte(bs)?;
+        let lectures = [carte(bs)?, carte(bs)?];
         // Aucun repli sur la première carte si la seconde manque ou diffère.
         // Le destinataire exige lui-même leur concordance.
         let envoi = &mut *(&raw mut ENVOI);
-        liaison::emettre(&mut envoi.piece, &d, &premiere);
-        liaison::temoin(&mut envoi.temoin, &d, &seconde);
+        envoi.preparer(&d, &lectures);
         if !envoi.deposer(PREMIERE, SECONDE) {
             return None;
         }
+        tracer(&mut Trace, &lectures).ok()?;
         writeln!(
             Trace,
             "AMONT efi famille={famille} variante={} generation={} etape=avant-relais",
@@ -316,23 +311,27 @@ mod tests {
         assert!(exacte(|b| if b.len() == 32 { Some(32) } else { None }).is_none());
     }
 
-    fn pages() -> (liaison::Demande, Envoi, Page, Page) {
+    const ATTRIBUTS: u64 = 0x1_0000_000f;
+
+    fn pages(attributs_tardifs: u64) -> (liaison::Demande, Envoi, Page, Page) {
+        use amont_carte::{observer, segment};
+        use liaison::BASE;
+        use r_efi::efi::ACPI_MEMORY_NVS;
         let d = liaison::Demande {
             defi: [17; 16],
             generation: 1,
             famille: 2,
             variante: 0,
         };
-        let c = liaison::Carte {
-            cle: 42,
-            taille: 48,
-            pas: 48,
-            version: 1,
-            empreinte: [7; 32],
-        };
+        let mut tampon = [
+            segment(BASE + 4096, 3, ACPI_MEMORY_NVS, ATTRIBUTS),
+            segment(BASE - 4096, 2, ACPI_MEMORY_NVS, 8),
+        ];
+        let a = observer(tampon.as_flattened(), 42, 48, 1).unwrap();
+        tampon[0] = segment(BASE + 4096, 3, ACPI_MEMORY_NVS, attributs_tardifs);
+        let b = observer(tampon.as_flattened(), 42, 48, 1).unwrap();
         let mut envoi = Envoi::vide();
-        liaison::emettre(&mut envoi.piece, &d, &c);
-        liaison::temoin(&mut envoi.temoin, &d, &c);
+        envoi.preparer(&d, &[a, b]);
         let mut p = [0; liaison::TAILLE];
         let mut t = [0; liaison::TAILLE];
         assert!(unsafe { envoi.deposer(&mut p, &mut t) });
@@ -341,19 +340,36 @@ mod tests {
 
     #[test]
     fn le_signal_est_necessaire_et_unique() {
-        let (d, mut envoi, p, mut t) = pages();
+        let (d, mut envoi, p, mut t) = pages(ATTRIBUTS);
         assert_eq!(liaison::verifier(&d, &p, &t).err(), Some("signal"));
         unsafe { envoi.signaler(&p, &mut t) };
-        assert!(liaison::verifier(&d, &p, &t).unwrap().correspond(&d));
+        let recu = liaison::verifier(&d, &p, &t).unwrap();
+        assert!(recu.correspond(&d));
+        let [piece, temoin] = recu.plages();
+        assert_eq!(
+            (piece.debut, piece.octets, piece.attributs),
+            (liaison::BASE - 4096, 8192, 8)
+        );
+        assert_eq!(
+            (temoin.debut, temoin.octets, temoin.attributs),
+            (liaison::BASE + 4096, 12288, ATTRIBUTS)
+        );
         unsafe { envoi.signaler(&p, &mut t) };
         assert_eq!(liaison::verifier(&d, &p, &t).err(), Some("signal"));
         assert_eq!(p, envoi.piece);
     }
 
     #[test]
+    fn ne_pas_dupliquer_une_lecture_si_l_autre_differe() {
+        let (d, mut envoi, p, mut t) = pages(15);
+        unsafe { envoi.signaler(&p, &mut t) };
+        assert_eq!(liaison::verifier(&d, &p, &t).err(), Some("carte"));
+    }
+
+    #[test]
     fn une_alteration_constatee_ne_se_repare_pas() {
         for piece in [true, false] {
-            let (d, mut envoi, mut p, mut t) = pages();
+            let (d, mut envoi, mut p, mut t) = pages(ATTRIBUTS);
             let original = (p, t);
             if piece {
                 p[0] ^= 1
