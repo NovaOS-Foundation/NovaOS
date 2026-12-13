@@ -123,6 +123,26 @@ fn deux_acquisitions_sans_origine() {
     assert!(!d.source && !d.alias);
     assert_eq!((d.couverture, d.nvme, d.epoque), (None, None, None));
     assert_eq!(d.motif(), Some("source de perimetre absente"));
+    // L'entrée d'installation reçoit exactement les mêmes inconnues.
+    // Le premier veto reste la source, indépendamment du défaut d'alias
+    // vérifié plus haut. Aucun propriétaire ajouté pour tester la suite.
+    let avant = releve.avant_installation(None, None);
+    assert_eq!(avant, Err("source de perimetre absente"));
+    assert!(fs.iter().all(|f| f.titulaire.is_none()));
+    // Obstacle distinct de la voie vierge. On relève les ponts sur l'unité
+    // hors décision, sans invoquer racine_neuve_possible avec de faux titres.
+    let mut ponts = fs
+        .iter()
+        .zip(&couverture.affectations)
+        .filter(|(_, u)| **u == d.unite)
+        .filter_map(|(f, _)| f.pont.map(|plage| (f.adresse.rid, plage)))
+        .collect::<Vec<_>>();
+    ponts.sort_unstable();
+    assert_eq!(ponts, [(0xe0, (0x57, 0x57)), (0xe8, (0x58, 0x58))]);
+    println!(
+        "TGP avant_installation={avant:?} titulaires=0 ponts_unite={} origine_commune=inconnue",
+        ponts.len()
+    );
     // Même rapprochement après permutation. Le diagnostic descriptif
     // requiert lui aussi un vrai voisin de la classe attendue.
     let mut copie = fs.clone();
@@ -135,6 +155,14 @@ fn deux_acquisitions_sans_origine() {
         .examiner(None, None)
     };
     assert_eq!(relire(&copie).unwrap(), d);
+    assert_eq!(
+        Releve {
+            fonctions: &copie,
+            ..releve
+        }
+        .avant_installation(None, None),
+        avant
+    );
     copie.retain(|f| f.adresse != NVME);
     assert_eq!(relire(&copie), Err(vtd_reelle::Refus::Stockage));
     assert_eq!(relire(&fs).unwrap(), d);

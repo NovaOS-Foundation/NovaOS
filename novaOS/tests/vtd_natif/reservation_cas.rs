@@ -32,9 +32,11 @@ fn demander(t: Token, alx: bool) -> Result<Recu> {
     unsafe { reserver(t, bases(alx), TX, RX, 1) }
 }
 
-fn domaine(groupe: Group, did: u16, alx: bool, stockage: bool) -> Domaine {
+fn domaine(groupe: Group, did: u16, alx: bool, stockage: bool, nvme: bool) -> Domaine {
     let rid = groupe.group as u16;
-    let (id, classe_revision) = if stockage {
+    let (id, classe_revision) = if stockage && nvme {
+        (0x0001_1e0f, 0x0108_0200)
+    } else if stockage {
         (0x29228086, 0x01060100)
     } else if alx {
         (0xe0a11969, 0x02000010)
@@ -42,6 +44,9 @@ fn domaine(groupe: Group, did: u16, alx: bool, stockage: bool) -> Domaine {
         (0x15fc8086, 0x02000020)
     };
     let vue = Region::neuve();
+    if stockage && nvme {
+        vue.w32(16, 0x9000_0000);
+    }
     vue.w32(0, id);
     vue.w32(8, classe_revision);
     let commande = if cfg!(remise_fermee) && rid == 8 { 0x402u16 } else { 0 };
@@ -77,6 +82,9 @@ fn fixture(alx: bool) -> Token {
     avec_voisin(alx, false)
 }
 fn avec_voisin(alx: bool, actif: bool) -> Token {
+    peupler(alx, actif, false)
+}
+fn peupler(alx: bool, actif: bool, nvme: bool) -> Token {
     let mut slot = UNITES.lock();
     slot.clear();
     initialiser();
@@ -95,7 +103,11 @@ fn avec_voisin(alx: bool, actif: bool) -> Token {
         Fonction {
             adresse,
             titulaire: Some(adresse),
-            classe: if rid == 24 { 0x010601 } else { 0x020000 },
+            classe: match (rid, nvme) {
+                (24, true) => 0x010802,
+                (24, false) => 0x010601,
+                _ => 0x020000,
+            },
             pont: None,
         }
     });
@@ -127,8 +139,8 @@ fn avec_voisin(alx: bool, actif: bool) -> Token {
         service,
         contextes: vec![(0, service[1])],
         domaines: vec![
-            domaine(NIC, 1, alx, false),
-            domaine(AUTRE, 2, alx, false),
+            domaine(NIC, 1, alx, false, false),
+            domaine(AUTRE, 2, alx, false, false),
             domaine(
                 Group {
                     unit: UNITE,
@@ -137,6 +149,7 @@ fn avec_voisin(alx: bool, actif: bool) -> Token {
                 3,
                 false,
                 true,
+                nvme,
             ),
         ],
         boot: [13; 16],

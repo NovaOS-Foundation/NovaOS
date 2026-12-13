@@ -64,7 +64,12 @@ def ajouter_froid(path):
     end = source.index("// Fin de la remise froide.", start)
     module = source[start:end]
     print("remise_froide", sha256(module.encode()).hexdigest(), flush=True)
-    path.write_text(unique(path.read_text(), "pub mod physical_dma {", "pub mod physical_dma {\n" + module + """
+    # Même prédicat privé que l'entrée 5U, sans l'exporter dans la bibliothèque.
+    garde = (r.NOVA / "boot/diagnostic-5u/garde.rs").read_text()
+    debut = garde.index("pub(crate) fn repos(")
+    repos = garde[debut:garde.index("\n}", debut) + 2]
+    print("repos", sha256(repos.encode()).hexdigest(), flush=True)
+    path.write_text(unique(path.read_text() + "\n" + repos + "\n", "pub mod physical_dma {", "pub mod physical_dma {\n" + module + """
     #[cfg(titre_lu)]
     fn substitution(t: &crate::amont::mmio::mac_passif::TitreFroid<'_>) {
         let _: &crate::amont::mmio::mac_passif::RemiseMac<'_> = t;

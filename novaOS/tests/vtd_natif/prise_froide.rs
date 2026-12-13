@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Projection hôte exclusivement. Aucun titre réel, accès BAR ni appel du cycle.
+mod relais {
+    include!("relais_dynabook.rs");
+}
+
 mod dynabook {
     include!("perimetre_dynabook.rs");
 }
