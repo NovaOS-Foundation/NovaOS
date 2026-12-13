@@ -10,7 +10,9 @@ use r_efi::{efi::OpenProtocolInformationEntry as Entree, protocols::pci_io};
 // Borne du transport privé. Deux handles par ligne et deux par segment
 // GCD, en plus du nul, du PE, de l'enfant PCI et du pont. Un dépassement
 // rend le relevé entier indisponible. Aucun préfixe n'est publié.
-const CAPACITE: usize = 4 + MAX * 2 + 4 * 2;
+// En v6 seulement, jusqu'à trois handles supplémentaires par agent
+// (binding, image, parent) après toutes les étiquettes du relevé v5.
+const CAPACITE: usize = 4 + MAX * 2 + 4 * 2 + 3 * crate::liaison::agents::MAX_AGENTS;
 const _: () = assert!(CAPACITE <= u32::MAX as usize);
 
 pub(super) struct Suivi {
@@ -45,7 +47,7 @@ impl Suivi {
 
     // Dictionnaire temporaire injectif par valeur opaque, dans l'ordre
     // d'observation des lignes puis des segments. Aucune adresse exportée.
-    fn etiquette(&mut self, h: Handle) -> R<u32> {
+    pub(super) fn etiquette(&mut self, h: Handle) -> R<u32> {
         if let Some(i) = self.handles[..self.prochain].iter().position(|&x| x == h) {
             return Ok(i as u32);
         }
@@ -53,6 +55,14 @@ impl Suivi {
         *self.handles.get_mut(i).ok_or((7, INCONNU))? = h;
         self.prochain += 1;
         Ok(i as u32)
+    }
+
+    pub(super) fn handle(&self, id: u32) -> R<Handle> {
+        self.handles[..self.prochain]
+            .get(id as usize)
+            .copied()
+            .filter(|h| !h.is_null())
+            .ok_or((7, INCONNU))
     }
 
     unsafe fn liste<'a>(
@@ -160,7 +170,7 @@ impl Suivi {
         });
     }
 
-    pub(super) fn terminer(self, dxe: &ObservationDxe) -> Ouverts {
+    pub(super) fn terminer(&self, dxe: &ObservationDxe) -> Ouverts {
         if (dxe.etape, dxe.statut) != (100, 0) || self.sortie.etape == 0 {
             return echec((6, INCONNU));
         }

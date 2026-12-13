@@ -58,12 +58,13 @@ def repere(cas, faits):
     return generation, defi + suite, entree + suite
 
 
-def demande_dxe(ligne, entree, *, ouvertures=False):
+def demande_dxe(ligne, entree, *, ouvertures=False, agents=False):
     # Les scénarios v4 et v5 utilisent le même repère dans le fichier et la demande.
     # Aucune conversion silencieuse d'une entrée ancienne ou déjà préparée.
     exiger(len(ligne) == 32 and ligne == entree and ligne[26:] == bytes(6),
            "Entrée du témoin DXE")
-    usage = b"OUV001" if ouvertures else b"DXE001"
+    exiger(not agents or (ouvertures and ligne[25] == 0), "Demande du profil agents")
+    usage = b"AGT001" if agents else b"OUV001" if ouvertures else b"DXE001"
     return ligne[:26] + usage, entree[:26] + usage
 
 
@@ -81,7 +82,8 @@ def produits_v3(noyau, relais):
     exiger(b"ENFANT efi " in relais, "Émetteur enfant")
 
 
-def preparer(q, memoire, *, dxe=False, ouvertures=False):
+def preparer(q, memoire, *, dxe=False, ouvertures=False, agents=False):
+    exiger(ouvertures or not agents, "Agents sans ouvertures")
     exiger(dxe or not ouvertures, "Ouvertures sans constat DXE")
     f = q.f
     racine = f.BASE / "amont-efi"
@@ -98,7 +100,7 @@ def preparer(q, memoire, *, dxe=False, ouvertures=False):
     def image(b, dossier, *, oem):
         generation, ligne, entree = repere(oem, faits)
         if dxe:
-            ligne, entree = demande_dxe(ligne, entree, ouvertures=ouvertures)
+            ligne, entree = demande_dxe(ligne, entree, ouvertures=ouvertures, agents=agents)
         stage = dossier / "stage"
         stage.mkdir(mode=0o700)
         noyau = stage / "NOVAOS.ELF"
@@ -126,6 +128,9 @@ def preparer(q, memoire, *, dxe=False, ouvertures=False):
             preuves.update(format_nvs=4, usage_dxe="DXE001")
             if ouvertures:
                 preuves.update(format_nvs=5, usage_ouvertures="OUV001")
+                if agents:
+                    preuves.update(format_nvs=6, usage_dxe="NICDX001",
+                                   usage_ouvertures="NICOUV01", usage_agents="AGT001")
         (dossier / "entrees.json").write_text(json.dumps(preuves, indent=2) + "\n")
         return digest
     return SimpleNamespace(f=f, image=image, original_inactif=q.original_inactif)

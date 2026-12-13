@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Chemin de démarrage direct Q35, virtio-blk-pci legacy. Cohérence de
+//! Accès direct Q35 sur virtio-blk-pci legacy ou e1000e. Cohérence de
 //! métadonnées EFI et de configuration PCI conventionnelle uniquement.
 use super::*;
 use core::mem::offset_of;
@@ -16,8 +16,47 @@ pub(super) const RACINE: Guid = Guid::from_fields(
 const FIN: [u8; 4] = [0x7f, 0xff, 4, 0];
 const PCI: usize = 12;
 const MEDIA: usize = PCI + 6;
-const INDEX: u8 = 1;
-const REGISTRE: u32 = 0x14;
+// Emplacements et BAR des deux témoins Q35. Cf. vtd_natif/banc.py et
+// NovaKernel physical_dma/banc_q35.rs. Aucune sélection libre par le client.
+#[derive(Clone, Copy)]
+pub(super) enum Profil {
+    Disque(Handle),
+    Ethernet,
+}
+impl Profil {
+    fn appareil(self) -> u8 {
+        match self {
+            Self::Disque(_) => 5,
+            Self::Ethernet => 7,
+        }
+    }
+    fn noeud(self) -> [u8; 6] {
+        [1, 1, 6, 0, 0, self.appareil()]
+    }
+    fn index(self) -> u8 {
+        match self {
+            Self::Disque(_) => 1,
+            Self::Ethernet => 0,
+        }
+    }
+    fn octets(self) -> u64 {
+        match self {
+            Self::Disque(_) => 4096,
+            Self::Ethernet => 0x20000,
+        }
+    }
+    fn verifier(self, ident: u64, classe: u64, entete: u64) -> R<()> {
+        let ok = match self {
+            Self::Disque(_) => {
+                ident == 0x1001_1af4 && classe >> 8 == 0x010000 && (entete >> 16) & 127 == 0
+            }
+            Self::Ethernet => {
+                ident == 0x10d3_8086 && classe >> 8 == 0x020000 && (entete >> 16) & 255 == 0
+            }
+        };
+        exiger(ok, 8)
+    }
+}
 
 // UEFI EFI_PCI_ROOT_BRIDGE_IO_PROTOCOL x64, MdePkg/Include/Protocol/
 // PciRootBridgeIo.h. ParentHandle, deux Poll, trois paires d'accès,
@@ -27,6 +66,7 @@ const SEGMENT: usize = CONFIGURATION + 8;
 type Configuration = unsafe extern "efiapi" fn(*mut c_void, *mut *mut c_void) -> Status;
 
 pub(super) struct Cible {
+    profil: Profil,
     pub(super) enfant: Handle,
     pub(super) racine: Handle,
     io: *mut pci_io::Protocol,
@@ -57,15 +97,23 @@ unsafe fn localiser(
     Ok(h)
 }
 
-// OvmfPkg/PciHostBridgeUtilityLib, ACPI PNP0A03 UID 0, PCI 05.0.
+// OvmfPkg/PciHostBridgeUtilityLib, ACPI PNP0A03 UID 0.
 // Le suffixe du volume ne sert jamais à choisir une autre fonction.
 const NOEUD_RACINE: [u8; PCI] = [2, 1, 12, 0, 0xd0, 0x41, 3, 10, 0, 0, 0, 0];
-const NOEUD_PCI: [u8; 6] = [1, 1, 6, 0, 0, 5];
 
 // Vérifier les en-têtes avant les corps. La fin de la région RAM
 // ne détermine pas la longueur de l'objet renvoyé par EFI.
-unsafe fn direct(m: &Carte<'_>, p: *mut c_void, taille: usize, etape: u64) -> R<()> {
-    for (offset, attendu) in [(0, NOEUD_RACINE.as_slice()), (PCI, NOEUD_PCI.as_slice())] {
+unsafe fn direct(
+    m: &Carte<'_>,
+    p: *mut c_void,
+    taille: usize,
+    etape: u64,
+    profil: Profil,
+) -> R<()> {
+    for (offset, attendu) in [
+        (0, NOEUD_RACINE.as_slice()),
+        (PCI, profil.noeud().as_slice()),
+    ] {
         if offset == taille {
             break;
         }
@@ -83,8 +131,8 @@ unsafe fn direct(m: &Carte<'_>, p: *mut c_void, taille: usize, etape: u64) -> R<
     Ok(())
 }
 
-unsafe fn chemin(m: &Carte<'_>, p: *mut c_void) -> R<()> {
-    direct(m, p, MEDIA, 3)?;
+unsafe fn chemin(m: &Carte<'_>, p: *mut c_void, profil: Profil) -> R<()> {
+    direct(m, p, MEDIA, 3, profil)?;
     // Même budget de chemin que passif-gestion. Exiger une instance et
     // n'accepter après le contrôleur que les noeuds de support HD/CDROM.
     let mut i = MEDIA;
@@ -99,21 +147,36 @@ unsafe fn chemin(m: &Carte<'_>, p: *mut c_void) -> R<()> {
     }
 }
 
-unsafe fn prefixe(m: &Carte<'_>, p: *mut c_void, longueur: usize) -> R<()> {
-    direct(m, p, longueur, 6)?;
+unsafe fn prefixe(m: &Carte<'_>, p: *mut c_void, longueur: usize, profil: Profil) -> R<()> {
+    direct(m, p, longueur, 6, profil)?;
     let fin = m.lire(p.wrapping_byte_add(longueur).cast::<[u8; 4]>(), 6)?;
     exiger(fin == FIN, 6)
 }
 
 pub(super) unsafe fn identifier(
     bs: &BootServices,
-    disque: Handle,
+    profil: Profil,
     tampon: &mut [u64],
     o: &mut ObservationDxe,
     suivi: Option<&mut utilisateurs::Suivi>,
 ) -> R<Cible> {
-    let p = protocole(bs, disque, device_path::PROTOCOL_GUID, 3)?;
-    chemin(&carte(bs, tampon, 2)?, p)?;
+    // Le chemin local du réseau ne sert que de clé pour LocateDevicePath.
+    // Les préfixes des handles réellement obtenus, GetLocation et les
+    // lectures PCI doivent tous confirmer la même fonction.
+    let mut demande = [0u8; MEDIA + 4];
+    let p = match profil {
+        Profil::Disque(disque) => {
+            let p = protocole(bs, disque, device_path::PROTOCOL_GUID, 3)?;
+            chemin(&carte(bs, tampon, 2)?, p, profil)?;
+            p
+        }
+        Profil::Ethernet => {
+            demande[..PCI].copy_from_slice(&NOEUD_RACINE);
+            demande[PCI..MEDIA].copy_from_slice(&profil.noeud());
+            demande[MEDIA..].copy_from_slice(&FIN);
+            demande.as_mut_ptr().cast()
+        }
+    };
     let enfant = localiser(bs, p, pci_io::PROTOCOL_GUID, MEDIA, 4)?;
     let racine = localiser(bs, p, RACINE, PCI, 5)?;
     exiger(racine != enfant, 6)?;
@@ -127,9 +190,10 @@ pub(super) unsafe fn identifier(
     let io = protocole(bs, enfant, pci_io::PROTOCOL_GUID, 6)?.cast();
     let pont = protocole(bs, racine, RACINE, 6)?;
     let m = carte(bs, tampon, 6)?;
-    prefixe(&m, ep, MEDIA)?;
-    prefixe(&m, rp, PCI)?;
+    prefixe(&m, ep, MEDIA, profil)?;
+    prefixe(&m, rp, PCI, profil)?;
     let cible = Cible {
+        profil,
         enfant,
         racine,
         io,
@@ -138,29 +202,42 @@ pub(super) unsafe fn identifier(
     o.racine = 1;
     o.chemin = 1;
     let (seg, bus, devfn) = cible.adresse(&m, 7)?;
-    exiger((seg, bus, devfn) == (0, 0, 0x28), 7)?;
+    exiger(
+        (seg, bus, devfn) == (0, 0, u64::from(profil.appareil()) << 3),
+        7,
+    )?;
     (o.segment, o.bus, o.devfn) = (seg, bus, devfn);
     let id = cible.lire(&m, 0, 8)?;
     let classe = cible.lire(&m, 8, 8)?;
     let entete = cible.lire(&m, 12, 8)?;
-    exiger(
-        id == 0x1001_1af4 && classe >> 8 == 0x010000 && (entete >> 16) & 127 == 0,
-        8,
-    )?;
+    profil.verifier(id, classe, entete)?;
     (o.ident, o.classe) = (id, classe);
-    let io = cible.lire(&m, 16, 9)?;
-    let mem = cible.lire(&m, REGISTRE, 9)?;
-    // Ce témoin a BAR0 I/O et BAR1 mémoire 32 bits. Aucun sizing écrit.
-    exiger(
-        io & 3 == 1
-            && (io & !3) != 0
-            && io < 65536
-            && (io & !3) % 128 == 0
-            && mem & 7 == 0
-            && (mem & !15) != 0,
-        9,
-    )?;
-    (o.bar0, o.index, o.registre, o.brut) = (io, INDEX.into(), REGISTRE.into(), mem);
+    let bar0 = cible.lire(&m, 16, 9)?;
+    // Les deux profils utilisent de la mémoire 32 bits. Le BAR0 réseau
+    // est déjà le BAR visé. Ne jamais sonder un autre BAR pour sa taille.
+    let mem = match profil {
+        Profil::Disque(_) => {
+            let mem = cible.lire(&m, 20, 9)?;
+            exiger(
+                bar0 & 3 == 1
+                    && (bar0 & !3) != 0
+                    && bar0 < 65536
+                    && (bar0 & !3) % 128 == 0
+                    && mem & 7 == 0,
+                9,
+            )?;
+            mem
+        }
+        Profil::Ethernet => {
+            exiger(bar0 % profil.octets() == 0, 9)?;
+            bar0
+        }
+    };
+    exiger(mem & !15 != 0, 9)?;
+    o.bar0 = bar0;
+    o.index = profil.index().into();
+    o.registre = 16 + 4 * o.index;
+    o.brut = mem;
     Ok(cible)
 }
 
@@ -211,7 +288,7 @@ impl Cible {
             10,
         )?;
         let mut p = null_mut();
-        succes(bar(self.io, INDEX, null_mut(), &mut p), 10)?;
+        succes(bar(self.io, self.profil.index(), null_mut(), &mut p), 10)?;
         exiger(!p.is_null(), 10)?;
         // GetBarAttributes alloue une copie. Libérer aussi sur échec de
         // décodage. Configuration prête son tampon, qui reste au pont.
@@ -222,7 +299,7 @@ impl Cible {
                 11,
             )?;
             let b = m.lire(p.cast::<[u8; OCTETS + 2]>(), 11)?;
-            decoder_bar(o, &b)
+            decoder_bar(self.profil, o, &b)
         });
         succes((bs.free_pool)(p), 12)?;
         lecture?;
@@ -253,15 +330,13 @@ impl Cible {
 
     pub(super) unsafe fn reverifier(&self, m: &Carte<'_>, o: &ObservationDxe) -> R<()> {
         exiger(self.adresse(m, 22)? == (o.segment, o.bus, o.devfn), 22)?;
-        for (reg, valeur) in [
-            (0, o.ident),
-            (8, o.classe),
-            (16, o.bar0),
-            (REGISTRE, o.brut),
-        ] {
+        for (reg, valeur) in [(0, o.ident), (8, o.classe), (16, o.bar0)] {
             exiger(self.lire(m, reg, 22)? == valeur, 22)?;
         }
-        Ok(())
+        match self.profil {
+            Profil::Disque(_) => exiger(self.lire(m, 20, 22)? == o.brut, 22),
+            Profil::Ethernet => exiger(o.bar0 == o.brut, 22),
+        }
     }
 }
 
@@ -312,7 +387,7 @@ fn qword(d: &[u8], etape: u64) -> R<Ressource> {
     Ok(r)
 }
 
-fn decoder_bar(o: &mut ObservationDxe, donnees: &[u8]) -> R<()> {
+fn decoder_bar(profil: Profil, o: &mut ObservationDxe, donnees: &[u8]) -> R<()> {
     let b = qword(liste(donnees, 11)?, 11)?;
     // EDK II PciIoGetBarAttributes expose PciBar.Alignment, pas forcément
     // le dernier octet. La longueur est lue, puis confrontée au profil.
@@ -321,7 +396,7 @@ fn decoder_bar(o: &mut ObservationDxe, donnees: &[u8]) -> R<()> {
     exiger(
         b.espace == 0
             && b.largeur == 32
-            && b.octets == 4096
+            && b.octets == profil.octets()
             && b.debut == (o.brut & !15)
             && b.debut % b.octets == 0
             && (m == b.debut + b.octets - 1 || masque)
@@ -407,12 +482,20 @@ mod tests {
             brute: &brut,
             pas: 48,
         };
-        assert!(unsafe { chemin(&m, v.0.as_mut_ptr().cast()) }.is_ok());
-        assert!(unsafe { prefixe(&m, v.0.as_mut_ptr().cast(), MEDIA) }.is_err());
+        assert!(unsafe { chemin(&m, v.0.as_mut_ptr().cast(), Profil::Disque(null_mut())) }.is_ok());
+        assert!(unsafe {
+            prefixe(
+                &m,
+                v.0.as_mut_ptr().cast(),
+                MEDIA,
+                Profil::Disque(null_mut()),
+            )
+        }
+        .is_err());
         for i in [3, 8, 16, 17, 18, 20, 60] {
             v.0[i] ^= 1;
             assert_eq!(
-                unsafe { chemin(&m, v.0.as_mut_ptr().cast()) },
+                unsafe { chemin(&m, v.0.as_mut_ptr().cast(), Profil::Disque(null_mut())) },
                 Err((3, INCONNU))
             );
             v.0[i] ^= 1;
@@ -427,19 +510,88 @@ mod tests {
                 brut: 0xf000,
                 ..Default::default()
             };
-            decoder_bar(&mut o, &b).unwrap();
+            decoder_bar(Profil::Disque(null_mut()), &mut o, &b).unwrap();
             assert_eq!((o.hote, o.octets, o.granularite), (0xf000, 4096, 32));
             for i in [0, 1, 3, 4, 5, 6, 14, 22, 30, 38, 46, 47] {
                 let mut autre = b.clone();
                 autre[i] ^= 1;
-                assert_eq!(decoder_bar(&mut o, &autre), Err((11, INCONNU)));
+                assert_eq!(
+                    decoder_bar(Profil::Disque(null_mut()), &mut o, &autre),
+                    Err((11, INCONNU))
+                );
             }
         }
         let mut o = ObservationDxe {
             brut: 0xf000,
             ..Default::default()
         };
-        assert!(decoder_bar(&mut o, &[0x79, 0]).is_err());
+        assert!(decoder_bar(Profil::Disque(null_mut()), &mut o, &[0x79, 0]).is_err());
+    }
+
+    #[test]
+    fn le_chemin_reseau_doit_designer_la_fonction_complete() {
+        #[repr(align(4096))]
+        struct Chemin([u8; MEDIA + 4]);
+        let mut v = Chemin([
+            2, 1, 12, 0, 0xd0, 0x41, 3, 10, 0, 0, 0, 0, 1, 1, 6, 0, 0, 7, 0x7f, 0xff, 4, 0,
+        ]);
+        let p = v.0.as_mut_ptr().cast::<c_void>();
+        let brut = page_test(p.addr(), efi::BOOT_SERVICES_DATA, 0);
+        let m = Carte {
+            brute: &brut,
+            pas: 48,
+        };
+        assert_eq!(unsafe { prefixe(&m, p, MEDIA, Profil::Ethernet) }, Ok(()));
+        assert_eq!(
+            unsafe { prefixe(&m, p, MEDIA, Profil::Disque(null_mut())) },
+            Err((6, INCONNU))
+        );
+        for i in [3, 8, 16, 17, 18, 19, 20] {
+            v.0[i] ^= 1;
+            assert_eq!(
+                unsafe { prefixe(&m, p, MEDIA, Profil::Ethernet) },
+                Err((6, INCONNU))
+            );
+            v.0[i] ^= 1;
+        }
+    }
+
+    #[test]
+    fn identite_et_bar_memoire_82574l_sans_repli_sur_le_disque() {
+        let nic = Profil::Ethernet;
+        let disque = Profil::Disque(null_mut());
+        assert_eq!(nic.index(), 0);
+        assert_eq!(nic.verifier(0x10d3_8086, 0x0200_0000, 0), Ok(()));
+        assert_eq!(nic.verifier(0x1001_1af4, 0x0100_0000, 0), Err((8, INCONNU)));
+        assert_eq!(
+            disque.verifier(0x10d3_8086, 0x0200_0000, 0),
+            Err((8, INCONNU))
+        );
+        assert_eq!(nic.verifier(0x10d3_8086, 0x0201_0000, 0), Err((8, INCONNU)));
+        assert_eq!(
+            nic.verifier(0x10d3_8086, 0x0200_0000, 1 << 16),
+            Err((8, INCONNU))
+        );
+        let base = 0x8000_0000;
+        let mut o = ObservationDxe {
+            brut: base,
+            ..Default::default()
+        };
+        let bar =
+            |debut: u64, n: u64, max: u64| [&descriptor(0, debut, n, max)[..], &[0x79, 0]].concat();
+        for max in [0x1ffff, base + 0x1ffff] {
+            let b = bar(base, 0x20000, max);
+            assert_eq!(decoder_bar(nic, &mut o, &b), Ok(()));
+            assert_eq!((o.hote, o.octets), (base, 0x20000));
+            assert_eq!(decoder_bar(disque, &mut o, &b), Err((11, INCONNU)));
+        }
+        for b in [
+            bar(base, 0x1000, 0xfff),
+            bar(base + 0x20000, 0x20000, 0x1ffff),
+            bar(base, 0x20000, u64::MAX),
+        ] {
+            assert_eq!(decoder_bar(nic, &mut o, &b), Err((11, INCONNU)));
+        }
     }
 
     #[test]

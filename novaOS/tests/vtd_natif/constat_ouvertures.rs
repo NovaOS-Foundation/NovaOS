@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Enfant VirtIO-blk du banc Q35. Inventaires UEFI OpenProtocolInformation
+//! Témoins indépendants du banc Q35. Inventaires UEFI OpenProtocolInformation
 //! avant et après les consultations du pont et de l'enfant. Aucune durée
 //! intermédiaire, identité Driver Binding, exclusivité ou autorité déduite.
 #[cfg(not(any(
@@ -166,7 +166,13 @@ fn candidat(liste: &[Ligne], attributs: u32, controleur: u32) -> Result<Option<u
     Ok(agent)
 }
 
-fn relever(d: &ObservationDxe, o: &Ouverts) -> Result<Constat, &'static str> {
+type Listes<'a> = [&'a [Ligne]; 4];
+
+fn relever<'a>(
+    d: &ObservationDxe,
+    o: &'a Ouverts,
+    dxe: &str,
+) -> Result<(Constat, Listes<'a>), &'static str> {
     match (o.etape, o.statut) {
         (100, 0) => {}
         (1..=7, 1..)
@@ -179,13 +185,10 @@ fn relever(d: &ObservationDxe, o: &Ouverts) -> Result<Constat, &'static str> {
         }
         _ => return Err("statut"),
     }
-    if !matches!(
-        super::constat_dxe::examiner(d),
-        "enfant" | "parent" | "inconnu"
-    ) {
+    if !matches!(dxe, "enfant" | "parent" | "inconnu") {
         return Err("dxe");
     }
-    let mut listes: [&[Ligne]; 4] = [&[]; 4];
+    let mut listes: Listes<'_> = [&[]; 4];
     let mut reste = &o.lignes[..];
     for (liste, &n) in listes.iter_mut().zip(&o.nombres) {
         let n = usize::try_from(n).map_err(|_| "capacite")?;
@@ -236,11 +239,26 @@ fn relever(d: &ObservationDxe, o: &Ouverts) -> Result<Constat, &'static str> {
     }
     c.image = c.relation(images);
     c.appareil = c.relation(appareils);
-    Ok(c)
+    Ok((c, listes))
 }
 
 pub(crate) fn examiner(d: &ObservationDxe, o: &Ouverts) -> Constat {
-    relever(d, o).unwrap_or_else(Constat::vide)
+    relever(d, o, super::constat_dxe::examiner(d))
+        .map(|(c, _)| c)
+        .unwrap_or_else(Constat::vide)
+}
+
+// Rendre les quatre vues empruntées à l'examen du graphe seulement après
+// validation du BAR0 82574L, des relations et des variations par clé.
+pub(super) fn reseau<'a>(
+    d: &ObservationDxe,
+    o: &'a Ouverts,
+) -> (&'static str, Constat, Listes<'a>) {
+    let dxe = super::constat_dxe::reseau(d);
+    match relever(d, o, dxe) {
+        Ok((c, v)) => (dxe, c, v),
+        Err(m) => (dxe, Constat::vide(m), [&[]; 4]),
+    }
 }
 
 #[cfg(test)]
@@ -554,6 +572,7 @@ mod tests_ouvertures {
                 variante: 0,
                 dxe: true,
                 ouvertures: true,
+                agents: false,
             };
             let (d, o) = temoin();
             let mut incoherent = o;

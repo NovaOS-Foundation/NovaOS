@@ -7,6 +7,8 @@ use crate::{
     memory::firmware::remise_oem::importer,
 };
 use core::cell::Cell;
+#[path = "constat_agents.rs"]
+mod constat_agents;
 #[path = "constat_dxe.rs"]
 mod constat_dxe;
 #[path = "constat_ouvertures.rs"]
@@ -92,10 +94,23 @@ pub(crate) fn initialiser(ligne: &[u8]) -> Option<Passage> {
     let longue = boot_id::retirer_origine_ram().ok();
     let paire = courte.is_some() && longue.is_some();
     let mut import = importer(&lancement);
-    // Les deux cartes ont été contrôlées avant cet appel. Le constat
-    // appartient à ce démarrage seulement. Il ne rejoint ni le domaine
-    // OEM ni le titre passif et son attribution ne décide pas pour le réseau.
-    if let Ok(recu) = &mut import {
+    // Le profil AGT001 s'arrête au contrôle. Même si la structure du
+    // graphe concorde, aucun producteur ne donne les garanties de remise.
+    // Ne jamais laisser le dossier synthétique suppléer ces absences.
+    if lancement.agents {
+        import = import.and_then(|mut recu| {
+            let d = recu.retirer_dxe().ok_or("absence-dxe")?;
+            let o = recu.retirer_ouvertures().ok_or("absence-ouvertures")?;
+            let a = recu.retirer_agents().ok_or("absence-agents")?;
+            d.tracer("bsp", lancement.generation, hal::log);
+            o.tracer("bsp", lancement.generation, hal::log);
+            a.tracer("bsp", lancement.generation, hal::log);
+            let constat = constat_agents::examiner(&d, &o, &a);
+            constat.tracer(hal::log);
+            Err("controle-efi")
+        });
+    } else if let Ok(recu) = &mut import {
+        // Les témoins v4/v5 du disque restent étrangers à la décision réseau.
         if let Some(v) = recu.retirer_dxe() {
             v.tracer("bsp", lancement.generation, hal::log);
             let usages = recu.retirer_ouvertures();
@@ -164,7 +179,7 @@ impl Passage {
     ) -> Result<Lien, &'static str> {
         let origine = self.origine.take().ok_or("amont")?;
         let d = &origine.lancement;
-        if !origine.recu.correspond(d)
+        if d.agents || !origine.recu.correspond(d)
             || origine.courte != courte
             || boot_id::current() != Some(courte)
         {

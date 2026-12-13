@@ -273,8 +273,15 @@ mod relais {
         // Les protocoles EFI et leurs éventuels tampons temporaires restent
         // dans observer. Réutiliser TAMPON avant les deux relevés de carte.
         let mut usages = None;
+        let mut agents = None;
         let observation = if d.dxe {
-            let v = if d.ouvertures {
+            let v = if d.agents {
+                let (v, o, a) =
+                    super::observation_dxe::observer_agents(st, image, &mut *(&raw mut TAMPON));
+                usages = Some(o);
+                agents = Some(a);
+                v
+            } else if d.ouvertures {
                 let (v, o) = super::observation_dxe::observer_ouverts(
                     st,
                     disque,
@@ -291,6 +298,11 @@ mod relais {
             });
             if let Some(o) = &usages {
                 o.tracer("efi", d.generation, |ligne| {
+                    let _ = writeln!(Trace, "{ligne}");
+                });
+            }
+            if let Some(a) = &agents {
+                a.tracer("efi", d.generation, |ligne| {
                     let _ = writeln!(Trace, "{ligne}");
                 });
             }
@@ -311,6 +323,11 @@ mod relais {
         }
         if let Some(o) = usages {
             if !o.joindre(&mut envoi.piece, &d) {
+                return None;
+            }
+        }
+        if let Some(a) = agents {
+            if !a.joindre(&mut envoi.piece, &d) {
                 return None;
             }
         }

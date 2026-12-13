@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
-//! Témoin DXE du disque de démarrage, sur demande DXE001 ou OUV001.
+//! Témoin DXE du disque en v4/v5 ou de la fonction Ethernet en v6.
 //! Deux domaines sans transfert de droit. Le transport vérifie la provenance
 //! dans le banc et l'intégrité, le BSP examine séparément l'attribution.
 use super::{Demande, FIN, SCELLE, TAILLE};
 use core::fmt;
 use sha2::{Digest, Sha256};
 pub const DEMANDE: &[u8; 6] = b"DXE001";
-const USAGE: &[u8; 8] = b"VBLKDX01";
+fn usage(d: &Demande) -> &'static [u8; 8] {
+    if d.agents { b"NICDX001" } else { b"VBLKDX01" }
+}
 const ENTETE: usize = 72;
 const MOTS: usize = 19 + 4 * 7;
 const FIN_DXE: usize = ENTETE + MOTS * 8;
@@ -88,7 +90,9 @@ impl ObservationDxe {
             || self.nombre > self.gcd.len() as u64
             || p[SCELLE..].iter().any(|&v| v != 0)
             || p[..8]
-                != (if d.ouvertures {
+                != (if d.agents {
+                    super::PIECE_AGENTS
+                } else if d.ouvertures {
                     super::PIECE_OUV
                 } else {
                     super::PIECE_DXE
@@ -98,7 +102,7 @@ impl ObservationDxe {
         }
         let (reseau, suite) = p.split_at_mut(SCELLE);
         let b = &mut suite[..TAILLE_DXE];
-        b[..8].copy_from_slice(USAGE);
+        b[..8].copy_from_slice(usage(d));
         b[8..12].copy_from_slice(&1u32.to_le_bytes());
         b[12..16].copy_from_slice(&(TAILLE_DXE as u32).to_le_bytes());
         b[16..24].copy_from_slice(&d.generation.to_le_bytes());
@@ -151,7 +155,7 @@ impl ObservationDxe {
 pub(super) fn lire(p: &[u8; TAILLE], d: &Demande) -> Result<ObservationDxe, &'static str> {
     let b = &p[SCELLE..SCELLE + TAILLE_DXE];
     if !d.dxe
-        || b[..8] != USAGE[..]
+        || b[..8] != usage(d)[..]
         || b[8..12] != 1u32.to_le_bytes()
         || b[12..16] != (TAILLE_DXE as u32).to_le_bytes()
         || b[FIN_DXE..] != Sha256::digest(&b[..FIN_DXE])[..]

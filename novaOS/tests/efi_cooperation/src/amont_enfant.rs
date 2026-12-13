@@ -125,6 +125,7 @@ mod tests {
             defi: [0xab; 16],
             dxe: false,
             ouvertures: false,
+            agents: false,
             generation: u64::MAX,
         }
     }
