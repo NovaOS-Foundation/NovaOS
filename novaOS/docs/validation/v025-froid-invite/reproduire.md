@@ -23,7 +23,7 @@
 | Pièce / item | SHA-256 |
 |---|---|
 | `OS-archives/v025-froid-invite-1312/MANIFESTE` · 221 | `aa2f165f1c146be27a345dfbd5ae7fcf159700acff2b63035df1e48877c8b26f` |
-| `components/novakernel.lock.json` | `af32bd56444b686e26c9f4398f514d9df2b52507e91cddf390110b203bde0e39` |
+| `components/novakernel.lock.json` | `27c8c7536ef9016c38b0abef8e8bbd638e8cea8965ba9fbbc66bc8068e5ee784` |
 | `recu.json` · 9 303 fichiers / files | `6fbc69c99c2f1ace94758c8248ac0515e213a5a5615dc2caaa3a9ddd387abfa2` |
 | Froid / cold · novaos | `5ca75788622444b54ba026c9f67f83e213fcaab6baecf5fb33d480fb479c27ca` |
 | Froid / cold · NOVAOS.ELF | `b1804d0adf07b55b124070ebc5b6906852d5b06b5d986d07fb38a2ea8c0e8904` |

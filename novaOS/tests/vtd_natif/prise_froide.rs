@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Projection hôte exclusivement. Aucun titre réel, accès BAR ni appel du cycle.
+mod dynabook {
+    include!("perimetre_dynabook.rs");
+}
+
 use super::liaison_froide::{Incident, verifier as examiner};
 use super::*;
 use crate::hardware::physical_dma::remise_froide::{self, Liaison, Origine, Periode, TitreTardif};
