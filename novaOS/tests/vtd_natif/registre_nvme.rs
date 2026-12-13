@@ -231,11 +231,10 @@ fn concordance_avec_le_domaine() {
 #[test]
 fn transition_du_domaine_sous_emprunt_exclusif() {
     use super::{EcartEmprunt::Prepare, State, exemple};
-    let mut domaine = exemple(Prepare);
+    // Conserver le registre qui a autorisé les alias, avant la liaison.
+    // Le vrai retrait VT-d n'est pas exécuté par cette projection hôte.
+    let mut domaine = super::construire_exemple(Prepare, false);
     let bail = domaine.lease.unwrap();
-    // Seulement sur hôte, isoler la liaison et la décision sur les états
-    // fournis. Le vrai retrait VT-d n'est pas exécuté par cette projection.
-    domaine.registre = Some(nouveau());
     assert!(domaine.registre_nvme().is_none());
     assert!(!domaine.lier_registre(bail));
     domaine.state = State::Quarantine;
