@@ -1376,3 +1376,223 @@ impl Registre<'_> {
 }
 #[path="arbre_pci.rs"]
 mod arbre_pci;
+
+// Module local pour conserver les chemins des anciens lecteurs hôtes isolés.
+// Aucune construction de démarrage n'inclut cette projection.
+#[cfg(all(test, target_os = "macos"))]
+#[allow(unused_imports)]
+pub(crate) use projection_nvme::{
+    ProjectionNvme, ReleveNvme, RessourceNvme, projeter_nvme, relever_nvme,
+};
+
+#[cfg(all(test, target_os = "macos"))]
+#[allow(dead_code)]
+mod projection_nvme {
+    use super::{Adresse, Cell, Detail, Fonction, Plage, R, Registre, Vue, arbre_pci, corroborer};
+
+    /// Une seule acquisition sur copie. Le rappel fournit les mots du BDF demandé
+    /// et doit signaler toute lacune de sa source avant d'utiliser le relevé.
+    pub(crate) struct ReleveNvme<'a> {
+        registre: Registre<'a>,
+        fs: &'a [Fonction],
+        fonction: &'a Fonction,
+        vue: Vue,
+    }
+
+    impl ReleveNvme<'_> {
+        pub(crate) fn adresse(&self) -> Adresse {
+            adresse(self.fonction)
+        }
+
+        pub(crate) fn vue(&self) -> &Vue {
+            &self.vue
+        }
+
+        pub(crate) fn registre(&self) -> Registre<'_> {
+            self.registre
+        }
+
+        pub(crate) fn fonctions(&self) -> &[Fonction] {
+            self.fs
+        }
+    }
+
+    fn adresse(f: &Fonction) -> Adresse {
+        (f.segment, f.bus, f.devfn)
+    }
+
+    fn unique(fs: &[Fonction], a: Adresse) -> R<&Fonction> {
+        let mut candidats = fs.iter().filter(|f| adresse(f) == a);
+        let f = candidats.next().ok_or("fonction PCI absente")?;
+        if candidats.next().is_some() {
+            return Err("fonction PCI ambigue");
+        }
+        Ok(f)
+    }
+
+    pub(crate) fn relever_nvme<'a>(
+        registre: Registre<'a>,
+        fs: &'a [Fonction],
+        adresse: Adresse,
+        lire: impl Fn(usize) -> u32,
+        detail: &Cell<Option<Detail>>,
+    ) -> R<ReleveNvme<'a>> {
+        let fonction = unique(fs, adresse)?;
+        if fonction.classe >> 8 != 0x010802 || fonction.pont.is_some() {
+            return Err("fonction terminale NVMe attendue");
+        }
+        let vue = super::observer_attribue(
+            lire,
+            |_, _| {},
+            Some(Some(fonction)),
+            detail,
+            Some((adresse, registre)),
+            &Cell::new(None),
+        )?
+        .ok_or("fonction NVMe absente")?;
+        Ok(ReleveNvme { registre, fs, fonction, vue })
+    }
+
+    /// Champs du registre EFI. Pour une racine, seul le segment est renseigné
+    /// dans titulaire. Les deux zéros ne désignent aucune fonction enfant.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub(crate) struct RessourceNvme {
+        pub(crate) titulaire: Adresse,
+        pub(crate) registre: u8,
+        pub(crate) cpu: u64,
+        pub(crate) bus: u64,
+        pub(crate) octets: u64,
+        pub(crate) source: u8,
+        pub(crate) role: u8,
+    }
+
+    impl From<Plage> for RessourceNvme {
+        fn from(p: Plage) -> Self {
+            Self {
+                titulaire: p.titulaire,
+                registre: p.registre,
+                cpu: p.cpu,
+                bus: p.bus,
+                octets: p.n,
+                source: p.source,
+                role: p.role,
+            }
+        }
+    }
+
+    /// Vue descriptive empruntée. Le contrôle global de l'inventaire, la
+    /// période et les titres de chaque page restent à la charge de l'appelant.
+    pub(crate) struct ProjectionNvme<'a> {
+        releve: &'a ReleveNvme<'a>,
+        mots: &'a [u32; 6],
+        bar: Plage,
+        racine: Plage,
+        ponts: &'a [Adresse],
+    }
+
+    impl ProjectionNvme<'_> {
+        pub(crate) fn adresse(&self) -> Adresse {
+            self.releve.adresse()
+        }
+
+        pub(crate) fn fonction(&self) -> &Fonction {
+            self.releve.fonction
+        }
+
+        /// Les six DWORD PCI 10h..24h, mot haut compris pour un BAR 64 bits.
+        pub(crate) fn mots(&self) -> &[u32; 6] {
+            self.mots
+        }
+
+        pub(crate) fn bar0(&self) -> RessourceNvme {
+            self.bar.into()
+        }
+
+        pub(crate) fn emplacement(&self) -> u8 {
+            (self.bar.registre - 16) / 4
+        }
+
+        /// nova_barres consigne l'offset PCI seul dans l'annexe. Le journal de
+        /// GetBarAttributes peut renseigner son index par une voie indépendante.
+        pub(crate) fn index_pi(&self) -> Option<u8> {
+            None
+        }
+
+        pub(crate) fn racine(&self) -> RessourceNvme {
+            self.racine.into()
+        }
+
+        pub(crate) fn ponts(&self) -> &[Adresse] {
+            self.ponts
+        }
+
+        /// Racine puis ponts dans l'ordre du chemin corroboré. Chaque niveau
+        /// reste distinct, même avec deux fenêtres de géométrie identique.
+        pub(crate) fn fenetres(&self) -> impl Iterator<Item = RessourceNvme> + '_ {
+            let registre = self.releve.registre();
+            core::iter::once(self.racine()).chain(self.ponts.iter().filter_map(move |p| {
+                registre
+                    .plages()
+                    .find(|e| e.source == 4 && e.registre == 32 && e.titulaire == *p)
+                    .map(RessourceNvme::from)
+            }))
+        }
+    }
+
+    // L'énumérateur doit avoir corroboré chaque pont. Rejeter une omission,
+    // une autre chaîne couvrant la feuille ou un mauvais bus secondaire.
+    fn verifier_parents(fs: &[Fonction], a: Adresse, ponts: &[Adresse]) -> R<()> {
+        let parents = fs.iter().filter(|f| {
+            f.segment == a.0 && f.pont.is_some_and(|(b, h)| b <= a.1 && a.1 <= h)
+        });
+        if parents.count() != ponts.len() {
+            return Err("filiation NVMe incomplete ou ambigue");
+        }
+        let (mut bus, mut borne) = (a.1, a.1);
+        for &p in ponts.iter().rev() {
+            let f = unique(fs, p)?;
+            let (debut, fin) = f.pont.ok_or("parent NVMe sans pont")?;
+            if f.classe >> 8 != 0x060400 || debut != bus || fin < borne {
+                return Err("bus du pont NVMe discordant");
+            }
+            bus = f.bus;
+            borne = fin;
+        }
+        Ok(())
+    }
+
+    /// Reprend les seules données déjà lues, après retrait du mapping. Une
+    /// divergence tolérée pour le diagnostic passif interdit la projection.
+    pub(crate) fn projeter_nvme<'a>(
+        releve: &'a ReleveNvme<'_>,
+        ponts: &'a [Adresse],
+        detail: &Cell<Option<Detail>>,
+    ) -> R<ProjectionNvme<'a>> {
+        let a = releve.adresse();
+        let v = releve.vue();
+        let r = releve.registre();
+        if corroborer(r, releve.fs, a, v, detail)? || v.opaque.is_some() {
+            return Err("corroboration NVMe incertaine");
+        }
+        verifier_parents(releve.fs, a, ponts)?;
+        let Some((16, base, None)) = v.spans[0] else {
+            return Err("BAR0 NVMe absent");
+        };
+        let (parent, n) = arbre_pci::chemin(r.plages(), a, ponts, base)?;
+        let bar = r
+            .plages()
+            .find(|e| e.source == 1 && e.titulaire == a && e.registre == 16 && e.n == n)
+            .ok_or("affectation NVMe absente")?;
+        let racine = r
+            .plages()
+            .find(|e| e.source == 0 && e.titulaire.0 == a.0 && (e.cpu, e.n) == parent)
+            .ok_or("fenetre racine NVMe absente")?;
+        Ok(ProjectionNvme {
+            releve,
+            mots: v.bruts[..6].try_into().map_err(|_| "mots NVMe incomplets")?,
+            bar,
+            racine,
+            ponts,
+        })
+    }
+}
