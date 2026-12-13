@@ -245,10 +245,24 @@ impl Stockage {
 
 impl Superviseur for Stockage {
     fn observer(&self) -> Option<Detention<'_>> {
+        self.verdict(self.examiner_avec(|_| {})?.ok()?)
+    }
+
+    #[cfg(vues_voisines)]
+    fn observer_decodeur(&self) -> Option<(Detention<'_>, (u32, u32), p::Fenetre)> {
+        let (source, id) = self.instantane()?;
+        let [fenetre] = source.preuve_bar?.zones else {
+            return None;
+        };
+        Some((self.verdict(source.examiner().ok()?)?, id, *fenetre))
+    }
+}
+
+impl Stockage {
+    fn verdict<'a>(&'a self, mut vue: Detention<'a>) -> Option<Detention<'a>> {
         use self::BorneStockage::*;
         use self::EcartNvme::*;
         let borne = self.borne.get();
-        let mut vue = self.examiner_avec(|_| {})?.ok()?;
         // Contre-épreuves sur copies. Le contrôleur ne reçoit ni la borne
         // d'injection ni le résultat attendu.
         match (borne, self.injection) {

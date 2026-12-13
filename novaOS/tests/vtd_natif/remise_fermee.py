@@ -103,7 +103,73 @@ def ajouter_froid(path):
 """))
 
 
-def main(dest, froid=False, emprunt=False, registre=False, alias=False):
+def ajouter_vues(path):
+    """Lire des descripteurs du modèle sans poser ni retirer de page."""
+    from emprunt_nvme import entre, constante
+    src = r.HW.parent
+    mem = (src / "memory/mod.rs").read_text()
+    arch = (src / "arch/x86_64/paging.rs").read_text()
+    frames = (src / "memory/frames.rs").read_text()
+    exacte = entre(mem, "pub(crate) fn vue_io_exacte(", "\nfn map_io_acces(")
+    # La table du modèle et son cache UC sont indépendants des pages proposées.
+    # Seul l'emprunt du tas du noyau est dirigé vers la table du fil d'essai.
+    corps = unique(exacte, "crate::heap::with_pages(", "table_cpu::with_pages(")
+    entree = (entre(arch, "pub fn leaf(", "\n#[cfg(")
+              + entre(arch, "pub fn matches(", "pub fn publish()"))
+    for nom, texte in (("vue_io_exacte", exacte), ("feuille_x86", entree)):
+        if any(m in texte for m in ("unsafe", "asm!", "map_io(", "read_volatile", "write_volatile")):
+            raise ValueError(nom)
+        print(nom, sha256(texte.encode()).hexdigest(), flush=True)
+    table = """
+    use std::{cell::RefCell, collections::BTreeMap};
+    enum Access { ReadOnly, ReadWrite, ReadExecute }
+    mod frames {
+""" + constante(frames, "pub const PHYS_MASK") + """
+    }
+    mod paging {
+        use super::{Access, Error};
+        pub fn device_cache() -> Result<u64, Error> { Ok(0x18) }
+""" + constante(arch, "const NX") + entree + """
+    }
+    mod table_cpu {
+        use super::*;
+        #[derive(Default)]
+        pub struct Espace(BTreeMap<u64, u64>, std::cell::Cell<usize>);
+        #[derive(Default)]
+        pub struct Memoire { pub space: Espace, pub frames: () }
+        thread_local! { static TABLE: RefCell<Memoire> = RefCell::default(); }
+        pub fn remplacer(pages: &[(usize,u64)]) {
+            TABLE.with_borrow_mut(|m| {
+                m.space = Espace::default();
+                for &(va, entree) in pages {
+                    assert!(m.space.0.insert(va as u64, entree).is_none());
+                }
+            });
+        }
+        pub fn lectures() -> usize {
+            TABLE.with_borrow(|m| m.space.1.get())
+        }
+        pub fn retirer(va: usize) {
+            TABLE.with_borrow_mut(|m| assert!(m.space.0.remove(&(va as u64)).is_some()));
+        }
+        impl Espace {
+            pub fn descriptor(&self, _: &(), va: u64) -> Result<u64, Error> {
+                self.1.set(self.1.get() + 1);
+                self.0.get(&va).copied().ok_or(Error::Missing)
+            }
+        }
+        pub fn with_pages<T>(f: impl FnOnce(&Memoire) -> Result<T, Error>) -> Result<T, Error> {
+            TABLE.with_borrow(f)
+        }
+    }
+    pub(crate) use table_cpu::{remplacer as feuilles, lectures, retirer};
+""" + entre(mem, "#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Error {", "pub type Result") + corps
+    path.write_text(unique(path.read_text(),
+                           '    pub fn vue_io_exacte(_: u64, _: usize) -> bool {\n        panic!("BAR")\n    }',
+                           table))
+
+
+def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=False):
     path = preparer(dest)
     options = ["--cfg", "remise_fermee", "--test"]
     refus_attendus = [("doubler", "E0382"), ("fabriquer", "E0451")]
@@ -135,6 +201,10 @@ def main(dest, froid=False, emprunt=False, registre=False, alias=False):
                 filtres.extend(["hardware::nvme_domain::alias_nvme::", "hardware::nvme_domain::feuille_alias::",
                                 "hardware::pci_inventory::resources::lab::"])
                 refus_attendus.append(("cle_alias_double", "E0382"))
+                if vues:
+                    ajouter_vues(path)
+                    options.extend(["--cfg", "vues_voisines"])
+                    filtres.append("prise_froide::relais::vues_voisines::")
     for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
         rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
                 "-Dwarnings", "-Coverflow-checks=yes", "-O"]
@@ -168,10 +238,11 @@ def main(dest, froid=False, emprunt=False, registre=False, alias=False):
 
 
 if __name__ == "__main__":
-    profils = ("--prise-froide", "--emprunt-nvme", "--registre-nvme", "--alias-nvme")
+    profils = ("--prise-froide", "--emprunt-nvme", "--registre-nvme", "--alias-nvme", "--vues-voisines")
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in profils):
         raise SystemExit("remise_fermee.py SORTIE [" + "|".join(profils) + "]")
     main(Path(sys.argv[1]).resolve(), froid=len(sys.argv) == 3,
          emprunt=sys.argv[-1] in profils[1:] and len(sys.argv) == 3,
          registre=sys.argv[-1] in profils[2:] and len(sys.argv) == 3,
-         alias=sys.argv[2:] == ["--alias-nvme"])
+         alias=sys.argv[-1] in profils[3:] and len(sys.argv) == 3,
+         vues=sys.argv[2:] == ["--vues-voisines"])

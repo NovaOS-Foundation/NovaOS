@@ -268,6 +268,39 @@ fn exercer_source(
     source_stockage: Option<&dyn Superviseur>,
     suite: Option<&Stockage>,
 ) -> (Verdict<()>, Etapes) {
+    exercer_chemin(
+        cas, ecart, source_stockage, suite,
+        #[cfg(vues_voisines)]
+        remise_froide::relais_froid::vues::Chemin::Historique,
+    )
+}
+
+#[cfg(vues_voisines)]
+mod vues_voisines {
+    include!("vues_voisines.rs");
+}
+
+#[cfg(vues_voisines)]
+fn exercer_avec_vues(
+    cas: Cas,
+    ecart: EcartNvme,
+    source_stockage: Option<&dyn Superviseur>,
+    suite: Option<&Stockage>,
+    vues: &dyn remise_froide::relais_froid::vues::Observateur,
+) -> (Verdict<()>, Etapes) {
+    exercer_chemin(
+        cas, ecart, source_stockage, suite,
+        remise_froide::relais_froid::vues::Chemin::Voisinage(vues),
+    )
+}
+
+fn exercer_chemin(
+    cas: Cas,
+    ecart: EcartNvme,
+    source_stockage: Option<&dyn Superviseur>,
+    suite: Option<&Stockage>,
+    #[cfg(vues_voisines)] chemin: remise_froide::relais_froid::vues::Chemin<'_>,
+) -> (Verdict<()>, Etapes) {
     use self::Cas::*;
     let octets = if ecart == EcartNvme::BarEtendu {
         0x8000
@@ -387,6 +420,8 @@ fn exercer_source(
             4,
             (cas != SansContinuite).then(|| stockage(4, 41, octets)),
             source_stockage,
+            #[cfg(vues_voisines)]
+            chemin,
         )?;
         etapes.preparations += 1;
 
