@@ -1,0 +1,4241 @@
+{
+  "assemblage": {
+    "novaDrivers": "7929b2b5ab7454f6ccdde8e34993b20811839247",
+    "novaKernel": "5bfa0331eb14a83cca7db71db37523427254724f",
+    "novaNet": "bf3f5920e43b8e17a1a4924e844ef6739a362742",
+    "novaOS": "ad2e6777541869c47534cb17b6e22fc3cf66d459",
+    "produits": {
+      "OS-build/continuite/aarch64": {
+        "sha256": "898c8522140d6a2a6a55f91f811f6f16b66f2def5914343748884bd4caa61ebe",
+        "taille": 4373336
+      },
+      "OS-build/continuite/x86_64": {
+        "sha256": "e9c2dd9bbdaafe7b46cb85ca5b0b6ce4fe96c9c413eabdbf8cdf92412f8c841d",
+        "taille": 4526512
+      },
+      "OS-build/passif/live-admission-a8": {
+        "sha256": "0aa29fbfd943a2b3489710547a48cb742d576d5639fabca16ffd10ea189dedf1",
+        "taille": 6124328
+      },
+      "OS-build/passif/live-admission-a8.stripped": {
+        "sha256": "acb728f7d07d00258d86f7ea2efb59c4448c3f9178dc76bc9577ac9127ac3cfb",
+        "taille": 5802016
+      },
+      "OS-build/passif/photo-decodeurs": {
+        "sha256": "5d5d80fd7a2fbd6aba09d5be8e639c2d83825f3134031176bdc44399a003d5a9",
+        "taille": 6334560
+      },
+      "OS-build/passif/photo-decodeurs.stripped": {
+        "sha256": "8fa97111f5d218389e31a364eb29aea9f39d6c048c9636816dfc40d30d213cf6",
+        "taille": 5982352
+      },
+      "OS-build/passifs-hotes/parcours-aarch64": {
+        "precedent": "82c4b79f9cbdc1162ae584152152113c803354a8f780c8985445b0ef6d1e3d55",
+        "sha256": "64a4d1ceb99c147d09b0b00eb9d2b27e77b39fb5799e7f52d84743c686be0c32",
+        "taille": 7593792
+      },
+      "OS-build/passifs-hotes/parcours-x86_64": {
+        "precedent": "82c4b79f9cbdc1162ae584152152113c803354a8f780c8985445b0ef6d1e3d55",
+        "sha256": "a075042b25664a1b842c86660cce5dc9a62692a1e3b00efa671f07e3eab74738",
+        "taille": 7373720
+      },
+      "OS-build/passifs-hotes/unite-aarch64": {
+        "precedent": "0d26ab598b1fca24a62c62853e36bc6ffa3417bec97d92f3dcabdcf4ec9c181e",
+        "sha256": "bc397150380ccef4a673d6fa0f690357021172dc5022268b9bdcd7014bef701a",
+        "taille": 2450080
+      },
+      "OS-build/passifs-hotes/unite-x86_64": {
+        "precedent": "0d26ab598b1fca24a62c62853e36bc6ffa3417bec97d92f3dcabdcf4ec9c181e",
+        "sha256": "2874d5e96db91b69ded224cf5bd1bd04e1e0d4ff1ae7d55269d68563f1addb36",
+        "taille": 2330664
+      },
+      "OS-build/reservation/aarch64": {
+        "sha256": "1a046bae51491510523d1ae80ace6ed28e4282382bacbc6f7ebc7bfc618deada",
+        "taille": 2127880
+      },
+      "OS-build/reservation/x86_64": {
+        "sha256": "509231425b7835ef69323112fe764c667d2a2c312a1126b5f62cd56233e1c573",
+        "taille": 2126152
+      },
+      "products/arm": {
+        "sha256": "12e51b1a499b3d4b3472186068725ad0bc5e515b1126ff3f42ad5fd292df0999",
+        "taille": 5083072
+      },
+      "products/arm.stripped": {
+        "sha256": "598be15117aa16b1ac82c7a9720a45ee6112b2d8e660e422cb261cd9159360f3",
+        "taille": 4731480
+      },
+      "products/host/aarch64/validation": {
+        "sha256": "da5456ba3df6a709c2d100a96f1675916d25dd68455c9ae936d8d47edd279ea2",
+        "taille": 2018488
+      },
+      "products/host/x86_64/validation": {
+        "sha256": "810f031c68e0fb83e9d3fc1b320bb051adb94d10be6c756b31475190c899c413",
+        "taille": 2042384
+      },
+      "products/modele.elf": {
+        "sha256": "ea103278f2935b80a57753dc9a0853c133635eabe40133348712d57a4bd1d09b",
+        "taille": 41392
+      },
+      "products/q35": {
+        "sha256": "a4494b419c6a2f57da2b24ee89c48dde2fc7b1062ad7276c10d5a5eb6463fd63",
+        "taille": 6785752
+      },
+      "products/q35.stripped": {
+        "sha256": "326cac42e4418faa8d19b5492b2473f0bd6e861faa0dd552405adcb8ebebd6bd",
+        "taille": 6449440
+      },
+      "products/x86": {
+        "sha256": "f1718c1fd28cead8665913fcc3da13a8255d81fa93192d7df2947a8eaeb17634",
+        "taille": 6047072
+      },
+      "products/x86.stripped": {
+        "sha256": "c95fafcc41c3fce47deebf0bb70ec3557282f24fb60cc1c91055202365b5d929",
+        "taille": 5789176
+      }
+    },
+    "recu": "2d2d25f6928b78104c9e4403c4d954a52f9feb322bfe29a13018daccf32a6b55"
+  },
+  "dossiers": {
+    "ALX": {
+      "admission": false,
+      "continuite_voisin_etablie": false,
+      "domaine_verifiable": false,
+      "liaison_demarrage_16_32": false,
+      "premier_manque": "garde_initiale_authentifiee",
+      "refus_alias": 30,
+      "titre_enfant_etabli": false,
+      "veto_gm107": true,
+      "voisin": "0000:00:17.0"
+    },
+    "TGP": {
+      "admission": false,
+      "continuite_voisin_etablie": false,
+      "domaine_verifiable": false,
+      "liaison_demarrage_16_32": false,
+      "premier_manque": "garde_initiale_authentifiee",
+      "refus_alias": 40,
+      "titre_enfant_etabli": false,
+      "veto_gm107": false,
+      "voisin": "0000:58:00.0"
+    }
+  },
+  "dxe": {
+    "cas": {
+      "amont-concurrent-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 44,
+        "canal": 4611686018427387905,
+        "cas": "amont-concurrent-alx",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 12460643179638954819,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 12460643179638954819,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 12460643179638954819,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 0,
+            "motif": "concurrent",
+            "pages": 32,
+            "poses": 0,
+            "protections": 0,
+            "retraits": 0,
+            "transferts": 0
+          },
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 12460643179638954819,
+        "image": "998723a6e29a2bb0b6b91fcdabb9ab91f07871a22d1e83f615873a45b7b9382d",
+        "incarnation": 1,
+        "issue": "Err(\"concurrent\")",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "e1c6d8e8bc9110a2fd1c9e0873486189fa27639cc2ab63410f9c2cfee817133d",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-concurrent-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 44,
+        "canal": 4611686018427387905,
+        "cas": "amont-concurrent-tgp",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5058576853263183230,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5058576853263183230,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 5058576853263183230,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 0,
+            "motif": "concurrent",
+            "pages": 32,
+            "poses": 0,
+            "protections": 0,
+            "retraits": 0,
+            "transferts": 0
+          },
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 5058576853263183230,
+        "image": "2e812cc8340ac40dd7b71a7701a52d04374e28bb1d0551986cab072d5a268b61",
+        "incarnation": 1,
+        "issue": "Err(\"concurrent\")",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "0861a3da5736561fc1156c1be6165bc41ccce8d033b6aa7efda4eefc2bf47b8b",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 16344971232649381713,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 16344971232649381713,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 16344971232649381713,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 16344971232649381713,
+        "image": "9e80ce3efd47babf2e9d74f00809d60df45dc59d09b6a702318ab1f74b0e2adf",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "5f8fff87711573cee039a2cc1c66ce80cb51df3983a20b314d8ea9f348bcb53c",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 4973619420988778895,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 4973619420988778895,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 4973619420988778895,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 4973619420988778895,
+        "image": "6a53519c2566d397f687aefaecbabc48608c2329d6d69bb6270866bf6f06e5ba",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "c9a51eaf3304a25888d79e591243d49238af780aed1fe7bab7ea0d7826490615",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-retrait-retour-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-retrait-retour-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 12883852310140814428,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 12883852310140814428,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 12883852310140814428,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": "retrait-retour",
+        "generation": 12883852310140814428,
+        "image": "db41bc39aa731e35c29755f7038cb11c2302129be557b217a22d1fdc758f759a",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": false,
+        "trace": "e93084e12668268c6b855efa2a92f70f38d63e6621df8366076038f17145df24",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-retrait-retour-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-retrait-retour-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 7790829411877548358,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 7790829411877548358,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 7790829411877548358,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": "retrait-retour",
+        "generation": 7790829411877548358,
+        "image": "87afe3626b3c8815a89a58f9316416c2ea52462d860c92e1bc457ee12d622823",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": false,
+        "trace": "546926c3d828a0892ce1ce6409b7492a548e005f016c4ee81250fac7b936fcf4",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-route-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 44,
+        "canal": 4611686018427387905,
+        "cas": "amont-route-alx",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5376092151942434739,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5376092151942434739,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 5376092151942434739,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 0,
+            "motif": "route",
+            "pages": 32,
+            "poses": 0,
+            "protections": 15,
+            "retraits": 0,
+            "transferts": 0
+          },
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 5376092151942434739,
+        "image": "3e443f3ae5afd45646c64354375034ba79fafc4e497f9fb54246ceba87c4a866",
+        "incarnation": 1,
+        "issue": "Err(\"route\")",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "7824e8e8331691ed017e8f7f5842dd9aac9dd197301c5fda47a1afd9dd8707ee",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-route-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 44,
+        "canal": 4611686018427387905,
+        "cas": "amont-route-tgp",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 1314167678885213150,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 1314167678885213150,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 1314167678885213150,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 0,
+            "motif": "route",
+            "pages": 32,
+            "poses": 0,
+            "protections": 15,
+            "retraits": 0,
+            "transferts": 0
+          },
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 1314167678885213150,
+        "image": "6946019f9e9466ed949c1dffc1765b3292d3ff0f415de4dd7e3ad41a897bf253",
+        "incarnation": 1,
+        "issue": "Err(\"route\")",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "ee8ec9831fdfc9d9352900a2a88d7b1793cb6f48ff1d613c80d1112aa9e2ad06",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-rupture-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 44,
+        "canal": 4611686018427387905,
+        "cas": "amont-rupture-alx",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5648127679289262064,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5648127679289262064,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 5648127679289262064,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "continuite",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 5648127679289262064,
+        "image": "a427e03691ef4bb9766f18cca8824349b4e35f57949b47df38fcc5a83e9739f6",
+        "incarnation": 1,
+        "issue": "Err(\"continuite\")",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "11cfe4fbdec08daea61351117988db2383b41ee3f9e5ab1d94063969aaa16898",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-rupture-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 44,
+        "canal": 4611686018427387905,
+        "cas": "amont-rupture-tgp",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 10093430969518280069,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 10093430969518280069,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 10093430969518280069,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "continuite",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 10093430969518280069,
+        "image": "8592348bf8a1cbecef0b2b48d2296fb38396a69584c084fd91d2c0fe6522c557",
+        "incarnation": 1,
+        "issue": "Err(\"continuite\")",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "d532ccda187d00cb20b7691048c62776a51c2a74b3d66cf9c000d3c87b0fa80e",
+        "unite": "fed91000",
+        "voisin": true
+      }
+    },
+    "produits": {
+      "acteur.elf": "ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3",
+      "charge": "af6de30b2682d054a42120b4296004c5b5f1e48d00a068171b2b5e612a621bae",
+      "novaos": "077a8f32011c93da1ce5894613e0f6612b9a9ea67e15bb9d5917e21fde8f70c4"
+    },
+    "rejets": 5294
+  },
+  "exclusions": [
+    13,
+    13
+  ],
+  "firmware": {
+    "code": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+    "magasin": "8c09b326b45951f539619b4d0f33e5e8fdbafa1cca9b173468f9df7e4a7725e0",
+    "series": {
+      "amont": 6,
+      "dxe": 10,
+      "dxe-4096": 2
+    }
+  },
+  "grand": {
+    "cas": {
+      "amont-ok-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "7beb3000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5266514496260511214,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5266514496260511214,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 5266514496260511214,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 5266514496260511214,
+        "image": "df1c596c92d751b9b84e42c1695a4fe600af5f967dad1a6d6d1775508ae2d9e6",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 4096,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5616,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5616,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 5808,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "140043000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "df348a77b13d97a9571254d13a3b19e00dcc2dffdfb5b24c7f56e4ea9b682fc1",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "7beb4000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 4195522851491171384,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 4195522851491171384,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 4195522851491171384,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 4195522851491171384,
+        "image": "d278d84e87dcb868644097e2f688a93e4c7b3ee1ae7ccfec007e7931e95b3d4c",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 4096,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5712,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5712,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 5904,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "140043000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "ecfdcc2a7bf266c8b9e05fe9ee0a13e37005eb9e23e56d3a043c26ce54699d70",
+        "unite": "fed91000",
+        "voisin": true
+      }
+    },
+    "produits": {
+      "acteur.elf": "ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3",
+      "charge": "af6de30b2682d054a42120b4296004c5b5f1e48d00a068171b2b5e612a621bae",
+      "novaos": "077a8f32011c93da1ce5894613e0f6612b9a9ea67e15bb9d5917e21fde8f70c4"
+    },
+    "rejets": 1056
+  },
+  "hotes": {
+    "aarch64": {
+      "ALX": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 259,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      },
+      "TGP": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 258,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      }
+    },
+    "x86_64": {
+      "ALX": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 259,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      },
+      "TGP": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 258,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      }
+    }
+  },
+  "imports": {
+    "aarch64-alx": [
+      "importe",
+      "sans",
+      "incomplete",
+      "autre",
+      "generation",
+      "carte",
+      "usage",
+      "importe",
+      "importe",
+      "importe",
+      "importe",
+      "signal",
+      "absente",
+      "attribut",
+      "type",
+      "trou",
+      "importe",
+      "attribut",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "reponse",
+      "provenance",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "reponse",
+      "lecture",
+      "absente",
+      "reponse",
+      "reponse",
+      "reponse",
+      "reponse",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "lecture NVS",
+      "instabilite NVS",
+      "provenance",
+      "provenance",
+      "format",
+      "format",
+      "instabilite",
+      "instabilite",
+      "instabilite",
+      "recouvrement",
+      "trou",
+      "type",
+      "attribut",
+      "geometrie"
+    ],
+    "aarch64-tgp": [
+      "importe",
+      "sans",
+      "incomplete",
+      "autre",
+      "generation",
+      "carte",
+      "usage",
+      "importe",
+      "importe",
+      "importe",
+      "importe",
+      "signal",
+      "absente",
+      "attribut",
+      "type",
+      "trou",
+      "importe",
+      "attribut",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "reponse",
+      "provenance",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "reponse",
+      "lecture",
+      "absente",
+      "reponse",
+      "reponse",
+      "reponse",
+      "reponse",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "lecture NVS",
+      "instabilite NVS",
+      "provenance",
+      "provenance",
+      "format",
+      "format",
+      "instabilite",
+      "instabilite",
+      "instabilite",
+      "recouvrement",
+      "trou",
+      "type",
+      "attribut",
+      "geometrie"
+    ],
+    "x86_64-alx": [
+      "importe",
+      "sans",
+      "incomplete",
+      "autre",
+      "generation",
+      "carte",
+      "usage",
+      "importe",
+      "importe",
+      "importe",
+      "importe",
+      "signal",
+      "absente",
+      "attribut",
+      "type",
+      "trou",
+      "importe",
+      "attribut",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "reponse",
+      "provenance",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "reponse",
+      "lecture",
+      "absente",
+      "reponse",
+      "reponse",
+      "reponse",
+      "reponse",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "lecture NVS",
+      "instabilite NVS",
+      "provenance",
+      "provenance",
+      "format",
+      "format",
+      "instabilite",
+      "instabilite",
+      "instabilite",
+      "recouvrement",
+      "trou",
+      "type",
+      "attribut",
+      "geometrie"
+    ],
+    "x86_64-tgp": [
+      "importe",
+      "sans",
+      "incomplete",
+      "autre",
+      "generation",
+      "carte",
+      "usage",
+      "importe",
+      "importe",
+      "importe",
+      "importe",
+      "signal",
+      "absente",
+      "attribut",
+      "type",
+      "trou",
+      "importe",
+      "attribut",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "reponse",
+      "provenance",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "reponse",
+      "lecture",
+      "absente",
+      "reponse",
+      "reponse",
+      "reponse",
+      "reponse",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "lecture NVS",
+      "instabilite NVS",
+      "provenance",
+      "provenance",
+      "format",
+      "format",
+      "instabilite",
+      "instabilite",
+      "instabilite",
+      "recouvrement",
+      "trou",
+      "type",
+      "attribut",
+      "geometrie"
+    ]
+  },
+  "pe": "f0c9f6fffc1b78e70bdf5ea3d33d51cc9cedb5800be3e7e747b41d3cc242f5ba",
+  "v3": {
+    "cas": {
+      "amont-attribut-temoin-alx": {
+        "attache": false,
+        "autre_canal": 4611686018427387906,
+        "bornes": 0,
+        "canal": 4611686018427387905,
+        "cas": "amont-attribut-temoin-alx",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e24000",
+        "efi": 0,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 10571492830869213792,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": null,
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 10571492830869213792,
+        "image": "37c812df9aec2b96a25c275e98a612232983113501d5abdea5a75cd8ddd7ca7c",
+        "incarnation": 1,
+        "issue": "Err(\"amont indisponible\")",
+        "memoire_mio": 384,
+        "motif_attache": "amont",
+        "motif_bsp": "attribut",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": "attribut",
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": false,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 0,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "774ba1ffb9214da63d4f9fa1153bec32ef9c989985ab67c301dd1e6ade642eee",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-attribut-temoin-tgp": {
+        "attache": false,
+        "autre_canal": 4611686018427387906,
+        "bornes": 0,
+        "canal": 4611686018427387905,
+        "cas": "amont-attribut-temoin-tgp",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e25000",
+        "efi": 0,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 11590282668539255258,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": null,
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 11590282668539255258,
+        "image": "229cfb862351a99faf66b43c4871cb1d224cc8e3d6fa73c321cdafdd6250134f",
+        "incarnation": 1,
+        "issue": "Err(\"amont indisponible\")",
+        "memoire_mio": 384,
+        "motif_attache": "amont",
+        "motif_bsp": "attribut",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": "attribut",
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": false,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 0,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "d194247436b04714dc94c6709a6abcf0aca16ef902543ae5a21b808cd560c66d",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-autre-alx": {
+        "attache": false,
+        "autre_canal": 4611686018427387906,
+        "bornes": 0,
+        "canal": 4611686018427387905,
+        "cas": "amont-autre-alx",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e24000",
+        "efi": 0,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 10715870789006434692,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": null,
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 10715870789006434692,
+        "image": "a14ed1d39c312eb74b7204b6d0007db3a1d840409bfe01fcfa09d7e46832204b",
+        "incarnation": 1,
+        "issue": "Err(\"amont indisponible\")",
+        "memoire_mio": 384,
+        "motif_attache": "amont",
+        "motif_bsp": "autre",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": null,
+          "injection": null,
+          "limine": null
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": false,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 0,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "d60eb52d81dbe363431538f6eb4c0f76442424841d6fcfea08b5bd618b4d4d9f",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-autre-tgp": {
+        "attache": false,
+        "autre_canal": 4611686018427387906,
+        "bornes": 0,
+        "canal": 4611686018427387905,
+        "cas": "amont-autre-tgp",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e25000",
+        "efi": 0,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 5199548757451304826,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": null,
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 5199548757451304826,
+        "image": "0940b18cd3670ee57500c10e34ebdf8c2f8ea7af006cbf9f9efe20249269aacf",
+        "incarnation": 1,
+        "issue": "Err(\"amont indisponible\")",
+        "memoire_mio": 384,
+        "motif_attache": "amont",
+        "motif_bsp": "autre",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": null,
+          "injection": null,
+          "limine": null
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": false,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 0,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "46330f07c4335cf09cfea491a45eb01cf63b33708fe6ee8213ff5ef4a4a88125",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e24000",
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 11131488034885996014,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 11131488034885996014,
+        "image": "6b324eb2ace954d61ac6aa948907eef7dd713a20e5f809a47d66c5ece98df183",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "f9dfbe5815d5a6c247eef01a3e37e8b899a525e6d112f9afbe183e4c9faec531",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e25000",
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 14006350529529004122,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 14006350529529004122,
+        "image": "a6631194582caa55a493a5f4b314510e541d150a91f72d49d1daa0480adba59b",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6000,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "0701f5bdaf6cea35b723604c8d733213030195c32f4f13caac75e11bf955cbcb",
+        "unite": "fed91000",
+        "voisin": true
+      }
+    },
+    "produits": {
+      "acteur.elf": "ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3",
+      "charge": "af6de30b2682d054a42120b4296004c5b5f1e48d00a068171b2b5e612a621bae",
+      "novaos": "077a8f32011c93da1ce5894613e0f6612b9a9ea67e15bb9d5917e21fde8f70c4"
+    },
+    "rejets": 2528
+  }
+}
