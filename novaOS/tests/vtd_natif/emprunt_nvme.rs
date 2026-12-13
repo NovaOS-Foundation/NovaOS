@@ -126,3 +126,38 @@ fn titres_nvme_bornes_inclusives_et_registre_ordonne() {
         }
     }
 }
+
+#[test]
+fn affectation_conditions_independantes_sur_le_temoin_complet() {
+    use remise_froide::relais_froid::MotifAttribution::{Affectation, Periode};
+    let source = Stockage::detenu(EcartNvme::Conforme);
+    let mut translatee = source.decodeur;
+    translatee[0].cpu += 4096;
+    let local = source.local.borrow();
+    let vue = || source.attribution(local.as_ref().unwrap()).unwrap();
+    let controles = [
+        ("Producteur", Periode),
+        ("Titulaire", Periode),
+        ("TailleCPU", Affectation),
+        ("Translation", Affectation),
+        ("AutreBase", Affectation),
+    ];
+    for (cas, attendu) in controles {
+        let mut v = vue();
+        let p = v.preuve_bar.as_mut().unwrap();
+        match cas {
+            "Producteur" => p.origine.1[31] ^= 1,
+            "Titulaire" => p.bail.0 += 1,
+            "TailleCPU" => p.affectation.pci.octets = v.mapping.octets,
+            "Translation" => p.zones = &translatee,
+            "AutreBase" => p.mots[2] = 0x9000_4000,
+            _ => unreachable!(),
+        }
+        let motif = v.examiner().err();
+        println!("champs affectation NVMe cas={cas} motif={motif:?}");
+        assert_eq!(motif, Some(attendu));
+    }
+    assert!(vue().reference().is_some());
+}
+
+include!("affectation_nvme.rs");

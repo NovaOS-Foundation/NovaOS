@@ -9,7 +9,31 @@ use remise_froide::relais_froid::MotifAttribution;
 fn titres_nvme_q35_avant_route() {
     use MotifAttribution::{Route, Titres};
 
+    // Gestionnaire fictif séparé. La fonction 00:06.0 de la projection
+    // PCI a un BAR0 64 bits. Rien n'est déduit de l'emprunt du domaine.
+    const FENETRES: [p::Fenetre; 1] = [p::Fenetre {
+        pci: Plage {
+            debut: 0xc0_0000_0000,
+            octets: 0x4000,
+        },
+        cpu: 0xc0_0000_0000,
+    }];
+    let gestion = remise_froide::relais_froid::PreuveBar {
+        mots: [4, 0xc0, 0, 0, 0, 0],
+        fonction: adresse(48),
+        affectation: AffectationBar {
+            adresse: adresse(48),
+            pci: Plage {
+                debut: 0xc0_0000_0000,
+                octets: 0x4000,
+            },
+        },
+        zones: &FENETRES,
+        bail: (83, 7),
+        origine: ([47; 32], [46; 32]),
+    };
     struct Sonde<'a> {
+        gestion: remise_froide::relais_froid::PreuveBar<'a>,
         domaine: &'a nvme_domain::Domain,
         titres: Option<&'a [TitreBar]>,
         appels: Cell<usize>,
@@ -29,9 +53,12 @@ fn titres_nvme_q35_avant_route() {
                 (vue.bar.debut, 8192)
             );
 
-            // L'unique complément est l'emprunt du gestionnaire fictif.
-            // Le relais reçoit exactement le résultat du contrôle partagé.
+            // Seulement sur cette copie hôte, conserver tous les témoins
+            // qui isolaient le refus de route avant le contrôle d'affectation.
+            assert!(vue.preuve_bar.is_none());
             vue.titres = self.titres;
+            vue.preuve_bar = Some(self.gestion);
+            vue.origine = Some(([47; 32], [46; 32]));
             let resultat = vue.examiner();
             self.motif.set(resultat.as_ref().err().copied());
             resultat.ok()
@@ -60,8 +87,26 @@ fn titres_nvme_q35_avant_route() {
     initialiser();
     let domaine = nvme_domain::exemple(EcartEmprunt::Prepare);
     figer();
+    // Une couverture isolée ne donne ni affectation ni provenance.
+    // Deux vues distinctes, sur le même emprunt partiel, sans repli.
+    for avec_gestion in [false, true] {
+        let complet = [integral];
+        let mut v = Attribution::du_domaine(&domaine).unwrap();
+        assert!(v.preuve_bar.is_none() && v.origine.is_none() && v.route.is_none());
+        v.titres = Some(&complet);
+        let attendu = if avec_gestion {
+            v.preuve_bar = Some(gestion);
+            MotifAttribution::Origine
+        } else {
+            MotifAttribution::SansAffectation
+        };
+        let refus = v.examiner().err().unwrap();
+        println!("provenance NVMe gestion={avec_gestion} origine=false motif={refus:?}");
+        assert_eq!(refus, attendu);
+    }
     let mesurer = |cas: &str, titres: Option<&[TitreBar]>, attendu| {
         let sonde = Sonde {
+            gestion,
             domaine: &domaine,
             titres,
             appels: Cell::new(0),
