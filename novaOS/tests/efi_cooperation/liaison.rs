@@ -383,12 +383,18 @@ pub fn signaler(p: &mut [u8; TAILLE]) {
 // Valeur détenue, sans Clone. Ne transporte aucune désignation d'un futur
 // processus. Le chemin noyau est seul à pouvoir extraire l'import NVS.
 pub struct Import {
-    edition_dxe: bool,
-    edition_ouvertures: bool,
-    edition_agents: bool,
+    piece: PieceLiee,
     inventaire: Option<agents::Agents>,
     usages: Option<ouvertures::Ouverts>,
     observation: Option<dxe::ObservationDxe>,
+}
+
+// Les observations volumineuses restent au BSP. Seule la pièce réseau
+// consommable poursuit sa vie sur la pile du superviseur, sans copie du titre.
+pub struct PieceLiee {
+    edition_dxe: bool,
+    edition_ouvertures: bool,
+    edition_agents: bool,
     enfant: EnfantEfi,
     defi: [u8; 16],
     generation: u64,
@@ -411,12 +417,34 @@ impl Import {
         self.observation.take()
     }
 
-    pub fn enfant(&self) -> &EnfantEfi {
-        &self.enfant
+    pub fn plages(&self) -> [Plage; 2] {
+        self.piece.plages
     }
 
-    pub fn plages(&self) -> [Plage; 2] {
-        self.plages
+    #[cfg(test)]
+    pub fn enfant(&self) -> &EnfantEfi {
+        self.piece.enfant()
+    }
+
+    #[cfg(test)]
+    pub fn correspond(&self, d: &Demande) -> bool {
+        self.piece.correspond(d)
+    }
+
+    pub fn retenir(self) -> Result<PieceLiee, &'static str> {
+        if self.piece.edition_agents || self.inventaire.is_some() {
+            return Err("controle-efi");
+        }
+        if self.usages.is_some() || self.observation.is_some() {
+            return Err("observation non retiree");
+        }
+        Ok(self.piece)
+    }
+}
+
+impl PieceLiee {
+    pub fn enfant(&self) -> &EnfantEfi {
+        &self.enfant
     }
 
     pub fn correspond(&self, d: &Demande) -> bool {
@@ -531,9 +559,6 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         return Err("carte");
     }
     Ok(Import {
-        edition_dxe: d.dxe,
-        edition_ouvertures: d.ouvertures,
-        edition_agents: d.agents,
         observation: if d.dxe { Some(dxe::lire(p, d)?) } else { None },
         usages: if d.ouvertures {
             Some(ouvertures::lire(p, d)?)
@@ -545,13 +570,18 @@ pub fn verifier(d: &Demande, p: &[u8; TAILLE], t: &[u8; TAILLE]) -> Result<Impor
         } else {
             None
         },
-        enfant: enfant(p, d)?,
-        plages,
-        defi: p[16..32].try_into().unwrap(),
-        generation: entier(p, 32),
-        famille: p[40],
-        variante: p[41],
-        carte: p[96..128].try_into().unwrap(),
+        piece: PieceLiee {
+            edition_dxe: d.dxe,
+            edition_ouvertures: d.ouvertures,
+            edition_agents: d.agents,
+            enfant: enfant(p, d)?,
+            plages,
+            defi: p[16..32].try_into().unwrap(),
+            generation: entier(p, 32),
+            famille: p[40],
+            variante: p[41],
+            carte: p[96..128].try_into().unwrap(),
+        },
     })
 }
 
@@ -716,6 +746,9 @@ mod tests_liaison {
         }
         let ancien = Demande { agents: false, ..d };
         assert!(!r.correspond(&ancien));
+        r.retirer_dxe();
+        r.retirer_ouvertures();
+        assert_eq!(r.retenir().err(), Some("controle-efi"));
         assert_eq!(verifier(&ancien, &p, &t).err(), Some("usage"));
         let (mut y, v) = pages(&ancien);
         assert!(dx.joindre(&mut y, &ancien));
@@ -809,6 +842,13 @@ mod tests_liaison {
             ..d
         };
         assert!(!r.correspond(&v4));
+        let piece = r.retenir().unwrap();
+        assert!(piece.correspond(&d));
+        assert!(!piece.correspond(&v4));
+        assert_eq!(
+            verifier(&d, &p, &t).unwrap().retenir().err(),
+            Some("observation non retiree")
+        );
         assert!(verifier(&v4, &p, &t).is_err());
         let (mut x, u) = pages(&v4);
         assert!(dx.joindre(&mut x, &v4));

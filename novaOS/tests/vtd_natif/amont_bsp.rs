@@ -3,7 +3,7 @@
 // superviseur. Seules les pièces détenues par valeur traversent cette borne.
 use crate::{
     boot_id, hal,
-    liaison::{Demande, Import},
+    liaison::{Demande, Import, PieceLiee},
     memory::firmware::remise_oem::importer,
 };
 use core::cell::Cell;
@@ -81,7 +81,7 @@ pub(crate) struct Passage {
 }
 
 struct Origine {
-    recu: Import,
+    recu: PieceLiee,
     lancement: Demande,
     courte: [u8; 16],
     longue: [u8; 32],
@@ -134,6 +134,7 @@ pub(crate) fn initialiser(ligne: &[u8]) -> Option<Passage> {
             }
         }
     }
+    let import = import.and_then(Import::retenir);
     let motif = match &import {
         Ok(_) if paire => "ok",
         Ok(_) => "epoque",
@@ -164,6 +165,14 @@ pub(crate) struct Lien {
     utilise: Cell<bool>,
 }
 
+// Régression du débordement de pile du superviseur sur le parcours v5.
+// Budget de représentation, indépendant du nombre d'agents du relevé.
+// La qualification invitée demeure nécessaire pour contrôler les appelants.
+const _: () = {
+    assert!(core::mem::size_of::<Passage>() <= 512);
+    assert!(core::mem::size_of::<Lien>() <= 512);
+};
+
 impl Passage {
     pub(crate) fn paire(&self) -> bool {
         self.paire
@@ -179,7 +188,8 @@ impl Passage {
     ) -> Result<Lien, &'static str> {
         let origine = self.origine.take().ok_or("amont")?;
         let d = &origine.lancement;
-        if d.agents || !origine.recu.correspond(d)
+        if d.agents
+            || !origine.recu.correspond(d)
             || origine.courte != courte
             || boot_id::current() != Some(courte)
         {
