@@ -12,7 +12,7 @@ static EFI_SYSTEM_TABLE st;
 static EFI_BOOT_SERVICES bs;
 static SIMPLE_TEXT_OUTPUT_INTERFACE console;
 static EFI_LOADED_IMAGE_PROTOCOL li;
-static EFI_PCI_IO_PROTOCOL io[3];
+static EFI_PCI_IO_PROTOCOL io[4];
 static smbios protocole;
 static _Alignas(4096) UINT8 page[4096];
 static UINT8 *produit, *bios;
@@ -31,7 +31,13 @@ enum cas {
     MASQUE, LIBERE_LISTE, LIBERE_CLES, MELANGE, ORDRE, PRODUIT_MSI, CONSOLE, FOURNISSEURS, LIBERE_SM, BIOS_DIFFERENT
 };
 static enum cas cas;
-static void *occupes[4];
+static void *occupes[9];
+static unsigned serie_plan, requetes, mode, fonctions = 3, commandes, classes;
+static EFI_STATUS complement(unsigned,EFI_PCI_IO_PROTOCOL_WIDTH,UINT32,UINTN,void *);
+static EFI_STATUS carte_plan(UINTN *, EFI_MEMORY_DESCRIPTOR *, UINTN *, UINTN *, UINT32 *);
+static EFI_STATUS chemin_plan(EFI_HANDLE, void **);
+static void exemple(void);
+static bool panne(unsigned, bool);
 
 static EFI_STATUS EFIAPI ecrire(SIMPLE_TEXT_OUTPUT_INTERFACE *s, CHAR16 *p) {
     assert(s == &console);
@@ -46,7 +52,8 @@ static EFI_STATUS EFIAPI ecrire(SIMPLE_TEXT_OUTPUT_INTERFACE *s, CHAR16 *p) {
 }
 
 static EFI_STATUS EFIAPI allouer(EFI_MEMORY_TYPE type, UINTN n, void **p) {
-    assert(type == EfiLoaderData && n <= BUDGET && reserves < 4);
+    assert(type == EfiLoaderData && n <= BUDGET && reserves < 9);
+    if (panne(reserves,false)) return EFI_OUT_OF_RESOURCES;
     if ((cas == MEMOIRE && reserves == 1) || (cas == PCI_MEMOIRE && reserves == 3))
         return EFI_OUT_OF_RESOURCES;
     *p = occupes[reserves++] = calloc(1, n);
@@ -61,6 +68,7 @@ static EFI_STATUS EFIAPI rendre(void *p) {
     occupes[i] = NULL;
     free(p);
     ++rendus;
+    if (panne(i,true)) return EFI_DEVICE_ERROR;
     if (cas == LIBERE_SM && !i) return EFI_DEVICE_ERROR;
     if ((cas == RETOUR_CARTE && i == 1) || (cas == LIBERE_LISTE && i == 2) ||
         (cas == LIBERE_CLES && i == 3)) return EFI_DEVICE_ERROR;
@@ -70,6 +78,7 @@ static EFI_STATUS EFIAPI rendre(void *p) {
 static EFI_STATUS EFIAPI cartographier(UINTN *n, EFI_MEMORY_DESCRIPTOR *d,
                                        UINTN *cle, UINTN *pas, UINT32 *v) {
     *cle = ++cartes;
+    if (serie_plan && cartes > 3) return carte_plan(n,d,cle,pas,v);
     *pas = sizeof *d;
     *v = 1;
     if (!d) {
@@ -118,15 +127,17 @@ static EFI_STATUS EFIAPI lister(EFI_LOCATE_SEARCH_TYPE type, EFI_GUID *g, void *
     assert(type == ByProtocol && !memcmp(g, &guid, sizeof guid) && !cle);
     assert(appels == 4 && rendus == 2 && ++enumerations == 1);
     if (cas == PCI_ERREUR) return EFI_DEVICE_ERROR;
-    *n = cas == PCI_NOMBRE ? UINT64_MAX : 3;
-    assert(!allouer(EfiLoaderData, 3 * sizeof **p, (void **)p));
-    for (unsigned i = 0; i < 3; ++i) (*p)[i] = &io[cas == ORDRE ? 2-i : i];
+    *n = cas == PCI_NOMBRE ? UINT64_MAX : fonctions;
+    assert(!allouer(EfiLoaderData, fonctions * sizeof **p, (void **)p));
+    for (unsigned i = 0; i < fonctions; ++i) (*p)[i] = &io[cas == ORDRE ? 2-i : i];
     if (cas == HANDLE_DOUBLE) (*p)[2] = &io[1];
     return 0;
 }
 
 static EFI_STATUS EFIAPI obtenir(EFI_HANDLE h, EFI_GUID *g, void **p) {
     const EFI_GUID charge = EFI_LOADED_IMAGE_PROTOCOL_GUID, pci = EFI_PCI_IO_PROTOCOL_GUID;
+    const EFI_GUID chemin = EFI_DEVICE_PATH_PROTOCOL_GUID;
+    if (!memcmp(g,&chemin,sizeof chemin)) return chemin_plan(h,p);
     if (h == image) {
         assert(!memcmp(g, &charge, sizeof charge));
         if (cas == SANS_LI) return EFI_NOT_FOUND;
@@ -146,10 +157,11 @@ static EFI_STATUS EFIAPI situer(EFI_PCI_IO_PROTOCOL *p, UINTN *s, UINTN *b, UINT
     assert(!lectures);
     ++localisations;
     unsigned i = (unsigned)(p-io);
-    assert(i < 3);
+    assert(i < fonctions);
     *s = *b = 0;
     *d = i == 0 ? 31 : i;
     *f = i == 0 ? 6 : 0;
+    if (serie_plan && i >= 2) *b = 17;
     if (cas == PCI_ABSENT && !i) *s = 1;
     if (cas == AUTRE_BDF && !i) *f = 5;
     if (i == 2) {
@@ -165,7 +177,9 @@ static EFI_STATUS EFIAPI lire(EFI_PCI_IO_PROTOCOL *p, EFI_PCI_IO_PROTOCOL_WIDTH 
                              UINT32 offset, UINTN n, void *sortie) {
     const unsigned positions[] = {0, 8, 12};
     UINT32 valeurs[] = {0x15fc8086, 0x02000020, 0};
-    assert(p == io && largeur == EfiPciIoWidthUint32 && n == 1 && localisations == 3);
+    if (lectures == 3 && serie_plan)
+        return complement((unsigned)(p-io),largeur,offset,n,sortie);
+    assert(p == io && largeur == EfiPciIoWidthUint32 && n == 1 && localisations == fonctions);
     assert(lectures < 3 && offset == positions[lectures]);
     unsigned i = lectures++;
     if (cas == ID_ECHEC + i) return EFI_DEVICE_ERROR;
@@ -212,7 +226,7 @@ static void verifier(enum cas c, const char *nom, const char *mot, unsigned list
     st = (EFI_SYSTEM_TABLE){.BootServices = &bs, .ConOut = &console};
     li = (EFI_LOADED_IMAGE_PROTOCOL){.SystemTable = &st, .LoadOptions = option,
         .Revision = EFI_LOADED_IMAGE_PROTOCOL_REVISION, .LoadOptionsSize = sizeof option};
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < fonctions; ++i) {
         io[i].GetLocation = situer;
         io[i].Pci.Read = lire;
         io[i].Pci.Write = interdire;
@@ -235,6 +249,7 @@ static void verifier(enum cas c, const char *nom, const char *mot, unsigned list
     if (cas == PRODUIT_MSI) strcpy((char *)produit+14, "GE62");
     if (cas == BIOS_DIFFERENT) strcpy((char *)bios+18, "2.90");
     if (cas == MELANGE) bios[0] = 1;
+    if (serie_plan) exemple();
     sceller(&st.Hdr, EFI_SYSTEM_TABLE_SIGNATURE, sizeof st);
     sceller(&bs.Hdr, EFI_BOOT_SERVICES_SIGNATURE, sizeof bs);
     if (cas == MAUVAIS_CRC) st.Hdr.CRC32 ^= 1;
@@ -242,6 +257,7 @@ static void verifier(enum cas c, const char *nom, const char *mot, unsigned list
 
     EFI_STATUS resultat = nova_prequalification(image, &st);
     assert(resultat == EFI_ABORTED);
+    if (mot && !strstr(ecran,mot)) fprintf(stderr,"%s attend %s, recu %s\n",nom,mot,ecran);
     assert(mot ? strstr(ecran, mot) != NULL : !ecran[0]);
     assert(!strstr(ecran, "PRIVE") && !strstr(ecran, "Version 2.90") && !strstr(ecran, "TECRA"));
     assert((strstr(ecran, "Confiance firmware supposee") != NULL) ==
@@ -249,15 +265,21 @@ static void verifier(enum cas c, const char *nom, const char *mot, unsigned list
     assert(!sorties && !chargements && !minuterie && !ecritures && reserves == rendus);
     assert(enumerations == liste && lectures == mots);
     if (cas <= SANS_LI && cas != NORMAL) assert(!cartes && !appels);
+    if (serie_plan) {
+        printf("plan=%s chemins=%u commandes=%u classes=%u ",nom,requetes,commandes,classes);
+    } else assert(!requetes);
     printf("%s sm=%u cartes=%u liste=%u localisations=%u lectures=%u allocations=%u rendus=%u"
            " EBS=%u lancement=%u minuterie=%u ecritures=%u retour=ABORTED\n",
            nom, appels, cartes, enumerations, localisations, lectures, reserves, rendus,
            sorties, chargements, minuterie, ecritures);
 }
 
+#include "essai_plan.h"
 #define CAS(c,m,l,n) verifier(c,#c,m,l,n)
-int main(void) {
-    CAS(NORMAL, "couverture de transition DMA/IRQ inconnue", 1, 3);
+int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1],"--dmar")) return dmar_seule();
+    assert(argc == 1);
+    CAS(NORMAL, "RSDP - inconnu (absent)", 1, 3);
     CAS(MAUVAIS_CRC, NULL, 0, 0);
     CAS(MAUVAIS_BS, NULL, 0, 0);
     CAS(SELECTION, "Selection absente", 0, 0);
@@ -295,11 +317,11 @@ int main(void) {
     CAS(AUTRE_ID, "ID) : discordant", 1, 1);
     CAS(AUTRE_REVISION, "classe/revision) : discordant", 1, 2);
     CAS(ENTETE_DOUBLE, "en-tete) : discordant", 1, 3);
-    CAS(MASQUE, "transition DMA/IRQ inconnue", 1, 3);
+    CAS(MASQUE, "RSDP - inconnu (absent)", 1, 3);
     CAS(LIBERE_LISTE, "liberation) : inconnu", 1, 3);
     CAS(LIBERE_CLES, "liberation) : inconnu", 1, 3);
     CAS(MELANGE, "champ invalide", 0, 0);
-    CAS(ORDRE, "transition DMA/IRQ inconnue", 1, 3);
+    CAS(ORDRE, "RSDP - inconnu (absent)", 1, 3);
     CAS(PRODUIT_MSI, "Produit : discordant", 0, 0);
     CAS(CONSOLE, NULL, 0, 0);
     CAS(FOURNISSEURS, "inconnu (ambigu)", 0, 0);
@@ -317,5 +339,6 @@ int main(void) {
     assert(!etendue((void *)(UINTPTR_MAX-3), 4));
     printf("scenarios=%u EBS=%u reprise=0 lancement=%u minuterie=%u ecritures=%u\n",
            numero, sorties, chargements, minuterie, ecritures);
+    tester_plan();
     return 0;
 }
