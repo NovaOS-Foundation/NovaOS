@@ -8,6 +8,7 @@ use r_efi::efi::{self, BootServices, Guid, Handle, Status, SystemTable};
 
 mod gcd;
 mod pci;
+mod utilisateurs;
 
 type R<T> = Result<T, (u64, u64)>;
 const INCONNU: u64 = u64::MAX;
@@ -129,14 +130,33 @@ unsafe fn examiner(
     disque: Handle,
     tampon: &mut [u64],
     o: &mut ObservationDxe,
+    mut suivi: Option<&mut utilisateurs::Suivi>,
 ) -> R<()> {
     exiger(!disque.is_null() && !st.boot_services.is_null(), 1)?;
     let bs = &*st.boot_services;
-    let cible = pci::identifier(bs, disque, tampon, o)?;
+    let cible = pci::identifier(bs, disque, tampon, o, suivi.as_deref_mut())?;
     cible.ressources(bs, tampon, o)?;
     let m = carte(bs, tampon, 15)?;
-    gcd::observer(st, &m, &cible, o)?;
-    cible.reverifier(&m, o)
+    let detenteurs = gcd::observer(st, &m, &cible, o)?;
+    cible.reverifier(&m, o)?;
+    if let Some(s) = suivi {
+        s.apres(bs, tampon, detenteurs);
+    }
+    Ok(())
+}
+
+unsafe fn collecter(
+    st: &SystemTable,
+    disque: Handle,
+    tampon: &mut [u64],
+    suivi: Option<&mut utilisateurs::Suivi>,
+) -> ObservationDxe {
+    let mut o = ObservationDxe::default();
+    (o.etape, o.statut) = match examiner(st, disque, tampon, &mut o, suivi) {
+        Ok(()) => (100, 0),
+        Err(arret) => arret,
+    };
+    o
 }
 
 /// # Safety
@@ -145,12 +165,22 @@ unsafe fn examiner(
 /// de l'appel. Le matériel représenté n'acquiert aucun droit par ce relevé.
 #[cfg_attr(test, allow(dead_code))]
 pub unsafe fn observer(st: &SystemTable, disque: Handle, tampon: &mut [u64]) -> ObservationDxe {
-    let mut o = ObservationDxe::default();
-    (o.etape, o.statut) = match examiner(st, disque, tampon, &mut o) {
-        Ok(()) => (100, 0),
-        Err(arret) => arret,
-    };
-    o
+    collecter(st, disque, tampon, None)
+}
+
+/// # Safety
+/// Mêmes préconditions que pour observer. Image est le handle du PE
+/// appelant, conservé par le chargeur pendant tout le relevé.
+#[cfg_attr(test, allow(dead_code))]
+pub unsafe fn observer_ouverts(
+    st: &SystemTable,
+    disque: Handle,
+    image: Handle,
+    tampon: &mut [u64],
+) -> (ObservationDxe, crate::liaison::ouvertures::Ouverts) {
+    let mut suivi = utilisateurs::Suivi::nouveau(image);
+    let o = collecter(st, disque, tampon, Some(&mut suivi));
+    (o, suivi.terminer(&o))
 }
 
 #[cfg(test)]

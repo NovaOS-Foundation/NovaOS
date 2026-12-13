@@ -9,6 +9,8 @@ use crate::{
 use core::cell::Cell;
 #[path = "constat_dxe.rs"]
 mod constat_dxe;
+#[path = "constat_ouvertures.rs"]
+mod constat_ouvertures;
 
 const MODES: [&str; 39] = [
     "ok",
@@ -96,10 +98,25 @@ pub(crate) fn initialiser(ligne: &[u8]) -> Option<Passage> {
     if let Ok(recu) = &mut import {
         if let Some(v) = recu.retirer_dxe() {
             v.tracer("bsp", lancement.generation, hal::log);
+            let usages = recu.retirer_ouvertures();
+            if let Some(o) = &usages {
+                o.tracer("bsp", lancement.generation, hal::log);
+            }
             let constat = constat_dxe::examiner(&v);
             hal::log(format_args!(
                 "DXE bsp constat={constat} exclusivite=inconnue droit=aucun"
             ));
+            // Aucune donnée d'usage n'entre dans la décision réseau.
+            if let Some(o) = usages {
+                let c = constat_ouvertures::examiner(&v, &o);
+                let [a, b, d, e] = c.comptes;
+                let [f, g, h, i] = c.observateur;
+                let [j, k] = c.delta;
+                hal::log(format_args!(
+                    "OUV bsp motif={} bus={} utilisateur={} image={} appareil={} comptes={a},{b},{d},{e} observateur={f},{g},{h},{i} delta={j},{k} exclusivite=inconnue droit=aucun",
+                    c.motif, c.bus, c.utilisateur, c.image, c.appareil
+                ));
+            }
         }
     }
     let motif = match &import {

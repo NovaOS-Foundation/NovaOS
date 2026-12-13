@@ -105,12 +105,12 @@ impl Envoi {
 #[cfg(not(test))]
 mod relais {
     use super::{
-        amont_carte::{observer, tracer, Observation, BUDGET},
-        amont_enfant,
-        commun::{fin, labo, Trace},
-        exacte,
-        liaison::{Demande, BASE, TAILLE},
         Envoi, Page,
+        amont_carte::{BUDGET, Observation, observer, tracer},
+        amont_enfant,
+        commun::{Trace, fin, labo},
+        exacte,
+        liaison::{BASE, Demande, TAILLE},
     };
     use core::{ffi::c_void, fmt::Write, ptr::null_mut};
     use r_efi::{
@@ -272,11 +272,28 @@ mod relais {
 
         // Les protocoles EFI et leurs éventuels tampons temporaires restent
         // dans observer. Réutiliser TAMPON avant les deux relevés de carte.
+        let mut usages = None;
         let observation = if d.dxe {
-            let v = super::observation_dxe::observer(st, disque, &mut *(&raw mut TAMPON));
+            let v = if d.ouvertures {
+                let (v, o) = super::observation_dxe::observer_ouverts(
+                    st,
+                    disque,
+                    image,
+                    &mut *(&raw mut TAMPON),
+                );
+                usages = Some(o);
+                v
+            } else {
+                super::observation_dxe::observer(st, disque, &mut *(&raw mut TAMPON))
+            };
             v.tracer("efi", d.generation, |ligne| {
                 let _ = writeln!(Trace, "{ligne}");
             });
+            if let Some(o) = &usages {
+                o.tracer("efi", d.generation, |ligne| {
+                    let _ = writeln!(Trace, "{ligne}");
+                });
+            }
             Some(v)
         } else {
             None
@@ -288,6 +305,11 @@ mod relais {
         let enfant = amont_enfant::designer(&d);
         envoi.preparer(&d, &lectures, enfant.as_ref());
         if let Some(o) = observation {
+            if !o.joindre(&mut envoi.piece, &d) {
+                return None;
+            }
+        }
+        if let Some(o) = usages {
             if !o.joindre(&mut envoi.piece, &d) {
                 return None;
             }

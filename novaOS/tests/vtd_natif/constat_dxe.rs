@@ -349,6 +349,7 @@ mod tests_constat {
                 famille,
                 variante: 0,
                 dxe: true,
+                ouvertures: false,
             };
             for (source, motif) in [
                 (temoin(), "enfant"),

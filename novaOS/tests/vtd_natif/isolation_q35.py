@@ -208,7 +208,8 @@ def consoles(serie, relais_efi):
 def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False, grand=False,
              relais_efi=False, constat_dxe=False):
     if constat_dxe:
-        exiger(relais_efi and not compter and lecteur is not None and lecteur.name == "dxe_q35.py",
+        exiger(relais_efi and not compter and lecteur is not None
+               and lecteur.name in ("dxe_q35.py", "ouvertures_q35.py"),
                "Témoin DXE réservé au relais fermé")
     if precedent is None:
         precedent = b.OFF
@@ -267,8 +268,11 @@ def demarrer(b, dossier, digest, precedent=None, *, lecteur=None, compter=False,
                                     # La commande intervient après la décision, avant terminate.
                                     pci = live.Qmp(vm).call("query-pci")
                                     e = json.loads((dossier / "entrees.json").read_bytes())
-                                    exiger(e["image"] == digest and e["format_nvs"] == 4
-                                           and e["usage_dxe"] == "DXE001", "Provenance du relevé QMP")
+                                    v5 = lecteur.name == "ouvertures_q35.py"
+                                    exiger(e["image"] == digest and e["format_nvs"] == (5 if v5 else 4)
+                                           and e["usage_dxe"] == "DXE001"
+                                           and e.get("usage_ouvertures") == ("OUV001" if v5 else None),
+                                           "Provenance du relevé QMP")
                                     with (dossier / "qmp.json").open("x") as sortie:
                                         json.dump(dict(generation=e["generation"], image=digest,
                                                        phase="arret-bsp", pci=pci), sortie)

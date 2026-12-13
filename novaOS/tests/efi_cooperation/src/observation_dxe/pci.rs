@@ -5,7 +5,7 @@ use super::*;
 use core::mem::offset_of;
 use r_efi::protocols::{device_path, pci_io};
 
-const RACINE: Guid = Guid::from_fields(
+pub(super) const RACINE: Guid = Guid::from_fields(
     0x2f707ebb,
     0x4a1a,
     0x11d4,
@@ -110,6 +110,7 @@ pub(super) unsafe fn identifier(
     disque: Handle,
     tampon: &mut [u64],
     o: &mut ObservationDxe,
+    suivi: Option<&mut utilisateurs::Suivi>,
 ) -> R<Cible> {
     let p = protocole(bs, disque, device_path::PROTOCOL_GUID, 3)?;
     chemin(&carte(bs, tampon, 2)?, p)?;
@@ -118,6 +119,11 @@ pub(super) unsafe fn identifier(
     exiger(racine != enfant, 6)?;
     let ep = protocole(bs, enfant, device_path::PROTOCOL_GUID, 6)?;
     let rp = protocole(bs, racine, device_path::PROTOCOL_GUID, 6)?;
+    // Les consultations de Device Path précèdent la fenêtre. Chaque
+    // protocole mesuré est ensuite obtenu une seule fois, comme en v4.
+    if let Some(s) = suivi {
+        s.avant(bs, tampon, enfant, racine);
+    }
     let io = protocole(bs, enfant, pci_io::PROTOCOL_GUID, 6)?.cast();
     let pont = protocole(bs, racine, RACINE, 6)?;
     let m = carte(bs, tampon, 6)?;
