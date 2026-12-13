@@ -49,10 +49,7 @@ def preparer():
     brut = noyau.read_bytes()
     exiger(brut[18:20] == b"\x3e\x00", "Architecture du noyau")
     preuves["charge"] = empreinte(brut)
-    for acteur in ("driver", "block", "client", "manager"):
-        p, = CIBLE.glob("build/novaos-*/out/nvme_" + acteur + ".bin")
-        exiger(p.stat().st_size and brut.count(p.read_bytes()) == 1, "Acteur embarqué " + acteur)
-        preuves[acteur] = digest(p)
+    preuves["acteurs"] = acteurs(brut)
     b.notices(f.R / "TIERS.TXT", chargeur, dict(os.environ))
     for nom in CAS:
         dst = f.R / nom
@@ -81,6 +78,25 @@ def preparer():
                    "Relecture du CD " + p)
         preuves[nom] = dict(iso=digest(cd(nom)), boot=digest(boot), conf=empreinte(conf))
     (f.R / "entrees.json").write_text(json.dumps(preuves, indent=2) + "\n")
+    verifier_acteurs(json.loads((f.R / "entrees.json").read_bytes()))
+
+
+def acteurs(brut):
+    fichiers = {}
+    for nom in ("driver", "block", "client", "manager"):
+        p, = CIBLE.glob("build/novaos-*/out/nvme_" + nom + ".bin")
+        exiger(p.stat().st_size and brut.count(p.read_bytes()) == 1, "Acteur absent ou répété")
+        fichiers[nom] = digest(p)
+    return fichiers
+
+
+def verifier_acteurs(entrees):
+    # Le scénario « client » et le binaire du même nom doivent tous deux
+    # rester identifiables après sérialisation des trois CD.
+    brut = (f.R / "novaos.elf").read_bytes()
+    exiger(empreinte(brut) == entrees["charge"], "Noyau chargé")
+    exiger(entrees.get("acteurs") == acteurs(brut) and "iso" in entrees["client"],
+           "Inventaire des acteurs ou CD client incomplet")
 
 
 def importer():
@@ -143,6 +159,7 @@ def campagne():
     exiger(digest(CIBLE / "novaos") == entrees["noyau"]
            and digest(f.NOVA.parent / "components/.novacoreutils.json") == entrees["recu"],
            "Assemblage ou noyau différent")
+    verifier_acteurs(entrees)
     images = {nom: digest(cd(nom)) for nom in CAS}
     for nom, sha in images.items():
         exiger(sha == entrees[cd(nom).stem]["iso"] and not (f.R / nom / "controle.json").exists(),
