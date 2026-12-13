@@ -86,6 +86,9 @@ def ajouter(path, unique):
         + "assert!(d.explicit); (d.base, d.host_bits)\n}\n}\n"
     )
     hote = (r.ICI / "source_emprunt.rs").read_text()
+    hote = unique(hote, 'include!("domaine.rs");', 'include!("domaine.rs");\n'
+                  + '    #[cfg(feature = "nvme-registre-lab")]\n'
+                  + f'    #[path = {chemin(r.ICI / "registre_nvme.rs")}] mod registre_nvme;')
     for nom, texte in (("moteur", moteur), ("domaine", domaine), ("inventaire", inventaire), ("suivi", suivi)):
         if any(mot in texte for mot in ("unsafe ", ".regs.", "read_volatile", "write_volatile",
                                          "map_io(", "impl Drop", "fn publish(")):

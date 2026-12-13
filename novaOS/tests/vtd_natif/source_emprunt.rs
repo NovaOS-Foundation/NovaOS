@@ -128,7 +128,25 @@ mod nvme_domain {
 
     pub(crate) fn exemple(cas: EcartEmprunt) -> ManuallyDrop<Domain> {
         use EcartEmprunt::*;
+        #[cfg(not(feature = "nvme-registre-lab"))]
         let (mut bar, ancien) = Bar::admitted(&super::pci_fictive::inventaire()).unwrap();
+        #[cfg(feature = "nvme-registre-lab")]
+        let (mut bar, ancien, mut registre) =
+            Bar::admettre_registre(&super::pci_fictive::inventaire()).unwrap();
+        #[cfg(feature = "nvme-registre-lab")]
+        {
+            // Le bail initial est celui du moteur de cette fixture, avant
+            // les substitutions volontaires côté consommateur.
+            let initial = (83, 7);
+            if !matches!(cas, Vide | SansBail) {
+                registre.lier(initial).unwrap();
+                match cas {
+                    Retire => registre.retirer_confirme(initial).unwrap(),
+                    Quarantaine => registre.conserver(),
+                    _ => {}
+                }
+            }
+        }
         assert_eq!((ancien, bar.command, bar.mapped), (7, 0x403, 0));
         let (moteur, bail) = vtd_lab::exemple(cas, bar.identity.1);
         let mut memoire = Memory {
@@ -152,6 +170,8 @@ mod nvme_domain {
             _ => {}
         }
         ManuallyDrop::new(Domain {
+            #[cfg(feature = "nvme-registre-lab")]
+            registre: Some(registre),
             source: None,
             phase2_media: false,
             retirement: Invalidation::Global,
