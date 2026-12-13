@@ -11,7 +11,8 @@ import sys
 import foundation_q35 as f
 from mesure_foundation import empreinte, exiger, original_inactif
 
-CAS = ("lecture", "retrait", "client", "absent")
+COEX = sys.argv[1:2] in (["preparer-coexistence"], ["campagne-coexistence"], ["boot-coexistence"])
+CAS = ("lecture", "retrait", "client", "absent") + (("pertes",) if COEX else ())
 CIBLE = f.BASE / "OS-build/cargo/x86_64-unknown-none/release"
 
 
@@ -20,6 +21,8 @@ def digest(p):
 
 
 def cd(cas):
+    if COEX and cas == "pertes":
+        return f.R / "pertes/lecture.iso"
     return f.R / (("lecture" if cas == "absent" else cas) + ".iso")
 
 
@@ -63,7 +66,7 @@ def preparer():
         conf = ("timeout: 0\neditor_enabled: no\nremember_last_entry: no\nserial: yes\n"
                 "hash_mismatch_panic: yes\n/NovaOS NVMe\n    protocol: limine\n"
                 "    path: boot():/boot/novaos.elf#" + hashlib.blake2b(brut).hexdigest()
-                + "\n    cmdline: nvme-" + nom + "\n").encode()
+                + "\n    cmdline: nvme-" + ("lecture-pertes" if nom == "pertes" else nom) + "\n").encode()
         (stage / "limine.conf").write_bytes(conf)
         boot = dst / "BOOTX64.EFI"
         shutil.copyfile(chargeur / "bin/BOOTX64.EFI", boot)
@@ -83,7 +86,7 @@ def preparer():
 
 def acteurs(brut):
     fichiers = {}
-    for nom in ("driver", "block", "client", "manager"):
+    for nom in ("driver", "block", "client", "manager") + (("titulaire",) if COEX else ()):
         p, = CIBLE.glob("build/novaos-*/out/nvme_" + nom + ".bin")
         exiger(p.stat().st_size and brut.count(p.read_bytes()) == 1, "Acteur absent ou répété")
         fichiers[nom] = digest(p)
@@ -142,7 +145,7 @@ def demarrer(nom, precedent, sha):
                                    verifier_politique=inspecter) as banque:
                     owner = f.PARTAGE / ".qualification-utilitaires-exclusive.lock/owner.json"
                     exiger(json.loads(owner.read_text())["pid"] == os.getpid(), "Verrou")
-                    ligne = recette.run(nom, 2, 512, cd(nom), (b.FW, f.BANQUE), dst, banque=banque)
+                    ligne = recette.run("lecture" if nom == "pertes" else nom, 2, 512, cd(nom), (b.FW, f.BANQUE), dst, banque=banque)
                     exiger(ligne["sha256_iso"] == sha, "CD différent")
             finally:
                 originaux["apres"] = verifier_originaux(b)
@@ -162,7 +165,7 @@ def campagne():
     verifier_acteurs(entrees)
     images = {nom: digest(cd(nom)) for nom in CAS}
     for nom, sha in images.items():
-        exiger(sha == entrees[cd(nom).stem]["iso"] and not (f.R / nom / "controle.json").exists(),
+        exiger(sha == entrees["pertes" if nom == "pertes" else cd(nom).stem]["iso"] and not (f.R / nom / "controle.json").exists(),
                "Sélection ou réemploi du CD")
     precedent = b.OFF
     verifier_originaux(b)
@@ -172,7 +175,7 @@ def campagne():
             dst = f.R / nom
             accord(f.R, "initialisation-ovmf-a8", fichier=precedent,
                    firmware=b.FW_SHA, image=sha, essai=str(dst))
-            sp.run([sys.executable, "-B", __file__, "boot", nom, precedent, sha], check=True)
+            sp.run([sys.executable, "-B", __file__, "boot-coexistence" if COEX else "boot", nom, precedent, sha], check=True)
             j = json.loads((dst / "controle.json").read_bytes())
             avant, apres = (j["ovmf"][k] for k in ("avant", "apres"))
             exiger(j["verrou_libere"] and avant["fichier"] == precedent
@@ -188,11 +191,11 @@ def campagne():
 
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1:] == ["preparer"]:
+    if sys.argv[1:] in (["preparer"], ["preparer-coexistence"]):
         preparer()
-    elif sys.argv[1:] == ["campagne"]:
+    elif sys.argv[1:] in (["campagne"], ["campagne-coexistence"]):
         campagne()
-    elif len(sys.argv) == 5 and sys.argv[1] == "boot":
+    elif len(sys.argv) == 5 and sys.argv[1] in ("boot", "boot-coexistence"):
         demarrer(*sys.argv[2:])
     else:
         sys.exit("preparer | campagne")
