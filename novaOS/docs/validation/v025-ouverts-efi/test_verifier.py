@@ -19,6 +19,21 @@ class Rejets(unittest.TestCase):
                 p = A / dossier / nom
                 yield nom, p, v.lire(p / "entrees.json"), v.lire(p / "qmp.json")
 
+    def test_sources_de_la_sonde(self):
+        index = v.lire(A / "sondes.json")
+        v.verifier_sources(A, index)
+        noms = [n for n in index if n.startswith("sonde/")]
+        self.assertEqual(len(noms), 7)
+        for nom in noms:
+            copie = index.copy()
+            del copie[nom]
+            with self.subTest(nom=nom), self.assertRaisesRegex(ValueError, "sources de la sonde"):
+                v.verifier_sources(A, copie)
+        copie = index.copy()
+        copie["sonde/import.rs"] = copie["sonde/liaison.rs"]
+        with self.assertRaisesRegex(ValueError, "sources de la sonde"):
+            v.verifier_sources(A, copie)
+
     def test_usage_et_duree(self):
         for nom, p, e, q in self.sources():
             conf = (p / "limine.conf").read_bytes()
