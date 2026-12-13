@@ -369,10 +369,10 @@ pub struct Vue {
     veille: Option<[u32;2]>,
 }
 impl Vue {
-    // Diagnostic par visite du banc. Le bilan d'enumerer garde ses
+    // Diagnostic par visite. Le bilan d'enumerer garde ses
     // compteurs séparés, même si plusieurs incertitudes touchent la page.
-    #[cfg(all(test, target_os = "macos"))]
-    #[cfg(emprunt_nvme)]
+    #[cfg(any(all(test, target_os = "macos", emprunt_nvme),
+              all(target_os = "none", target_arch = "x86_64", feature = "live-admission-a8")))]
     pub(crate) fn incertaine_nvme(&self) -> bool {
         self.opaque.is_some()
             || self.canaux.iter().flatten().any(|r| r.incertains != 0)
@@ -1390,14 +1390,16 @@ impl Registre<'_> {
 mod arbre_pci;
 
 // Module local pour conserver les chemins des anciens lecteurs hôtes isolés.
-// Aucune construction de démarrage n'inclut cette projection.
-#[cfg(all(test, target_os = "macos"))]
+// Le diagnostic du Live utilise les mêmes données retenues après retrait.
+#[cfg(any(all(test, target_os = "macos"),
+          all(target_os = "none", target_arch = "x86_64", feature = "live-admission-a8")))]
 #[allow(unused_imports)]
 pub(crate) use projection_nvme::{
     ProjectionNvme, ReleveNvme, RessourceNvme, projeter_nvme, relever_nvme,
 };
 
-#[cfg(all(test, target_os = "macos"))]
+#[cfg(any(all(test, target_os = "macos"),
+          all(target_os = "none", target_arch = "x86_64", feature = "live-admission-a8")))]
 #[allow(dead_code)]
 mod projection_nvme {
     use super::{Adresse, Cell, Detail, Fonction, Plage, R, Registre, Vue, arbre_pci, corroborer};

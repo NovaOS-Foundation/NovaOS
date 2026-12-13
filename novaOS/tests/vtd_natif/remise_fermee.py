@@ -231,7 +231,8 @@ def main(dest, froid=False, emprunt=False, registre=False, alias=False, vues=Fal
         refus_attendus.extend([("domaine_emprunte", "E0506"), ("bail_emprunte", "E0506"),
                                ("suivi_double", "E0382"), ("projection_perimee", "E0505"),
                                ("passe_double", "E0382"), ("passe_echappee", "E0521"),
-                               ("constat_emprunte", "E0506"), ("titre_emprunte", "E0502")])
+                               ("constat_emprunte", "E0506"), ("titre_emprunte", "E0502"),
+                               ("affectation_echappee", "E0521")])
         if registre:
             options.extend(["--cfg", 'feature="nvme-registre-lab"'])
             filtres.append("hardware::nvme_domain::registre_nvme::")

@@ -217,6 +217,187 @@ mod nvme_domain {
         t.local().did
     }
 
+    #[cfg(affectation_echappee)]
+    fn retenir_affectation(
+        d: &Domain,
+        obs: &crate::amont::mmio::Observation<'_>,
+        h: &crate::amont::mmio::Pont,
+    ) {
+        let v = d.emprunter_voisin().unwrap();
+        let r = v.titres().unwrap().unwrap();
+        let mut retenue = None;
+        let _ = attribution_pci::recenser_avec_stockage(obs, h, &r, |preuve| {
+            retenue = Some(preuve);
+            Ok(())
+        });
+        drop(retenue);
+    }
+
+    #[test]
+    fn titulaire_diagnostic_de_passe_sans_stockage() {
+        use crate::amont::passe_nvme::{Essai::*, Fabric::*, sur_stockage};
+        for cas in [Conforme, Aval, Epuise, Retrait, Tardif, Veto] {
+            sur_stockage(cas, Historique, |obs, h| {
+                let bilan = attribution_pci::recenser_sans_stockage(obs, h);
+                let issue = obs.traces.corroboration_nvme().unwrap();
+                match cas {
+                    Conforme | Aval => {
+                        assert!(bilan.is_ok());
+                        assert_eq!(issue, Ok(()));
+                    }
+                    Epuise => {
+                        assert!(bilan.is_ok());
+                        assert_eq!(issue, Err("memoire visites NVMe"));
+                    }
+                    _ => {
+                        assert!(bilan.is_err());
+                        assert_eq!(issue, Err(bilan.err().unwrap()));
+                    }
+                }
+                let n = obs.traces.retraits.get();
+                assert!(n > 0);
+                assert!(attribution_pci::recenser_sans_stockage(obs, h).is_err());
+                assert_eq!(n, obs.traces.retraits.get());
+            });
+        }
+        sur_stockage(Conforme, Historique, |obs, h| {
+            assert!(obs.recenser_stockage(h, |_, _| Ok(())).is_ok());
+            assert_eq!(obs.traces.corroboration_nvme(), Some(Err("projection NVMe non demandee")));
+        });
+    }
+
+    fn titre_passe() -> TitreBar {
+        TitreBar {
+            adresse: novaos_vtd_multi::Adresse { segment: 0, rid: 48 },
+            did: 1,
+            proprietaire: 83,
+            generation: 7,
+            plage: novaos_vtd_multi::Plage { debut: 0xc0_0000_0000, octets: 16384 },
+        }
+    }
+
+    #[test]
+    fn titulaire_affectation_et_priorite() {
+        use super::{block::io, physical_dma::superviseur_nvme::{Motif::*, observer, observer_avec}};
+        use crate::amont::passe_nvme::{Essai::Conforme, Fabric::*, sur_stockage};
+        use attribution_pci::Refus;
+        io::initialiser();
+        let valide = titre_passe();
+        let autre = TitreBar { generation: 6, ..valide };
+        for (fabric, page, attendu) in [
+            (Stockage, Some(valide), Origine),
+            (Taille, Some(valide), AffectationInvalide(Refus::Discordance)),
+            (Identite, Some(valide), AffectationInvalide(Refus::Discordance)),
+            (Historique, Some(valide), AffectationInvalide(Refus::Discordance)),
+            (Identite, None, TitresAbsents),
+            (Identite, Some(autre), TitresInvalides(Refus::TitresInvalides)),
+        ] {
+            let d = exemple_avec_titres(EcartEmprunt::Prepare, page.map(|v| [v]).as_ref().map(|t| &t[..]));
+            let v = d.emprunter_voisin().unwrap();
+            let r = v.titres().unwrap().unwrap();
+            let mut appels = 0;
+            sur_stockage(Conforme, fabric, |obs, h| {
+                let bilan = attribution_pci::recenser_avec_stockage(obs, h, &r, |preuve| {
+                    let constat = observer_avec(&d, preuve).unwrap();
+                    for _ in 0..2 {
+                        let (manques, decision) = constat.examiner();
+                        assert_eq!(decision, Err(attendu));
+                        assert_eq!(manques.0, matches!(attendu, TitresAbsents | TitresInvalides(_)));
+                        assert_eq!(manques.1, attendu != Origine);
+                        assert!(manques.2 && manques.3);
+                        appels += 1;
+                    }
+                    Ok(())
+                });
+                assert_eq!(bilan.is_ok(), attendu == Origine);
+                assert_eq!(bilan.err(), obs.traces.corroboration_nvme().unwrap().err());
+            });
+            assert_eq!(appels, 2);
+            if attendu == Origine {
+                assert_eq!(observer(&d).unwrap().examiner().1, Err(SansAffectation));
+            }
+        }
+        assert_eq!(io::bilan(), (0, 0));
+    }
+
+    #[test]
+    fn titulaire_consommation_obligatoire_et_controle_du_retour() {
+        use super::physical_dma::superviseur_nvme::{Motif::Origine, observer_avec};
+        use crate::amont::passe_nvme::{Essai::Conforme, Fabric::Stockage, sur_stockage};
+        for omission in [true, false] {
+            let d = exemple_avec_titres(EcartEmprunt::Prepare, Some(&[titre_passe()]));
+            let v = d.emprunter_voisin().unwrap();
+            let r = v.titres().unwrap().unwrap();
+            let mut appels = 0;
+            sur_stockage(Conforme, Stockage, |obs, h| {
+                let bilan = attribution_pci::recenser_avec_stockage(obs, h, &r, |preuve| {
+                    appels += 1;
+                    if !omission {
+                        assert_eq!(observer_avec(&d, preuve).unwrap().examiner().1, Err(Origine));
+                        let n = obs.traces.retraits.get();
+                        assert!(obs.recenser(h).is_err());
+                        assert_eq!(obs.traces.retraits.get(), n);
+                    }
+                    Ok(())
+                });
+                let motif = if omission {
+                    "affectation NVMe non examinee"
+                } else {
+                    "reentree pendant la passe NVMe"
+                };
+                assert_eq!(bilan.err(), Some(motif));
+            });
+            assert_eq!(appels, 1);
+        }
+    }
+
+    #[test]
+    fn titulaire_passe_revoquee_ou_etrangere() {
+        use super::{block::io, physical_dma::superviseur_nvme::{Motif::*, observer_avec}};
+        use crate::amont::passe_nvme::{Essai::*, Fabric::*, sur_stockage};
+        use attribution_pci::Refus;
+        io::initialiser();
+        for (cas, fabric) in [
+            (Conforme, MotHaut), (Tardif, Stockage), (Retrait, Stockage),
+            (Veto, Stockage), (Epuise, Stockage), (Reentree, Stockage), (Etrangere, Stockage),
+        ] {
+            let d = exemple_avec_titres(EcartEmprunt::Actif, Some(&[titre_passe()]));
+            let v = d.emprunter_voisin().unwrap();
+            let r = v.titres().unwrap().unwrap();
+            let mut appels = 0;
+            sur_stockage(cas, fabric, |obs, h| {
+                let bilan = attribution_pci::recenser_avec_stockage(obs, h, &r, |preuve| {
+                    appels += 1;
+                    let constat = observer_avec(&d, preuve).unwrap();
+                    assert_eq!(constat.examiner().1, Err(Origine));
+                    let cause = match cas {
+                        Reentree => {
+                            let n = obs.traces.retraits.get();
+                            assert_eq!(obs.recenser(h).err(), Some("reentree pendant la passe NVMe"));
+                            assert_eq!(obs.traces.retraits.get(), n);
+                            Refus::PasseRevoquee
+                        }
+                        Etrangere => {
+                            // Champs identiques, mais autre gestionnaire et autre réservation.
+                            let autre = exemple_avec_titres(EcartEmprunt::Actif, Some(&[titre_passe()]));
+                            assert_eq!(observer_avec(&autre, preuve).unwrap().examiner().1,
+                                       Err(AffectationInvalide(Refus::Discordance)));
+                            Refus::Discordance
+                        }
+                        _ => panic!("appel après perte de la passe"),
+                    };
+                    assert_eq!(constat.examiner().1, Err(AffectationInvalide(cause)));
+                    Ok(())
+                });
+                let issue = obs.traces.corroboration_nvme().unwrap();
+                assert!(issue.is_err());
+                assert_eq!(bilan.err(), issue.err());
+            });
+            assert_eq!(appels, usize::from(matches!(cas, Reentree | Etrangere)));
+        }
+        assert_eq!(io::bilan(), (0, 0));
+    }
+
     #[test]
     fn titulaire_attribution_et_duree() {
         use super::EcartEmprunt::*;
