@@ -371,7 +371,8 @@ pub struct Vue {
 impl Vue {
     // Diagnostic par visite du banc. Le bilan d'enumerer garde ses
     // compteurs séparés, même si plusieurs incertitudes touchent la page.
-    #[cfg(all(test, emprunt_nvme, target_os = "macos"))]
+    #[cfg(all(test, target_os = "macos"))]
+    #[cfg(emprunt_nvme)]
     pub(crate) fn incertaine_nvme(&self) -> bool {
         self.opaque.is_some()
             || self.canaux.iter().flatten().any(|r| r.incertains != 0)
