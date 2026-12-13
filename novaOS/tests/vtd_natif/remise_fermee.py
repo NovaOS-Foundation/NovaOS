@@ -58,8 +58,51 @@ use amont::{CouvertureDeclaree, admission_a8, annexe_optique, heap, lecture, rap
     return path
 
 
-def main(dest):
+def ajouter_froid(path):
+    source = (r.HW / "physical_dma.rs").read_text()
+    start = source.index("pub(in crate::hardware) mod remise_froide {")
+    end = source.index("// Fin de la remise froide.", start)
+    module = source[start:end]
+    print("remise_froide", sha256(module.encode()).hexdigest(), flush=True)
+    path.write_text(unique(path.read_text(), "pub mod physical_dma {", "pub mod physical_dma {\n" + module + """
+    #[cfg(titre_lu)]
+    fn substitution(t: &crate::amont::mmio::mac_passif::TitreFroid<'_>) {
+        let _: &crate::amont::mmio::mac_passif::RemiseMac<'_> = t;
+    }
+    #[cfg(confrontation_double)]
+    fn deux_controles(c: remise_froide::Confronte<'_>, t: Token, titre: remise_froide::TitreTardif) {
+        let _ = c.rapprocher(None, t, 1, titre);
+        let _ = c.rapprocher(None, t, 1, titre);
+    }
+    #[cfg(piece_froide)]
+    fn piece<'a>(origine: remise_froide::Origine<'a>, periode: &'a remise_froide::Periode) {
+        let _ = remise_froide::Piece { origine, periode };
+    }
+    #[cfg(prise_double)]
+    fn reprise(p: remise_froide::Prise<'_>, etat: &crate::amont::mmio::mac_passif::delegation::Etat<'_>) {
+        let _ = p.confronter(etat);
+        let _ = p.confronter(etat);
+    }
+    #[cfg(lien_double)]
+    fn doublon(lien: remise_froide::Liaison<'_>) {
+        let _un = Some(lien);
+        let _deux = Some(lien);
+    }
+"""))
+
+
+def main(dest, froid=False):
     path = preparer(dest)
+    options = ["--cfg", "remise_fermee", "--test"]
+    refus_attendus = [("doubler", "E0382"), ("fabriquer", "E0451")]
+    filtres = ["continuite_efi::"]
+    if froid:
+        ajouter_froid(path)
+        options.extend(["--cfg", "prise_froide"])
+        refus_attendus.extend([("piece_froide", "E0451"), ("prise_double", "E0382"),
+                               ("lien_double", "E0382"), ("confrontation_double", "E0382"),
+                               ("titre_lu", "E0308")])
+        filtres.extend(["remise_froide::", "amont::remise_mac_tests::"])
     for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
         rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
                 "-Dwarnings", "-Coverflow-checks=yes", "-O"]
@@ -76,10 +119,9 @@ def main(dest):
             usage = "vtd_reelle" if nom == "novaos_vtd_multi" else nom
             ext.extend(["--extern", usage + "=" + str(fichier)])
         out = dest / cpu
-        subprocess.run([*rust, *ext, "--cfg", "remise_fermee", "--test",
-                        path, "-o", out], check=True)
-        for cfg, code in (("doubler", "E0382"), ("fabriquer", "E0451")):
-            refus = subprocess.run([*rust, *ext, "--cfg", "remise_fermee", "--test",
+        subprocess.run([*rust, *ext, *options, path, "-o", out], check=True)
+        for cfg, code in refus_attendus:
+            refus = subprocess.run([*rust, *ext, *options,
                                     "--cfg", cfg, path, "--emit=metadata", "--error-format=json",
                                     "-o", dest / "refus.rmeta"], text=True, stderr=subprocess.PIPE)
             erreurs = [json.loads(x) for x in refus.stderr.splitlines()]
@@ -90,8 +132,10 @@ def main(dest):
         subprocess.run(["lipo", "-verify_arch", mode, out], check=True)
         print(cpu, sha256(out.read_bytes()).hexdigest(), flush=True)
         subprocess.run(["/usr/bin/arch", "-" + mode, out, "--test-threads=1",
-                        "--nocapture", "continuite_efi::"], check=True)
+                        "--nocapture", *filtres], check=True)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--prise-froide"]):
+        raise SystemExit("remise_fermee.py SORTIE [--prise-froide]")
+    main(Path(sys.argv[1]).resolve(), froid=len(sys.argv) == 3)

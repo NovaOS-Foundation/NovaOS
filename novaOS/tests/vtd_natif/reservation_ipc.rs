@@ -160,6 +160,80 @@ pub(crate) fn masquer() {
     hal::interrupts::MASQUE.set(true);
 }
 // DEPOT
+fn core_neuf(id: Reference, endpoint: Reference) -> Core {
+    Core {
+        processes: Table {
+            slots: [Some(Process {
+                pid: PIL,
+                outcome: None,
+                space: Some(()),
+            })],
+        },
+        ipc: Domain {
+            oem: None,
+            ends: Ends(End {
+                id: endpoint,
+                root: id,
+                owner: PIL.number,
+            }),
+            node: Node {
+                id,
+                endpoint,
+                rights: SEND,
+                reserved: false,
+            },
+        },
+    }
+}
+
+// Une projection locale de la table pour le titulaire créé après l'origine.
+// L'emprunt exclusif interdit une substitution pendant le contrôle du domaine.
+// Pas de dépôt, d'ordonnanceur, d'attente ni de prise de Core sous UNITES.
+#[cfg(prise_froide)]
+pub(crate) mod froid {
+    use super::*;
+
+    pub(crate) struct Session {
+        coeur: Core,
+        enfant: Child,
+    }
+
+    impl Session {
+        pub(crate) fn creer() -> Self {
+            Self {
+                coeur: core_neuf(Reference(258), Reference(257)),
+                enfant: Child(PIL),
+            }
+        }
+
+        pub(crate) fn constater(&self) -> Option<(u64, u64, u64, u64)> {
+            let pid = self.enfant.0;
+            let p = self.coeur.processes.slots.get(pid.slot)?.as_ref()?;
+            let d = &self.coeur.ipc;
+            if p.pid != pid || p.space.is_none() || p.outcome.is_some() || d.oem.is_some() {
+                return None;
+            }
+            d.titre_prive(pid, KEY)?;
+            Some((pid.number, KEY, d.node.id.0, d.node.endpoint.0))
+        }
+
+        pub(crate) fn sortir(&mut self) {
+            self.coeur.processes.slots[0].as_mut().unwrap().outcome = Some(());
+        }
+
+        pub(crate) fn revoquer(&mut self) {
+            self.coeur.ipc.node.rights = 0;
+        }
+
+        pub(crate) fn remplacer(&mut self) {
+            let d = &mut self.coeur.ipc;
+            d.node.id.0 += 256;
+            d.ends.0.root = d.node.id;
+            assert!(self.constater().is_some());
+        }
+    }
+}
+
 pub(crate) fn rattacher(mut r: RecuPrive, cas: u8) {
     use depot_prive::*;
     let id = Reference(258);
@@ -167,29 +241,7 @@ pub(crate) fn rattacher(mut r: RecuPrive, cas: u8) {
     CORE.with_borrow(|partage| {
         let mut s = partage.try_lock().unwrap();
         assert!(s.as_ref().is_none_or(|c| c.ipc.oem.is_none()));
-        *s = Some(Core {
-            processes: Table {
-                slots: [Some(Process {
-                    pid: PIL,
-                    outcome: None,
-                    space: Some(()),
-                })],
-            },
-            ipc: Domain {
-                oem: None,
-                ends: Ends(End {
-                    id: endpoint,
-                    root: id,
-                    owner: PIL.number,
-                }),
-                node: Node {
-                    id,
-                    endpoint,
-                    rights: SEND,
-                    reserved: false,
-                },
-            },
-        })
+        *s = Some(core_neuf(id, endpoint))
     });
     let pilote = Child(PIL);
     r = confier_oem(&Child(AUTRE), KEY, r).err().unwrap();
