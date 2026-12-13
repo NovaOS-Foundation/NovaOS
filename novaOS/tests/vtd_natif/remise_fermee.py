@@ -103,7 +103,7 @@ def ajouter_froid(path):
 """))
 
 
-def main(dest, froid=False, emprunt=False):
+def main(dest, froid=False, emprunt=False, registre=False):
     path = preparer(dest)
     options = ["--cfg", "remise_fermee", "--test"]
     refus_attendus = [("doubler", "E0382"), ("fabriquer", "E0451")]
@@ -126,6 +126,10 @@ def main(dest, froid=False, emprunt=False):
                                ("suivi_double", "E0382"), ("projection_perimee", "E0505"),
                                ("passe_double", "E0382"), ("passe_echappee", "E0521"),
                                ("constat_emprunte", "E0506")])
+        if registre:
+            options.extend(["--cfg", 'feature="nvme-registre-lab"'])
+            filtres.append("hardware::nvme_domain::registre_nvme::")
+            refus_attendus.append(("registre_emprunte", "E0502"))
     for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
         rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
                 "-Dwarnings", "-Coverflow-checks=yes", "-O"]
@@ -159,6 +163,9 @@ def main(dest, froid=False, emprunt=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--prise-froide"], ["--emprunt-nvme"]):
-        raise SystemExit("remise_fermee.py SORTIE [--prise-froide|--emprunt-nvme]")
-    main(Path(sys.argv[1]).resolve(), froid=len(sys.argv) == 3, emprunt=sys.argv[2:] == ["--emprunt-nvme"])
+    profils = ("--prise-froide", "--emprunt-nvme", "--registre-nvme")
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in profils):
+        raise SystemExit("remise_fermee.py SORTIE [" + "|".join(profils) + "]")
+    main(Path(sys.argv[1]).resolve(), froid=len(sys.argv) == 3,
+         emprunt=sys.argv[-1] in profils[1:] and len(sys.argv) == 3,
+         registre=sys.argv[2:] == ["--registre-nvme"])
