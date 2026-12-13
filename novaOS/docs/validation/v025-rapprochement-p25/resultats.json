@@ -1,0 +1,495 @@
+{
+  "P25-1-D": {
+    "agregats": {
+      "autres": 41,
+      "driver": 1,
+      "enfant": 1,
+      "racine_lignes": 1,
+      "racine_ouvertures": 1
+    },
+    "controle": {
+      "autres_pci": 0,
+      "bus": null,
+      "commun": null,
+      "comptes_pci": 0,
+      "enfant": null,
+      "liaisons": 0,
+      "lignes": 0,
+      "nic": null,
+      "pilote": null,
+      "portee": "absente",
+      "premier": "identifiants",
+      "racine": null,
+      "transfert": false
+    },
+    "detail": {
+      "agents_distincts": 0,
+      "agents_sans_liaison_visible": 0,
+      "au_dela_235_identifiants": false,
+      "au_dela_32_agents": false,
+      "au_dela_64": false,
+      "enregistrements": 0,
+      "etiquettes_sup_139": 0,
+      "etiquettes_sup_235": 0,
+      "identifiants_distincts": 0,
+      "images": 0,
+      "liaisons": 0,
+      "maximum_local": null,
+      "somme_n": 0
+    },
+    "fin_usage": null,
+    "lignes_globales": null,
+    "origine_authentifiee": null,
+    "relations": [],
+    "source": "da541b987b96d1e51e006843387992896e114d62119d25cc0b3ad9a1b585a11b",
+    "total_pci": 43,
+    "usages_pci": []
+  },
+  "P25-1-M": {
+    "agregats": {
+      "autres": 13,
+      "driver": 1,
+      "enfant": 1,
+      "racine_lignes": 1,
+      "racine_ouvertures": 1
+    },
+    "controle": {
+      "autres_pci": 0,
+      "bus": null,
+      "commun": null,
+      "comptes_pci": 0,
+      "enfant": null,
+      "liaisons": 0,
+      "lignes": 0,
+      "nic": null,
+      "pilote": null,
+      "portee": "absente",
+      "premier": "identifiants",
+      "racine": null,
+      "transfert": false
+    },
+    "detail": {
+      "agents_distincts": 0,
+      "agents_sans_liaison_visible": 0,
+      "au_dela_235_identifiants": false,
+      "au_dela_32_agents": false,
+      "au_dela_64": false,
+      "enregistrements": 0,
+      "etiquettes_sup_139": 0,
+      "etiquettes_sup_235": 0,
+      "identifiants_distincts": 0,
+      "images": 0,
+      "liaisons": 0,
+      "maximum_local": null,
+      "somme_n": 0
+    },
+    "fin_usage": null,
+    "lignes_globales": null,
+    "origine_authentifiee": null,
+    "relations": [],
+    "source": "4f9ff89ef86363e9fd33a190661411f11bd576cc727d85d9e408e0ee8e7e9fab",
+    "total_pci": 15,
+    "usages_pci": []
+  },
+  "P25-2-D": {
+    "arcs_depuis_enfant": 0,
+    "boot": 72,
+    "controle": {
+      "autres_pci": 0,
+      "bus": [
+        172,
+        175
+      ],
+      "commun": true,
+      "comptes_pci": 2,
+      "enfant": 61,
+      "liaisons": 2,
+      "lignes": 3,
+      "nic": 82,
+      "pilote": [
+        117,
+        117
+      ],
+      "portee": "extrait",
+      "premier": "tronque",
+      "racine": 406,
+      "transfert": false
+    },
+    "detail": {
+      "agents_distincts": 17,
+      "agents_sans_liaison_visible": 15,
+      "au_dela_235_identifiants": false,
+      "au_dela_32_agents": false,
+      "au_dela_64": false,
+      "enregistrements": 49,
+      "etiquettes_sup_139": 14,
+      "etiquettes_sup_235": 3,
+      "identifiants_distincts": 41,
+      "images": 2,
+      "liaisons": 2,
+      "maximum_local": 578,
+      "somme_n": 98
+    },
+    "fin_usage": null,
+    "get_pilote_visibles": [],
+    "images_partagees": 0,
+    "lignes_globales": 1282,
+    "origine_authentifiee": null,
+    "parents_multiples": 6,
+    "relations": [
+      {
+        "agent": 117,
+        "attribut": 8,
+        "compte": 1,
+        "controleur": 61,
+        "declarations": [
+          [
+            117,
+            117,
+            117,
+            true
+          ]
+        ],
+        "hote": 82,
+        "image_meme_numero": true,
+        "role": "fonction_vers_enfant"
+      },
+      {
+        "agent": 117,
+        "attribut": 16,
+        "compte": 1,
+        "controleur": 82,
+        "declarations": [
+          [
+            117,
+            117,
+            117,
+            true
+          ]
+        ],
+        "hote": 82,
+        "image_meme_numero": true,
+        "role": "gestion_fonction"
+      },
+      {
+        "agent": 172,
+        "attribut": 8,
+        "compte": 1,
+        "controleur": 82,
+        "declarations": [
+          [
+            172,
+            172,
+            175,
+            true
+          ]
+        ],
+        "hote": 406,
+        "image_meme_numero": false,
+        "role": "pont_vers_fonction"
+      }
+    ],
+    "source": "21fd3edfd559468198cceef3bd10cb5bb4cf6482dd0458150f1b8632d9c26978",
+    "stockage": 7,
+    "total_pci": null,
+    "usages_pci": []
+  },
+  "P25-2-M": {
+    "arcs_depuis_enfant": 0,
+    "boot": 23,
+    "controle": {
+      "autres_pci": 2,
+      "bus": [
+        72,
+        73
+      ],
+      "commun": true,
+      "comptes_pci": 15,
+      "enfant": 6,
+      "liaisons": 2,
+      "lignes": 3,
+      "nic": 32,
+      "pilote": [
+        51,
+        51
+      ],
+      "portee": "relations",
+      "premier": "autres",
+      "racine": 219,
+      "transfert": false
+    },
+    "detail": {
+      "agents_distincts": 5,
+      "agents_sans_liaison_visible": 1,
+      "au_dela_235_identifiants": false,
+      "au_dela_32_agents": false,
+      "au_dela_64": false,
+      "enregistrements": 53,
+      "etiquettes_sup_139": 8,
+      "etiquettes_sup_235": 4,
+      "identifiants_distincts": 47,
+      "images": 5,
+      "liaisons": 4,
+      "maximum_local": 335,
+      "somme_n": 164
+    },
+    "fin_usage": null,
+    "get_pilote_visibles": [],
+    "images_partagees": null,
+    "lignes_globales": 584,
+    "origine_authentifiee": null,
+    "parents_multiples": null,
+    "relations": [
+      {
+        "agent": 51,
+        "attribut": 8,
+        "compte": 1,
+        "controleur": 6,
+        "declarations": [
+          [
+            51,
+            51,
+            51,
+            true
+          ]
+        ],
+        "hote": 32,
+        "image_meme_numero": true,
+        "role": "fonction_vers_enfant"
+      },
+      {
+        "agent": 51,
+        "attribut": 16,
+        "compte": 1,
+        "controleur": 32,
+        "declarations": [
+          [
+            51,
+            51,
+            51,
+            true
+          ]
+        ],
+        "hote": 32,
+        "image_meme_numero": true,
+        "role": "gestion_fonction"
+      },
+      {
+        "agent": 72,
+        "attribut": 8,
+        "compte": 1,
+        "controleur": 32,
+        "declarations": [
+          [
+            72,
+            72,
+            73,
+            true
+          ]
+        ],
+        "hote": 219,
+        "image_meme_numero": false,
+        "role": "pont_vers_fonction"
+      }
+    ],
+    "source": "99b36728dcb085e2f6edccc5ae6e20d71c15a921ff2b07971fffa87ec415c65e",
+    "stockage": 13,
+    "tests_path_stockage": {
+      "boot": 3,
+      "comptes": 29,
+      "lignes": 13
+    },
+    "total_pci": 15,
+    "usages_pci": [
+      {
+        "agent": 335,
+        "attribut": 1,
+        "compte": 12,
+        "controleur": null,
+        "declarations": [],
+        "hote": 32,
+        "image_meme_numero": true
+      },
+      {
+        "agent": 234,
+        "attribut": 2,
+        "compte": 1,
+        "controleur": 32,
+        "declarations": [
+          [
+            234,
+            234,
+            227,
+            true
+          ]
+        ],
+        "hote": 32,
+        "image_meme_numero": false
+      }
+    ]
+  },
+  "P25-2B-D": {
+    "arcs_depuis_enfant": 7,
+    "boot": 72,
+    "controle": {
+      "autres_pci": 3,
+      "bus": [
+        172,
+        175
+      ],
+      "commun": true,
+      "comptes_pci": 43,
+      "enfant": 61,
+      "liaisons": 2,
+      "lignes": 3,
+      "nic": 82,
+      "pilote": [
+        117,
+        117
+      ],
+      "portee": "relations",
+      "premier": "autres",
+      "racine": 406,
+      "transfert": false
+    },
+    "detail": {
+      "agents_distincts": 26,
+      "agents_sans_liaison_visible": 1,
+      "au_dela_235_identifiants": false,
+      "au_dela_32_agents": false,
+      "au_dela_64": true,
+      "enregistrements": 179,
+      "etiquettes_sup_139": 23,
+      "etiquettes_sup_235": 3,
+      "groupes": 94,
+      "hors_comptes": 129,
+      "identifiants_distincts": 82,
+      "images": 22,
+      "liaisons": 25,
+      "lignes_agregees": 1153,
+      "maximum_local": 578,
+      "somme_agregee": 263877,
+      "somme_n": 643
+    },
+    "fin_usage": null,
+    "get_pilote_hors_zone": [
+      {
+        "cible": null,
+        "comptes": 1,
+        "lignes": 1,
+        "protocole": null
+      }
+    ],
+    "get_pilote_visibles": [
+      {
+        "compte": 6,
+        "controleur": 61,
+        "hote": 61,
+        "protocole": "G18"
+      }
+    ],
+    "images_partagees": 4,
+    "lignes_globales": 1282,
+    "origine_authentifiee": null,
+    "parents_multiples": 14,
+    "relations": [
+      {
+        "agent": 117,
+        "attribut": 8,
+        "compte": 1,
+        "controleur": 61,
+        "declarations": [
+          [
+            117,
+            117,
+            117,
+            true
+          ]
+        ],
+        "hote": 82,
+        "image_meme_numero": true,
+        "role": "fonction_vers_enfant"
+      },
+      {
+        "agent": 117,
+        "attribut": 16,
+        "compte": 1,
+        "controleur": 82,
+        "declarations": [
+          [
+            117,
+            117,
+            117,
+            true
+          ]
+        ],
+        "hote": 82,
+        "image_meme_numero": true,
+        "role": "gestion_fonction"
+      },
+      {
+        "agent": 172,
+        "attribut": 8,
+        "compte": 1,
+        "controleur": 82,
+        "declarations": [
+          [
+            172,
+            172,
+            175,
+            true
+          ]
+        ],
+        "hote": 406,
+        "image_meme_numero": false,
+        "role": "pont_vers_fonction"
+      }
+    ],
+    "source": "01a57a7f1989887c5b8d873bfab34991b5925845f46901e3f83909bf583f038c",
+    "stockage": 7,
+    "total_pci": 43,
+    "usages_pci": [
+      {
+        "agent": 578,
+        "attribut": 1,
+        "compte": 39,
+        "controleur": null,
+        "declarations": [],
+        "hote": 82,
+        "image_meme_numero": true
+      },
+      {
+        "agent": 139,
+        "attribut": 2,
+        "compte": 1,
+        "controleur": 61,
+        "declarations": [
+          [
+            139,
+            139,
+            139,
+            true
+          ]
+        ],
+        "hote": 82,
+        "image_meme_numero": true
+      },
+      {
+        "agent": 141,
+        "attribut": 2,
+        "compte": 1,
+        "controleur": 82,
+        "declarations": [
+          [
+            141,
+            141,
+            141,
+            true
+          ]
+        ],
+        "hote": 82,
+        "image_meme_numero": true
+      }
+    ]
+  }
+}
