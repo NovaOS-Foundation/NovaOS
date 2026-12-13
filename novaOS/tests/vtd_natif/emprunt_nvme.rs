@@ -46,7 +46,27 @@ fn exercer_emprunt(cas: EcartEmprunt) -> (Option<FaitsEmprunt>, bool, Verdict<()
             titres: !titres_absents,
         }
     });
+    // Même entrée que dans le processus invité. Relire le domaine ici ne
+    // constitue pas une source indépendante de titres, de route ou de garde.
+    use crate::hardware::physical_dma::superviseur_nvme::{Motif, observer};
+    let constat = observer(&d);
+    assert_eq!(constat.is_some(), faits.is_some());
+    if let (Some(c), Some(f)) = (&constat, &faits) {
+        let vue = c.vue();
+        assert_eq!(vue.bail(), f.bail);
+        assert_eq!(vue.identite(), f.identite);
+        assert_eq!(vue.bar_pci(), f.pci);
+        assert_eq!(vue.mapping(), f.mapping);
+        assert_eq!(vue.unite(), f.unite);
+        assert_eq!(vue.did(), f.did);
+        assert_eq!(vue.actif(), f.actif);
+        assert_eq!(vue.route(), f.route);
+        assert_eq!(c.manques(), (true, true, true, true));
+        assert_eq!(c.completude(), Err(Motif::TitresAbsents));
+    }
     let reference = d.observer().is_some();
+    let motif = constat.as_ref().and_then(|c| c.completude().err());
+    println!("superviseur NVMe cas={cas:?} motif={motif:?} reference={reference}");
     let sonde = Compter(&d, Cell::new(0));
     // Les autres conditions du relais sont les témoins historiques.
     // Ne jamais compléter les données du domaine par celles du témoin.
@@ -87,6 +107,48 @@ fn emprunt_conditions_independantes_sur_le_temoin_complet() {
         assert!(v.reference().is_none());
     }
     assert!(vue().reference().is_some());
+}
+
+// La voie réelle n'a pas de titres. Vérifier également l'ordre des
+// conditions en retirant successivement les preuves du témoin complet.
+#[test]
+fn emprunt_priorite_du_controle_commun() {
+    use p::voisin::CouvertureBar::{Absente, Invalide};
+    use remise_froide::relais_froid::MotifAttribution::*;
+
+    let source = Stockage::detenu(EcartNvme::Conforme);
+    let local = source.local.borrow();
+    let vue = || source.attribution(local.as_ref().unwrap()).unwrap();
+    assert!(vue().examiner().is_ok());
+    let mut a = vue();
+    a.route = None;
+    assert_eq!(a.examiner().err(), Some(Route));
+    let mut a = vue();
+    a.route = None;
+    a.preuve_bar.as_mut().unwrap().bail.1 += 1;
+    assert_eq!(a.examiner().err(), Some(Periode));
+    let mut a = vue();
+    a.route = None;
+    a.origine = None;
+    assert_eq!(a.examiner().err(), Some(Origine));
+    let incomplet = || {
+        let mut a = vue();
+        a.preuve_bar = None;
+        a.origine = None;
+        a.route = None;
+        a
+    };
+    assert_eq!(incomplet().examiner().err(), Some(SansAffectation));
+    let mut a = incomplet();
+    a.titres = Some(&[]);
+    assert_eq!(a.examiner().err(), Some(Titres(Invalide)));
+    let mut a = incomplet();
+    a.titres = None;
+    assert_eq!(a.examiner().err(), Some(Titres(Absente)));
+    let mut a = incomplet();
+    a.titres = None;
+    a.did = None;
+    assert_eq!(a.examiner().err(), Some(Domaine));
 }
 
 include!("avant_titres.rs");

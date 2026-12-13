@@ -62,7 +62,14 @@ def ajouter_froid(path):
     source = (r.HW / "physical_dma.rs").read_text()
     start = source.index("pub(in crate::hardware) mod remise_froide {")
     end = source.index("// Fin de la remise froide.", start)
-    module = source[start:end]
+    # Même règle et même emprunt que le processus NVMe. La cible de ce
+    # banc est Darwin, seule la condition d'architecture est extérieure.
+    debut, fin = "// Debut superviseur NVMe.", "// Fin superviseur NVMe."
+    if source.count(debut) != 1 or source.count(fin) != 1:
+        raise ValueError("délimitation du superviseur NVMe")
+    commun = source[source.index(debut):source.index(fin, source.index(debut))]
+    print("superviseur_nvme", sha256(commun.encode()).hexdigest(), flush=True)
+    module = commun + source[start:end]
     print("remise_froide", sha256(module.encode()).hexdigest(), flush=True)
     # Même prédicat privé que l'entrée 5U, sans l'exporter dans la bibliothèque.
     garde = (r.NOVA / "boot/diagnostic-5u/garde.rs").read_text()
@@ -117,7 +124,8 @@ def main(dest, froid=False, emprunt=False):
                         "hardware::nvme_domain::titulaire_"])
         refus_attendus.extend([("domaine_emprunte", "E0506"), ("bail_emprunte", "E0506"),
                                ("suivi_double", "E0382"), ("projection_perimee", "E0505"),
-                               ("passe_double", "E0382"), ("passe_echappee", "E0521")])
+                               ("passe_double", "E0382"), ("passe_echappee", "E0521"),
+                               ("constat_emprunte", "E0506")])
     for cpu, mode in (("aarch64", "arm64"), ("x86_64", "x86_64")):
         rust = [os.environ["RUSTC"], "--edition=2024", "--target", cpu + "-apple-darwin",
                 "-Dwarnings", "-Coverflow-checks=yes", "-O"]
