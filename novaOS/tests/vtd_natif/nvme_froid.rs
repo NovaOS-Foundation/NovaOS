@@ -5,7 +5,7 @@
 // de test du stockage. Aucun n'est reconstruit à partir de Source ou de Nvme.
 use super::super::{Domaine, Group, domaine, figer, initialiser};
 use p::{
-    AffectationBar, RegistresBar,
+    AffectationBar,
     voisin::{Detention, TitreBar},
 };
 use remise_froide::relais_froid::{Attribution, Superviseur};
@@ -23,6 +23,9 @@ struct Stockage {
     local: RefCell<Option<Domaine>>,
     pci: AffectationBar,
     mapping: Plage,
+    // Source distincte de l'admission et des titres, uniquement sur le banc.
+    gestion: AffectationBar,
+    decodeur: [p::Fenetre; 1],
     // Deux fragments et un voisin adjacent dans cet exemple. Le contrat
     // emprunte une tranche sans quota de titres.
     titres: [TitreBar; 3],
@@ -103,6 +106,30 @@ impl Stockage {
             local: RefCell::new(Some(d)),
             pci,
             mapping,
+            // Le jeu du gestionnaire est fixé indépendamment de pci, du
+            // mapping CPU et de la valeur encodée dans la page du domaine.
+            gestion: AffectationBar {
+                adresse: adresse(24),
+                pci: Plage {
+                    debut: 0x9000_0000,
+                    octets: if injection == BarEtendu {
+                        0x8000
+                    } else {
+                        0x4000
+                    },
+                },
+            },
+            decodeur: [p::Fenetre {
+                pci: Plage {
+                    debut: 0x9000_0000,
+                    octets: if injection == BarEtendu {
+                        0x8000
+                    } else {
+                        0x4000
+                    },
+                },
+                cpu: 0x9000_0000,
+            }],
             titres: [premier, dernier, adjacent],
             titres_alteres,
             injection,
@@ -127,14 +154,7 @@ impl Stockage {
         };
         let a = self.pci.adresse;
         let mots = core::array::from_fn::<_, 6, _>(|i| id.vue.r32(16 + 4 * i));
-        let base = (RegistresBar {
-            adresse: a,
-            mots: &mots,
-        })
-        .bases()
-        .ok()?[0]?;
-        if base != self.pci.pci.debut
-            || id.rid != a.rid
+        if id.rid != a.rid
             || d.sid != id.rid
             || d.groupe.group != (u32::from(a.segment) << 16 | u32::from(id.rid))
             || d.alias.as_slice() != [id.rid]
@@ -169,26 +189,32 @@ impl Stockage {
             mapping: self.mapping,
             route: Some((index, d.vecteur, destination)),
             titres: Some(&self.titres[..2]),
+            preuve_bar: Some(remise_froide::relais_froid::PreuveBar {
+                mots,
+                fonction: Adresse {
+                    segment: (d.groupe.group >> 16) as u16,
+                    rid: id.rid,
+                },
+                affectation: self.gestion,
+                zones: &self.decodeur,
+                bail: (0x423e, 1),
+                origine: (EFI, [6; 32]),
+            }),
             origine: Some((EFI, [6; 32])),
         })
     }
 
-    fn detenir(&self, d: &Domaine) -> Option<Detention<'_>> {
-        self.attribution(d)?.reference()
-    }
-}
-
-impl Superviseur for Stockage {
-    fn observer(&self) -> Option<Detention<'_>> {
-        use self::BorneStockage::*;
-        use self::EcartNvme::*;
-        let borne = self.borne.get();
-        let mut vue = if borne == Entree {
+    // La lecture du domaine fournit des scalaires. La confrontation a lieu
+    // après libération du registre, sans second verrou ni appel sous UNITES.
+    fn examiner_avec<'a>(
+        &'a self,
+        modifier: impl FnOnce(&mut Attribution<'a>),
+    ) -> Option<core::result::Result<Detention<'a>, remise_froide::relais_froid::MotifAttribution>>
+    {
+        let mut vue = if self.borne.get() == BorneStockage::Entree {
             let local = self.local.borrow();
-            self.detenir(local.as_ref()?)?
+            self.attribution(local.as_ref()?)?
         } else {
-            // Aucune attente et aucun second verrou. Seuls les scalaires lus
-            // sous UNITES sortent, les titres sont empruntés au superviseur.
             let slot = UNITES.lock();
             let [u] = slot.as_slice() else { return None };
             let mut candidats = u.domaines.iter().filter(|d| d.sid == self.pci.adresse.rid);
@@ -200,8 +226,19 @@ impl Superviseur for Stockage {
             {
                 return None;
             }
-            self.detenir(d)?
+            self.attribution(d)?
         };
+        modifier(&mut vue);
+        Some(vue.examiner())
+    }
+}
+
+impl Superviseur for Stockage {
+    fn observer(&self) -> Option<Detention<'_>> {
+        use self::BorneStockage::*;
+        use self::EcartNvme::*;
+        let borne = self.borne.get();
+        let mut vue = self.examiner_avec(|_| {})?.ok()?;
         // Contre-épreuves sur copies. Le contrôleur ne reçoit ni la borne
         // d'injection ni le résultat attendu.
         match (borne, self.injection) {
