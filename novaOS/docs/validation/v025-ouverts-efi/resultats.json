@@ -1,0 +1,6228 @@
+{
+  "assemblage": {
+    "novaDrivers": "7929b2b5ab7454f6ccdde8e34993b20811839247",
+    "novaKernel": "5bfa0331eb14a83cca7db71db37523427254724f",
+    "novaNet": "bf3f5920e43b8e17a1a4924e844ef6739a362742",
+    "novaOS": "0d9a643e7c7743699f574f3dc748d893cfc775f2",
+    "produits": {
+      "OS-build/continuite/aarch64": {
+        "sha256": "089552ff6693d3cdd4042d2a2a5f0f788cc137e85fb06b2ba0b34f1bc026b5d7",
+        "taille": 4373336
+      },
+      "OS-build/continuite/x86_64": {
+        "sha256": "f17c3032f597a6f834b9ae2cc10fcb0569444045a3879ce30c9662666970b03c",
+        "taille": 4526512
+      },
+      "OS-build/passif/live-admission-a8": {
+        "sha256": "4096d0c5c077d52fdd77bd3cdaf5de018fe21d60a3e82d27afe1c9d785e175a0",
+        "taille": 6124312
+      },
+      "OS-build/passif/live-admission-a8.stripped": {
+        "sha256": "14c991d01e03d33266c8aac86e978d9bb7e50d4ed8c1cdf2f2864539c95a4e5b",
+        "taille": 5802016
+      },
+      "OS-build/passif/photo-decodeurs": {
+        "sha256": "16af15d3dfa9811871070f6d6f3c4497bea6bb428fd27793e136e68051558ff7",
+        "taille": 6334568
+      },
+      "OS-build/passif/photo-decodeurs.stripped": {
+        "sha256": "7068228eb0d26827b90ee886ba9e29d5f319a620ee5717e3ab2ca07e89e220b0",
+        "taille": 5982352
+      },
+      "OS-build/passifs-hotes/parcours-aarch64": {
+        "precedent": "82c4b79f9cbdc1162ae584152152113c803354a8f780c8985445b0ef6d1e3d55",
+        "sha256": "64a4d1ceb99c147d09b0b00eb9d2b27e77b39fb5799e7f52d84743c686be0c32",
+        "taille": 7593792
+      },
+      "OS-build/passifs-hotes/parcours-x86_64": {
+        "precedent": "82c4b79f9cbdc1162ae584152152113c803354a8f780c8985445b0ef6d1e3d55",
+        "sha256": "a075042b25664a1b842c86660cce5dc9a62692a1e3b00efa671f07e3eab74738",
+        "taille": 7373720
+      },
+      "OS-build/passifs-hotes/unite-aarch64": {
+        "precedent": "0d26ab598b1fca24a62c62853e36bc6ffa3417bec97d92f3dcabdcf4ec9c181e",
+        "sha256": "bc397150380ccef4a673d6fa0f690357021172dc5022268b9bdcd7014bef701a",
+        "taille": 2450080
+      },
+      "OS-build/passifs-hotes/unite-x86_64": {
+        "precedent": "0d26ab598b1fca24a62c62853e36bc6ffa3417bec97d92f3dcabdcf4ec9c181e",
+        "sha256": "2874d5e96db91b69ded224cf5bd1bd04e1e0d4ff1ae7d55269d68563f1addb36",
+        "taille": 2330664
+      },
+      "OS-build/reservation/aarch64": {
+        "sha256": "4fc066d7a8fa951622ef8545816eb195d5560b5e809d4018a74e84d6790a2aad",
+        "taille": 2127880
+      },
+      "OS-build/reservation/x86_64": {
+        "sha256": "8370816ea443013f08a3b7a6523e337256ab31286feca320b95fa26bace32f64",
+        "taille": 2126152
+      },
+      "products/arm": {
+        "sha256": "be7766a58c5d034f5a7531918a7b30e12e550401162b7108c49761338b4f933b",
+        "taille": 5082968
+      },
+      "products/arm.stripped": {
+        "sha256": "90857724f7f9414b8a1b4c942acc98c530ed83f532321c6b8a56136489aa751e",
+        "taille": 4731480
+      },
+      "products/host/aarch64/validation": {
+        "sha256": "583fd403fd83cc5c6c244649ad12a88066338837ed7c9b41f37651a3bc3063f3",
+        "taille": 2018488
+      },
+      "products/host/x86_64/validation": {
+        "sha256": "a6c9e24340e151fe9eb0928317d5a67e3e349f0aa3e9359c782606261071775f",
+        "taille": 2046480
+      },
+      "products/modele.elf": {
+        "sha256": "087afef4a0e6553d2a73baa15526b8510fbf7a17fe678f0e48a1a5e97f1397d4",
+        "taille": 41392
+      },
+      "products/q35": {
+        "sha256": "f0abdfa2defe5b33ca55fcd431a718dfb34bcb9ff8a3e8d5ad9b2dc3646da950",
+        "taille": 6785712
+      },
+      "products/q35.stripped": {
+        "sha256": "da41b1791e7390d11eab2715581c119f5e7198ca5c9aa77363d55fa2392a36a6",
+        "taille": 6449440
+      },
+      "products/x86": {
+        "sha256": "5354ff5194afe3ce51700c7c3c983aec958d72eb22dfa3878da36d6632e273a8",
+        "taille": 6046992
+      },
+      "products/x86.stripped": {
+        "sha256": "dd97a98ccabe461c2cd4ff7f0f468739d8d4121329189f91c4862d6bb6d69e45",
+        "taille": 5789176
+      }
+    },
+    "recu": "74e7ec8ddc3d376dac3ec7a76836e47f4c8902ea2b06cb05047253733d7ad33c"
+  },
+  "dossiers": {
+    "ALX": {
+      "admission": false,
+      "continuite_voisin_etablie": false,
+      "domaine_verifiable": false,
+      "liaison_demarrage_16_32": false,
+      "premier_manque": "garde_initiale_authentifiee",
+      "refus_alias": 30,
+      "titre_enfant_etabli": false,
+      "veto_gm107": true,
+      "voisin": "0000:00:17.0"
+    },
+    "TGP": {
+      "admission": false,
+      "continuite_voisin_etablie": false,
+      "domaine_verifiable": false,
+      "liaison_demarrage_16_32": false,
+      "premier_manque": "garde_initiale_authentifiee",
+      "refus_alias": 40,
+      "titre_enfant_etabli": false,
+      "veto_gm107": false,
+      "voisin": "0000:58:00.0"
+    }
+  },
+  "exclusions": [
+    13,
+    13
+  ],
+  "firmware": {
+    "code": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+    "magasin": "8c09b326b45951f539619b4d0f33e5e8fdbafa1cca9b173468f9df7e4a7725e0",
+    "series": {
+      "amont": 4,
+      "dxe": 2,
+      "ouverts": 6,
+      "ouverts-4096": 2
+    }
+  },
+  "grand": {
+    "cas": {
+      "amont-ok-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "7beb4000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 7993163689084735044,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 7993163689084735044,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 7993163689084735044,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 7993163689084735044,
+        "image": "1f4755c088a9e15ac151ce86fec999b2ec989052e013a2fe8f3d951a25d74d7c",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 4096,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5616,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5616,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 5712,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "ouvertures": {
+          "bsp": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 7993163689084735044,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "constat": {
+            "appareil": "absent",
+            "bus": 5,
+            "comptes": [
+              11,
+              11,
+              12,
+              12
+            ],
+            "delta": [
+              1,
+              1
+            ],
+            "image": "autre",
+            "motif": "ok",
+            "observateur": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "utilisateur": 9
+          },
+          "droit": "aucun",
+          "efi": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 7993163689084735044,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "exclusivite": "inconnue"
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "140044000",
+        "rapprochement": {
+          "agents": 4,
+          "appareils_absents": true,
+          "consultations": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "exclusivite": "inconnue",
+          "image_hors_agents": true
+        },
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "905a04b9876f77aec8323826a154dbd479dae30d92b18020927746ef5cbeeded",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "7beb5000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 17983268965608558661,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 17983268965608558661,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 17983268965608558661,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 17983268965608558661,
+        "image": "1ae609157b69875364a9440d1bbb9999607b04d700359c582e52cf4687a067b5",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 4096,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5712,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5712,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 5808,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "ouvertures": {
+          "bsp": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 17983268965608558661,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "constat": {
+            "appareil": "absent",
+            "bus": 5,
+            "comptes": [
+              11,
+              11,
+              12,
+              12
+            ],
+            "delta": [
+              1,
+              1
+            ],
+            "image": "autre",
+            "motif": "ok",
+            "observateur": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "utilisateur": 9
+          },
+          "droit": "aucun",
+          "efi": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 17983268965608558661,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "exclusivite": "inconnue"
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "140044000",
+        "rapprochement": {
+          "agents": 4,
+          "appareils_absents": true,
+          "consultations": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "exclusivite": "inconnue",
+          "image_hors_agents": true
+        },
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "57c03a9fac27807369c2c9bae858d2e88cfc8b8f160d2642ff754529cb58a50b",
+        "unite": "fed91000",
+        "voisin": true
+      }
+    },
+    "produits": {
+      "acteur.elf": "ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3",
+      "charge": "cc178ba65f43d70b492f094b2a3f45ec277c4487856cd12885f832b40f91acf1",
+      "novaos": "6b8e6b92ac21efb8ebc2087cea3f5ff63516dbc564f55484f48a68c22f7525f5"
+    },
+    "rejets": 1818
+  },
+  "hotes": {
+    "aarch64": {
+      "ALX": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 259,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      },
+      "TGP": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 258,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      }
+    },
+    "x86_64": {
+      "ALX": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 259,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      },
+      "TGP": {
+        "cas": 38,
+        "depots": 0,
+        "pages": 258,
+        "refus_initiaux": 36,
+        "refus_pi": [
+          9,
+          11,
+          5
+        ],
+        "rejouee": false,
+        "rendus": 0
+      }
+    }
+  },
+  "imports": {
+    "aarch64-alx": [
+      "importe",
+      "sans",
+      "incomplete",
+      "autre",
+      "generation",
+      "carte",
+      "usage",
+      "importe",
+      "importe",
+      "importe",
+      "importe",
+      "signal",
+      "absente",
+      "attribut",
+      "type",
+      "trou",
+      "importe",
+      "attribut",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "reponse",
+      "provenance",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "reponse",
+      "lecture",
+      "absente",
+      "reponse",
+      "reponse",
+      "reponse",
+      "reponse",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "lecture NVS",
+      "instabilite NVS",
+      "provenance",
+      "provenance",
+      "format",
+      "format",
+      "instabilite",
+      "instabilite",
+      "instabilite",
+      "recouvrement",
+      "trou",
+      "type",
+      "attribut",
+      "geometrie"
+    ],
+    "aarch64-tgp": [
+      "importe",
+      "sans",
+      "incomplete",
+      "autre",
+      "generation",
+      "carte",
+      "usage",
+      "importe",
+      "importe",
+      "importe",
+      "importe",
+      "signal",
+      "absente",
+      "attribut",
+      "type",
+      "trou",
+      "importe",
+      "attribut",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "reponse",
+      "provenance",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "reponse",
+      "lecture",
+      "absente",
+      "reponse",
+      "reponse",
+      "reponse",
+      "reponse",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "lecture NVS",
+      "instabilite NVS",
+      "provenance",
+      "provenance",
+      "format",
+      "format",
+      "instabilite",
+      "instabilite",
+      "instabilite",
+      "recouvrement",
+      "trou",
+      "type",
+      "attribut",
+      "geometrie"
+    ],
+    "x86_64-alx": [
+      "importe",
+      "sans",
+      "incomplete",
+      "autre",
+      "generation",
+      "carte",
+      "usage",
+      "importe",
+      "importe",
+      "importe",
+      "importe",
+      "signal",
+      "absente",
+      "attribut",
+      "type",
+      "trou",
+      "importe",
+      "attribut",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "reponse",
+      "provenance",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "reponse",
+      "lecture",
+      "absente",
+      "reponse",
+      "reponse",
+      "reponse",
+      "reponse",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "lecture NVS",
+      "instabilite NVS",
+      "provenance",
+      "provenance",
+      "format",
+      "format",
+      "instabilite",
+      "instabilite",
+      "instabilite",
+      "recouvrement",
+      "trou",
+      "type",
+      "attribut",
+      "geometrie"
+    ],
+    "x86_64-tgp": [
+      "importe",
+      "sans",
+      "incomplete",
+      "autre",
+      "generation",
+      "carte",
+      "usage",
+      "importe",
+      "importe",
+      "importe",
+      "importe",
+      "signal",
+      "absente",
+      "attribut",
+      "type",
+      "trou",
+      "importe",
+      "attribut",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "reponse",
+      "provenance",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "reponse",
+      "lecture",
+      "absente",
+      "reponse",
+      "reponse",
+      "reponse",
+      "reponse",
+      "emplacement NVS",
+      "emplacement NVS",
+      "emplacement NVS",
+      "reponse",
+      "provenance",
+      "emplacement NVS",
+      "lecture NVS",
+      "lecture NVS",
+      "instabilite NVS",
+      "provenance",
+      "provenance",
+      "format",
+      "format",
+      "instabilite",
+      "instabilite",
+      "instabilite",
+      "recouvrement",
+      "trou",
+      "type",
+      "attribut",
+      "geometrie"
+    ]
+  },
+  "ouverts": {
+    "cas": {
+      "amont-concurrent-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 44,
+        "canal": 4611686018427387905,
+        "cas": "amont-concurrent-alx",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 15230053545175050174,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 15230053545175050174,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 15230053545175050174,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 0,
+            "motif": "concurrent",
+            "pages": 32,
+            "poses": 0,
+            "protections": 0,
+            "retraits": 0,
+            "transferts": 0
+          },
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 15230053545175050174,
+        "image": "485f369065c3d63a94cb11bfce89ed05320dcf521d25a24a0fd5061c7734f75f",
+        "incarnation": 1,
+        "issue": "Err(\"concurrent\")",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "ouvertures": {
+          "bsp": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 15230053545175050174,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "constat": {
+            "appareil": "absent",
+            "bus": 5,
+            "comptes": [
+              11,
+              11,
+              12,
+              12
+            ],
+            "delta": [
+              1,
+              1
+            ],
+            "image": "autre",
+            "motif": "ok",
+            "observateur": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "utilisateur": 9
+          },
+          "droit": "aucun",
+          "efi": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 15230053545175050174,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "exclusivite": "inconnue"
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rapprochement": {
+          "agents": 4,
+          "appareils_absents": true,
+          "consultations": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "exclusivite": "inconnue",
+          "image_hors_agents": true
+        },
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "7099551b02a3f696d73c1ee60eab8fb570e8049fa95b3e1434d2085e88e22cb5",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-concurrent-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 44,
+        "canal": 4611686018427387905,
+        "cas": "amont-concurrent-tgp",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5020281742463804334,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 5020281742463804334,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 5020281742463804334,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 0,
+            "motif": "concurrent",
+            "pages": 32,
+            "poses": 0,
+            "protections": 0,
+            "retraits": 0,
+            "transferts": 0
+          },
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 5020281742463804334,
+        "image": "9ca3abfec196a62dd349628509a56b99875b4f1cc481139fc87281087e614356",
+        "incarnation": 1,
+        "issue": "Err(\"concurrent\")",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "ouvertures": {
+          "bsp": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 5020281742463804334,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "constat": {
+            "appareil": "absent",
+            "bus": 5,
+            "comptes": [
+              11,
+              11,
+              12,
+              12
+            ],
+            "delta": [
+              1,
+              1
+            ],
+            "image": "autre",
+            "motif": "ok",
+            "observateur": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "utilisateur": 9
+          },
+          "droit": "aucun",
+          "efi": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 5020281742463804334,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "exclusivite": "inconnue"
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rapprochement": {
+          "agents": 4,
+          "appareils_absents": true,
+          "consultations": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "exclusivite": "inconnue",
+          "image_hors_agents": true
+        },
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "22a6ab9f653f35f67cd5b969bc1f42ff474330a2304b4f5db48b5e694ce57ac0",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 17072996539348528889,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 17072996539348528889,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 17072996539348528889,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 17072996539348528889,
+        "image": "f3b335bdf5b26461ab51c8bbe90ff9abb3e2502a0d0cb06f03d92459414b4a0f",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "ouvertures": {
+          "bsp": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 17072996539348528889,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "constat": {
+            "appareil": "absent",
+            "bus": 5,
+            "comptes": [
+              11,
+              11,
+              12,
+              12
+            ],
+            "delta": [
+              1,
+              1
+            ],
+            "image": "autre",
+            "motif": "ok",
+            "observateur": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "utilisateur": 9
+          },
+          "droit": "aucun",
+          "efi": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 17072996539348528889,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "exclusivite": "inconnue"
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rapprochement": {
+          "agents": 4,
+          "appareils_absents": true,
+          "consultations": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "exclusivite": "inconnue",
+          "image_hors_agents": true
+        },
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "692267c08c78943e0071f618aece8f13b31bf52bf79b81858d4092b5349d656e",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 3795207820942041455,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 3795207820942041455,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 3795207820942041455,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 3795207820942041455,
+        "image": "669a8bfc528dcbffde21da057483f5de83a54947aa9d15f6f95e5d86195f4c05",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "ouvertures": {
+          "bsp": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 3795207820942041455,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "constat": {
+            "appareil": "absent",
+            "bus": 5,
+            "comptes": [
+              11,
+              11,
+              12,
+              12
+            ],
+            "delta": [
+              1,
+              1
+            ],
+            "image": "autre",
+            "motif": "ok",
+            "observateur": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "utilisateur": 9
+          },
+          "droit": "aucun",
+          "efi": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 3795207820942041455,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "exclusivite": "inconnue"
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rapprochement": {
+          "agents": 4,
+          "appareils_absents": true,
+          "consultations": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "exclusivite": "inconnue",
+          "image_hors_agents": true
+        },
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "fe4f0d68b31a56d7dfdff389d8b7705ca94eed85500c332a5633031ba50b2088",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-retrait-retour-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-retrait-retour-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 9163682508383321744,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 9163682508383321744,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 9163682508383321744,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": "retrait-retour",
+        "generation": 9163682508383321744,
+        "image": "387b499ee9a2390992382d1832036758f71b40b8773a93f9f9258bd5be37af5f",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "ouvertures": {
+          "bsp": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 9163682508383321744,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "constat": {
+            "appareil": "absent",
+            "bus": 5,
+            "comptes": [
+              11,
+              11,
+              12,
+              12
+            ],
+            "delta": [
+              1,
+              1
+            ],
+            "image": "autre",
+            "motif": "ok",
+            "observateur": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "utilisateur": 9
+          },
+          "droit": "aucun",
+          "efi": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 9163682508383321744,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "exclusivite": "inconnue"
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rapprochement": {
+          "agents": 4,
+          "appareils_absents": true,
+          "consultations": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "exclusivite": "inconnue",
+          "image_hors_agents": true
+        },
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": false,
+        "trace": "a034eab131e8f8bba7639fb50d602cfab8fb11a46c07676e905966447c711432",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-retrait-retour-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-retrait-retour-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 3540667568880943640,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 3540667568880943640,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 3540667568880943640,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": "retrait-retour",
+        "generation": 3540667568880943640,
+        "image": "edcadd525af64fc847a0b6ea7c994582da77539f21295478ed0411f16c8e1dae",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "ouvertures": {
+          "bsp": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 3540667568880943640,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "constat": {
+            "appareil": "absent",
+            "bus": 5,
+            "comptes": [
+              11,
+              11,
+              12,
+              12
+            ],
+            "delta": [
+              1,
+              1
+            ],
+            "image": "autre",
+            "motif": "ok",
+            "observateur": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "utilisateur": 9
+          },
+          "droit": "aucun",
+          "efi": {
+            "appareils": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "etape": 100,
+            "generation": 3540667568880943640,
+            "images": [
+              11,
+              0,
+              0,
+              0
+            ],
+            "listes": [
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 1,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 6,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 2,
+                  "controleur": 0
+                },
+                {
+                  "agent": 5,
+                  "attributs": 2,
+                  "compte": 5,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 3
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 6
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 7
+                },
+                {
+                  "agent": 5,
+                  "attributs": 8,
+                  "compte": 1,
+                  "controleur": 8
+                }
+              ],
+              [
+                {
+                  "agent": 4,
+                  "attributs": 1,
+                  "compte": 7,
+                  "controleur": 0
+                },
+                {
+                  "agent": 9,
+                  "attributs": 16,
+                  "compte": 1,
+                  "controleur": 2
+                },
+                {
+                  "agent": 10,
+                  "attributs": 2,
+                  "compte": 4,
+                  "controleur": 2
+                }
+              ]
+            ],
+            "nombres": [
+              7,
+              3,
+              7,
+              3
+            ],
+            "statut": 0
+          },
+          "exclusivite": "inconnue"
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rapprochement": {
+          "agents": 4,
+          "appareils_absents": true,
+          "consultations": [
+            1,
+            6,
+            2,
+            7
+          ],
+          "exclusivite": "inconnue",
+          "image_hors_agents": true
+        },
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": false,
+        "trace": "5986b174af4c2317c427f5bc5365351bd807972f5d9886dfa67a0550bfcb9f02",
+        "unite": "fed91000",
+        "voisin": true
+      }
+    },
+    "produits": {
+      "acteur.elf": "ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3",
+      "charge": "cc178ba65f43d70b492f094b2a3f45ec277c4487856cd12885f832b40f91acf1",
+      "novaos": "6b8e6b92ac21efb8ebc2087cea3f5ff63516dbc564f55484f48a68c22f7525f5"
+    },
+    "rejets": 5468
+  },
+  "pe": "c5dab3f5b622b61d8a64f8b597ca78242e71acb15c167c12253cbe00aa67a2cd",
+  "v3": {
+    "cas": {
+      "amont-autre-alx": {
+        "attache": false,
+        "autre_canal": 4611686018427387906,
+        "bornes": 0,
+        "canal": 4611686018427387905,
+        "cas": "amont-autre-alx",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e24000",
+        "efi": 0,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 13689148796560713505,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": null,
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 13689148796560713505,
+        "image": "08879639d52c19835e7aac93968db081a2516882dfadcd6bf1a5e85422fb0db4",
+        "incarnation": 1,
+        "issue": "Err(\"amont indisponible\")",
+        "memoire_mio": 384,
+        "motif_attache": "amont",
+        "motif_bsp": "autre",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": null,
+          "injection": null,
+          "limine": null
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": false,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 0,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "03ea8c4ffb81b2f8183f6177fe4baade74506cba4e01a14f2b549b79da70f3b0",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-autre-tgp": {
+        "attache": false,
+        "autre_canal": 4611686018427387906,
+        "bornes": 0,
+        "canal": 4611686018427387905,
+        "cas": "amont-autre-tgp",
+        "decision": false,
+        "depots": 0,
+        "dernier": "13e25000",
+        "efi": 0,
+        "eligible": false,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 7660282739502779380,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": null,
+          "mots": 0,
+          "poses": 0
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 7660282739502779380,
+        "image": "b1c186125ac782bc3ecc5e436c9f7b30a64b1ce46f89f62579ce912bd94316ec",
+        "incarnation": 1,
+        "issue": "Err(\"amont indisponible\")",
+        "memoire_mio": 384,
+        "motif_attache": "amont",
+        "motif_bsp": "autre",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": null,
+          "injection": null,
+          "limine": null
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": false,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 0,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "f19a80ce1ea304bf112a80af90c5959593c276a0b56de982741bd1ce815d6fab",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e24000",
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 11651556978293142838,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 11651556978293142838,
+        "image": "ecd37c04207af45cd7774bd24869dd10fd364cfb8878594035d9a8ae85689b74",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "ee160c20d2c4fda4cf663419fbae59e98ba9557569aeadf4b6a9460af1734388",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e25000",
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 13314732595837107134,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 13314732595837107134,
+        "image": "e2391d7b80d02c4328f736ea3e6e45282738239712d2cc0cbf06088739947332",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "4ccb09be5f9829f53a07029edb85e3e608ad80de50f604d0eb4179bb3bcfa1b4",
+        "unite": "fed91000",
+        "voisin": true
+      }
+    },
+    "produits": {
+      "acteur.elf": "ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3",
+      "charge": "cc178ba65f43d70b492f094b2a3f45ec277c4487856cd12885f832b40f91acf1",
+      "novaos": "6b8e6b92ac21efb8ebc2087cea3f5ff63516dbc564f55484f48a68c22f7525f5"
+    },
+    "rejets": 1670
+  },
+  "v4": {
+    "cas": {
+      "amont-ok-alx": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-alx",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e24000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 1020287781223824373,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 1020287781223824373,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554448,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 1020287781223824373,
+            "ident": 3768654185,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 10,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 2,
+            "protections": 31,
+            "retraits": 2,
+            "transferts": 1
+          },
+          "mots": 10,
+          "poses": 2
+        },
+        "epoque": 1,
+        "famille": "alx",
+        "fermeture": null,
+        "generation": 1020287781223824373,
+        "image": "7f96b737ac634ab61feb56d31ee565a0a0fe4c2070ae8e99767322094f3c75b4",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 259,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "ea65f27d834488fcfa7e957b066a1a8b6142f3bb11d7ad1232b15de9baa443fd",
+        "unite": "fed91000",
+        "voisin": true
+      },
+      "amont-ok-tgp": {
+        "attache": true,
+        "autre_canal": 4611686018427387906,
+        "bornes": 46,
+        "canal": 4611686018427387905,
+        "cas": "amont-ok-tgp",
+        "decision": true,
+        "depots": 0,
+        "dernier": "13e25000",
+        "dxe": {
+          "bsp": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 16316798809417381820,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "comparaison": {
+            "bar0": "accord",
+            "bar1": "accord",
+            "identite": "accord"
+          },
+          "constat": "inconnu",
+          "droit": "aucun",
+          "efi": {
+            "attributs": 0,
+            "bar0": 24577,
+            "brut": 2147483648,
+            "bus": 0,
+            "chemin": 1,
+            "classe": 16777216,
+            "devfn": 40,
+            "etape": 100,
+            "gcd": [
+              {
+                "appareil": 0,
+                "attributs": 1,
+                "base": 2147483648,
+                "capacites": 14339461213547814913,
+                "genre": 3,
+                "image": 3,
+                "octets": 1048576
+              }
+            ],
+            "generation": 16316798809417381820,
+            "granularite": 32,
+            "hote": 2147483648,
+            "ident": 268507892,
+            "index": 1,
+            "nombre": 1,
+            "octets": 4096,
+            "racine": 1,
+            "registre": 20,
+            "segment": 0,
+            "statut": 0,
+            "traduction": 0
+          },
+          "exclusivite": "inconnue",
+          "qmp": {
+            "bar0": [
+              24576,
+              128
+            ],
+            "bar1": [
+              2147483648,
+              4096
+            ],
+            "bus": 0,
+            "classe": 256,
+            "fonction": 0,
+            "produit": 4097,
+            "slot": 5,
+            "vendeur": 6900
+          }
+        },
+        "efi": 8,
+        "eligible": true,
+        "enfant": {
+          "efi": {
+            "bar": [
+              2147483648,
+              131072
+            ],
+            "classe": 33554464,
+            "defi": 1,
+            "epoque": 1,
+            "fonction": [
+              0,
+              0,
+              8
+            ],
+            "generation": 16316798809417381820,
+            "ident": 368869510,
+            "p0": [
+              2147483648,
+              126976,
+              1,
+              4097
+            ],
+            "p1": [
+              2147610624,
+              4096,
+              1,
+              4097
+            ],
+            "parent": [
+              1778384896,
+              440532992
+            ],
+            "producteur": "0303030303030303030303030303030303030303030303030303030303030303",
+            "usage": "ENFANT01"
+          },
+          "gestionnaire": {
+            "lectures": 16,
+            "motif": "ok",
+            "pages": 32,
+            "poses": 4,
+            "protections": 31,
+            "retraits": 4,
+            "transferts": 1
+          },
+          "mots": 16,
+          "poses": 4
+        },
+        "epoque": 1,
+        "famille": "tgp",
+        "fermeture": null,
+        "generation": 16316798809417381820,
+        "image": "1bdf500d3ba7b052037d7ac6e1fd85f88bd24ff04d58f4f740d0b2f4a82fbb4a",
+        "incarnation": 1,
+        "issue": "Ok(())",
+        "memoire_mio": 384,
+        "motif_attache": "ok",
+        "motif_bsp": "ok",
+        "nvs": {
+          "amont": [
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            },
+            {
+              "pas": 48,
+              "piece": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "taille": 5904,
+              "temoin": {
+                "attributs": 15,
+                "debut": 101711872,
+                "genre": 10,
+                "octets": 8192
+              },
+              "version": 1
+            }
+          ],
+          "bsp": {
+            "copie": "ro-nx",
+            "piece": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            },
+            "temoin": {
+              "debut": 101711872,
+              "genre": "nvs",
+              "octets": 8192
+            }
+          },
+          "injection": null,
+          "limine": {
+            "copie": "ro-nx",
+            "pas": 48,
+            "piece": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "taille": 6048,
+            "temoin": {
+              "attributs": 15,
+              "debut": 101711872,
+              "genre": 10,
+              "octets": 8192
+            },
+            "version": 1
+          }
+        },
+        "pages": 258,
+        "paire": true,
+        "pc": "100017a",
+        "pid": 1,
+        "piece": true,
+        "premier": "13f26000",
+        "rendu": false,
+        "reprise": 11,
+        "source": 0,
+        "tables": 5,
+        "tiers": 2,
+        "titre": true,
+        "trace": "a85f9dae408965172879a5c8296096099d9541a85856e3cb465d7d16b0eb434d",
+        "unite": "fed91000",
+        "voisin": true
+      }
+    },
+    "produits": {
+      "acteur.elf": "ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3",
+      "charge": "cc178ba65f43d70b492f094b2a3f45ec277c4487856cd12885f832b40f91acf1",
+      "novaos": "6b8e6b92ac21efb8ebc2087cea3f5ff63516dbc564f55484f48a68c22f7525f5"
+    },
+    "rejets": 1056
+  }
+}
