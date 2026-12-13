@@ -1,0 +1,45 @@
+# v0.25.0 · Le relevé NVMe et le bilan de la même passe PCI
+
+13 décembre 2026 · [English](README.en.md) · [Recette, révisions et preuves](reproduire.md)
+
+**Dynabook I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.**
+
+**MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Les essais passifs rapportés sur `e61efb0e` restent distincts.
+
+## Décision pour l’I219
+
+**Une seule énumération peut fournir les observations nécessaires à la comparaison géométrique.** Dans l’assemblage contrôlé, `novaOS/kernel/src/admission_a8.rs:415` appelle déjà `obs.recenser(h)` si le pont est vérifié et si les origines sont présentes. Le parcours ordinaire n’exporte pas cette nouvelle vue. Son raccord privé est exécuté sur hôte, dans le corps du même énumérateur, sur des pages synthétiques. Aucun nouveau relevé du PC n’est requis pour développer ce raccord. Une énumération effective sur le Dynabook et sa réussite avec ce consommateur demeurent non vérifiées.
+
+| Question | Fait établi | Conséquence |
+|---|---|---|
+| Que manque-t-il au journal 5725 ? | La première adresse sans résultat individuel est `0000:00:01.0`. L’enfant `0000:58:00.0`, son pont `0000:00:1d.0` et le BAR0 de 16 Kio concordent localement. | Refus `Parcours`. Les 21 fonctions, quatre unités et 8 857 retraits du bilan historique ne disent rien sur cette visite particulière. Aucune autre acquisition jointe. |
+| Que produit la passe ? | Des résultats par adresse, une filiation contrôlée, une géométrie corroborée et un bilan accepté ensemble. L’index PI ne figure pas dans ces visites. Le [contexte de l’appel PI](../v025-projection-nvme/README.md) reste une pièce séparée. | Une page visitée et absente se distingue d’une fonction non visitée, d’un résultat incertain et d’une erreur. Seul un parcours complet peut présenter le relevé au consommateur. |
+| Que ne produit pas le superviseur disponible ? | `physical_dma.rs::Attribution::du_domaine` du profil `nvme-lab` laisse `titres`, `preuve_bar` et `origine` absents. `vtd_lab::Engine::emprunter_nvme` ne fournit aucune route du contrôleur. | Le préfixe CPU de 8 Kio du modèle ne justifie aucune attribution de page sur le BAR PCI de 16 Kio. Sans détenteur actuel, `SansAffectation` intervient après l’accord géométrique. Avec le seul emprunt de laboratoire, la couverture indépendante des titres manque. |
+| Qui peut établir la garde ? | Aucune pièce disponible ne rattache l’I219 et le NVMe à un garant authentifié avant la première exposition de l’unité partagée. | La plateforme ou son moniteur doit maintenir cette garde et la corroborer jusqu’au retour. Le gestionnaire doit prouver la délégation exclusive de l’enfant, la durée des titres et la fin ou l’exclusion des usages concurrents, dont ME/SMM. |
+
+**Prochaine condition à lever.** Obtenir du responsable de plateforme le contrat et la preuve de cette prise en charge précoce pour le périmètre I219 et NVMe, alias compris. Il faut une continuité vérifiable pendant le relais, y compris les incidents. Une nouvelle série de projections sur ces pièces n’y suffit pas. Aucune source locale identifiée ne peut établir rétroactivement cette garde.
+
+**Premier raccord conditionnel.** Un superviseur natif détenant déjà le NVMe doit fournir par emprunt l’unité, le domaine, la fonction et ses alias, le titulaire, sa génération et la route vérifiée. Le gestionnaire de ressources doit apporter les titres sur toute la plage et l’affectation indépendante de la même période. Consommer ces sources au point de `Superviseur::observer` avant la formation de la référence et les revalider jusqu’au retour. Critère de sortie sur une même acquisition, une seule préparation si toutes les preuves concordent, refus dès qu’une page, une route, une époque ou la continuité manque. Le registre de test représente cette séquence. `natif::installer` ne fournit pas cette entrée NVMe. L’acceptation de `010000h` ne s’applique pas à `010802h`. Aucun droit ou installateur ajouté. Sur MSI les alias, les chemins locaux et DMI/PEG, GM107, INTx et le maintien du voisin AHCI restent à établir.
+
+## Trajet exécuté
+
+1. Le [banc hôte](../../../boot/preparation-a8/passe_nvme.rs) fournit des pages en mémoire au mappeur commun. Dans NovaKernel `memory/mmio_passif.rs`, `Observation::parcourir` réserve l’entrée avant le mapping. Par défaut elle marque une erreur. La décision sur la visite suit le retrait confirmé de la page, avec contrôle du compteur et du doute. Le journal croît par réservation vérifiée. Sa capacité ne dépend d’aucun nombre de visites du Dynabook. Il conserve les adresses et issues, ainsi qu’une seule vue candidate pendant la passe.
+2. `recenser_nvme` appelle `recenser` une fois. `inventorier_cpu` garde le premier refus, revalide le décodeur et contrôle la stabilité des inventaires antérieurs disponibles. Le veto final et les incertitudes s’appliquent avant le rappel. Les ponts parents doivent avoir été visités et corroborés. La clé opaque et la vue sont propres à cette invocation. La fin de portée détruit le candidat, même sur abandon.
+3. Le [consommateur du relais](../../../tests/vtd_natif/passe_froide.rs) consomme les deux objets dès l’entrée. `Attribution::examiner_passe` contrôle leur association et rejoint `examiner_bilan`, commun à `examiner_parcours`. Ce dernier garde le parcours historique de rejeu. Le nouveau trajet n’appelle aucun deuxième lecteur du bus. [La projection](../../../boot/preparation-a8/ressources_natives.rs) et [l’arbre PCI](../../../boot/preparation-a8/arbre_pci.rs) contrôlent le BAR et les fenêtres à partir des mots détenus.
+4. Le [superviseur représenté](../../../tests/vtd_natif/nvme_froid.rs) est réemprunté aux trois autres bornes du [relais](../../../tests/vtd_natif/relais_dynabook.rs). Les éléments de période, titres et route sont des données de test distinctes. Ni le succès du rappel ni la comparaison locale ne donnent une autorité matérielle. L’installation et les barrières sont représentées. Aucun appel de prise physique.
+
+## Contrôles sur chaque architecture hôte
+
+| Cas | Observation vérifiée |
+|---|---|
+| Conforme | Quatre fonctions présentes, 224 absences lues. Les trois contrôles supplémentaires du pont donnent 231 insertions et 231 retraits. Un rappel, une consommation, quatre emprunts. Préparation, confrontation, décision et retour atteints une fois, voisin intact. |
+| SansStockage, Aval | Géométrie complète, référence actuelle absente. La seconde topologie passe par un pont et deux bus, avec 484 visites et 487 retraits. Aucune préparation. |
+| Etrangere, Reentree | Même contenu sur deux invocations distinctes avec clé croisée, ou réentrée pendant le prêt. Aucun effet. Les compteurs du croisement décrivent la première passe. |
+| Abandon, Tardif | La seconde demande après abandon est refusée. Le changement de décodeur après le dernier retrait de fonction est détecté au contrôle final du pont. Le rétablissement du mot sur copie ne réhabilite pas la passe. Zéro lecture au réessai dans les deux cas. |
+| Retrait, Epuise | Échec de retrait sur la fonction demandée après le NVMe, sept insertions, six retraits, doute et fenêtre fictive occupée. Épuisement injecté avant cette adresse, six insertions et six retraits. Aucun prêt. |
+| Incertain, Absente, Manquante | Corroboration incertaine, adresse 32 lue absente, adresse 25 non visitée sur un emplacement monofonction. Trois motifs distincts. |
+| Veto, Instable | Veto négatif injecté entre inventaire et verdict final, ou changement de commande par rapport à un inventaire de référence distinct. Aucun rappel. Le contrôle historique GM107 est exercé séparément. |
+
+**Incident de présérie.** Après le nominal, le nouveau cas sans référence sautait l’initialisation de son contexte et retrouvait `UNITES` occupé. L’assertion du relais a arrêté le test ARM64. La correction prépare un contexte indépendant avant chaque cas de relais, puis omet uniquement la référence présentée. Le détenteur reste vérifié sur refus. Premier échec conservé dans `pre1.log`, correction avant le premier commit du banc. Le [lecteur indépendant](../../../tests/vtd_natif/passe_nvme.py) contrôle la succession et rejette 34 altérations, y compris des changements identiques sur les deux ISA. Les contrôles R05 restent [séparés](../../../tests/vtd_natif/projection_r05.py).
+
+**Sélection des tests.** Le premier assemblage `e8231e13` avec NovaKernel `157b7bc1` passe les tests. Le typage de `ethernet-oem-froid-ram` émet toutefois huit avertissements supplémentaires. Rust examine le nom privé `emprunt_nvme` dans le même attribut que la condition de cible, même quand celle-ci est fausse. Sept sites viennent de `mmio_passif.rs`, un de `ressources_natives.rs`. Le candidat corrigé filtre d’abord les tests Darwin, puis la condition privée. La recette rend ces avertissements bloquants pour le typage du profil fermé. Le lecteur impose aussi leur absence dans les quatre journaux finaux.
