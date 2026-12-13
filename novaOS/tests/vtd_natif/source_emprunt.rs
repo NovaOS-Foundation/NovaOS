@@ -126,19 +126,62 @@ mod nvme_domain {
     use core::mem::ManuallyDrop;
     include!("domaine.rs");
 
+    #[cfg(alias_nvme)]
+    mod feuille_alias {
+        include!("feuille.rs");
+
+        #[test]
+        fn une_feuille_identique_ne_vaut_pas_insertion() {
+            use Error::*;
+            for (etat, historique, prive) in [
+                (Ok(7), Ok(()), Err(Occupied)),
+                (Ok(8), Err(Occupied), Err(Occupied)),
+                (Err(Geometry), Err(Geometry), Err(Geometry)),
+                (Err(Missing), Ok(()), Ok(())),
+            ] {
+                let mut appels = 0;
+                let mut insertion = || {
+                    appels += 1;
+                    Ok(())
+                };
+                assert_eq!(installer_feuille_io::<false>(etat, |x| x == 7, &mut insertion), historique);
+                assert_eq!(installer_feuille_io::<true>(etat, |_| panic!(), insertion), prive);
+                assert_eq!(appels, if etat == Err(Missing) { 2 } else { 0 });
+            }
+            assert_eq!(
+                installer_feuille_io::<true>(Err(Missing), |_| panic!(), || Err(Exhausted)),
+                Err(Exhausted)
+            );
+        }
+    }
+
     pub(crate) fn exemple(cas: EcartEmprunt) -> ManuallyDrop<Domain> {
+        construire_exemple(cas, true)
+    }
+
+    fn construire_exemple(cas: EcartEmprunt, _lier: bool) -> ManuallyDrop<Domain> {
         use EcartEmprunt::*;
         #[cfg(not(feature = "nvme-registre-lab"))]
         let (mut bar, ancien) = Bar::admitted(&super::pci_fictive::inventaire()).unwrap();
         #[cfg(feature = "nvme-registre-lab")]
         let (mut bar, ancien, mut registre) =
             Bar::admettre_registre(&super::pci_fictive::inventaire()).unwrap();
+        assert_eq!((ancien, bar.command, bar.mapped), (7, 0x403, 0));
+        #[cfg(not(feature = "nvme-registre-lab"))]
+        {
+            bar.mapped = 2;
+        }
         #[cfg(feature = "nvme-registre-lab")]
         {
+            // Les deux passages emploient la même admission. Les opérations
+            // de table de pages sont représentées sur hôte.
+            bar.mapper_avec(&mut registre, PhaseAlias::Admission, |_, _| true).unwrap();
+            bar.retirer_avec(&mut registre, PhaseAlias::Admission, |_, _| true).unwrap();
+            bar.mapper_avec(&mut registre, PhaseAlias::Domaine, |_, _| true).unwrap();
             // Le bail initial est celui du moteur de cette fixture, avant
             // les substitutions volontaires côté consommateur.
             let initial = (83, 7);
-            if !matches!(cas, Vide | SansBail) {
+            if _lier && !matches!(cas, Vide | SansBail) {
                 registre.lier(initial).unwrap();
                 match cas {
                     Retire => registre.retirer_confirme(initial).unwrap(),
@@ -147,7 +190,7 @@ mod nvme_domain {
                 }
             }
         }
-        assert_eq!((ancien, bar.command, bar.mapped), (7, 0x403, 0));
+        assert_eq!(bar.mapped, 2);
         let (moteur, bail) = vtd_lab::exemple(cas, bar.identity.1);
         let mut memoire = Memory {
             phase2_media: false,
@@ -157,7 +200,6 @@ mod nvme_domain {
             cpu: [0; 6],
             iova: [0; 6],
         };
-        bar.mapped = 2;
         let mut etat = State::Prepared;
         match cas {
             Actif => etat = State::Active,

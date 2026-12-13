@@ -88,8 +88,14 @@ def ajouter(path, unique):
     hote = (r.ICI / "source_emprunt.rs").read_text()
     hote = unique(hote, 'include!("domaine.rs");', 'include!("domaine.rs");\n'
                   + '    #[cfg(feature = "nvme-registre-lab")]\n'
-                  + f'    #[path = {chemin(r.ICI / "registre_nvme.rs")}] mod registre_nvme;')
-    for nom, texte in (("moteur", moteur), ("domaine", domaine), ("inventaire", inventaire), ("suivi", suivi)):
+                  + f'    #[path = {chemin(r.ICI / "registre_nvme.rs")}] mod registre_nvme;\n'
+                  + '    #[cfg(alias_nvme)]\n'
+                  + f'    #[path = {chemin(r.ICI / "alias_nvme.rs")}] mod alias_nvme;')
+    feuille = (entre(mem, "#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Error {",
+                     "/// Première opération refusée")
+               + entre(mem, "fn installer_feuille_io<", "fn projeter_io<"))
+    for nom, texte in (("moteur", moteur), ("domaine", domaine), ("inventaire", inventaire),
+                        ("suivi", suivi), ("feuille", feuille)):
         if any(mot in texte for mot in ("unsafe ", ".regs.", "read_volatile", "write_volatile",
                                          "map_io(", "impl Drop", "fn publish(")):
             raise ValueError("accès hors projection " + nom)
