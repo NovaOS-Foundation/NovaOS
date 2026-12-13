@@ -1,0 +1,173 @@
+{
+  "P25-1-D": {
+    "couverture": false,
+    "pci": [
+      43,
+      1,
+      1
+    ],
+    "portee": "comptes",
+    "racine": [
+      1,
+      1
+    ],
+    "remise": false,
+    "source": "da541b987b96d1e51e006843387992896e114d62119d25cc0b3ad9a1b585a11b",
+    "transport": null,
+    "tronque": false
+  },
+  "P25-1-M": {
+    "couverture": false,
+    "pci": [
+      15,
+      1,
+      1
+    ],
+    "portee": "comptes",
+    "racine": [
+      1,
+      1
+    ],
+    "remise": false,
+    "source": "4f9ff89ef86363e9fd33a190661411f11bd576cc727d85d9e408e0ee8e7e9fab",
+    "transport": null,
+    "tronque": false
+  },
+  "P25-2-D": {
+    "couverture": false,
+    "detail": {
+      "hors": {
+        "enregistrements": 45,
+        "ouvertures": 94
+      },
+      "pci": {
+        "enregistrements": 2,
+        "ouvertures": 2
+      },
+      "racine": {
+        "enregistrements": 2,
+        "ouvertures": 2
+      }
+    },
+    "lignes_globales": 1282,
+    "portee": "extrait_tronque",
+    "remise": false,
+    "source": "21fd3edfd559468198cceef3bd10cb5bb4cf6482dd0458150f1b8632d9c26978",
+    "transport": {
+      "agent_commun": true,
+      "consultations": 0,
+      "couverture": false,
+      "liberations": 2,
+      "listes": 2,
+      "pci": [
+        2,
+        1,
+        1
+      ],
+      "racine": [
+        1,
+        1
+      ],
+      "remise": false,
+      "sans_agent": 0,
+      "sans_controleur": 0,
+      "veto": "couverture_absente"
+    },
+    "tronque": true
+  },
+  "P25-2-M": {
+    "couverture": false,
+    "dependances": 13,
+    "detail": {
+      "hors": {
+        "enregistrements": 47,
+        "ouvertures": 147
+      },
+      "pci": {
+        "enregistrements": 4,
+        "ouvertures": 15
+      },
+      "racine": {
+        "enregistrements": 2,
+        "ouvertures": 2
+      }
+    },
+    "lignes_globales": 584,
+    "portee": "detail_cible",
+    "remise": false,
+    "source": "99b36728dcb085e2f6edccc5ae6e20d71c15a921ff2b07971fffa87ec415c65e",
+    "transport": {
+      "agent_commun": true,
+      "consultations": 2,
+      "couverture": false,
+      "liberations": 2,
+      "listes": 2,
+      "pci": [
+        15,
+        1,
+        1
+      ],
+      "racine": [
+        1,
+        1
+      ],
+      "remise": false,
+      "sans_agent": 0,
+      "sans_controleur": 1,
+      "veto": "usages"
+    },
+    "tronque": false
+  },
+  "P25-2B-D": {
+    "agregats": {
+      "groupes": 94,
+      "hors_comptes": 129,
+      "lignes_agregees": 1153,
+      "somme_agregee": 263877
+    },
+    "couverture": false,
+    "detail": {
+      "hors": {
+        "enregistrements": 172,
+        "ouvertures": 598
+      },
+      "pci": {
+        "enregistrements": 5,
+        "ouvertures": 43
+      },
+      "racine": {
+        "enregistrements": 2,
+        "ouvertures": 2
+      }
+    },
+    "lignes_globales": 1282,
+    "marques": {
+      "B": 6,
+      "S": 12
+    },
+    "portee": "detail_cible",
+    "remise": false,
+    "source": "01a57a7f1989887c5b8d873bfab34991b5925845f46901e3f83909bf583f038c",
+    "transport": {
+      "agent_commun": true,
+      "consultations": 3,
+      "couverture": false,
+      "liberations": 2,
+      "listes": 2,
+      "pci": [
+        43,
+        1,
+        1
+      ],
+      "racine": [
+        1,
+        1
+      ],
+      "remise": false,
+      "sans_agent": 0,
+      "sans_controleur": 1,
+      "veto": "usages"
+    },
+    "tronque": false
+  }
+}
