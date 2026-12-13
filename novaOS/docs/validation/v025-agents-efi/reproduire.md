@@ -24,7 +24,7 @@ All three contributions share the v5 NovaOS parent. Integration on `codex/ethern
 
 | Objet / Artifact | SHA-256 |
 |---|---|
-| components/novakernel.lock.json | `87692dc2dfbada723c987e94a890a42ba9d9e9d7ba2d921bac2dc43049402dad` |
+| components/novakernel.lock.json | `0c660df26c1ffc1a38a3f75deb04b90e93ad7bbfbcb45a72754f61a9515d4831` |
 | PE · relais-2.efi | `75d299600d991153fff2e7a414984755b30fb25c7e9667be33689f489ee77a06` |
 | acteur.elf | `ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3` |
 | Initial · novaos | `d7f870a4c81bd28387b830879f07f9bf5f8b19d9c072c071cc258c914c4ed88a` |

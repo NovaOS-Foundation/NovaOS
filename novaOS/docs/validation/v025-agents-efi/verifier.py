@@ -50,7 +50,7 @@ def composition(a):
     exiger(len(verrous) == 9 and avant.keys() == verrous.keys()
            and [n for n in avant if avant[n] != verrous[n]] == [cle]
            and verrous[cle] == sha(a / "candidat-kernel.json")
-           == "87692dc2dfbada723c987e94a890a42ba9d9e9d7ba2d921bac2dc43049402dad",
+           == "0c660df26c1ffc1a38a3f75deb04b90e93ad7bbfbcb45a72754f61a9515d4831",
            "seul le contrat privé de NovaKernel évolue")
     exiger(verrous == {str(p.relative_to(RACINE)): sha(p)
                        for p in (RACINE / "components").glob("*.lock.json")}, "projection")

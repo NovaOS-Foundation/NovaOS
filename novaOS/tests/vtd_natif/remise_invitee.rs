@@ -114,17 +114,9 @@ struct Banc<'a> {
     rang: usize,
     invalide: Cell<bool>,
 }
+include!("usages_remise.rs");
+
 impl Banc<'_> {
-    fn graphe(&self, n: usize) -> c::Graphe<'_> {
-        c::Graphe {
-            lignes: &RELATIONS[..n],
-            liaisons: &[(4, 4), (5, 6)],
-            images: &[BUS, NIC_EFI],
-            complet: true,
-            enfant_present: n == 3,
-            dependance_demarrage: false,
-        }
-    }
     fn constat(&mut self, q: c::Point) -> Option<c::Constat> {
         if q.rang != (self.operations + 1) as u64 || self.gel != Some(q.portee) {
             return None;
@@ -186,7 +178,7 @@ impl c::Producteur for Banc<'_> {
     }
     fn inventaire(&mut self, q: c::Point) -> Option<(c::Constat, c::Graphe<'_>)> {
         (q.operation == c::Operation::Inventaire).then_some(())?;
-        Some((self.constat(q)?, self.graphe(3)))
+        Some((self.constat(q)?, self.graphe(q)?))
     }
     fn detacher(&mut self, q: c::Point) -> Option<(c::Constat, c::Graphe<'_>)> {
         (q.operation
@@ -203,7 +195,7 @@ impl c::Producteur for Banc<'_> {
         {
             self.detache = self.dettes == [0; 5];
         }
-        Some((self.constat(q)?, self.graphe(1)))
+        Some((self.constat(q)?, self.graphe(q)?))
     }
     fn avancer(&mut self, q: c::Point) -> Option<(c::Constat, c::Reponse)> {
         use c::{Operation as O, Reponse as R};
