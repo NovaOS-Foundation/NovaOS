@@ -126,6 +126,11 @@ mod nvme_domain {
     use core::mem::ManuallyDrop;
     include!("domaine.rs");
 
+    #[cfg(vues_voisines)]
+    pub(crate) fn base_vues() -> Option<usize> {
+        usize::try_from(Bar::va(0)).ok()
+    }
+
     #[cfg(alias_nvme)]
     mod feuille_alias {
         include!("feuille.rs");
