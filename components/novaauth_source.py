@@ -41,7 +41,9 @@ def pin():
         require(re.fullmatch("[0-9a-f]{%d}" % (40 if key in ids else 64), lock[key])
                 and int(lock[key], 16), key)
     files = lock["files"]
-    require(len(files) == 113 and set(lock["notices"]) == {NOTICE}, "scope")
+    # 113 imports pour la livraison 08A, davantage pour une frontière étendue
+    # (R2). Le compte exact est fixé par les empreintes boundary et inventory.
+    require(len(files) >= 113 and set(lock["notices"]) == {NOTICE}, "scope")
     require(all(n.startswith(ROOT) for n in files), "import prefix")
     require(len(lock["reserved"]) == 9 and len(lock["system"]) == 70 and len(neighbours(lock)) == 79,
             "neighbour count")
