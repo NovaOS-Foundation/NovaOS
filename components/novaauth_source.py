@@ -45,7 +45,9 @@ def pin():
     # (R2). Le compte exact est fixé par les empreintes boundary et inventory.
     require(len(files) >= 113 and set(lock["notices"]) == {NOTICE}, "scope")
     require(all(n.startswith(ROOT) for n in files), "import prefix")
-    require(len(lock["reserved"]) == 9 and len(lock["system"]) == 70 and len(neighbours(lock)) == 79,
+    # 79 voisins pour la livraison 08A, 76 depuis la reprise des trois fichiers
+    # de banc R2. Les listes exactes sont fixées par l'empreinte boundary.
+    require(len(neighbours(lock)) == len(lock["reserved"]) + len(lock["system"]) >= 76,
             "neighbour count")
     for name in set(files) | neighbours(lock):
         require(all(re.fullmatch(r"[a-zA-Z0-9_.-]+", p) and p not in (".", "..") for p in name.split("/")), name)

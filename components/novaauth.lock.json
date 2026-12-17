@@ -1,7 +1,7 @@
 {
-  "approved_sha256": "cede4df504c16b57cc0714328343e6c6372d5f7fe095cae8dfcfbdf455d19293",
-  "boundary_sha256": "64c30edb9969e66508b0765c2352c46dfcfff1e1feb881deed43cce8cc2622e2",
-  "commit": "94d755d14cd0eb59a78d0004b5e1d467ee7c31b8",
+  "approved_sha256": "fa2035e632afb1b9d22c4a0bd87715239e68e3bb5451c06c0b006ef7eafa3fad",
+  "boundary_sha256": "bbdcf028284814ce44a97a488621665369cd8000c953d65d68b004b2670aa99d",
+  "commit": "3f35fd915b4b0ba17631477bc801f915aa95d7f2",
   "files": {
     "novaOS/user/novaauth/Cargo.lock": {
       "blob": "a32fd02dc798b8455340cf55fae71d3ab13b58b2",
@@ -198,6 +198,13 @@
       "mode": "100644",
       "role": "auth",
       "sha256": "6b54477c5a79b2758c91cda4cb06e2f6e74ede7616517b466b7081bdd56789d8"
+    },
+    "novaOS/user/novaauth/autorite_qemu/recuperation_qemu.py": {
+      "blob": "f6827b3cc9c1275644209dd04b04f6d77568f66b",
+      "bytes": 40493,
+      "mode": "100644",
+      "role": "auth",
+      "sha256": "0a4ab715abbb1a8ee2c9f159370349be7eb8356dd4934e121725d9139d39adb8"
     },
     "novaOS/user/novaauth/autorite_qemu/references-administration-r2/catalogue-public.json": {
       "blob": "7b6053165471fdb49c7c161da54b6ca758f86225",
@@ -1039,6 +1046,13 @@
       "role": "auth",
       "sha256": "48b0e92c8c3e8a95d0b9f0969df53486edc352ee55cf0f7d27896408b094fc05"
     },
+    "novaOS/user/novaauth/service/profile.py": {
+      "blob": "74f09c5dfbb7980a6c918dd65502b3862340b586",
+      "bytes": 12982,
+      "mode": "100644",
+      "role": "auth",
+      "sha256": "79559a20b413c111f793ad453a7090920a6d973b55602100f5ea75e4d0c36aa7"
+    },
     "novaOS/user/novaauth/service/qualify_membership_effectors.py": {
       "blob": "0062f01efdb53c8c5bb835fd869760339c47b033",
       "bytes": 6745,
@@ -1606,6 +1620,13 @@
       "role": "auth",
       "sha256": "01933f123d0dbbcbb1c9a909cf19fa2e3aa5018c1aad6014cc1a6147eb9523ca"
     },
+    "novaOS/user/novaauth/tests/distribution.rs": {
+      "blob": "af132e048c93966840c92128f1ec0506c0075dc2",
+      "bytes": 27259,
+      "mode": "100644",
+      "role": "auth",
+      "sha256": "539fa22fcb45a700e45eaacb440ad2007d6332270f30bef70daec468ad6f5f4b"
+    },
     "novaOS/user/novaauth/tests/exec_file_scope.rs": {
       "blob": "470d1ca32a100943eac3c009f1b09af78eb3be2b",
       "bytes": 4810,
@@ -1705,8 +1726,8 @@
       "sha256": "917b5941319652a889a162df9b09df75d0fc9e425db98596422c3e625cbd4092"
     }
   },
-  "inventory_sha256": "7158aa42c841dfce15561bccda56b86a7f37007dae3f72624d359893edc4dbd3",
-  "manifest_sha256": "1f84540e3d0dd00a9166d537de2c406f4fb731c821e25367f6944b6e55c23454",
+  "inventory_sha256": "6190e3dc70df509f00822640392adeb624afcf8228c58f86d0e0b0d821935bfe",
+  "manifest_sha256": "07159d54a15a50464cdefd6081b4c063e62830f89d4dc33bea57fb32be2fcf8e",
   "notices": {
     "novaOS/LICENSE": {
       "blob": "310b65a882da6d496a5ebf496459023c9a3183e4",
@@ -1716,8 +1737,8 @@
       "sha256": "1134998247160f8e550e00d45ff2f4fad6a3d528418e761698223c31a6f9648d"
     }
   },
-  "projection": "072a0f8ebd3db25e6a12e3b02be2643089e59053",
-  "projection_tree": "4965529493fa8346339f5bfd56ea64631a064bbe",
+  "projection": "1369357d1dccc964f564466ba23b3a63479e909b",
+  "projection_tree": "b26342a22de8d51e5e73a2c6c5da89609494011c",
   "repository": "https://github.com/NovaOS-Foundation/NovaAuth.git",
   "reserved": [
     "recuperation/tests/activation.rs",
@@ -1727,8 +1748,7 @@
     "recuperation/tests/rfc9180.json",
     "recuperation/tests/vecteurs.rs",
     "service/tests/possession.rs",
-    "service/tests/sessions.rs",
-    "tests/distribution.rs"
+    "service/tests/sessions.rs"
   ],
   "system": [
     ".gitignore",
@@ -1741,7 +1761,6 @@
     "autorite_qemu/horloge_pause_qemu.py",
     "autorite_qemu/horloge_qemu.py",
     "autorite_qemu/parcours_recuperation.py",
-    "autorite_qemu/recuperation_qemu.py",
     "autorite_qemu/route_qemu.py",
     "autorite_qemu/test_auth_records.py",
     "autorite_qemu/test_exec_banc.py",
@@ -1777,7 +1796,6 @@
     "service/policy_launcher.rs",
     "service/policy_qemu.py",
     "service/politiques.patch",
-    "service/profile.py",
     "service/qemu.py",
     "service/raccord.patch",
     "service/recovery_vfs_launcher.rs",
@@ -1802,5 +1820,5 @@
     "transport_qemu/qualification_tls.py",
     "transport_qemu/sonde.rs"
   ],
-  "tree": "70f164eb751a07904a74bd85f9e325d397399ef9"
+  "tree": "d2e1ef0c8e8f679d750f0a96e7fda4c9388f23de"
 }
