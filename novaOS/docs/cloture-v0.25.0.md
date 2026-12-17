@@ -4,6 +4,8 @@
 
 **Décision MOA du 17 décembre 2026.** La v0.25.0 se clôt sur les preuves de laboratoire QEMU Q35 et ArmVirt. L’admission physique des contrôleurs Ethernet I219-V13 du Dynabook TECRA A50-J et E2400 du MSI GE62 6QC est reportée. A8 physique reste fermé. L’intégration dans `main` et le tag annoté `v0.25.0` restent soumis à la revue MOE des références ci-dessous et à la non-régression.
 
+**Critère de clôture fixé par la MOA : le réseau fonctionne.** Sur l’arbre intégré, sous Q35 et ArmVirt, les recettes réseau doivent repasser : ARP/NDP, IPv4/ICMP et ICMPv6, UDP, TCP, `netctl` et routes statiques, ainsi que l’échange de trames du 82574L émulé. Aucun essai sur le Dynabook ni sur le MSI n’est requis.
+
 ## Références proposées
 
 | Dépôt | Branche | Commit proposé | `main` au 17 décembre |
@@ -35,7 +37,7 @@ Dans chaque dépôt, `main` est un ancêtre de la branche proposée. NovaOS verr
 ## Avant l’intégration
 
 1. Revue MOE des références et du périmètre.
-2. Non-régression QEMU Q35 et ArmVirt sous le verrou commun et la règle des magasins inactifs. La chaîne Rust manquait sur le poste du 17 décembre.
+2. Non-régression réseau selon le critère ci-dessus, sur Q35 et ArmVirt, sous le verrou commun et la règle des magasins inactifs. Le poste du 17 décembre n’avait ni chaîne Rust ni QEMU.
 3. Intégration dans `main` dans l’ordre NovaKernel, NovaDrivers, NovaNet puis NovaOS. Publication sans envoi forcé et vérification des SHA distants.
 4. Tag annoté `v0.25.0` sur les références approuvées.
 

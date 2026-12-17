@@ -4,6 +4,8 @@
 
 **Owner decision of 17 December 2026.** v0.25.0 closes on the QEMU Q35 and ArmVirt laboratory evidence. Physical admission of the Ethernet controllers, the I219-V13 of the Dynabook TECRA A50-J and the E2400 of the MSI GE62 6QC, is postponed. Physical A8 stays closed. Integration into `main` and the annotated `v0.25.0` tag remain subject to the project management review of the references below and to non-regression.
 
+**Closure criterion set by the owner: the network works.** On the integrated tree, under Q35 and ArmVirt, the network test procedures must pass again: ARP/NDP, IPv4/ICMP and ICMPv6, UDP, TCP, `netctl` and static routes, plus frame exchange on the emulated 82574L. No test on the Dynabook or the MSI is required.
+
 ## Proposed references
 
 | Repository | Branch | Proposed commit | `main` on 17 December |
@@ -35,7 +37,7 @@ In every repository, `main` is an ancestor of the proposed branch. NovaOS locks 
 ## Before integration
 
 1. Project management review of the references and scope.
-2. QEMU Q35 and ArmVirt non-regression under the shared lock and the inactive variable store rule. The Rust toolchain was missing on the 17 December workstation.
+2. Network non-regression against the criterion above, on Q35 and ArmVirt, under the shared lock and the inactive variable store rule. The 17 December workstation had neither a Rust toolchain nor QEMU.
 3. Integration into `main` in the order NovaKernel, NovaDrivers, NovaNet, then NovaOS. Publication without force push, then check of the remote SHAs.
 4. Annotated `v0.25.0` tag on the approved references.
 
