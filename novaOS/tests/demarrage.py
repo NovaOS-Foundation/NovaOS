@@ -459,6 +459,15 @@ def process_test(arch, *, user_fp=False):
             expected.remove((0, "instruction", "fpu", 0))
         assert len(faults) == len(expected)
         for (_, pc, detail), (addr, access, cause, code) in zip(faults, expected):
+            if addr == 0xffffffff80000000:
+                # KASLR : la sonde vise une page superviseur présente, glissée
+                # au-dessus de la base de liaison et alignée sur 4 Kio. KPTI :
+                # la page est absente de la racine fantôme de Ring 3.
+                noyau = int(re.search(r"adresse=(0x[0-9a-f]+)", detail)[1], 16)
+                assert noyau > addr and noyau % 4096 == 0, detail
+                addr = noyau
+                if "KPTI : racines fantomes actives" in report:
+                    cause, code = "absente", 4
             assert f"adresse={addr:#x} acces={access} cause={cause} " in detail, detail
             syndrome = int(detail.split("syndrome=")[-1], 16)
             if arch == "x86_64":

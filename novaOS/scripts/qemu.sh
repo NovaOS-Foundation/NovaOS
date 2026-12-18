@@ -18,7 +18,7 @@ case "${NOVA_ARCH:-x86_64}" in
         emulator=qemu-system-aarch64
         gic=${NOVA_GIC:-2}
         case "$gic" in 2) machine=virt,gic-version=2 ;; 3) machine=virt,gic-version=3,its=off ;; *) exit 2 ;; esac
-        set -- -machine "$machine" -cpu "${NOVA_ARM_CPU:-cortex-a72}" -device ramfb \
+        set -- -machine "$machine" -cpu "${NOVA_ARM_CPU:-cortex-a76}" -device ramfb \
             -device virtio-scsi-pci -drive "if=none,id=cd,file=$iso,format=raw,readonly=on,media=cdrom" \
             -device scsi-cd,drive=cd,bootindex=1 "$@"
         ;;
