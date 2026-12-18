@@ -23,7 +23,7 @@ done
 for cpu in arm64 x86_64; do
     case "$cpu" in arm64) cible=aarch64-apple-darwin;; x86_64) cible=x86_64-apple-darwin;; esac
     /usr/bin/arch "-$cpu" "$b/differentiel-$cpu-nouveau" --projection > "$b/projection-$cpu.bin"
-    rustup run stable rustc --edition 2024 --target "$cible" -Awarnings \
+    rustup run nightly-2026-12-18 rustc --edition 2024 --target "$cible" -Awarnings \
         "$p/verifier_projection.rs" -o "$b/verifier-projection-$cpu"
     /usr/bin/arch "-$cpu" "$b/verifier-projection-$cpu" "$b/projection-$cpu.bin" > "$b/projection-$cpu.txt"
 done

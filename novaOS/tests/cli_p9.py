@@ -20,7 +20,7 @@ def programme_oracle(arch, tmp):
                    env=dict(os.environ, NOVAFS_TARGET=target))
     lib = fs / "target" / target / "release"
     binary = tmp / "oracle"
-    subprocess.run(["rustup","run","stable","rustc","--edition=2024","--target",target,
+    subprocess.run(["rustup","run", "nightly-2026-12-18","rustc","--edition=2024","--target",target,
                     "-L","dependency="+str(lib / "deps"),"--extern","novafs="+str(lib / "libnovafs.rlib"),
                     Path(__file__).with_name("cli_temps_oracle.rs"),"-o",binary], check=True)
     return binary

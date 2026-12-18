@@ -6,8 +6,8 @@ repo=$(CDPATH= cd -- "$p/../../.." && pwd)
 b=$(CDPATH= cd -- "$1" && pwd)
 src=$(CDPATH= cd -- "$2" && pwd)
 [ "$(dirname "$b")" = "$(dirname "$repo")/OS-build" ] || exit 2
-export RUSTC="$(rustup which --toolchain stable rustc)"
-export RUSTDOC="$(rustup which --toolchain stable rustdoc)"
+export RUSTC="$(rustup which --toolchain nightly-2026-12-18 rustc)"
+export RUSTDOC="$(rustup which --toolchain nightly-2026-12-18 rustdoc)"
 python3 -B "$p/test_gop.py" "$src" "$b"
 for cpu in arm64 x86_64; do
     case "$cpu" in arm64) cible=aarch64-apple-darwin;; x86_64) cible=x86_64-apple-darwin;; esac
@@ -20,7 +20,7 @@ for cpu in arm64 x86_64; do
             -o "$b/$suite-$cpu" -Awarnings
         /usr/bin/arch "-$cpu" "$b/$suite-$cpu" > "$b/$suite-$cpu.txt"
     done
-    rustup run stable cargo test --locked --offline --release --target "$cible" \
+    rustup run nightly-2026-12-18 cargo test --locked --offline --release --target "$cible" \
         --manifest-path "$repo/novaOS/tests/console_rapport/Cargo.toml" --target-dir "$b/tests-console" \
         -- --nocapture > "$b/rendu-$cpu.txt" 2>&1
 done

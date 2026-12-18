@@ -15,7 +15,7 @@ cd "$r/chargeur-arm"
 # Aucun inventaire PCI A8 x86. Seuls les hunks communs après limine.c concernent ce CD.
 sed -n '/^--- a\/common\/entry.s3.c/,$p' "$d/limine.patch" | patch -p1
 export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
-rustc=$(rustup which --toolchain stable rustc)
+rustc=$(rustup which --toolchain nightly-2026-12-18 rustc)
 host=$("$rustc" -vV | sed -n 's/^host: //p')
 export LD_FOR_TARGET=$("$rustc" --print sysroot)/lib/rustlib/$host/bin/gcc-ld/ld.lld
 ./configure --enable-uefi-aarch64

@@ -40,7 +40,7 @@ case "${4:-}" in
     *) exit 2 ;;
 esac
 export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
-rustc=$(rustup which --toolchain stable rustc)
+rustc=$(rustup which --toolchain nightly-2026-12-18 rustc)
 host=$("$rustc" -vV | sed -n 's/^host: //p')
 export LD_FOR_TARGET=$("$rustc" --print sysroot)/lib/rustlib/$host/bin/gcc-ld/ld.lld
 ./configure --enable-uefi-x86-64

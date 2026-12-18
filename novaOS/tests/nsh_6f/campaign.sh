@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../../.."
 case "$(cd "$NOVAOS_TMPDIR" && pwd -P)" in "$(cd .. && pwd -P)"/tmp/*) ;; *) exit 2;; esac
 export PYTHONDONTWRITEBYTECODE=1 CARGO_NET_OFFLINE=true TMPDIR="$NOVAOS_TMPDIR/"
 export CARGO_TARGET_DIR="$NOVAOS_TMPDIR/cargo" NOVA_RELAIS_TARGET_DIR="$NOVAOS_TMPDIR/relais"
-export RUSTC="$(rustup which --toolchain stable rustc)"
+export RUSTC="$(rustup which --toolchain nightly-2026-12-18 rustc)"
 cell() {
     name=$1
     shift

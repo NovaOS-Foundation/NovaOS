@@ -32,7 +32,7 @@ def main():
         for target, machine in TARGETS.items():
             out = work / target
             out.mkdir()
-            rustc = ["rustup", "run", "stable", "rustc", "--edition=2024", "--target", target,
+            rustc = ["rustup", "run", "nightly-2026-12-18", "rustc", "--edition=2024", "--target", target,
                      "-Cpanic=abort", "-Cno-redzone=yes"]
             sdk = out / "libnova_system.rlib"
             subprocess.run([*rustc, "--crate-name", "nova_system", "--crate-type=rlib",

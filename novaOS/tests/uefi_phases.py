@@ -13,8 +13,8 @@ from installation_utm import BANNER, FIRMWARE, ROOT, empreinte, essai, fixture_p
 def support_temoin(tmp, noyau=None, scenario="cli", *, mapkey=False):
     manifest = ROOT / "tests/uefi_temoin/Cargo.toml"
     cible = "aarch64-unknown-uefi"
-    rustc = subprocess.check_output(["rustup", "which", "--toolchain", "stable", "rustc"], text=True).strip()
-    subprocess.run(["rustup", "run", "stable", "cargo", "build", "--offline", "--locked",
+    rustc = subprocess.check_output(["rustup", "which", "--toolchain", "nightly-2026-12-18", "rustc"], text=True).strip()
+    subprocess.run(["rustup", "run", "nightly-2026-12-18", "cargo", "build", "--offline", "--locked",
                     "--release", *(["--features", "mapkey-lab"] if mapkey else []),
                     "--target", cible, "--manifest-path", manifest, "--target-dir", tmp / "cargo"],
                    env={**os.environ, "RUSTC": rustc}, check=True)

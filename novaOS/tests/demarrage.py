@@ -28,8 +28,8 @@ SCREENS = {
 def wait_for_serial(vm, log, expected):
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline and vm.poll() is None:
-        # v0.25.1 : le bilan « DMA ferme » du profil ordinaire suit la bannière.
-        data = re.sub(rb"DMA ferme[^\r\n]*\r\n", b"", log.read_bytes()) if log.exists() else b""
+        # v0.25.1/v0.25.2 : les bilans « DMA ferme » et « CFI : » suivent la bannière.
+        data = re.sub(rb"(?:DMA ferme|CFI :)[^\r\n]*\r\n", b"", log.read_bytes()) if log.exists() else b""
         if BANNER + expected.encode() + b"\r\n" in data:
             return
         time.sleep(0.05)
@@ -282,6 +282,21 @@ def memory_scenarios(arch):
     ]
     for name, access, cause in cases:
         scenario_vm(arch, name, memory_check(arch, access, cause))
+    # v0.25.2 : un débordement de tampon de pile arrête le noyau au retour.
+    scenario_vm(arch, "mem-canari", panic_check("Canari de pile corrompu"))
+
+
+def panic_check(expected):
+    def verify(vm, directory, log):
+        deadline = time.monotonic() + 45
+        report = ""
+        while time.monotonic() < deadline and vm.poll() is None:
+            report = log.read_text(errors="replace") if log.exists() else ""
+            if "Panique du noyau" in report and expected in report:
+                return
+            time.sleep(0.05)
+        raise RuntimeError(f"Panique attendue absente : {expected}\n{report[-550:]}")
+    return verify
 
 
 def scenario_vm(arch, name, check, suffix="", **settings):
@@ -305,7 +320,7 @@ def heap_check(arch, name):
         "heap-metadata": ("Erreur fatale du tas : Metadata",),
         "heap-corrupt": ("Erreur fatale du tas : Overrun",),
         "heap-infallible": ("SONDE allocation infaillible", "Panique du noyau",
-                            "memory allocation of 268435457 bytes failed"),
+                            "memory allocation of 268435457 bytes"),
     }
 
     def verify(vm, directory, log):

@@ -6,7 +6,7 @@ trees=$(cd .. && pwd -P)
 case "$(cd "$NOVAOS_TMPDIR" && pwd -P)" in "$trees"/tmp/*) ;; *) exit 2 ;; esac
 export TMPDIR="$NOVAOS_TMPDIR/" PYTHONDONTWRITEBYTECODE=1 CARGO_NET_OFFLINE=true
 export CARGO_TARGET_DIR="$NOVAOS_TMPDIR/cargo" NOVA_RELAIS_TARGET_DIR="$NOVAOS_TMPDIR/relais"
-export RUSTC=$(rustup which --toolchain stable rustc)
+export RUSTC=$(rustup which --toolchain nightly-2026-12-18 rustc)
 reserve() { df -Pk "$NOVAOS_TMPDIR" | awk 'END {exit ($4 < 30*1024*1024)}'; }
 reserve
 p=novaOS/tests/nsh_6f1

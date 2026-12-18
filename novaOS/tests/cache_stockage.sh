@@ -12,7 +12,7 @@ export NOVAFS_TARGET="$target"
 lib="${CARGO_TARGET_DIR:-$root/novaFS/target}/$target/release"
 work=$(mktemp -d "$NOVAOS_TMPDIR/cache-store.XXXXXXXX")
 trap 'rm -f "$work/banc" && rmdir "$work"' EXIT
-rustup run stable rustc --edition=2024 --target "$target" -C opt-level=2 \
+rustup run nightly-2026-12-18 rustc --edition=2024 --target "$target" -C opt-level=2 \
     -L "dependency=$lib/deps" --extern "novafs=$lib/libnovafs.rlib" \
     "$root/novaOS/tests/cache_stockage.rs" -o "$work/banc"
 "$work/banc"

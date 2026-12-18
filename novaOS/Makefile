@@ -34,7 +34,7 @@ sources-check:
 	python3 -B ../components/novacoreutils.py check
 
 kernel: abi-check sources-check
-	. scripts/target.sh && RUSTC="$$(rustup which --toolchain stable rustc)" rustup run stable cargo build --release --locked --target "$$rust_target"
+	. scripts/target.sh && RUSTC="$$(rustup which --toolchain nightly-2026-12-18 rustc)" rustup run nightly-2026-12-18 cargo build --release --locked --target "$$rust_target"
 
 ifneq ($(strip $(IMAGE)),)
 run: cli
@@ -141,13 +141,13 @@ vi-test: kernel
 .PHONY: vi-memoire-test vi-volumes-test
 vi-memoire-test: sources-check
 	mkdir -p build
-	rustup run stable rustc --edition 2024 -O --test --target "$(ARCH)-apple-darwin" tests/vi_memoire.rs -o "build/vi-memoire-$(ARCH)"
+	rustup run nightly-2026-12-18 rustc --edition 2024 -O --test --target "$(ARCH)-apple-darwin" tests/vi_memoire.rs -o "build/vi-memoire-$(ARCH)"
 	"build/vi-memoire-$(ARCH)" --nocapture --test-threads=1
 
 .PHONY: mount-progress-test
 mount-progress-test: sources-check
 	mkdir -p build
-	rustup run stable rustc --edition 2024 --test --target "$(ARCH)-apple-darwin" tests/progression_montage.rs -o "build/progression-montage-$(ARCH)"
+	rustup run nightly-2026-12-18 rustc --edition 2024 --test --target "$(ARCH)-apple-darwin" tests/progression_montage.rs -o "build/progression-montage-$(ARCH)"
 	"build/progression-montage-$(ARCH)"
 
 vi-volumes-test: kernel
@@ -182,14 +182,14 @@ materiel-test: kernel
 .PHONY: materiel-pilote-test
 materiel-pilote-test: sources-check
 	. scripts/target.sh && export CARGO_TARGET_DIR="$(CURDIR)/build/materiel-phase2" && \
-	  RUSTC="$$(rustup which --toolchain stable rustc)" rustup run stable cargo build --release --locked --target "$$rust_target" --features materiel-lab && \
+	  RUSTC="$$(rustup which --toolchain nightly-2026-12-18 rustc)" rustup run nightly-2026-12-18 cargo build --release --locked --target "$$rust_target" --features materiel-lab && \
 	  NOVA_KERNEL_ELF="$$CARGO_TARGET_DIR/$$rust_target/release/novaos" python3 -B tests/materiel_pilote.py
 
 .PHONY: vtd-edu-test
 vtd-edu-test: sources-check
 	@test "$(ARCH)" = x86_64
 	. scripts/target.sh && export CARGO_TARGET_DIR="$(CURDIR)/build/vtd-phase3/cargo" && \
-	  RUSTC="$$(rustup which --toolchain stable rustc)" rustup run stable cargo build --release --locked --target "$$rust_target" --features vtd-lab && \
+	  RUSTC="$$(rustup which --toolchain nightly-2026-12-18 rustc)" rustup run nightly-2026-12-18 cargo build --release --locked --target "$$rust_target" --features vtd-lab && \
 	  export NOVA_KERNEL_ELF="$$CARGO_TARGET_DIR/$$rust_target/release/novaos" && \
 	  python3 -B tests/vtd_edu.py --elf "$$NOVA_KERNEL_ELF" && \
 	  python3 -B tests/vtd_dmar.py --elf "$$NOVA_KERNEL_ELF" --preuves "$$(mktemp -d build/vtd-phase3/admission.XXXXXX)/resultats"
@@ -205,5 +205,5 @@ instances-reboot-test: kernel
 .PHONY: instances-modele-test
 instances-modele-test: sources-check
 	mkdir -p build
-	rustup run stable rustc --edition 2024 --test --target "$(ARCH)-apple-darwin" tests/instances_modele.rs -o "build/instances-modele-$(ARCH)"
+	rustup run nightly-2026-12-18 rustc --edition 2024 --test --target "$(ARCH)-apple-darwin" tests/instances_modele.rs -o "build/instances-modele-$(ARCH)"
 	"build/instances-modele-$(ARCH)"

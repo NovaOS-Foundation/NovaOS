@@ -2,7 +2,7 @@
 set -eu
 : "${NOVAOS_TMPDIR:?répertoire temporaire NovaOS requis}"
 export TMPDIR="$NOVAOS_TMPDIR/" PYTHONDONTWRITEBYTECODE=1 CARGO_NET_OFFLINE=true
-export RUSTC="$(rustup which --toolchain stable rustc)"
+export RUSTC="$(rustup which --toolchain nightly-2026-12-18 rustc)"
 # Appeler depuis la racine du worktree. La copie des composants est privée à chaque construction.
 d="$PWD/novaOS/boot/live-5z"
 b=${1:?répertoire de sortie}
@@ -25,7 +25,7 @@ case "${3:-5z}" in
             export RUSTFLAGS ;;
         esac
         make abi-check
-        rustup run stable cargo build --release --locked --target x86_64-unknown-none --features "$profil"
+        rustup run nightly-2026-12-18 cargo build --release --locked --target x86_64-unknown-none --features "$profil"
         case "$profil" in live-logs-6c-qemu*) cp "$CARGO_TARGET_DIR/x86_64-unknown-none/release/novaos" "$b/noyau-symbolise.elf" ;; esac
         set -- --video-6a ;;
     *) exit 2 ;;
@@ -33,7 +33,7 @@ esac
 python3 -B "$d/image.py" preparer "$b/stage" "$CARGO_TARGET_DIR/x86_64-unknown-none/release/novaos" "$outil" "$b/limine/bin/BOOTX64.EFI" "$@"
 export NOVA5Z_PLAN="$b/stage/PLAN.BIN"
 export RUSTFLAGS="--remap-path-prefix=$PWD=/nova/novaOS --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$HOME/.rustup=/rustup -C link-arg=/timestamp:0 -C link-arg=/debug:none"
-rustup run stable cargo build --offline --locked --manifest-path "$d/Cargo.toml" --target x86_64-unknown-uefi --release
+rustup run nightly-2026-12-18 cargo build --offline --locked --manifest-path "$d/Cargo.toml" --target x86_64-unknown-uefi --release
 cp "$CARGO_TARGET_DIR/x86_64-unknown-uefi/release/live.efi" "$b/stage/BOOTX64.EFI"
 if test "$#" -gt 0; then set -- --octets "$capacite"; fi
 python3 -B "$d/image.py" assembler "$b/stage" "$b/novaos-live.img" "$@"

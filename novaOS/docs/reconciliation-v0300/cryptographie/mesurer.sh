@@ -11,7 +11,7 @@ case "$parent/" in "$racine/"*) ;; *) exit 2 ;; esac
 test "$(df -k "$racine" | tail -1 | awk '{print $4}')" -gt 33554432
 mkdir "$1"
 export CARGO_TARGET_DIR=$(cd "$1" && pwd -P)
-export RUSTC=$(rustup which --toolchain stable rustc)
+export RUSTC=$(rustup which --toolchain nightly-2026-12-18 rustc)
 "$RUSTC" -V
 source_lock="$PWD/novaOS/boot/diagnostic-5r/Cargo.lock"
 cp "$source_lock" "$CARGO_TARGET_DIR/Cargo.lock"
@@ -36,7 +36,7 @@ lto=true
 strip=true
 TOML
 cd "$CARGO_TARGET_DIR"
-rustup run stable cargo tree --offline --prefix none >versions.txt
+rustup run nightly-2026-12-18 cargo tree --offline --prefix none >versions.txt
 python3.12 - "$source_lock" <<'PYTHON'
 import sys
 import tomllib
@@ -50,7 +50,7 @@ if not current or not current <= entries(sys.argv[1]):
 PYTHON
 for arch in aarch64 x86_64; do
     cible=$arch-apple-darwin
-    rustup run stable cargo build --offline --locked --release --target "$cible" >&2
+    rustup run nightly-2026-12-18 cargo build --offline --locked --release --target "$cible" >&2
     exe="$CARGO_TARGET_DIR/$cible/release/mesure-ed25519"
     LC_ALL=C /usr/bin/time -l "$exe" 2>"$exe.temps" || { cat "$exe.temps" >&2; exit 1; }
     grep 'maximum resident set size' "$exe.temps"

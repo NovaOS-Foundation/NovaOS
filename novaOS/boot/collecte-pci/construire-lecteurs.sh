@@ -27,4 +27,4 @@ qrcodegen-no-heap="=1.8.1"
 sha2={version="0.10",default-features=false}
 ruzstd={version="=0.9.1",default-features=false}
 EOF
-CARGO_TARGET_DIR="$d/cargo" rustup run stable cargo build --offline --release --manifest-path "$d/Cargo.toml"
+CARGO_TARGET_DIR="$d/cargo" rustup run nightly-2026-12-18 cargo build --offline --release --manifest-path "$d/Cargo.toml"
