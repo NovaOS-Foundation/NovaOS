@@ -274,6 +274,7 @@ def memory_scenarios(arch):
     cases = [
         ("mem-test", None, None),
         ("mem-ro", "ecriture", "protection"),
+        ("mem-scelle", "ecriture", "protection"),
         ("mem-alias", "ecriture", "protection"),
         ("mem-page-ro", "ecriture", "protection"),
         ("mem-nx", "execution", "protection"),
