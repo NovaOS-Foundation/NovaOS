@@ -16,7 +16,7 @@ L’archive UTM AArch64 **v0.17.0** installe un volume NovaFS P9 sur disque Virt
 
 Le stockage classique et le polling sont actifs par défaut. L’activation des E/S groupées dépend des correctifs expérimentaux de qualification. Les dix profils ont été reconstruits sur les sources v0.18.0. [État de la qualification](novaOS/docs/fusion-materiel-v0.18.0.md) [Journal des versions](CHANGELOG.md) · [Qualification SMP et profil de distribution à un vCPU](novaOS/docs/fusion-smp-v0.17.0.md) · [Mesures du stockage groupé](novaOS/docs/reservations-dma-v0.17.0.md#performance-de-la-sauvegarde-groupée)
 
-La MOA fixe **v0.30.0 comme première version pré-stable autonome, fonctionnelle et exploitable quotidiennement**. Elle exige l’installation native sur matériel physique, un serveur complet et la capacité de compiler NovaOS depuis NovaOS. La première version stable sera décidée ultérieurement au vu des qualifications et de l’usage quotidien. Le 18 décembre 2026, Théo a décalé ce jalon en v0.31.0 pour fixer les versions du stockage et de l’USB, sans changer son périmètre. [Versions fixées](#feuille-de-route) [Périmètre gelé, chemin critique et risques](novaOS/docs/reconciliation-v0300/jalon-prestable.md) [Périmètre approuvé et jalons proposés](novaOS/docs/reconciliation-v0300/proposition.md)
+La MOA fixe **v0.30.0 comme première version pré-stable autonome, fonctionnelle et exploitable quotidiennement**. Elle exige l’installation native sur matériel physique, un serveur complet et la capacité de compiler NovaOS depuis NovaOS. La première version stable sera décidée ultérieurement au vu des qualifications et de l’usage quotidien. Le 18 décembre 2026, Théo a décalé ce jalon en v0.32.0 pour avancer la pile USB et fixer les versions du stockage, sans changer son périmètre. [Versions fixées](#feuille-de-route) [Périmètre gelé, chemin critique et risques](novaOS/docs/reconciliation-v0300/jalon-prestable.md) [Périmètre approuvé et jalons proposés](novaOS/docs/reconciliation-v0300/proposition.md)
 
 Le catalogue intégral réunit **1 521 083 identifiants** et **4 737 688 observations**. Pour savoir si une application NovaOS peut utiliser une opération, consulter sa ligne dans le registre natif et la qualification indiquée. [Catalogue hors ligne FR/EN](novaOS/docs/api-publiques/reference-locale.md) · [Registre natif et couverture](novaOS/docs/api-publiques/couverture.md)
 
@@ -127,17 +127,20 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 
 ## Feuille de route
 
-**Stockage et USB · versions fixées par Théo le 18 décembre 2026.** Les pilotes de stockage physique et la pile USB reçoivent des numéros propres. Le candidat intégré passe de v0.29.x à v0.30.x. La première pré-stable autonome passe de v0.30.0 à v0.31.0. Leur contenu et leurs dépendances mutuelles restent inchangés. Les exigences formulées « avant v0.30.0 » ou « pour v0.30.0 » visent désormais la pré-stable v0.31.0. Rien ne change pour v0.24.x, v0.25.0, v0.25.1 et v0.25.2. Une qualification QEMU ne vaut ni qualification physique ni admission ordinaire d’un matériel.
+**Stockage et USB · versions fixées par Théo le 18 décembre 2026.** La pile USB et le stockage de masse USB passent juste après v0.25.2. Leur premier usage est l’écriture des journaux sur la clé de démarrage, à la place des photos et des QR. Les versions suivantes sont décalées sans changement de contenu ni de dépendances. Correspondance avec les documents antérieurs : v0.26.x devient v0.27.x, v0.27.x devient v0.28.x, v0.28.x devient v0.29.x, le candidat v0.29.x devient v0.31.x et la pré-stable v0.30.0 devient v0.32.0. Les exigences « avant v0.30.0 » visent la pré-stable v0.32.0. Ce découpage remplace celui publié plus tôt le même jour. Rien ne change pour v0.24.x, v0.25.0, v0.25.1 et v0.25.2. Une qualification QEMU ne vaut ni qualification physique ni admission ordinaire d’un matériel.
 
 | Version | Contenu fixé | Prérequis et niveau de preuve |
 |---|---|---|
-| v0.29.0 | AHCI/SATA, lecture puis écriture, avec NovaFS | Relais AHCI de v0.25.0. Qualification QEMU. L’écriture suit une lecture qualifiée. |
-| v0.29.1 | Pile USB xHCI complète, hubs et branchement à chaud | Gestionnaire USB natif et pilote xHCI isolé. Qualification QEMU, retrait en vol compris. |
-| v0.29.2 | Stockage de masse USB, BOT puis UAS | v0.29.1 et NovaFS. Qualification QEMU, retrait avant et après barrière. |
-| v0.29.3 | Ethernet USB, CDC-ECM/NCM puis AX88179 | Ethernet PCIe de v0.25.0, selon la décision MOA du 4 décembre 2026, et v0.29.1. ECM sous QEMU. NCM et AX88179 exigent un adaptateur réel. |
-| v0.29.4 | Qualifications physiques, d’abord NVMe sur un vrai SSD | Admission D1–D5 de la plateforme et protections IOMMU de v0.25.1/v0.25.2 avant tout DMA physique. Chaque essai actif exige sa propre autorisation MOA/MOE. A8 physique reste fermé. |
-| v0.30.0 à v0.30.x | Candidat intégré, ex-v0.29.x | Contenu inchangé. |
-| v0.31.0 | Première pré-stable autonome, ex-v0.30.0 | Périmètre gelé inchangé. |
+| v0.26.0 | Pile USB xHCI complète, hubs et branchement à chaud | Gestionnaire USB natif et pilote xHCI isolé. Qualification QEMU, retrait en vol compris. |
+| v0.26.1 | Stockage de masse USB, BOT puis UAS. Journaux sur la clé de démarrage | v0.26.0. Partition FAT32 NOVALOGS dédiée, lisible par macOS et Windows, à côté de la partition de démarrage. Qualification QEMU. |
+| v0.27.0 à v0.29.2 | Lots réseau, SDK, applications et distribution, ex-v0.26.0 à v0.28.2 | Contenu et ordre inchangés. |
+| v0.30.0 | AHCI/SATA, lecture puis écriture, avec NovaFS | Relais AHCI de v0.25.0. Qualification QEMU. |
+| v0.30.1 | Ethernet USB, CDC-ECM/NCM puis AX88179 | Ethernet PCIe de v0.25.0, selon la décision MOA du 4 décembre 2026, v0.26.0 et la pile réseau commune. |
+| v0.30.2 | Qualifications physiques restantes, dont NVMe sur un vrai SSD | Admission D1–D5 et IOMMU de v0.25.1/v0.25.2. Chaque essai actif exige sa propre autorisation MOA/MOE. A8 physique reste fermé. |
+| v0.31.0 à v0.31.x | Candidat intégré, ex-v0.29.x | Contenu inchangé. |
+| v0.32.0 | Première pré-stable autonome, ex-v0.30.0 | Périmètre gelé inchangé. |
+
+**xHCI physique.** Sur le vrai matériel, le contrôleur xHCI fait du DMA. Son usage physique demande la même admission que l’I219 : protections IOMMU de v0.25.1/v0.25.2 et garanties équivalentes à D1–D5, dont la préservation du NVMe qui partage l’unité VT-d. Il exige en plus une autorisation d’essai actif. A8 reste fermé aujourd’hui. Sous QEMU, aucune admission matérielle n’est requise. Le verrou commun et les contrôles des magasins inactifs s’appliquent.
 
 [Détail et critères de sortie](novaOS/docs/reconciliation-v0300/proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026) · [Connectivité](novaOS/docs/reconciliation-v0300/connectivite.md#versions-fixées-pour-lusb)
 

@@ -19,7 +19,9 @@ USB and network policy can proceed independently after the shared foundations.
 
 ## Fixed USB releases
 
-**Théo's decision, 18 December 2026.** The USB bus is set for v0.29.1 and USB Ethernet for v0.29.3. The matching physical qualifications belong to v0.29.4. The pre-stable moves from v0.30.0 to v0.31.0. The requirements on this page now target it. PCIe Ethernet in v0.25.0 comes before USB Ethernet. Wi-Fi, Android and iPhone tethering and connection selection keep no release number. Every active trial needs its own MOA/MOE authorisation. Physical A8 stays closed. [Table and criteria, French](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026)
+**Théo's decision, 18 December 2026.** The USB bus is set for v0.26.0, right after v0.25.2, and USB mass storage for v0.26.1. USB Ethernet is set for v0.30.1, after PCIe Ethernet in v0.25.0 and the USB stack. Other physical qualifications belong to v0.30.2. The pre-stable moves from v0.30.0 to v0.32.0. The requirements on this page now target it. Wi-Fi, Android and iPhone tethering and connection selection keep no release number.
+
+On real hardware the xHCI controller performs DMA. Physical use needs the same admission as the I219: IOMMU protection from v0.25.1/v0.25.2 and guarantees equivalent to D1–D5, including preservation of the NVMe that shares the VT-d unit. It also needs an active-trial authorisation. A8 is closed today. Under QEMU no hardware admission is required. [Table and criteria, French](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026)
 
 ## Selection, withdrawal and secrets
 

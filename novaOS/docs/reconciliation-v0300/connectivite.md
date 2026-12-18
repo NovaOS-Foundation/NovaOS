@@ -21,7 +21,9 @@ L'ordre indique les dépendances. USB et politique réseau peuvent avancer sépa
 
 ## Versions fixées pour l'USB
 
-**Décision de Théo du 18 décembre 2026.** Le bus USB est fixé en v0.29.1 et l'Ethernet USB en v0.29.3. Les qualifications physiques correspondantes relèvent de v0.29.4. La pré-stable passe de v0.30.0 à v0.31.0. Les exigences de cette page la visent désormais. Ethernet PCIe de v0.25.0 précède l'Ethernet USB. Le Wi-Fi, les partages Android et iPhone et le choix de connexion restent sans numéro. Tout essai actif exige sa propre autorisation MOA/MOE. A8 physique reste fermé. [Tableau et critères](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026)
+**Décision de Théo du 18 décembre 2026.** Le bus USB est fixé en v0.26.0, juste après v0.25.2, et le stockage de masse USB en v0.26.1. L'Ethernet USB est fixé en v0.30.1, après Ethernet PCIe de v0.25.0 et la pile USB. Les autres qualifications physiques relèvent de v0.30.2. La pré-stable passe de v0.30.0 à v0.32.0. Les exigences de cette page la visent désormais. Le Wi-Fi, les partages Android et iPhone et le choix de connexion restent sans numéro.
+
+Sur le vrai matériel, le contrôleur xHCI fait du DMA. Son usage physique demande la même admission que l'I219 : IOMMU de v0.25.1/v0.25.2 et garanties équivalentes à D1–D5, dont la préservation du NVMe qui partage l'unité VT-d. Il exige en plus une autorisation d'essai actif. A8 reste fermé aujourd'hui. Sous QEMU, aucune admission matérielle n'est requise. [Tableau et critères](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026)
 
 ## Sélection, retrait et secrets
 
