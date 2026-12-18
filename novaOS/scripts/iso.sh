@@ -50,6 +50,10 @@ else
     python3 -B "$root/scripts/sceller_demarrage.py" "$stage/root" "$esp/$efi_loader" \
         "$stage/root/boot/limine-uefi-cd.bin"
 fi
+# v0.25.2 : chaîne Secure Boot (shim Debian, Limine signé NovaOS) si demandée.
+if [ -n "${NOVA_SB_CERT:-}" ]; then
+    python3 -B "$root/scripts/secure_boot.py" "$stage/root" "${NOVA_ARCH:-x86_64}"
+fi
 xorriso -as mkisofs -R -J -V NOVAOS -e boot/limine-uefi-cd.bin \
     -no-emul-boot -efi-boot-part --efi-boot-image --protective-msdos-label \
     -o "$stage/novaos.iso" "$stage/root"
