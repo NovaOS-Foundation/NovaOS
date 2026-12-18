@@ -20,7 +20,9 @@ def qmp(path,operation):
             return row['return']
 
 def symbol(kernel,name):
-    rows=subprocess.check_output(['/opt/homebrew/opt/llvm/bin/llvm-nm','--demangle',str(kernel)],text=True).splitlines()
+    # NOVA_LLVM_NM, sinon LLVM Homebrew Apple Silicon ou Intel, sinon PATH.
+    nm=os.environ.get('NOVA_LLVM_NM') or next((c for c in ('/opt/homebrew/opt/llvm/bin/llvm-nm','/usr/local/opt/llvm/bin/llvm-nm') if Path(c).is_file()),'llvm-nm')
+    rows=subprocess.check_output([nm,'--demangle',str(kernel)],text=True).splitlines()
     matches=[int(row.split()[0],16) for row in rows if row.endswith(' '+name)]
     if len(matches)!=1:raise Refus('symbole absent ou ambigu : '+name)
     return matches[0]

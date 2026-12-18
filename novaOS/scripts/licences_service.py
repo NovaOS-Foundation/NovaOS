@@ -8,6 +8,11 @@ import sys
 def storage_source(components):
     # Keep the public MPL source offer tied to the exact imported tree.
     lock = json.loads((components / "novafs.lock.json").read_text())
+    if lock["tree"] == "12f4201d806997431cdd33a2c2e21bf33260d885":
+        # NovaFS fc16cf6 (R2) : l'offre n'est valable qu'une fois ce commit publié.
+        return ("Sources NovaFS (MPL-2.0) / NovaFS source code (MPL-2.0) — "
+                "https://github.com/NovaOS-Foundation/NovaFS/tree/"
+                "8a2c496c9913026c021e9011a7ad63558d2fadeb\n")
     if lock["tree"] != "0abbc21df1c355a1b0fc1c17198bd59eab0a7587":
         raise ValueError("Mettre à jour et vérifier la source publique MPL de NovaFS")
     return ("Sources NovaFS (MPL-2.0) / NovaFS source code (MPL-2.0) — "
