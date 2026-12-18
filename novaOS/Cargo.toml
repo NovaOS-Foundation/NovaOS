@@ -8,3 +8,5 @@ panic = "abort"
 
 [profile.release]
 panic = "abort"
+# v0.25.1 : un dépassement arithmétique arrête le code fautif au lieu de boucler.
+overflow-checks = true

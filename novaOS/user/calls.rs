@@ -63,6 +63,30 @@ fn probe() -> Result<u64, u64> {
         if print(text.as_ptr() as u64, 7).status != LIMIT {
             return Err(6);
         }
+        // Aléa du noyau : deux tirages distincts, non nuls, refus des bornes.
+        let mut first = [0u8; 32];
+        let mut second = [0u8; 32];
+        let random = |addr, len, zero| call(RANDOM_FILL, addr, len, zero);
+        let a = random(first.as_mut_ptr() as u64, 32, 0);
+        let b = random(second.as_mut_ptr() as u64, 32, 0);
+        if a.status != OK || a.value != 32 || b.status != OK || b.value != 32
+            || first == second || first == [0; 32] || second == [0; 32]
+        {
+            return Err(13);
+        }
+        for (addr, len, zero, expected) in [
+            (DATA, 0, 0, BAD_ARGUMENT),
+            (DATA, RANDOM_MAX as u64 + 1, 0, BAD_ARGUMENT),
+            (DATA, 8, 1, BAD_ARGUMENT),
+            (0x400000, 8, 0, BAD_ADDRESS),
+            (0, 8, 0, BAD_ADDRESS),
+            (0xffff_ffff_8000_0000, 8, 0, BAD_ADDRESS),
+            (u64::MAX - 3, 8, 0, BAD_ADDRESS),
+        ] {
+            if random(addr, len, zero).status != expected {
+                return Err(14);
+            }
+        }
         // Alterner appels légitimes et sélecteurs malformés pendant les IRQ réelles.
         let mut n = 0;
         while n < 4096 || word(4) == 0 {
