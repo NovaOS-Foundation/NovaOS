@@ -17,7 +17,11 @@
 | 3 · iPhone par USB | Séparer le canal d'appairage du transport réseau. Étudier usbmux, le dialogue de confiance avec le service de l'appareil et le profil Ethernet Apple, y compris ses variantes de tramage NCM. | Consentement sur les deux appareils, refus, identité changée, révocation et réappairage. Vérifier les échanges et l'arrêt du partage. N'accorder aucun accès implicite aux données personnelles. |
 | 4 · Choix de connexion | Politique automatique selon disponibilité, priorité et autorisations. Commande manuelle pour imposer un lien ou revenir au choix automatique. | Tester Ethernet, radio et partage ensemble. Expliquer le choix, simuler perte, retour et oscillation. Contrôler DNS, route, pare-feu, quotas et droits à chaque transition. |
 
-L'ordre indique les dépendances. USB et politique réseau peuvent avancer séparément après le socle. Aucun numéro de livraison intermédiaire supplémentaire n'est imposé.
+L'ordre indique les dépendances. USB et politique réseau peuvent avancer séparément après le socle.
+
+## Versions fixées pour l'USB
+
+**Décision de Théo du 18 décembre 2026.** Le bus USB est fixé en v0.29.1 et l'Ethernet USB en v0.29.3. Les qualifications physiques correspondantes relèvent de v0.29.4. La pré-stable passe de v0.30.0 à v0.31.0. Les exigences de cette page la visent désormais. Ethernet PCIe de v0.25.0 précède l'Ethernet USB. Le Wi-Fi, les partages Android et iPhone et le choix de connexion restent sans numéro. Tout essai actif exige sa propre autorisation MOA/MOE. A8 physique reste fermé. [Tableau et critères](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026)
 
 ## Sélection, retrait et secrets
 

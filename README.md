@@ -16,7 +16,7 @@ L’archive UTM AArch64 **v0.17.0** installe un volume NovaFS P9 sur disque Virt
 
 Le stockage classique et le polling sont actifs par défaut. L’activation des E/S groupées dépend des correctifs expérimentaux de qualification. Les dix profils ont été reconstruits sur les sources v0.18.0. [État de la qualification](novaOS/docs/fusion-materiel-v0.18.0.md) [Journal des versions](CHANGELOG.md) · [Qualification SMP et profil de distribution à un vCPU](novaOS/docs/fusion-smp-v0.17.0.md) · [Mesures du stockage groupé](novaOS/docs/reservations-dma-v0.17.0.md#performance-de-la-sauvegarde-groupée)
 
-La MOA fixe **v0.30.0 comme première version pré-stable autonome, fonctionnelle et exploitable quotidiennement**. Elle exige l’installation native sur matériel physique, un serveur complet et la capacité de compiler NovaOS depuis NovaOS. La première version stable sera décidée ultérieurement au vu des qualifications et de l’usage quotidien. [Périmètre gelé, chemin critique et risques](novaOS/docs/reconciliation-v0300/jalon-prestable.md) [Périmètre approuvé et jalons proposés](novaOS/docs/reconciliation-v0300/proposition.md)
+La MOA fixe **v0.30.0 comme première version pré-stable autonome, fonctionnelle et exploitable quotidiennement**. Elle exige l’installation native sur matériel physique, un serveur complet et la capacité de compiler NovaOS depuis NovaOS. La première version stable sera décidée ultérieurement au vu des qualifications et de l’usage quotidien. Le 18 décembre 2026, Théo a décalé ce jalon en v0.31.0 pour fixer les versions du stockage et de l’USB, sans changer son périmètre. [Versions fixées](#feuille-de-route) [Périmètre gelé, chemin critique et risques](novaOS/docs/reconciliation-v0300/jalon-prestable.md) [Périmètre approuvé et jalons proposés](novaOS/docs/reconciliation-v0300/proposition.md)
 
 Le catalogue intégral réunit **1 521 083 identifiants** et **4 737 688 observations**. Pour savoir si une application NovaOS peut utiliser une opération, consulter sa ligne dans le registre natif et la qualification indiquée. [Catalogue hors ligne FR/EN](novaOS/docs/api-publiques/reference-locale.md) · [Registre natif et couverture](novaOS/docs/api-publiques/couverture.md)
 
@@ -126,6 +126,20 @@ Le dépôt [NovaFS](https://github.com/NovaOS-Foundation/NovaFS) fournit le mote
 Les images de développement se construisent depuis le workspace assemblé. [NovaOS](novaOS/README.md) · [NovaFS](https://github.com/NaviStorm/NovaOS/blob/5216a8008ffb96a18d2df03f228acb9d10bd2bce/novaFS/README.md) · [Composants](components/README.md) · [Distribution](distribution/README.md)
 
 ## Feuille de route
+
+**Stockage et USB · versions fixées par Théo le 18 décembre 2026.** Les pilotes de stockage physique et la pile USB reçoivent des numéros propres. Le candidat intégré passe de v0.29.x à v0.30.x. La première pré-stable autonome passe de v0.30.0 à v0.31.0. Leur contenu et leurs dépendances mutuelles restent inchangés. Les exigences formulées « avant v0.30.0 » ou « pour v0.30.0 » visent désormais la pré-stable v0.31.0. Rien ne change pour v0.24.x, v0.25.0, v0.25.1 et v0.25.2. Une qualification QEMU ne vaut ni qualification physique ni admission ordinaire d’un matériel.
+
+| Version | Contenu fixé | Prérequis et niveau de preuve |
+|---|---|---|
+| v0.29.0 | AHCI/SATA, lecture puis écriture, avec NovaFS | Relais AHCI de v0.25.0. Qualification QEMU. L’écriture suit une lecture qualifiée. |
+| v0.29.1 | Pile USB xHCI complète, hubs et branchement à chaud | Gestionnaire USB natif et pilote xHCI isolé. Qualification QEMU, retrait en vol compris. |
+| v0.29.2 | Stockage de masse USB, BOT puis UAS | v0.29.1 et NovaFS. Qualification QEMU, retrait avant et après barrière. |
+| v0.29.3 | Ethernet USB, CDC-ECM/NCM puis AX88179 | Ethernet PCIe de v0.25.0, selon la décision MOA du 4 décembre 2026, et v0.29.1. ECM sous QEMU. NCM et AX88179 exigent un adaptateur réel. |
+| v0.29.4 | Qualifications physiques, d’abord NVMe sur un vrai SSD | Admission D1–D5 de la plateforme et protections IOMMU de v0.25.1/v0.25.2 avant tout DMA physique. Chaque essai actif exige sa propre autorisation MOA/MOE. A8 physique reste fermé. |
+| v0.30.0 à v0.30.x | Candidat intégré, ex-v0.29.x | Contenu inchangé. |
+| v0.31.0 | Première pré-stable autonome, ex-v0.30.0 | Périmètre gelé inchangé. |
+
+[Détail et critères de sortie](novaOS/docs/reconciliation-v0300/proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026) · [Connectivité](novaOS/docs/reconciliation-v0300/connectivite.md#versions-fixées-pour-lusb)
 
 **Cryptographie obligatoire avant v0.30.0 · décision MOA du 4 décembre 2026.** Qualifier l'agilité cryptographique, ML-KEM-768 avec X25519, ML-DSA-65, les signatures hybrides ML-DSA-65 et Ed25519 des exécutables et mises à jour, SSH et TLS 1.3 hybrides, les certificats post-quantiques et le refus des rétrogradations. Intégrer NovaAuth et NovaKeyStore, préserver FIDO2, PIV et YubiKey. Respecter FIPS 203, 204 et 205 selon la primitive. Employer des bibliothèques éprouvées. Vérifier les normes et registres SSH et TLS avant de figer les identifiants. Préparer la migration Secure Boot. Le Secure Boot entièrement post-quantique est reporté après v0.30.0. La refonte attend la validation MOE de l'audit. Ethernet PCIe reste prioritaire pour v0.25.0. [Audit FR](novaOS/docs/reconciliation-v0300/cryptographie/README.md) · [EN](novaOS/docs/reconciliation-v0300/cryptographie/README.en.md)
 

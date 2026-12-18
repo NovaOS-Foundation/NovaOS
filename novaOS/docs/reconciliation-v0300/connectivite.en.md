@@ -15,7 +15,11 @@
 | 3 · iPhone USB tethering | Separate pairing control from network data. Study usbmux, trust negotiation with the device service and Apple Ethernet framing including NCM variants. | Consent on both devices, denial, changed identity, revocation and new pairing. Check traffic and loss of tethering. No implicit personal data access. |
 | 4 · Connection selection | Automatic policy using availability, priority and rights. Manual pinning and return to automatic selection. | Exercise wired, radio and shared links together. Explain selection. Test loss, return and oscillation. Check DNS, routes, firewall, quotas and rights at each transition. |
 
-USB and network policy can proceed independently after the shared foundations. The order creates no additional release number.
+USB and network policy can proceed independently after the shared foundations.
+
+## Fixed USB releases
+
+**Théo's decision, 18 December 2026.** The USB bus is set for v0.29.1 and USB Ethernet for v0.29.3. The matching physical qualifications belong to v0.29.4. The pre-stable moves from v0.30.0 to v0.31.0. The requirements on this page now target it. PCIe Ethernet in v0.25.0 comes before USB Ethernet. Wi-Fi, Android and iPhone tethering and connection selection keep no release number. Every active trial needs its own MOA/MOE authorisation. Physical A8 stays closed. [Table and criteria, French](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026)
 
 ## Selection, withdrawal and secrets
 
