@@ -77,7 +77,8 @@ def pin():
     for field in ("inventory_sha256", "manifest_sha256"):
         require(re.fullmatch("[0-9a-f]{64}", lock[field]), field)
     files, notices = lock["files"], lock["notices"]
-    require(len(files) == 252 and SHARED in files and len(notices) == 9, "scope")
+    # 252 imports à la livraison cc5acb4 ; les étapes suivantes peuvent en ajouter.
+    require(len(files) >= 252 and SHARED in files and len(notices) == 9, "scope")
     require(not files.keys() & notices.keys(), "two owners")
     for name, row in (files | notices).items():
         require(all(re.fullmatch(r"[a-zA-Z0-9_.-]+", part) and part not in (".", "..", ".git")

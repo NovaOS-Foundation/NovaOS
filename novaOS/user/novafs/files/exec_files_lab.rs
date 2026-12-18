@@ -10,10 +10,11 @@ use novaos_identity::{
 pub(super) struct OpenFile {
     pid: u64,
     next: u64,
-    active: Option<(u64, u64)>,
+    last_tag: u64,
+    active: Option<core::num::NonZeroU64>,
 }
 
-fn config(index: usize) -> u64 {
+pub(super) fn config(index: usize) -> u64 {
     unsafe {
         (&*(0x401000 as *const core::sync::atomic::AtomicU64).add(index)).load(Ordering::Acquire)
     }
@@ -53,6 +54,15 @@ impl Session<'_, '_> {
             if config(base) != pid || words[0] != pid {
                 continue;
             }
+            if pid >> 63 == 1 {
+                // Seul le retrait de la paire locale est acquitté ici. Les trois
+                // acquittements de retrait durables restent des opérations distinctes.
+                if !self.membership_io.idle_for_release() { continue; }
+                self.exec_open[lane] = OpenFile::default();
+                let child = pid & !(1u64 << 63);
+                let _ = rt::value(rt::call(rt::IPC_NOTIFY, rt::config(19), child, 0x4e584644524e0000 + lane as u64));
+                continue;
+            }
             let m = match rt::receive_for(words[1], 0) {
                 Ok(v) => v,
                 Err(rt::WOULD_BLOCK | rt::DENIED | rt::REVOKED | rt::CLOSED) => continue,
@@ -63,12 +73,35 @@ impl Session<'_, '_> {
                 self.exec_open[lane] = OpenFile {
                     pid,
                     next: 0,
+                    last_tag: 0,
                     active: None,
                 };
             }
+
+            if words[14..16] != [0; 2] {
+                let status = if m.kind != 1 || m.len != 128 || config(base) != pid
+                    || m.tag <= self.exec_open[lane].last_tag {
+                    rt::DENIED
+                } else {
+                    match super::membership_io::child::enqueue(&mut self.membership_io, lane, &words, m.tag, m.payload) {
+                        Ok(()) => {
+                            self.exec_open[lane].last_tag = m.tag;
+                            continue;
+                        }
+                        Err(status) => status,
+                    }
+                };
+                let mut refused = w::frame(m.payload[1], 1, 0);
+                refused[3] = status as u8;
+                match rt::send_frame(words[2], m.tag, &refused, 0, false) {
+                    Ok(()) | Err(rt::REVOKED | rt::DENIED | rt::CLOSED) => (),
+                    Err(e) => return Err(e),
+                }
+                continue;
+            }
             let mut a = w::frame(m.payload[1], 1, 0);
             let result = if m.kind == 1 && m.len == 128 && config(base) == pid {
-                self.exec_request(lane, &words, &m.payload, &mut a)
+                self.exec_request(lane, &words, &m.payload, &mut a, false)
             } else {
                 Err(rt::BAD_ARGUMENT)
             };
@@ -81,13 +114,25 @@ impl Session<'_, '_> {
         Ok(busy)
     }
 
+    pub(super) fn exec_file_effect(&mut self, lane: usize, ctx: &[u64;16], q: &Frame, a: &mut Frame)
+        -> rt::Result<()> {
+        if self.failed.is_some() || self.pending.is_some() || self.exec_open[lane].pid != ctx[0] {
+            return Err(rt::REFUSED);
+        }
+        self.exec_request(lane, ctx, q, a, true)
+    }
+
     fn exec_request(
         &mut self,
         lane: usize,
         ctx: &[u64; 16],
         q: &Frame,
         a: &mut Frame,
+        isolated: bool,
     ) -> rt::Result<()> {
+        if isolated != (ctx[14..16] != [0; 2]) {
+            return Err(rt::REVOKED);
+        }
         if q[0] != w::VERSION || w::word(q, 8) != 1 || q[3] != 0 || q[6..8] != [0; 2] {
             return Err(rt::BAD_ARGUMENT);
         }
@@ -108,16 +153,15 @@ impl Session<'_, '_> {
         {
             return Err(rt::REVOKED);
         }
-        let mut ledger = Ledger::new(self.dev.identity_authority().map_err(error)?);
-        let mut_fs = self.fs.as_mut().ok_or(rt::CLOSED)?;
-        let reg = Registry::open(mut_fs, &mut ledger, [7; 16]).map_err(|_| rt::REVOKED)?;
-        reg.verify_folder(owner, dir, &seal)
-            .map_err(|_| rt::REVOKED)?;
-        if !reg
-            .permission(owner, image, owner, dir, Origin::Direct)
-            .is_ok_and(|p| p.rights & READ != 0)
-        {
-            return Err(rt::REVOKED);
+        if !isolated {
+            let mut ledger = Ledger::new(self.dev.identity_authority().map_err(error)?);
+            let mut_fs = self.fs.as_mut().ok_or(rt::CLOSED)?;
+            let reg = Registry::open(mut_fs, &mut ledger, [7; 16]).map_err(|_| rt::REVOKED)?;
+            reg.verify_folder(owner, dir, &seal).map_err(|_| rt::REVOKED)?;
+            if !reg.permission(owner, image, owner, dir, Origin::Direct)
+                .is_ok_and(|p| p.rights & READ != 0) {
+                return Err(rt::REVOKED);
+            }
         }
         let fs = self.fs.as_ref().ok_or(rt::CLOSED)?;
         let stat = fs.stat_id(file).map_err(error)?;
@@ -160,8 +204,9 @@ impl Session<'_, '_> {
             if entry.active.is_some() {
                 return Err(w::BUSY);
             }
+            let revision = core::num::NonZeroU64::new(stat.revision).ok_or(w::CORRUPT)?;
             entry.next = entry.next.checked_add(1).ok_or(rt::LIMIT)?;
-            entry.active = Some((entry.next, stat.revision));
+            entry.active = Some(revision);
             if option_env!("NOVA_ACTOR_TRACE") == Some("1") {
                 let marker=alloc::format!("NXVFS ELF pid={} objet={} ouverture={}",ctx[0],file,entry.next);
                 rt::call(rt::DEBUG_WRITE,marker.as_ptr() as u64,marker.len() as u64,0);
@@ -169,10 +214,7 @@ impl Session<'_, '_> {
             w::set(a, 16, entry.next);
             return Ok(());
         }
-        let (_, revision) = entry
-            .active
-            .filter(|(k, _)| *k == handle)
-            .ok_or(rt::REVOKED)?;
+        let revision = entry.active.filter(|_| entry.next == handle).ok_or(rt::REVOKED)?.get();
         if q[2] != 0 || stat.revision != revision {
             return Err(rt::REVOKED);
         }
@@ -193,7 +235,7 @@ impl Session<'_, '_> {
                 }
                 let fs = self.fs.as_mut().ok_or(rt::CLOSED)?;
                 let bytes = fs.read_access_id(file, offset, n).map_err(error)?;
-                entry.active = Some((handle, fs.stat_id(file).map_err(error)?.revision));
+                entry.active = Some(core::num::NonZeroU64::new(fs.stat_id(file).map_err(error)?.revision).ok_or(w::CORRUPT)?);
                 a[w::PAYLOAD..w::PAYLOAD + bytes.len()].copy_from_slice(&bytes);
                 w::size(a, bytes.len());
                 Ok(())
@@ -229,7 +271,7 @@ impl Session<'_, '_> {
             }
         }
     }
-    fn redirect_authority(&mut self, epoch: u64) -> rt::Result<u64> {
+    pub(super) fn redirect_authority(&mut self, epoch: u64) -> rt::Result<u64> {
         if epoch == 0 || config(72) != epoch {
             return Err(rt::REVOKED);
         }

@@ -2,11 +2,12 @@
 use super::*;
 pub(super) fn launch() -> rt::Result<u64> {
     let mut last = 0;
-    for id in [17, 18, 21] {
+    for id in [17, 18, 21, 22, 23] {
         let mut frame = [0; 16];
         frame[0] = id;
         frame[4] = 1;
-        last = syscall(proc::START, &mut frame)?;
+        let right = syscall(proc::START, &mut frame)?;
+        if id == 21 { last = right; }
     }
     Ok(last)
 }

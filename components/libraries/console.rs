@@ -1,6 +1,23 @@
 //! Flux natifs. Le terminal valide les scalaires et sépare l'édition des sorties ordinaires.
 use crate::{runtime as rt, tty};
+// Banc NovaAuth R2 : la page de démarrage contient ces mots après la zone
+// bornée des arguments. Hors banc, les flux restent ceux du terminal.
+#[cfg(not(all(target_os="none", feature = "novaauth-sessions-lab")))]
+#[inline(always)]
+fn flux_catalogue(_:u8)->Option<u64>{None}
+#[cfg(all(target_os="none", feature = "novaauth-sessions-lab"))]
+fn flux_catalogue(port:u8)->Option<u64>{
+    if !matches!(port,tty::OUTPUT|tty::ERROR){return None;}
+    let read=|index:usize|unsafe{
+        (&*(0x401000 as *const core::sync::atomic::AtomicU64).add(index)).load(core::sync::atomic::Ordering::Acquire)
+    };
+    (read(480)==0x4e585652415731).then(||read(if port==tty::OUTPUT{481}else{482}))
+}
 pub fn write(port: u8, mut text: &str) -> rt::Result<()> {
+    if let Some(key)=flux_catalogue(port){
+        for part in text.as_bytes().chunks(128){rt::send_for(key,0,part,15000)?;}
+        return Ok(());
+    }
     while !text.is_empty() {
         let mut n = text.len().min(rt::DEBUG_MAX);
         while !text.is_char_boundary(n) {
@@ -45,6 +62,7 @@ pub fn edit(action: u64) -> rt::Result<()> {
 }
 pub use crate::tty::printable as safe;
 pub fn printable(port: u8, text: &str) -> rt::Result<()> {
+    if flux_catalogue(port).is_some(){return write(port,text);}
     let mut start = 0;
     for (i, c) in text.char_indices() {
         if c != '\n' && !safe(c) {

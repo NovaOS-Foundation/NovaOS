@@ -10,6 +10,11 @@
       "commit": "d6f459e64b48bb3dfc6ef068b39308d23c481cfc",
       "tree": "43cc01c042fca5abf1aa357f6407b24eab6c378c",
       "sha256": "692240adcf02be8ce91cb500af14af6fda0058a664275e972a65ccd2056882a5"
+    },
+    "exec-client": {
+      "commit": "2e5afb6a2b86d2b1e0bd7371cb1929943c4707ed",
+      "tree": "3c4f470aada0feabd1874913f23b4286b6ade95c",
+      "sha256": "37132ee6052954cee0f36567920eb982a347d6660db6795caecfb5b1c1b9c4e8"
     }
   }
 }

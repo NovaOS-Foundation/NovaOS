@@ -199,6 +199,14 @@ def replacements(lock, anchor):
                 "expected named replacements")
         for name, before in old.items():
             after = files[name]
+            # null : fichier ajouté par cette étape (aucune version antérieure).
+            if before is None:
+                require(type(after) is dict and set(after) == {"mode", "role", "blob", "bytes", "sha256"}
+                        and type(after["bytes"]) is int and after["bytes"] >= 0
+                        and type(after["blob"]) is str and re.fullmatch("[0-9a-f]{40}", after["blob"])
+                        and type(after["sha256"]) is str and re.fullmatch("[0-9a-f]{64}", after["sha256"]),
+                        f"addition row {name}")
+                continue
             for row in (before, after):
                 require(type(row) is dict and set(row) == {"mode", "role", "blob", "bytes", "sha256"}
                         and type(row["bytes"]) is int and row["bytes"] >= 0
@@ -208,7 +216,8 @@ def replacements(lock, anchor):
             require(before["mode"] == after["mode"] and before["role"] == after["role"]
                     and before["blob"] != after["blob"], f"content-only replacement {name}")
         edges.append((current, old))
-        current = dict(current, commit=step["commit"], tree=step["tree"], files=files | old)
+        prior_files = {n: r for n, r in (files | old).items() if r is not None}
+        current = dict(current, commit=step["commit"], tree=step["tree"], files=prior_files)
     prior = current | origin["metadata"]
     require(digest(canonical(prior)) == anchor, "reviewed predecessor mismatch")
     return prior, list(reversed(edges))
@@ -241,8 +250,11 @@ def check_edge(repo, parent, child, original, current, old, git):
     require([h for h in headers if h.startswith(b"parent ")] ==
             [b"parent " + parent.encode()], "expected one direct child of the reviewed delivery")
     ancestors = {p.as_posix() for n in old for p in Path(n).parents if p != Path(".")}
-    require(current.keys() == original.keys(), "addition or removal outside replacement format")
-    changed = {n for n in current if current[n] != original[n]}
+    # Un nom déclaré absent du parent est un ajout ; ses répertoires peuvent être nouveaux.
+    added = {n for n in old if n not in original}
+    new_dirs = {a for a in ancestors if a not in original}
+    require(current.keys() == original.keys() | added | new_dirs, "addition or removal outside replacement format")
+    changed = {n for n in current if n not in original or current[n] != original[n]}
     require(changed == set(old) | ancestors and all(current[p][0] == "040000" for p in ancestors),
             "undeclared tree change or incomplete delta")
 
@@ -259,7 +271,7 @@ def install_chain(repo, root, base, edges, git, owned, directories):
         check_edge(repo, parent["commit"], child["commit"], original, current, old, git)
         for name, before in old.items():
             row = child["files"][name]
-            require(parent["files"][name] == before and current[name] == (row["mode"], row["blob"]),
+            require(parent["files"].get(name) == before and current[name] == (row["mode"], row["blob"]),
                     f"successor mode or blob {name}")
             match(name, row, git(repo, "cat-file", "blob", row["blob"]))
         parent, original = child, current

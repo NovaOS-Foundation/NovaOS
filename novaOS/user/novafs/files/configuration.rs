@@ -129,6 +129,18 @@ impl Session<'_, '_> {
         let status = if msg.kind != 1 || msg.len != 128 || msg.tag <= self.configuration.last {
             rt::BAD_ARGUMENT
         } else {
+            #[cfg(feature="novaauth-sessions-lab")]
+            if &msg.payload[..8]==b"NA3DIR01" {
+                let result=self.provision_directory(&msg.payload);put(&mut a,24,result.as_ref().copied().unwrap_or(0));let status=result.err().unwrap_or(rt::OK);
+                put(&mut a,16,status);rt::send_for(tx,msg.tag,&a,5000)?;return Ok(true);
+            }
+            #[cfg(feature="novaauth-sessions-lab")]
+            if &msg.payload[..8]==b"NA3ENROL" {
+                let status=self.enroll_auth(&msg.payload).err().unwrap_or(rt::OK);
+                put(&mut a,16,status);
+                rt::send_for(tx,msg.tag,&a,5000)?;
+                return Ok(true);
+            }
             self.configuration.last = msg.tag;
             self.config_op(&msg.payload, &mut a).err().unwrap_or(rt::OK)
         };

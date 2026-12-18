@@ -4,6 +4,9 @@ use crate::runtime::{BAD_ARGUMENT, NO_MEMORY, REFUSED};
 use core::cell::{Cell, RefCell};
 use novafs::{Device, Error, Result, geometry::Geometry};
 
+#[cfg(feature="novaauth-sessions-lab")]
+mod authority;
+
 /// Traduction à la frontière de la session de diagnostic v1.
 pub(crate) fn status(error: Error) -> u64 {
     match error {
@@ -62,6 +65,39 @@ impl<'a> IpcDevice<'a> {
     pub(crate) fn take_cqe(&self) -> Option<crate::nvme_diagnostic::Cause> {
         self.session.borrow_mut().failed_cqe.take()
     }
+    #[cfg(feature = "novaauth-sessions-lab")]
+    pub(crate) fn authority_cell(&self, sector: &mut [u8], write: bool) -> crate::runtime::Result<()> {
+        if self.failed.get() || self.count != 514 || crate::runtime::config(13) != 0x4e4133 {
+            return Err(crate::runtime::REFUSED);
+        }
+        let size = self.geometry.sector_size() as usize;
+        if sector.len() != size { return Err(crate::runtime::BAD_ARGUMENT); }
+        let page = if write { 512u64 } else { 513u64 };
+        let mut block = self.session.try_borrow_mut().map_err(|_| crate::runtime::WOULD_BLOCK)?;
+        let first=page * (4096 / size) as u64;
+        let cap=crate::runtime::config(10);
+        #[cfg(target_arch="x86_64")]
+        if size==512 && cap!=0 && block.r2_has_page() {
+            let mut buffer=[0u8;4096];
+            if write {
+                buffer[..512].copy_from_slice(sector);
+                return block.write_page(first,cap,&buffer);
+            }
+            block.read_page(first,cap,&mut buffer)?;
+            if buffer[512..].iter().any(|&b|b!=0) {
+                return Err(crate::runtime::BAD_ARGUMENT);
+            }
+            sector.copy_from_slice(&buffer[..512]);
+            return Ok(());
+        }
+        if size==4096 && cap!=0 {
+            // read_page/write_page conservent la négociation FEATURE_PAGE et
+            // le repli historique ; aucun handle ni droit supplémentaire.
+            let buffer:&mut [u8;4096]=sector.try_into().map_err(|_|crate::runtime::BAD_ARGUMENT)?;
+            if write {block.write_page(first,cap,buffer)}
+            else {block.read_page(first,cap,buffer)}
+        } else {block.transfer(sector,first,write)}
+    }
     pub(crate) fn close(&self) -> Result<()> {
         self.exchange(Block::close)
     }
@@ -105,9 +141,13 @@ impl<'a> IpcDevice<'a> {
 }
 impl Device for &IpcDevice<'_> {
     fn blocks(&self) -> u64 {
+        #[cfg(feature="novaauth-sessions-lab")]
+        if crate::runtime::config(13)==0x4e4133 && matches!(self.count, 514 | 524) {return authority::VOLUME;}
         self.count
     }
     fn read(&self, block: u64) -> Result<novafs::Block> {
+        #[cfg(feature="novaauth-sessions-lab")]
+        if block>=self.blocks(){return Err(Error::Unavailable);}
         #[cfg(feature = "transactions-t3-observation")]
         self.count_io(0);
         #[cfg(feature = "transactions-t3-prepare-death")]
@@ -135,6 +175,8 @@ impl Device for &IpcDevice<'_> {
         Ok(page)
     }
     fn write(&mut self, block: u64, data: &novafs::Block) -> Result<()> {
+        #[cfg(feature="novaauth-sessions-lab")]
+        if block>=self.blocks(){return Err(Error::Unavailable);}
         #[cfg(feature = "transactions-t3-observation")]
         self.count_io(1);
         let cap = crate::runtime::config(10);

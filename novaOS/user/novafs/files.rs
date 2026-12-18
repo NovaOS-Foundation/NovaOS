@@ -7,6 +7,16 @@ use novafs::time::{Clock, Timestamp};
 use novafs::{Device, Engine, Error, Kind, Mode, View, codec::Anchor};
 use w::Frame;
 
+#[cfg(feature = "novaauth-sessions-lab")]
+#[path="../novaauth/service/triplet_effecteur.rs"]
+mod triplet_effecteur;
+#[cfg(feature = "novaauth-sessions-lab")]
+#[path="../novaauth/service/recuperation_vfs.rs"]
+mod recuperation_vfs;
+#[cfg(feature = "novaauth-sessions-lab")]
+#[path="../novaauth/service/membership_io_vfs.rs"]
+mod membership_io;
+
 struct Civil(AtomicI64);
 
 impl Civil {
@@ -103,6 +113,8 @@ struct Client {
     rights: u8,
     cwd: (u64, u8),
     handles: Vec<File>,
+    #[cfg(feature="novaauth-sessions-lab")]
+    redirections: [Option<exec_files_lab::Redirect>;6],
     read_window: Option<ReadWindow>,
     paths: [PathInput; 2],
     targets: Vec<selected::Target>,
@@ -122,6 +134,8 @@ impl Client {
             rights,
             cwd: (0, 0),
             handles: Vec::new(),
+            #[cfg(feature="novaauth-sessions-lab")]
+            redirections: [None;6],
             read_window: None,
             paths: Default::default(),
             targets: Vec::new(),
@@ -129,6 +143,8 @@ impl Client {
         }
     }
     fn handle(&self, key: u64) -> rt::Result<&File> {
+        #[cfg(feature="novaauth-sessions-lab")]
+        if self.redirections.iter().flatten().any(|r|r.key==key) {return Err(rt::DENIED);}
         self.handles
             .iter()
             .find(|f| f.key == key)
@@ -136,6 +152,8 @@ impl Client {
     }
 }
 struct Session<'a, 'b> {
+    #[cfg(feature = "novaauth-sessions-lab")]
+    membership_io: membership_io::Exchange,
     dev: &'a IpcDevice<'b>,
     sector: u32,
     writable: bool,
@@ -148,6 +166,16 @@ struct Session<'a, 'b> {
     #[cfg(feature = "transactions-t3")]
     tx: transactions::Transactions,
     cache: Option<cache_store::Store>,
+    #[cfg(feature="novaauth-sessions-lab")]
+    directory: auth_directory::Directory,
+    #[cfg(feature="novaauth-sessions-lab")]
+    upload: Option<package_lab::Upload>,
+    #[cfg(feature="novaauth-sessions-lab")]
+    executable_request: Option<[u8;128]>,
+    #[cfg(feature="novaauth-sessions-lab")]
+    exec_cwd:u64,
+    #[cfg(feature="novaauth-sessions-lab")]
+    exec_open:[exec_files_lab::OpenFile;2],
     configuration: configuration::State,
     journal: journal::State,
 }
@@ -347,6 +375,13 @@ impl Session<'_, '_> {
         {
             self.clock.sample()?;
         }
+        #[cfg(feature="novaauth-sessions-lab")]
+        {
+            if op==w::OPEN_AT && flags & exec_files_lab::REDIRECT!=0 {
+                return self.open_redirect(client,q,a);
+            }
+            self.check_redirect(client,op,handle)?;
+        }
         if (w::PATH_FRAGMENT..=w::GETCWD).contains(&op) {
             return self.directory_request(client, other, q, a);
         }
@@ -409,6 +444,11 @@ impl Session<'_, '_> {
                         && path[1..].split('/').all(|s| !matches!(s, "" | "." | "..")),
                 )?;
                 client.handles.try_reserve(1).map_err(|_| rt::NO_MEMORY)?;
+                #[cfg(feature="novaauth-sessions-lab")]
+                if option_env!("NOVA_ACTOR_TRACE")==Some("1") && path.rsplit('/').next()==Some("donnees.tsv") {
+                    let msg=b"NXVFS volume principal ouverture TSV";
+                    rt::call(rt::DEBUG_WRITE,msg.as_ptr() as u64,msg.len() as u64,0);
+                }
                 let info = match fs.stat(path) {
                     Ok(info) => info,
                     Err(Error::NotFound) if flags & w::CREATE != 0 => {
@@ -653,6 +693,10 @@ impl Session<'_, '_> {
                             crate::qualification::stop(b"COUPURE fermeture");
                         }
                         client.handles.swap_remove(at);
+                        #[cfg(feature="novaauth-sessions-lab")]
+                        if let Some(slot)=client.redirections.iter_mut().find(|v|v.is_some_and(|r|r.key==handle)){
+                            *slot=None;
+                        }
                     }
                 }
             }
@@ -661,6 +705,17 @@ impl Session<'_, '_> {
         Ok(())
     }
 }
+#[cfg(feature="novaauth-sessions-lab")]
+mod auth_registry;
+#[cfg(feature="novaauth-sessions-lab")]
+#[path="../novaauth/service/exec_package_read.rs"]
+mod package_lab;
+#[cfg(feature="novaauth-sessions-lab")]
+mod exec_files_lab;
+#[cfg(feature = "novaauth-sessions-lab")]
+mod selection_pipe_lab;
+#[cfg(feature="novaauth-sessions-lab")]
+mod auth_directory;
 mod cache;
 mod cache_store;
 mod delegated;
@@ -680,11 +735,17 @@ impl Session<'_, '_> {
     /// Deux lots indépendants de huit. Une file pleine n'empêche pas de
     /// sonder l'autre, y compris pendant l'édition sur un canal délégué.
     fn serve_private(&mut self, rx:u64) -> rt::Result<bool> {
+        #[cfg(feature="novaauth-sessions-lab")]
+        self.serve_auth()?;
+        #[cfg(feature="novaauth-sessions-lab")]
+        let child_busy=self.serve_exec_files()?;
+        #[cfg(not(feature="novaauth-sessions-lab"))]
+        let child_busy=false;
         let tmp_busy=self.serve_tmp(rx)?;
         let cache_busy=self.serve_cache(rx)?;
         let config_busy = self.serve_configuration()?;
         let journal_busy = self.serve_journal()?;
-        Ok(tmp_busy || cache_busy || config_busy || journal_busy)
+        Ok(child_busy || tmp_busy || cache_busy || config_busy || journal_busy)
     }
 
     fn read_page(
@@ -739,6 +800,8 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
         return crate::identity_probe::run(dev, sector);
     }
     let mut s = Session {
+        #[cfg(feature = "novaauth-sessions-lab")]
+        membership_io: membership_io::Exchange::default(),
         dev,
         sector,
         writable,
@@ -748,6 +811,16 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
         pending: None,
         failed: None,
         cache: None,
+        #[cfg(feature="novaauth-sessions-lab")]
+        directory: Default::default(),
+        #[cfg(feature="novaauth-sessions-lab")]
+        upload: None,
+        #[cfg(feature="novaauth-sessions-lab")]
+        executable_request: None,
+        #[cfg(feature="novaauth-sessions-lab")]
+        exec_cwd:0,
+        #[cfg(feature="novaauth-sessions-lab")]
+        exec_open:Default::default(),
         configuration: configuration::State::default(),
         journal: journal::State::default(),
         #[cfg(feature = "transactions-t3")]
@@ -787,6 +860,14 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
     let mut admissions: [delegated::Ports; 2] = Default::default();
     #[cfg(feature = "transactions-t3")]
     let mut foreground: Option<delegated::Foreground> = None;
+#[cfg(feature = "novaauth-sessions-lab")]
+    let mut selection: Option<selection_pipe_lab::Pending> = None;
+    #[cfg(feature = "novaauth-sessions-lab")]
+    let mut transport = crate::transport_autorite::Port::default();
+    #[cfg(feature = "novaauth-sessions-lab")]
+    let mut triplet = novaos_identity::recuperation_port::Port::default();
+    #[cfg(feature = "novaauth-sessions-lab")]
+    let mut triplet_sequence = 0;
     loop {
         #[cfg(feature = "transactions-t3")]
         let delegated_active = {
@@ -818,6 +899,8 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
         if pair {
             lane ^= 1;
         }
+        #[cfg(feature="novaauth-sessions-lab")]
+        {s.exec_cwd=clients[0].cwd.0; s.reap_redirects(&mut clients[0]);}
         let (client, other) = if i == 0 {
             let [c, peer] = &mut clients;
             (c, pair.then_some(&*peer))
@@ -829,6 +912,32 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
         if client.closed {
             continue;
         }
+        // Banc NovaAuth R2 : sélection privée, transport de l'autorité et triplet.
+        #[cfg(feature = "novaauth-sessions-lab")]
+        if let Some(p) = selection.as_ref() {
+            let base = selection_pipe_lab::BASE;
+            let rx = exec_files_lab::config(base + 2);
+            let tx = exec_files_lab::config(base + 3);
+            if exec_files_lab::config(base) != p.key {
+                selection = None;
+            } else if rx != 0 && tx != 0 {
+                let mut pending = selection.take().unwrap();
+                pending.grant.connect(rx, tx);
+                pending.grant.serve(&mut s, client)?;
+            }
+        }
+        #[cfg(feature = "novaauth-sessions-lab")]
+        let lab_busy = {
+            let transport_busy = transport.poll_reusable(dev, sector as usize, exec_files_lab::config(465))?;
+            let triplet_busy = triplet_effecteur::poll(&mut s, &mut triplet, &mut triplet_sequence)?;
+            transport_busy || triplet_busy
+        };
+        #[cfg(not(feature = "novaauth-sessions-lab"))]
+        let lab_busy = false;
+        #[cfg(feature = "novaauth-sessions-lab")]
+        let lab_fast = exec_files_lab::config(465) != 0;
+        #[cfg(not(feature = "novaauth-sessions-lab"))]
+        let lab_fast = false;
         #[cfg(feature = "transactions-t3")]
         s.tx.advance();
         #[cfg(feature = "transactions-t3")]
@@ -847,9 +956,9 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
                 false
             }
         };
-        let timeout = if tmp_busy || delegated_active {
+        let timeout = if tmp_busy || delegated_active || lab_busy {
             0
-        } else if pair {
+        } else if pair || lab_fast {
             1
         } else if rt::config(14) != 0 || rt::config(16) != 0 {
             8
@@ -873,7 +982,7 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
             }
         } else { message };
         let m = match message {
-            Err(rt::WOULD_BLOCK) if tmp_busy || delegated_active => continue,
+            Err(rt::WOULD_BLOCK) if tmp_busy || delegated_active || lab_busy => continue,
             Err(rt::TIMED_OUT) if cli && !supervised && (!pair || !cfg!(feature = "transactions-t3")) => continue,
             Err(rt::TIMED_OUT) if pair || supervised => match probe_owner(rt::config(8 + i)) {
                 Err(rt::WOULD_BLOCK) => continue,
@@ -915,6 +1024,16 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
             admission.accept(m);
             continue;
         }
+        #[cfg(feature = "novaauth-sessions-lab")]
+        if m.kind==1 && m.len==128 && &m.payload[..8]==b"NXMGDAT1" {
+            if let Err(code)=s.membership_io.enqueue(i,&mut last[i],m.tag,m.payload) {
+                let mut denied=[0;128];denied[..8].copy_from_slice(b"NXMGOUT1");denied[8..16].copy_from_slice(&code.to_le_bytes());
+                match rt::send_frame(ports[i].1,m.tag,&denied,0,false) {
+                    Ok(_) | Err(rt::CLOSED|rt::REVOKED|rt::WOULD_BLOCK)=>{},Err(e)=>return Err(e),
+                }
+            }
+            continue;
+        }
         let mut grant = None;
         let mut a = w::frame(m.payload[1], 0, 0);
         let r = if m.kind != 1 || m.len != 128 || m.tag <= last[i] {
@@ -937,7 +1056,19 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
             let implicit_blocked = s.legacy_reply_blocked(client, &m.payload);
             #[cfg(not(feature = "transactions-t3"))]
             let implicit_blocked = false;
-            if let Some(result) = extension {
+            #[cfg(feature = "novaauth-sessions-lab")]
+            let lab_select = (cli && m.payload[1] == selection_pipe_lab::SELECT).then(|| {
+                if selection.is_some() {
+                    Err(rt::WOULD_BLOCK)
+                } else {
+                    selection_pipe_lab::prepare(&mut s, client, &m.payload).map(|p| selection = Some(p))
+                }
+            });
+            #[cfg(not(feature = "novaauth-sessions-lab"))]
+            let lab_select: Option<rt::Result<()>> = None;
+            if let Some(result) = lab_select {
+                result
+            } else if let Some(result) = extension {
                 result
             } else if (implicit_blocked && m.payload[1] != w::INFO)
                 || (delegated_active && !matches!(m.payload[1], w::INFO | w::STAT))

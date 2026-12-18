@@ -32,6 +32,8 @@ impl Block {
     pub(crate) fn exchange_count(&self) -> u64 {
         self.tag
     }
+    #[cfg(all(target_arch = "x86_64", feature = "novaauth-sessions-lab"))]
+    pub(crate) fn r2_has_page(&self) -> bool { self.features & w::FEATURE_PAGE != 0 }
     #[inline(never)]
     fn exchange(&mut self, buf: &mut w::Wire) -> Result<()> {
         self.tag = self.tag.checked_add(1).ok_or(LIMIT)?;

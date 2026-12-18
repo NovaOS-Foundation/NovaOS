@@ -1,8 +1,8 @@
 {
-  "commit": "df8e59aafca7ca75aa57413f09644721fd7a99ec",
+  "commit": "78ed2429776a2fb20f4d1667a173c1493e75d562",
   "dependencies": {
-    "novacoreutils.lock.json": "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b",
-    "novafs.lock.json": "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002"
+    "novacoreutils.lock.json": "0e2d4b127058ff15b4ab22faa2073a13bd2cfa458fc7dc93d5ebf20e0a321a57",
+    "novafs.lock.json": "72947369c3e67ad36ee97254205fce96c41343afef397273c0cc67dbcd8f0735"
   },
   "files": {
     "components/libraries/vi_wire.rs": {
@@ -732,10 +732,10 @@
       "sha256": "22082ebd0161715691a07bff5e9ba7e75b4ead8501504610b9148b0d00003237"
     },
     "novaOS/user/storage/fileapi.rs": {
-      "blob": "95db67cc8770961aac0b628da6dcbd3bfd45a6ac",
-      "bytes": 14187,
+      "blob": "9951e1bb89a9c5cfda9bafb6d6f3380c25747141",
+      "bytes": 16288,
       "mode": "100644",
-      "sha256": "897467612cf6b90c9e8602e6878b732fa95601d03d0fd80453f64d00d6595afd"
+      "sha256": "302d544d553c4d939e1f46e5bed9b736cfd4e6ad95000efbb88af9817c875a52"
     },
     "novaOS/user/storage/runtime.rs": {
       "blob": "b15a5102d3111a09697ef74509b3afdad523e7ed",
@@ -744,10 +744,10 @@
       "sha256": "50b4867206bb9567cc2ae716d600cbbb2a811c0989ae51fd35716be07dd19379"
     }
   },
-  "inventory_sha256": "96592451e80c5bbfd04e15d4f664da28ab18504725e0856668a862224306887f",
-  "projection": "dc2ca03b52bbeecee491ffa21120b813ab8876e9",
-  "projection_tree": "2fd2b34ae206abd3e5579468eb5fdb3a92deccc1",
+  "inventory_sha256": "176a29b4f08530b30cd4591b385ea3b8f01ae05c38277dfe84bd301e6422a96b",
+  "projection": "c499ea412aec2a5225520f420095d3597296dc8e",
+  "projection_tree": "22bd6f5e98a6514a89ab0fb9487175a218b21126",
   "repository": "https://github.com/NovaOS-Foundation/NovaSDK.git",
   "source": "ba398f73d57c37738fabfc0e0f1fae6bbee55532",
-  "tree": "4c387c5f54ef47f8c1abaf9bffacda7998599914"
+  "tree": "cfbd6f5c2c662f8e2fcdcbaaf2d2f0da9607fa6c"
 }

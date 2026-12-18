@@ -22,6 +22,7 @@ transactions-t3-death = ["transactions-t3-observation"]
 transactions-t3-observation = ["transactions-t3"]
 transactions-t3 = ["novafs/experimental-transactions"]
 novaauth-lab = ["dep:novaos-identity"]
+novaauth-sessions-lab = ["novaos-identity/recuperation-lab", "dep:novaos-identity", "novaos-identity/distribution-lab", "novafs/diagnostic-lab"]
 installation = []
 nvme-lab = []
 

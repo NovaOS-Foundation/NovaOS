@@ -36,6 +36,8 @@ impl Ports {
 }
 pub(super) struct Grant {
     ports: Ports,
+    #[cfg(feature = "novaauth-sessions-lab")]
+    reservation: Option<u64>,
     client: Client,
     kind: u8,
     leaf: String,
@@ -50,6 +52,29 @@ pub(super) fn prepare(
     ports: &mut Ports,
 ) -> rt::Result<Grant> {
     let ports = core::mem::take(ports);
+    #[cfg(feature = "novaauth-sessions-lab")]
+    {
+        shape(ports.rx != 0 && ports.tx != 0)?;
+        prepare_inner(session, owner, q, ports, None)
+    }
+    #[cfg(not(feature = "novaauth-sessions-lab"))]
+    prepare_inner(session, owner, q, ports)
+}
+/// Sélection privée du banc NovaAuth R2 : délégation de groupe sans canal propre.
+#[cfg(feature = "novaauth-sessions-lab")]
+pub(super) fn selection(s: &Session, c: &mut Client, key: u64) -> rt::Result<Grant> {
+    let mut q = w::frame(w::DELEGATE, c.id, 0);
+    q[2] = w::GROUP;
+    prepare_inner(s, c, &q, Ports::default(), Some(key))
+}
+#[inline(always)]
+fn prepare_inner(
+    session: &Session,
+    owner: &mut Client,
+    q: &Frame,
+    ports: Ports,
+    #[cfg(feature = "novaauth-sessions-lab")] reservation: Option<u64>,
+) -> rt::Result<Grant> {
     if let Some(e) = session.failed {
         return Err(e);
     }
@@ -59,8 +84,7 @@ pub(super) fn prepare(
         return Err(w::BUSY);
     }
     shape(
-        ports.rx != 0
-            && ports.tx != 0
+        (cfg!(feature = "novaauth-sessions-lab") || ports.rx != 0 && ports.tx != 0)
             && owner.mounted
             && !owner.closed
             && q[0] == w::VERSION
@@ -162,6 +186,8 @@ pub(super) fn prepare(
         _ => return Err(rt::BAD_ARGUMENT),
     }
     Ok(Grant {
+        #[cfg(feature = "novaauth-sessions-lab")]
+        reservation,
         ports,
         kind,
         client: delegated,
@@ -172,6 +198,8 @@ pub(super) fn prepare(
 }
 
 impl Grant {
+    #[cfg(feature = "novaauth-sessions-lab")]
+    pub(super) fn connect(&mut self, rx: u64, tx: u64) { self.ports = Ports { rx, tx }; }
     fn execute(
         &mut self,
         s: &mut Session<'_, '_>,
@@ -314,7 +342,14 @@ impl Grant {
             } else if let Some(e) = s.failed {
                 Err(e)
             } else {
-                self.execute(s, owner, &m.payload, &mut a)
+                #[cfg(feature = "novaauth-sessions-lab")]
+                let verified = match self.reservation {
+                    Some(key) => super::selection_pipe_lab::check(s, key, &self.targets),
+                    None => Ok(()),
+                };
+                #[cfg(not(feature = "novaauth-sessions-lab"))]
+                let verified = Ok(());
+                verified.and_then(|()| self.execute(s, owner, &m.payload, &mut a))
             }
         } else {
             Err(rt::BAD_ARGUMENT)

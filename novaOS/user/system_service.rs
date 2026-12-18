@@ -19,6 +19,16 @@ extern "C" fn run() -> ! {
     if runtime::config(2) == 0 && matches!(runtime::config(0), 100 | 101) {
         runtime::exit(node::worker(runtime::config(0)).err().unwrap_or(0));
     }
+    // Veilleur des profils 22 et 23 du banc NovaAuth R2.
+    #[cfg(novaauth_sessions_lab)]
+    if matches!(runtime::config(2),22 | 23) {
+        loop {
+            match runtime::receive_for(runtime::config(1), 1000) {
+                Err(runtime::TIMED_OUT) => (),
+                _ => runtime::exit(0),
+            }
+        }
+    }
     let mut cache = cache_actor::Client::new();
     runtime::exit(
         node::serve_extension(

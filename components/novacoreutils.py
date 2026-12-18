@@ -40,7 +40,8 @@ def require(condition, message):
 
 def pins():
     data = json.loads(LOCK.read_text())
-    require(data["repository"] == URL and set(data["trees"]) == {"coreutils", "cut"},
+    # exec-client : client EXEC R2 de NovaAuth, repris par NovaCoreUtils (facultatif).
+    require(data["repository"] == URL and set(data["trees"]) in ({"coreutils", "cut"}, {"coreutils", "cut", "exec-client"}),
             "Unexpected NovaCoreUtils lock")
     for entry in data["trees"].values():
         for key, size in (("commit", 40), ("tree", 40), ("sha256", 64)):
@@ -91,13 +92,15 @@ def receipt_digest(raw):
 
 def validate(parent, recorded, cut):
     expected = {"novaOS", "coreutils", "novaFS", "novaSDK", "novaKernel", "novaDrivers", "novaShell", "novaNet", "novaAuth", "novaKeyStore"}
+    locked = pins()
+    if "exec-client" in locked:
+        expected |= {"exec-client"}
     require(isinstance(recorded, dict) and set(recorded) in (expected, expected | {"cut"}),
             "Invalid assembly receipt fields")
     revision = recorded["novaOS"]
     require(isinstance(revision, str) and re.fullmatch("[0-9a-f]{40}", revision)
             and revision != "0" * 40, "Invalid NovaOS revision")
-    locked = pins()
-    for name in (["coreutils", "cut"] if cut or "cut" in recorded or os.path.lexists(parent / "cut") else ["coreutils"]):
+    for name in (["coreutils", "cut"] if cut or "cut" in recorded or os.path.lexists(parent / "cut") else ["coreutils"]) + (["exec-client"] if "exec-client" in locked else []):
         require(recorded.get(name) == locked[name], f"Wrong revision for {name}")
         check(parent / name, locked[name])
     kit = sdk.pin()
@@ -215,6 +218,9 @@ def assemble(repo, output, revision, cut, fs_repo, sdk_repo, kernel_repo, driver
         stage = Path(tmp) / "assembly"
         stage.mkdir()
         excluded = {*kit["files"], *package["files"], *driver["files"], *shell_lock["files"], *network["files"], *identity["files"], *document["files"]}
+        if "exec-client" in selected:
+            # Le client EXEC verrouillé chez NovaCoreUtils remplace la copie figée de l'intégrateur.
+            excluded |= {n for n in git(source, "ls-tree", "-r", "-z", "--name-only", sha, "components/exec-client").decode().split("\0") if n}
         integrator_source.export(source, sha, stage, excluded, git, ENV)
         for path in inputs:
             require((stage / "components" / path.name).read_bytes() == path.read_bytes(),
@@ -222,7 +228,7 @@ def assemble(repo, output, revision, cut, fs_repo, sdk_repo, kernel_repo, driver
         sdk.export(sdk_repo, stage, kit, git)
         keystore.export(keystore_repo, stage, document, git)
         fs.export(fs_repo, stage, storage, git)
-        for name in (["coreutils", "cut"] if cut else ["coreutils"]):
+        for name in (["coreutils", "cut"] if cut else ["coreutils"]) + (["exec-client"] if "exec-client" in selected else []):
             export(repo, stage / "components", name, selected[name])
         kernel.export(kernel_repo, stage, package, git)
         auth.export(auth_repo, stage, identity, git)
@@ -240,7 +246,7 @@ def assemble(repo, output, revision, cut, fs_repo, sdk_repo, kernel_repo, driver
         installed_doc = keystore.checked_receipt(stage, sha, document, doc_proof, kit, package, driver,
                                                  shell_lock, network, identity)
         keystore.check_history(source, sha, installed_doc, git)
-        receipt = {n: selected[n] for n in (["coreutils", "cut"] if cut else ["coreutils"])}
+        receipt = {n: selected[n] for n in (["coreutils", "cut"] if cut else ["coreutils"]) + (["exec-client"] if "exec-client" in selected else [])}
         receipt.update(novaFS=storage, novaSDK=sdk.receipt(kit), novaKernel=kernel.receipt(package),
                        novaDrivers=installed, novaShell=installed_shell, novaNet=installed_net, novaAuth=installed_auth,
                        novaKeyStore=installed_doc, novaOS=sha)

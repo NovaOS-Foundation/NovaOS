@@ -10,6 +10,13 @@ pub(super) struct Target {
     basename: String,
 }
 
+impl Target {
+    #[cfg(feature = "novaauth-sessions-lab")]
+    pub(super) fn read_only_file(&self)->Option<u64>{
+        (self.scope==w::SELECT_FILE && self.kind==Kind::File).then_some(self.id)
+    }
+}
+
 pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
     if let Some(e) = s.failed {
         return Err(e);

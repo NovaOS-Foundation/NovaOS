@@ -7,6 +7,7 @@ pub(super) const NAME: &str = "\x1fNovaAuth-D";
 const MAGIC: &[u8; 8] = b"NADIR001";
 #[cfg(feature = "politiques-lab")]
 include!("policy_directory.rs");
+include!("../../novaauth/service/membership_vfs_body.rs");
 const READ: u8 = 1;
 const WRITE: u8 = 2;
 const ALL: u8 = READ | WRITE;
@@ -14,24 +15,24 @@ type Principal = [u8; 16];
 type SessionId = [u8; 32];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-struct Holder {
-    subject: Principal,
-    session: SessionId,
-    port: u64,
+pub(super) struct Holder {
+    pub(super) subject: Principal,
+    pub(super) session: SessionId,
+    pub(super) port: u64,
 }
 #[derive(Clone, Copy)]
-struct Lease {
-    holder: Holder,
-    key: u64,
+pub(super) struct Lease {
+    pub(super) holder: Holder,
+    pub(super) key: u64,
+    pub(super) object: u64,
     parent: u64,
     rights: u8,
-    #[cfg(feature = "politiques-lab")]
     permission: Option<Permission>,
 }
 #[derive(Clone, Copy)]
 struct PendingWrite {
-    holder: Holder,
-    key: u64,
+    pub(super) holder: Holder,
+    pub(super) key: u64,
     request: u64,
 }
 #[derive(Default)]
@@ -41,10 +42,11 @@ pub(super) struct Directory {
     group: Principal,
     #[cfg(feature = "politiques-lab")]
     install: Principal,
-    #[cfg(feature = "politiques-lab")]
     sleeper: Option<(Holder, u64, u64)>,
+    membership: Option<GroupClosure>,
+    membership_previous: Option<GroupSource>,
     next: u64,
-    leases: [Option<Lease>; 12],
+    pub(super) leases: [Option<Lease>; 12],
     pending: Option<PendingWrite>,
 }
 // Quatre mots de raccord dans la page privée du seul ELF de qualification.
@@ -78,14 +80,14 @@ impl Directory {
         *slot = Some(Lease {
             holder,
             key: self.next,
+            object:0,
             parent,
             rights,
-            #[cfg(feature = "politiques-lab")]
             permission: None,
         });
         Ok(self.next)
     }
-    fn check(&self, holder: Holder, mut key: u64, rights: u8) -> rt::Result<()> {
+    pub(super) fn check(&self, holder: Holder, mut key: u64, rights: u8) -> rt::Result<()> {
         for _ in 0..self.leases.len() {
             let l = self
                 .leases
@@ -296,7 +298,7 @@ impl Session<'_, '_> {
             return Err(rt::BAD_ARGUMENT);
         }
         let rx = port(usize::from(lane), false);
-        let belongs = |h: Holder| h.port == rx && sid.is_none_or(|s| s == h.session);
+        let belongs = |h: Holder| (h.port == rx || (lane==0 && h.port==rt::config(4))) && sid.is_none_or(|s| s == h.session);
         for slot in &mut self.directory.leases {
             if slot.is_some_and(|l| belongs(l.holder)) {
                 *slot = None;

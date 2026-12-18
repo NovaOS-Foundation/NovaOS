@@ -176,6 +176,13 @@ impl Session<'_, '_> {
             let fs = self.fs.as_mut().ok_or(rt::CLOSED)?;
             store.purge(fs, owner, root).map_err(namespace::error)
         })();
+        // Le banc NovaAuth R2 remplace la trace de retrait par son bilan mémoire.
+        #[cfg(feature = "novaauth-sessions-lab")]
+        if result.is_ok() {
+            let cache=self.fs.as_ref().map(|fs| {let c=fs.cache_stats();let a=fs.diagnostic_alloc_bytes();(c.charged_bytes,c.budget_bytes,a.0,a.1)});
+            super::package_lab::memory_final(cache);
+        } else {log(b"TMP retrait en quarantaine");}
+        #[cfg(not(feature = "novaauth-sessions-lab"))]
         log(if result.is_ok() {
             b"TMP retrait confirme"
         } else {

@@ -221,7 +221,7 @@ impl Session<'_, '_> {
             let mut names = names;
             while base == fs.root_id()
                 && fs.atime_policy().is_some()
-                && names.first().is_some_and(|n| tmp_store::hidden_root_name(n) || cache_store::hidden(n) || config_store::hidden(n) || journal_store::hidden(n))
+                && names.first().is_some_and(|n| { #[cfg(feature="novaauth-sessions-lab")] { n == auth_directory::NAME || n.starts_with("\x1fNX") } #[cfg(not(feature="novaauth-sessions-lab"))] { false } } || tmp_store::hidden_root_name(n) || cache_store::hidden(n) || config_store::hidden(n) || journal_store::hidden(n))
             {
                 names = fs.inspect_dir(base, Some(&names[0]), 1).map_err(error)?;
             }
@@ -236,6 +236,11 @@ impl Session<'_, '_> {
         }
         shape(offset == 0 && (op == w::RENAME_AT || total == 0))?;
         let name = c.take_path(0, inline)?;
+        #[cfg(feature="novaauth-sessions-lab")]
+        if option_env!("NOVA_ACTOR_TRACE")==Some("1") && op==w::OPEN_AT && name.rsplit('/').next()==Some("donnees.tsv") {
+            let msg=b"NXVFS volume principal ouverture TSV";
+            rt::call(rt::DEBUG_WRITE,msg.as_ptr() as u64,msg.len() as u64,0);
+        }
         let path = if let Some(rest) = name.strip_prefix('/') {
             // Un nom absolu exige l'autorité de la session de montage. Une
             // capacité de sous-répertoire explicite ne permet pas ce raccourci.

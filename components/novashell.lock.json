@@ -1,5 +1,5 @@
 {
-  "commit": "b9e283e801f67ebc536d7ae235f768375cd03da3",
+  "commit": "0b6c2c870d354ce3d0296bc6a24be9ea9f72bcbf",
   "files": {
     "components/shell/aliases.rs": {
       "blob": "2d0b67c0de3f757ba263088e8800e4ba9efd3fdb",
@@ -23,11 +23,11 @@
       "sha256": "f5bcb49e7999c3f10d62fc6166ecc41dded54d4b3cf4fd78bda2af51ff0dd7de"
     },
     "components/shell/capabilities.rs": {
-      "blob": "c79d600de6d73ac9a0b10afad9762810a2c8169e",
-      "bytes": 6332,
+      "blob": "556acaacb07073384a233fe043c301252390de72",
+      "bytes": 11890,
       "mode": "100644",
       "role": "shell",
-      "sha256": "b60a62cbd78ce18cfe00b3ac46da4ffa167c68359af169498faf4a18d0afe5c5"
+      "sha256": "3e97b477bbec1a646904338524e1360dfbd772b3bd9c883017518a3b7f54a9fd"
     },
     "components/shell/completion.rs": {
       "blob": "827f76409fdd11ea21994e1cbdd85ec77b563b79",
@@ -93,11 +93,11 @@
       "sha256": "fa33882931354ebf7e8cef55ddb8572aedbb9e9ffc73c18ec39248b907fb7a4c"
     },
     "components/shell/lexer.rs": {
-      "blob": "9a0179fdb5d258fbf96261d35f6aee163487e428",
-      "bytes": 5031,
+      "blob": "df8f7924abeed18b33b58ea5bbdecbae0b37afcc",
+      "bytes": 6152,
       "mode": "100644",
       "role": "shell",
-      "sha256": "76715b581e0f1881f219536ed556471cc5ef330a3b33673e485683e252827f18"
+      "sha256": "983d1368c3021fe82a5406ebd51d57defeee8982cc82989eff4ac5552ac17c6a"
     },
     "components/shell/line_editor.rs": {
       "blob": "f97ea48911db8a20896fb23c0a57963f39c81551",
@@ -107,11 +107,11 @@
       "sha256": "3455f34ee3667013e980f980f762c5970857bb4c5e075398d0f982ceecf2404f"
     },
     "components/shell/main.rs": {
-      "blob": "ecb34078ce34ec29dce6b7cb02f87d699a9004c0",
-      "bytes": 7669,
+      "blob": "f1f6ff0e02f7ed50d3d1d4ed779facc895539927",
+      "bytes": 9370,
       "mode": "100644",
       "role": "shell",
-      "sha256": "c639f31d69ab96362f0503c44f33ff6cba707d8a713adc9cf7aa08b82d425505"
+      "sha256": "130588cea06e51c1f2eeeb2409467cb8203d15520684031d91060a14723f56e7"
     },
     "components/shell/manual.rs": {
       "blob": "81f7ca6d5ce5e5ca1806a39c8f8c73ddd5da01c4",
@@ -135,11 +135,11 @@
       "sha256": "c7ac4dce8b5c46691f0fd71d7104579f646ef33ac3d7203ff900a5592d99a044"
     },
     "components/shell/parser.rs": {
-      "blob": "af8782b5ca948bd3f8e56e71cc7aa1747fa35524",
-      "bytes": 6354,
+      "blob": "8bd60c5ee1c60a589a53e2a1c10c41940d761063",
+      "bytes": 8508,
       "mode": "100644",
       "role": "shell",
-      "sha256": "9f248751d9ccaabcc6ad125ac983070c2898936ae35ff840891b6bef9fb50688"
+      "sha256": "2aec569be31039f5bd783861425c5e946a8167ac7ec100815e0d29bbe1a7b5ac"
     },
     "components/shell/paths.rs": {
       "blob": "eeafc2d51d4ac253f2ecd6d2572a91fe72201b50",
@@ -163,11 +163,11 @@
       "sha256": "42176b5d3801ccc0ca93fbe5c544e3d8efda4721a9c89dab44a9980b81313f39"
     },
     "components/shell/script.rs": {
-      "blob": "f45311938fd51cac4149f44576ab20f0139b96a0",
-      "bytes": 24483,
+      "blob": "ecb70e4a6715afce777908173dfc719f0358b815",
+      "bytes": 32128,
       "mode": "100644",
       "role": "shell",
-      "sha256": "4839df82f181b7499240744e658c0ee017f8ebe48f07c53625c911bdb3e2d15c"
+      "sha256": "8e17a8f20a732b471e9a2239cb09e8b03a9cde3659d93cad37c3f8161f67cb1b"
     },
     "components/shell/selection_vfs_lab.rs": {
       "blob": "a2264cf7dc1b16a2a4a5961fcea62706009bd8e1",
@@ -184,11 +184,11 @@
       "sha256": "c07e6ce5d81bc05bb12a8dca6450afcf1ed967adc806ada162b48a693ec80905"
     },
     "components/shell/session_auth_lab.rs": {
-      "blob": "d6e25565fccab516f39fbc3ec42abe957ae64c5f",
-      "bytes": 30445,
+      "blob": "4bbbcee88431b97fb9314839e525436723d87f12",
+      "bytes": 37475,
       "mode": "100644",
       "role": "shell",
-      "sha256": "b4d760ec6fa1e9632822715ddcbb8edb3ce4d52bfbb338cdccf4f36ffdf07001"
+      "sha256": "2b1357aa7b40a43c8fd9076e6dcf0b3a8fe8b1349cb841e7bd64c7ecee26a3c3"
     },
     "components/shell/stream_display.rs": {
       "blob": "dcde0c0978b8859b9be234483505f916761f24e4",
@@ -282,8 +282,8 @@
       "sha256": "e2bd79555c1b527d202d33dae5299cf35d2529d0f5ab5f20fe9982b157b92732"
     }
   },
-  "inventory_sha256": "51f38adb47fd52299da5ab44600e54e09ff50d9505e2589d41938622d3ab8547",
-  "manifest_sha256": "4e7502ef1a26f7ee1485b0e66860c3952864b490eaf821d8322e42b70dc9e21b",
+  "inventory_sha256": "742dc0bdc7f240fd0d0cadb492db13d7ef64a70253a798ad46912ee7d3a22061",
+  "manifest_sha256": "5e4ebc13741e628aeec2c4da21a1a4fcc0bb68e8ab8f3e28ee3e7c4e2138d076",
   "notices": {
     "components/LICENSE": {
       "blob": "310b65a882da6d496a5ebf496459023c9a3183e4",
@@ -293,8 +293,8 @@
       "sha256": "1134998247160f8e550e00d45ff2f4fad6a3d528418e761698223c31a6f9648d"
     }
   },
-  "projection": "de3276825dab515996b5da8b08866e06de646c7a",
-  "projection_tree": "f268d72b64eff4ed613eea4f07f7b0c1d12c8e76",
+  "projection": "fa79e4c33c346669b32bb4b99c3ea2818121d027",
+  "projection_tree": "81c21be0b0e3070c3a68b1416126e959a89e16c7",
   "repository": "https://github.com/NovaOS-Foundation/NovaShell.git",
-  "tree": "ae36b0aa131427fbfd558661911c1f63c4b4f397"
+  "tree": "56b7a4d93a31708d68ba71df8afbda262654a3a2"
 }

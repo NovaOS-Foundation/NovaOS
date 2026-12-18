@@ -94,6 +94,8 @@ struct Manager<'a> {
     policy: Policy<'a>,
     config: configuration::Configuration,
     units: [Unit; MAX],
+    #[cfg(novaauth_sessions_lab)]
+    relay_wait: u64,
     qualification: bool,
     cache_lab: bool,
     reduced_actor: bool,
@@ -424,6 +426,8 @@ impl Manager<'_> {
     }
 
     fn services(&mut self, time: u64) -> rt::Result<()> {
+        #[cfg(novaauth_sessions_lab)]
+        auth_lab::poll(&mut self.relay_wait)?;
         for i in 0..self.manifest.len() {
             let live = self.units[i].live;
             if live.right == 0 {
@@ -483,7 +487,12 @@ impl Manager<'_> {
     }
 }
 
+#[cfg(novaauth_sessions_lab)]
+#[path = "novaauth/service/exec_admission_launcher.rs"]
+mod auth_lab;
 fn supervise() -> rt::Result<()> {
+    #[cfg(novaauth_sessions_lab)]
+    let relay_wait=if rt::config(19)==1 {auth_lab::launch()?} else {0};
     let qualification = rt::config(2) == 1;
     let cache_lab = rt::config(2) == 2;
     let config = configuration::Configuration::open(rt::config(5), rt::config(6));
@@ -511,6 +520,8 @@ fn supervise() -> rt::Result<()> {
         .map_err(control::error)?,
         config,
         units: [Unit::default(); MAX],
+        #[cfg(novaauth_sessions_lab)]
+        relay_wait,
         qualification,
         cache_lab,
         reduced_actor: false,

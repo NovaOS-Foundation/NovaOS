@@ -14,7 +14,7 @@ pub(super) fn launch()->rt::Result<u64> {
         return Err(rt::REFUSED);
     }
     let mut last=0;
-    for id in [18,21] {
+    for id in [18,21,24,25,26] {
         let mut frame=[0;16];frame[0]=id;frame[4]=1;
         last=syscall(proc::START,&mut frame)?;
     }

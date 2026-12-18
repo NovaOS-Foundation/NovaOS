@@ -24,7 +24,14 @@ mod transactions;
 #[cfg(feature = "transactions-t3")]
 #[path = "../../abi/file_tx.rs"]
 mod tx_wire;
+#[cfg(feature = "novaauth-sessions-lab")]
+#[path = "../novaauth/transport_qemu/port_invite.rs"]
+mod transport_autorite;
+#[cfg(not(feature = "novaauth-sessions-lab"))]
 #[path = "../heap.rs"]
+mod heap;
+#[cfg(feature = "novaauth-sessions-lab")]
+#[path = "heap_diagnostic.rs"]
 mod heap;
 fn allocation_probe() {
     #[cfg(feature = "novaauth-lab")]

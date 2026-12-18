@@ -18,12 +18,23 @@ impl Drop for MemoryMeasure {
         rt::call(rt::DEBUG_WRITE,line.as_ptr() as u64,line.len() as u64,0);
     }
 }
+fn machine_id()->[u8;2] { if cfg!(target_arch="aarch64"){183u16}else{62u16}.to_le_bytes() }
 fn word(b:&[u8])->u64 {u64::from_le_bytes(b[..8].try_into().unwrap())}
 impl Session<'_, '_> {
     pub(super) fn package_request(&mut self,q:&Frame,_a:&mut Frame)->rt::Result<()> {
         if self.failed.is_some() {return Err(rt::DENIED);}
         match &q[..8] {
-            b"NXPKDROP"=>{self.upload=None;self.executable_request=None;Ok(())},
+            b"NXPKDROP"=>{
+                if q[8..40]==[0;32] || q[40..]!=[0;88] {return Err(rt::DENIED);}
+                // Même retrait filtré par session que le VFS historique.
+                // Les écritures déjà engagées gardent leur reçu/issue propre.
+                self.retire_folder(0,Some(&q[8..40]))?;
+                self.retire_folder(1,Some(&q[8..40]))?;
+                if self.executable_request.as_ref().is_some_and(|r|r[24..56]==q[8..40]) {
+                    self.upload=None; self.executable_request=None;
+                }
+                Ok(())
+            },
             b"NXPKBEGX"=>{
                 if self.executable_request.is_some() || q[8..24]==[0;16] || q[24..56]==[0;32] || q[56..88]==[0;32] || q[88..104]==[0;16] || q[104..]!=[0;24] {return Err(rt::DENIED);}
                 self.executable_request=Some(*q);self.upload=Some(Upload {bytes:[0;240],next:0});Ok(())
@@ -43,7 +54,23 @@ impl Session<'_, '_> {
     }
     fn load_attested(&mut self,q:&Frame,d:&[u8;240])->rt::Result<()> {
         let mut memory=MemoryMeasure {before:crate::heap::memory_snapshot(),reuse:crate::heap::memory_reuse(),cache:[0;3]};
-        if &d[..8]!=b"NXRES001" || d[8..40]!=q[56..88] || d[40..56]!=q[8..24] || d[56..72]==[0;16] || d[152..184]==[0;32] || d[234..]!=[0;6] {return Err(rt::DENIED);}
+        let scoped = &d[..8]==b"NXRES002";
+        if scoped {
+            // La portée provient de R sur la même conversation que l'image.
+            // La phase actuelle observe sa liaison terrain sans octroyer.
+            if d[8..40]!=q[56..88] || d[40..56]!=q[8..24] || d[208..232]!=[0;24]
+                || d[232..234]!=machine_id() || d[234..]!=[0;6] {
+                return Err(rt::DENIED);
+            }
+            self.mount_volume()?;
+            let seal=self.exec_seal()?.ok_or(rt::REVOKED)?;
+            let fs=self.fs.as_ref().ok_or(rt::CLOSED)?;
+            if d[80..96]!=fs.ids().fs || d[96..112]!=fs.ids().lv || d[184..192]!=d[200..208]
+                || seal[8..24]!=d[40..56] || seal[24..40]!=d[184..200] {
+                return Err(rt::REVOKED);
+            }
+        }
+        if (!scoped && &d[..8]!=b"NXRES001") || d[8..40]!=q[56..88] || d[40..56]!=q[8..24] || d[56..72]==[0;16] || d[152..184]==[0;32] || d[234..]!=[0;6] {return Err(rt::DENIED);}
         #[cfg(target_arch="aarch64")] let machine=183u16;
         #[cfg(target_arch="x86_64")] let machine=62u16;
         if d[232..234]!=machine.to_le_bytes() {return Err(rt::DENIED);}
@@ -65,7 +92,7 @@ impl Session<'_, '_> {
         let mut f=frame(b"NXLDMETA");f[24..40].copy_from_slice(&d[40..56]);f[40..72].copy_from_slice(&d[8..40]);f[72..88].copy_from_slice(&d[80..96]);f[88..104].copy_from_slice(&d[56..72]);
         f[104..112].copy_from_slice(&d[72..80]);f[112..120].copy_from_slice(&d[120..128]);f[120..].copy_from_slice(&d[128..136]);rt::send_for(tx,1,&f,250)?;
         let mut f=frame(b"NXLDSIZE");f[24..32].copy_from_slice(&len.to_le_bytes());f[32..64].copy_from_slice(&d[152..184]);f[64..72].copy_from_slice(&d[112..120]);
-        // Aucun droit sur un fichier utilisateur n'est dérivé de ce chargement.
+        if scoped {f[72..96].copy_from_slice(&d[184..208]);}
         rt::send_for(tx,2,&f,250)?;
         for (index,chunk) in bytes.chunks(4096).enumerate() {
             let mut f=frame(b"NXLDDATA");f[24..32].copy_from_slice(&((index*4096) as u64).to_le_bytes());f[32..40].copy_from_slice(&(chunk.as_ptr() as u64).to_le_bytes());f[40..48].copy_from_slice(&(chunk.len() as u64).to_le_bytes());rt::send_for(tx,3,&f,250)?;

@@ -158,6 +158,8 @@ impl Session<'_, '_> {
             Ok(m) => m,
             Err(rt::WOULD_BLOCK) => return Ok(()),
             Err(rt::REVOKED | rt::CLOSED | rt::DENIED) => {
+                self.upload = None;
+                self.executable_request=None;
                 self.retire_folder(0, None)?;
                 self.retire_folder(1, None)?;
                 return Ok(());
@@ -165,6 +167,11 @@ impl Session<'_, '_> {
             Err(e) => return Err(e),
         };
         let mut a = [0; 128];
+        if msg.kind == 1 && msg.len == 128 && &msg.payload[..4] == b"NXPK" {
+            let status = self.package_request(&msg.payload,&mut a).err().unwrap_or(rt::OK);
+            a[..8].copy_from_slice(&status.to_le_bytes());
+            return reply(tx,msg.tag,&a);
+        }
         #[cfg(feature = "politiques-lab")]
         if msg.kind == 1 && msg.len == 128 && &msg.payload[..8] == b"NA4RULE1" {
             let status = self
@@ -174,8 +181,8 @@ impl Session<'_, '_> {
             a[..8].copy_from_slice(&status.to_le_bytes());
             return reply(tx, msg.tag, &a);
         }
-        let status = if msg.kind == 1 && msg.len == 128 && &msg.payload[..8] == b"NA3DATT1" {
-            self.attest_folder(&msg.payload).err().unwrap_or(rt::OK)
+        let status = if msg.kind == 1 && msg.len == 128 && &msg.payload[..8] == b"NA5READ1" {
+            recuperation_vfs::read(self, &msg.payload).err().unwrap_or(rt::OK)
         } else if msg.kind == 1 && msg.len == 128 && &msg.payload[..8] == b"NA3DCLOS" {
             self.retire_folder(msg.payload[8], Some(&msg.payload[40..72]))
                 .err()
