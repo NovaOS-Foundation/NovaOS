@@ -1,7 +1,7 @@
 {
-  "approved_sha256": "8b39e5c816ac5b4e92c6e1fb9516a4bd59f4136eb8ddf0f9ba76b4a6b737abc6",
-  "boundary_sha256": "29e70311f341fb98471c02a15260e10da69a5e2c9df59e2f2778deb79035386e",
-  "commit": "ef915d9f12eb3ee835d39567f335b46253be8bbd",
+  "approved_sha256": "1d8e57b17727192e8398867eaf5498ffcce50c90e67c0ad9c9fc2fdb8d8f4a0f",
+  "boundary_sha256": "3447e33b86391fe173258db0caeb7aa780518a1dfc163e6e2afadf7ca6c92a88",
+  "commit": "3f4d0ec29e2630e9fc8e7d0a901d2e10499d1e18",
   "files": {
     "novaOS/user/novaauth/Cargo.lock": {
       "blob": "a32fd02dc798b8455340cf55fae71d3ab13b58b2",
@@ -191,6 +191,13 @@
       "mode": "100644",
       "role": "auth",
       "sha256": "433b39cf4bdeb79e18843e23258fffb5168fc4709262da0fca00eb6edf4298cf"
+    },
+    "novaOS/user/novaauth/autorite_qemu/oracle_e10.py": {
+      "blob": "9240236ea5ceeda22feae722d3bfc801bde37c71",
+      "bytes": 2638,
+      "mode": "100644",
+      "role": "auth",
+      "sha256": "5ee0e2b21503b92ec86798c7279e1b36bff15e6c2042a6c061d4c14a7ac47263"
     },
     "novaOS/user/novaauth/autorite_qemu/recuperation.py": {
       "blob": "6c83c3cee07f3b26dddc41df403033181fdc4570",
@@ -436,6 +443,13 @@
       "mode": "100644",
       "role": "auth",
       "sha256": "834d0dd5afa4c7e1b0aaf99e53dd3f01f3726f300a1ae1f029a0ee98a78456c2"
+    },
+    "novaOS/user/novaauth/autorite_qemu/test_oracle_e10.py": {
+      "blob": "dd34736647f22ba005d52f87e4d30efc8a16e98c",
+      "bytes": 2379,
+      "mode": "100644",
+      "role": "auth",
+      "sha256": "701e5ce92a51f7568b00e99a7c0cab08bbed3d0aedd3a42aea5bb67bd4ade2c5"
     },
     "novaOS/user/novaauth/autorite_qemu/test_recuperation.py": {
       "blob": "b064d3b74427f7f3a3b2320254dcc013a7a9d699",
@@ -1768,8 +1782,8 @@
       "sha256": "917b5941319652a889a162df9b09df75d0fc9e425db98596422c3e625cbd4092"
     }
   },
-  "inventory_sha256": "60ad4cae4945de95ca4fe7b907608f207a4b10215cdfc186897b32fe471c8d5a",
-  "manifest_sha256": "e077866ce20098cb52bf14c4f4505877998077d4afa096b6ac8ceac92db0f9b1",
+  "inventory_sha256": "e55a8f7bb49528402b9f26f0f8e5c0a55aa4585f852efea751a0634df3a6653c",
+  "manifest_sha256": "6924143104cd51aad82f4744b4c77264b995f43ac896843f620a1273032976c9",
   "notices": {
     "novaOS/LICENSE": {
       "blob": "310b65a882da6d496a5ebf496459023c9a3183e4",
@@ -1779,8 +1793,8 @@
       "sha256": "1134998247160f8e550e00d45ff2f4fad6a3d528418e761698223c31a6f9648d"
     }
   },
-  "projection": "cb123671fb10ef118311c80dd7cb27eafe414af9",
-  "projection_tree": "35694c17200dcb76eac2187d373b42f3eea4941a",
+  "projection": "b4d799aca5410fb9611598ff3b862988b5d5680d",
+  "projection_tree": "0cc1fa3279e0ad15525193a8997d9786cfe3d594",
   "repository": "https://github.com/NovaOS-Foundation/NovaAuth.git",
   "reserved": [
     "recuperation/tests/activation.rs",
@@ -1862,5 +1876,5 @@
     "transport_qemu/qualification_tls.py",
     "transport_qemu/sonde.rs"
   ],
-  "tree": "b35ef6d6a2cac70fe2fd0976be6b11b29148161f"
+  "tree": "2fb72d9853a5a2a51bdd735865b5e1db13fb53e9"
 }
