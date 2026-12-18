@@ -14,7 +14,7 @@ case "${1:-}" in
         library=$1
         for example in input/focus-explicit storage/p9-space; do
             name=${example##*/}
-            rustup run stable rustc --edition 2024 --crate-name exemple --crate-type lib --target "$target" \
+            rustup run nightly-2026-12-18 rustc --edition 2024 --crate-name exemple --crate-type lib --target "$target" \
                -C panic=abort -L "dependency=$(dirname "$library")" --extern "nova_cli=$library" \
                "novaOS/docs/api-publiques/fiches/$example/exemple.rs" -o "$NOVAOS_TMPDIR/$name-$target.rlib"
             echo "$target $example OK"

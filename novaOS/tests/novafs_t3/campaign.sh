@@ -9,7 +9,7 @@ scratch=$NOVAOS_TMPDIR
 test "$(dirname "$scratch")" = "$(dirname "$root")/tmp"
 test "$(df -k "$scratch" | awk 'END {print ($4 >= 31457280)}')" = 1
 export TMPDIR="$scratch/" CARGO_NET_OFFLINE=true PYTHONDONTWRITEBYTECODE=1
-export RUSTC="$(rustup which --toolchain stable rustc)"
+export RUSTC="$(rustup which --toolchain nightly-2026-12-18 rustc)"
 export NOVA_RELAIS_TARGET_DIR="$scratch/relais" CARGO_TARGET_DIR="$scratch/cargo"
 export CARGO_TARGET_DIR
 mkdir -p "$scratch/frozen" "$scratch/logs"
@@ -32,7 +32,7 @@ for target in aarch64-unknown-none-softfloat x86_64-unknown-none; do
     fi
     dir="$scratch/frozen/$mode/$arch"
     mkdir -p "$dir"
-    (cd novaOS && rustup run stable cargo build --locked --offline --release --features "$feature" --target "$target") >"$scratch/logs/build-$mode-$arch.log" 2>&1 || { tail -35 "$scratch/logs/build-$mode-$arch.log"; exit 1; }
+    (cd novaOS && rustup run nightly-2026-12-18 cargo build --locked --offline --release --features "$feature" --target "$target") >"$scratch/logs/build-$mode-$arch.log" 2>&1 || { tail -35 "$scratch/logs/build-$mode-$arch.log"; exit 1; }
     elf="$CARGO_TARGET_DIR/$target/release/novaos"
     cp "$elf" "$dir/novaos.elf"
     iso="$scratch/$arch-input-usb-nsh-6f-us.iso"

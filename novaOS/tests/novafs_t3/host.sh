@@ -25,8 +25,8 @@ for t in aarch64-apple-darwin x86_64-apple-darwin; do
         --test-threads=1 --nocapture > "$NOVAOS_TMPDIR/tests-$t.log" 2>&1
 done
 for target in aarch64-unknown-none-softfloat x86_64-unknown-none; do
-    RUSTC="$(rustup which --toolchain stable rustc)" CARGO_TARGET_DIR="$NOVAOS_TMPDIR/stock" \
-        rustup run stable cargo check --offline --locked --release --manifest-path novaOS/user/novafs/Cargo.toml \
+    RUSTC="$(rustup which --toolchain nightly-2026-12-18 rustc)" CARGO_TARGET_DIR="$NOVAOS_TMPDIR/stock" \
+        rustup run nightly-2026-12-18 cargo check --offline --locked --release --manifest-path novaOS/user/novafs/Cargo.toml \
         --target "$target" > "$NOVAOS_TMPDIR/logs/legacy-service-$target.log" 2>&1
 done
 python3 -B novaOS/tests/nsh_6f/verify_public.py novaOS/docs/validation/nsh-novafs-6f > "$prior/6f.log"

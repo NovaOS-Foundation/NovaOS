@@ -1,8 +1,17 @@
 [build]
 target = "x86_64-unknown-none"
 
+# v0.25.2 : core et alloc recompilés avec les mêmes protections que le noyau
+# (pastilles BTI/ENDBR64, canaris) ; sans cela le CFI matériel bloquerait les
+# appels indirects vers la bibliothèque précompilée.
+[unstable]
+build-std = ["core", "alloc", "compiler_builtins"]
+build-std-features = ["compiler-builtins-mem"]
+
 [target.x86_64-unknown-none]
-rustflags = ["-C", "no-redzone=yes", "-C", "relocation-model=pie"]
+rustflags = ["-C", "no-redzone=yes", "-C", "relocation-model=pie",
+             "-Z", "stack-protector=strong", "-Z", "cf-protection=branch"]
 
 [target.aarch64-unknown-none-softfloat]
-rustflags = ["-C", "no-redzone=yes", "-C", "relocation-model=pie", "-C", "link-arg=-zmax-page-size=4096"]
+rustflags = ["-C", "no-redzone=yes", "-C", "relocation-model=pie", "-C", "link-arg=-zmax-page-size=4096",
+             "-Z", "stack-protector=strong", "-Z", "branch-protection=bti,pac-ret"]

@@ -14,7 +14,7 @@ for host in aarch64 x86_64; do
             apic) src=novaOS/boot/live-6b/tests_calcul.rs ;;
             courtier) src=novaOS/boot/live-6c/test_courtier.rs ;;
         esac
-        rustup run stable rustc --edition 2024 -O --test --target "$host-apple-darwin" "$src" -o "$NOVAOS_TMPDIR/$suite-$host"
+        rustup run nightly-2026-12-18 rustc --edition 2024 -O --test --target "$host-apple-darwin" "$src" -o "$NOVAOS_TMPDIR/$suite-$host"
         /usr/bin/arch "-$mac" "$NOVAOS_TMPDIR/$suite-$host" --test-threads=1
     done
 done
@@ -23,7 +23,7 @@ for target in aarch64-unknown-none-softfloat x86_64-unknown-none; do
     [ "$#" -eq 1 ] && [ -f "$1" ] || { echo "ambiguous nova_cli" >&2; exit 1; }
     library=$1
     for entry in focus-open focus-wait terminal-decode terminal-new terminal-buffered terminal-closed; do
-        rustup run stable rustc --edition 2024 --crate-name exemple --crate-type lib --target "$target" \
+        rustup run nightly-2026-12-18 rustc --edition 2024 --crate-name exemple --crate-type lib --target "$target" \
             -C panic=abort -L "dependency=$(dirname "$library")" --extern "nova_cli=$library" \
             "novaOS/docs/api-publiques/fiches/input/$entry/exemple.rs" -o "$NOVAOS_TMPDIR/$entry-$target.rlib"
     done

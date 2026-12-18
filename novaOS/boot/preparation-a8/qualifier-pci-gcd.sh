@@ -36,19 +36,19 @@ for arch in arm64 x86_64; do
         "$a/test_observations_pcie.c" -o "$q/hotes/lectures-$arch"
     "$q/hotes/lectures-$arch"
     echo "EFI lectures $arch OK" >"$q/hotes/lectures-$arch.log"
-    CARGO_TARGET_DIR="$q/console-cargo" RUSTDOC="$(rustup which --toolchain stable rustdoc)" \
-        rustup run stable cargo test --offline --locked --target "$target" \
+    CARGO_TARGET_DIR="$q/console-cargo" RUSTDOC="$(rustup which --toolchain nightly-2026-12-18 rustdoc)" \
+        rustup run nightly-2026-12-18 cargo test --offline --locked --target "$target" \
         --manifest-path "$nova/tests/console_rapport/Cargo.toml" -- --nocapture \
         >"$q/hotes/console-$target.log" 2>"$q/hotes/console-$target-build.log"
     echo "EFI $arch OK" >"$q/hotes/efi-$arch.log"
-    rustup run stable rustc --edition 2024 --target "$target" --test \
+    rustup run nightly-2026-12-18 rustc --edition 2024 --target "$target" --test \
         --cfg 'feature="live-admission-a8"' "$a/suivi_inventaire_tests.rs" -o "$q/hotes/suivi-$arch"
     "$q/hotes/suivi-$arch" >"$q/hotes/suivi-$arch.log"
-    rustup run stable rustc --edition 2024 --target "$target" "$a/annexe_optique_tests.rs" -o "$q/hotes/export-$arch"
+    rustup run nightly-2026-12-18 rustc --edition 2024 --target "$target" "$a/annexe_optique_tests.rs" -o "$q/hotes/export-$arch"
     "$q/hotes/export-$arch" >"$q/hotes/export-$arch.bin"
     NOVA_ANNEXE="$q/hotes/export-$arch.bin" python3 -B "$nova/boot/collecte-pci/test_retour.py" >"$q/hotes/optique-$arch.log" 2>&1
     for suite in remise photo mmio registres parcours_natif heritage annexe_optique; do
-        rustup run stable rustc --edition 2024 --target "$target" --test "$a/${suite}_tests.rs" \
+        rustup run nightly-2026-12-18 rustc --edition 2024 --target "$target" --test "$a/${suite}_tests.rs" \
             -o "$q/hotes/$suite-$arch" 2>"$q/hotes/$suite-$arch-build.log"
         NOVA_ANNEXE_PEG="$q/hotes/peg-$arch.bin" "$q/hotes/$suite-$arch" >"$q/hotes/$suite-$arch.log"
     done
@@ -61,8 +61,8 @@ test "$(rg -c '^\[call\.' "$nova/abi/syscalls.toml")" = 48
 echo '48 selecteurs' >>"$q/hotes/abi.log"
 
 cd "$nova"
-export RUSTC="$(rustup which --toolchain stable rustc)" CARGO_TARGET_DIR="$q/arm-cargo"
-rustup run stable cargo build --offline --locked --release --target aarch64-unknown-none-softfloat \
+export RUSTC="$(rustup which --toolchain nightly-2026-12-18 rustc)" CARGO_TARGET_DIR="$q/arm-cargo"
+rustup run nightly-2026-12-18 cargo build --offline --locked --release --target aarch64-unknown-none-softfloat \
     -p novaos >"$q/arm-build.log" 2>&1
 elf="$q/arm-cargo/aarch64-unknown-none-softfloat/release/novaos"
 sh "$a/armvirt-smp.sh" "$q/arm" "$archive" "${ARM_FAT_PYTHON:-$lab}" "$elf" >"$q/arm-preparation.log" 2>&1

@@ -8,7 +8,7 @@ base=bcc84c7ea1916a2e56d7a6428666500e7f458b2b
 case "$(cd "$NOVAOS_TMPDIR" && pwd -P)" in "$(cd .. && pwd -P)"/tmp/*) ;; *) exit 2;; esac
 df -Pk "$NOVAOS_TMPDIR" | awk 'END {exit ($4 < 31*1024*1024)}'
 export TMPDIR="$NOVAOS_TMPDIR/" PYTHONDONTWRITEBYTECODE=1 CARGO_NET_OFFLINE=true
-export RUSTC="$(rustup which --toolchain stable rustc)" NOVA_RELAIS_TARGET_DIR="$NOVAOS_TMPDIR/relais"
+export RUSTC="$(rustup which --toolchain nightly-2026-12-18 rustc)" NOVA_RELAIS_TARGET_DIR="$NOVAOS_TMPDIR/relais"
 export CARGO_TARGET_DIR="$NOVAOS_TMPDIR/meters-target"
 src=$(mktemp -d "$NOVAOS_TMPDIR/meters.XXXXXX")
 git archive "$base" components novaFS novaOS | tar -x -C "$src"
@@ -47,6 +47,6 @@ once("novaOS/kernel/src/sched/process/storage.rs",'    hal::log(format_args!(\n 
      '    crate::mesures_save::roles([relay.0.number,service.0.number,driver.0.number,app.0.number]);\n    hal::log(format_args!(\n        "BLOC chaine')
 PY
 for target in aarch64-unknown-none-softfloat x86_64-unknown-none; do
- (cd "$src/novaOS" && rustup run stable cargo build --offline --locked --release --target "$target")
+ (cd "$src/novaOS" && rustup run nightly-2026-12-18 cargo build --offline --locked --release --target "$target")
 done
 python3 -B novaOS/tests/nsh_6f/reference.py --instrumented

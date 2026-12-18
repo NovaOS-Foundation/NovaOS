@@ -10,7 +10,7 @@ tar -xf "$archive" -C "$src" --strip-components=1
 cd "$src"
 patch -p1 < "$correctif"
 if ! command -v ld.lld >/dev/null 2>&1 && test -z "${LD_FOR_TARGET:-}"; then
-    rustc=$(rustup which --toolchain stable rustc)
+    rustc=$(rustup which --toolchain nightly-2026-12-18 rustc)
     host=$("$rustc" -vV | sed -n 's/^host: //p')
     LD_FOR_TARGET=$("$rustc" --print sysroot)/lib/rustlib/$host/bin/gcc-ld/ld.lld
     export LD_FOR_TARGET

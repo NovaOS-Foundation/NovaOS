@@ -58,9 +58,9 @@ def construire(args):
         with (FIXTURES / patch).open("rb") as flux:
             subprocess.run(["patch", "-s", "--batch", "-F", "0", "-p1"], stdin=flux, cwd=source, check=True)
     env = os.environ | {"RUSTC": subprocess.check_output(
-        ["rustup", "which", "--toolchain", "stable", "rustc"], text=True).strip()}
+        ["rustup", "which", "--toolchain", "nightly-2026-12-18", "rustc"], text=True).strip()}
     for arch in args.arch:
-        subprocess.run(["rustup", "run", "stable", "cargo", "build", "--offline", "--locked",
+        subprocess.run(["rustup", "run", "nightly-2026-12-18", "cargo", "build", "--offline", "--locked",
                         "--release", "--features", "ipc-smp-lab", "--target", CIBLES[arch],
                         "--target-dir", dest / "elf"], cwd=source / "novaOS", env=env, check=True)
 

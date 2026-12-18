@@ -1,4 +1,9 @@
 [toolchain]
-channel = "stable"
+# v0.25.2 : nightly épinglée (décision de Théo du 18/12/2026) pour les canaris
+# de pile et le CFI matériel (-Z stack-protector, -Z branch-protection,
+# -Z cf-protection). Toute nouvelle date exige une requalification complète.
+channel = "nightly-2026-12-18"
 profile = "minimal"
-targets = ["x86_64-unknown-none"]
+components = ["rust-src"]
+targets = ["x86_64-unknown-none", "aarch64-unknown-none-softfloat", "aarch64-unknown-none",
+           "x86_64-unknown-uefi", "aarch64-unknown-uefi", "aarch64-apple-darwin"]

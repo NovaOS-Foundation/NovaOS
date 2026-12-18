@@ -23,7 +23,7 @@ CAS = ("libre", "local", "distant", "paires", "paires-cpu0", "paires-libres", "p
 
 def construire(dossier):
     racine = Path(__file__).resolve().parents[2]
-    compilateur = subprocess.check_output(["rustup", "which", "--toolchain", "stable", "rustc"],
+    compilateur = subprocess.check_output(["rustup", "which", "--toolchain", "nightly-2026-12-18", "rustc"],
                                           text=True).strip()
     for nom, rev in VERSIONS.items():
         source = dossier.resolve() / "sources" / nom
@@ -39,7 +39,7 @@ def construire(dossier):
             contenu = subprocess.check_output(["git", "show", f"{VERSIONS['phase4']}:{chemin}"], cwd=racine)
             (source / chemin).write_bytes(contenu)
         for cible in CIBLES.values():
-            subprocess.run(["rustup", "run", "stable", "cargo", "build", "--release", "--locked",
+            subprocess.run(["rustup", "run", "nightly-2026-12-18", "cargo", "build", "--release", "--locked",
                             "--offline", "--features", "ipc-smp-lab", "--target", cible,
                             "--target-dir", dossier.resolve() / nom], cwd=source / "novaOS",
                            env=os.environ | {"RUSTC": compilateur}, check=True)

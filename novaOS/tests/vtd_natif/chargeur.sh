@@ -17,7 +17,7 @@ cd "$source"
 # Les changements qui introduisent le diagnostic USB privé sont propres au Live.
 sed -n '/^--- a\/common\/entry.s3.c/,$p' "$racine/boot/preparation-a8/limine.patch" | patch -p1
 export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
-rustc=$(rustup which --toolchain stable rustc)
+rustc=$(rustup which --toolchain nightly-2026-12-18 rustc)
 host=$("$rustc" -vV | sed -n 's/^host: //p')
 export LD_FOR_TARGET=$("$rustc" --print sysroot)/lib/rustlib/$host/bin/gcc-ld/ld.lld
 ./configure --enable-uefi-x86-64

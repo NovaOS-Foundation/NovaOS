@@ -1,5 +1,6 @@
 """Embarque les notices des paquets verrouillés du service utilisateur dans l’ISO."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -25,11 +26,14 @@ def notices(target, destination, *, relais=False):
     projects = [(manifest, target), (components / "Cargo.toml", target)]
     if relais:
         projects.append((root / "boot/relais-bootid/Cargo.toml", "aarch64-unknown-uefi"))
+    # Le rustc de la chaîne épinglée, pas celui du PATH (Homebrew stable).
+    environnement = dict(os.environ, RUSTC=subprocess.check_output(
+        ["rustup", "which", "--toolchain", "nightly-2026-12-18", "rustc"], text=True).strip())
     for project, platform in projects:
         data = subprocess.check_output([
-            "rustup", "run", "stable", "cargo", "metadata", "--format-version", "1",
+            "rustup", "run", "nightly-2026-12-18", "cargo", "metadata", "--format-version", "1",
             "--manifest-path", project, "--filter-platform", platform, "--locked", "--offline",
-        ], cwd=project.parent)
+        ], cwd=project.parent, env=environnement)
         for package in json.loads(data)["packages"]:
             packages[package["id"]] = package
     for package in packages.values():

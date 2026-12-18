@@ -19,7 +19,7 @@ case ${1:-all} in
       export NOVAFS_TARGET="$triple"
       CARGO_TARGET_DIR="$NOVAOS_TMPDIR/outils-hotes" sh novaFS/lab/run build --offline --bin novafs
       sh novaFS/lab/run test --offline --features experimental-transactions --lib --test transactions_t2 --test transactions_t3 --test transactions_t3_pressure --test transactions_t4 --test transactions_t5 --test p9_pannes --test p9_archives --test p7_secure --test p9_migration --test transaction_space --test shortage --test pool_space --test p5_partage --test p5_restitution -- --test-threads=1 --nocapture >"$logs/host-$triple.log" 2>&1
-      rustup run stable rustc --edition=2024 --target "$triple" --test "$src/block_wire_test.rs" -o "$NOVAOS_TMPDIR/block-wire-$triple"
+      rustup run nightly-2026-12-18 rustc --edition=2024 --target "$triple" --test "$src/block_wire_test.rs" -o "$NOVAOS_TMPDIR/block-wire-$triple"
       "$NOVAOS_TMPDIR/block-wire-$triple" >"$logs/block-wire-$triple.log"
       sh novaFS/lab/run build --example t5-measure --offline --features experimental-transactions
     done

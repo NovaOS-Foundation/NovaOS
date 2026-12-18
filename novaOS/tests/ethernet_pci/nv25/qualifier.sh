@@ -28,7 +28,7 @@ PY
 mkdir "$out"
 out=$(cd "$out" && pwd -P)
 export TMPDIR="$out" PYTHONDONTWRITEBYTECODE=1 RUSTUP_AUTO_INSTALL=0
-rustc=$(rustup which --toolchain stable rustc)
+rustc=$(rustup which --toolchain nightly-2026-12-18 rustc)
 mkdir "$out/$bare"
 cross=("$rustc" --edition=2024 --target "$bare" -Coverflow-checks=yes -O --crate-type=rlib)
 "${cross[@]}" --crate-name ethernet_v1 novaOS/tests/ethernet_v1/lib.rs -o "$out/$bare/libethernet_v1.rlib"

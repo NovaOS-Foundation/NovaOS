@@ -32,7 +32,7 @@ def main():
     out = BUILD / ("abi-registre-qemu" if args.novaauth_qemu else "abi-registre") / arch / profile
     out.mkdir(parents=True, exist_ok=True)
     target = TARGETS[arch]
-    rustc = subprocess.check_output(["rustup", "which", "--toolchain", "stable", "rustc"], text=True).strip()
+    rustc = subprocess.check_output(["rustup", "which", "--toolchain", "nightly-2026-12-18", "rustc"], text=True).strip()
     subprocess.run([*CARGO, "build", "-p", "novaos", "--release", "--offline", "--locked",
                     "--target", target, "--features", features], cwd=ROOT, check=True,
                    env={**os.environ, "RUSTC": rustc, "CARGO_TARGET_DIR": str(out),
