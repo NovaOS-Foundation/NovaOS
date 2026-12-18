@@ -27,6 +27,28 @@ fn probe() -> Result<u64, u64> {
     store(8, p.value);
     store(9, t.value);
     let wait = |key, out, len| call(PROCESS_WAIT, key, out, len);
+    // v0.25.2 : filtrage des appels. Mode 17 : seul PROCESS_ID reste permis,
+    // puis sortie (toujours permise). Mode 18 : tout retiré, THREAD_ID tue.
+    let bit = |id: u64| 1u128 << (id & 0x7f);
+    let filter = |m: u128, zero| call(SYSCALL_FILTER, m as u64, (m >> 64) as u64, zero);
+    if mode == 17 {
+        if filter(u128::MAX, 1).status != BAD_ARGUMENT
+            || filter(bit(PROCESS_ID), 0).status != OK
+            || call(PROCESS_ID, 0, 0, 0).value != p.value
+            || filter(u128::MAX, 0).status != OK
+            || call(PROCESS_ID, 0, 0, 0).status != OK
+        {
+            return Err(15);
+        }
+        return Ok(17);
+    }
+    if mode == 18 {
+        if filter(0, 0).status != OK {
+            return Err(16);
+        }
+        call(THREAD_ID, 0, 0, 0);
+        return Err(17);
+    }
     if mode == 12 {
         if wait(key, OUT, 32).status != DENIED {
             return Err(2);
