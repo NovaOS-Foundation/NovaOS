@@ -28,7 +28,9 @@ SCREENS = {
 def wait_for_serial(vm, log, expected):
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline and vm.poll() is None:
-        if log.exists() and BANNER + expected.encode() + b"\r\n" in log.read_bytes():
+        # v0.25.1 : le bilan « DMA ferme » du profil ordinaire suit la bannière.
+        data = re.sub(rb"DMA ferme[^\r\n]*\r\n", b"", log.read_bytes()) if log.exists() else b""
+        if BANNER + expected.encode() + b"\r\n" in data:
             return
         time.sleep(0.05)
     raise RuntimeError(f"Diagnostic série attendu : {expected}")
