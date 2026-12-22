@@ -1,0 +1,76 @@
+--- a/common/lib/misc.c
++++ b/common/lib/misc.c
+@@ -245,6 +245,12 @@
+ 
+ no_unwind bool efi_boot_services_exited = false;
+ 
++#if defined (__x86_64__)
++#include <sys/cpu.h>
++#include <lib/acpi.h>
++#include <lib/nova_garde_pmr.h>
++#endif
++
+ bool efi_exit_boot_services(void) {
+     EFI_STATUS status;
+ 
+@@ -283,6 +289,17 @@
+         goto fail;
+     }
+ 
++#if defined (__x86_64__)
++    // NovaOS : protection DMA continue, armée à chaque essai avant la sortie.
++    if (nova_garde != NULL) {
++        const char *refus = nova_garde_armer(nova_garde, acpi_get_table("DMAR", 0),
++                                             (void *)efi_mmap, efi_mmap_size, efi_desc_size);
++        if (refus != NULL) {
++            panic(false, "NovaOS : garde DMA refusee avant ExitBootServices (%s)", refus);
++        }
++    }
++#endif
++
+     // Be gone, UEFI!
+     status = gBS->ExitBootServices(efi_image_handle, efi_mmap_key);
+     if (status) {
+@@ -305,6 +322,12 @@
+ #error Unknown architecture
+ #endif
+ 
++#if defined (__x86_64__)
++    if (nova_garde != NULL) {
++        nova_garde_sortie(nova_garde);
++    }
++#endif
++
+     // Go through new EFI memmap and free up bootloader entries
+     size_t entry_count = efi_mmap_size / efi_desc_size;
+ 
+--- a/common/protos/limine.c
++++ b/common/protos/limine.c
+@@ -922,6 +922,27 @@
+ FEAT_END
+ #endif
+ 
++#if defined (__x86_64__) && defined (UEFI)
++FEAT_START
++    // NovaOS : garde DMA demandée par le noyau. Compte rendu alloué ici, armement
++    // entre GetMemoryMap et ExitBootServices.
++    extern void *nova_garde;
++    struct limine_bootloader_info_request *garde_req = _get_request((uint64_t[4]){
++        LIMINE_COMMON_MAGIC, 0x7d1f0c5a9be34e62, 0xd3a86b1475f2c09e});
++    if (garde_req == NULL || garde_req->revision != 0) {
++        break;
++    }
++    if (!keep_iommu) {
++        panic(true, "NovaOS : garde DMA sans Keep IOMMU");
++    }
++    uint8_t *garde = ext_mem_alloc(64 + 16 * 136);
++    memcpy(garde, "NVPMR001", 8);
++    *(uint32_t *)(garde + 8) = 64 + 16 * 136;
++    nova_garde = garde;
++    garde_req->response = reported_addr((void *)garde);
++FEAT_END
++#endif
++
+     // Bootloader info feature
+ FEAT_START
+     struct limine_bootloader_info_request *bootloader_info_request = get_request(LIMINE_BOOTLOADER_INFO_REQUEST_ID);

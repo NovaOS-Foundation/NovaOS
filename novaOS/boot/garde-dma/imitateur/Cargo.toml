@@ -1,0 +1,21 @@
+[package]
+name = "imitateur"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "imitateur"
+path = "main.rs"
+test = false
+
+[dependencies]
+r-efi = "=6.0.0"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+strip = true
