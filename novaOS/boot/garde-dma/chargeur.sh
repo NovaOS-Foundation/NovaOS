@@ -6,8 +6,11 @@
 set -eu
 d=$(cd "$(dirname "$0")" && pwd)
 greffer() {
-    cp "$d/nova_garde_pmr.h" "$1/common/lib/nova_garde_pmr.h"
+    cp "$d/nova_garde_pmr.h" "$d/nova_releve.h" "$1/common/lib/"
+    # make compare des dates à la seconde : sans attente, un objet récent serait gardé.
+    sleep 1
     patch -d "$1" -p1 < "$d/limine.patch"
+    touch "$1/common/lib/misc.c" "$1/common/lib/panic.s2.c" "$1/common/protos/limine.c"
 }
 if [ "$1" = --greffer ]; then
     test "$#" -eq 2

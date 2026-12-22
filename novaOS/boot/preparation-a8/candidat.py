@@ -143,9 +143,16 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     chemin = "    protocol: limine\n    path: boot():/NOVAOS.ELF#" + hashlib.blake2b(kernel).hexdigest()
     cmdline = "smp-test sans-qr" if choix_collecte else "smp-test"
     titre = "essai DMA et releve I219" if garde_i219 else "diagnostic passif"
+    if garde_i219:
+        # Trois degrés de protection avant NovaOS, du plus strict au plus permissif.
+        titre, duree = "essai DMA 1 : protection complete", 15
     menu = (f"timeout: {duree}\neditor_enabled: no\nremember_last_entry: no\nserial: yes\nhash_mismatch_panic: yes\n"
             f"\n/NovaOS {titre}\n{chemin}\n    kaslr: yes\n    cmdline: {cmdline}\n")
     # Une planche QR cacherait l'écran de l'essai : une seule entrée.
+    if garde_i219:
+        for nom, option in (("2 : ecran sans protection avant NovaOS", "garde-ecran-exempte"),
+                            ("3 : protection apres le firmware", "garde-apres-sortie")):
+            menu += f"\n/NovaOS essai DMA {nom}\n{chemin}\n    kaslr: yes\n    cmdline: {cmdline} {option}\n"
     if choix_collecte and not garde_i219:
         menu += f"\n/NovaOS diagnostic passif + collecte QR\n{chemin}\n    kaslr: yes\n    cmdline: smp-test\n"
         menu += f"\n/NovaOS diagnostic passif + QR brut sans compression\n{chemin}\n    kaslr: yes\n    cmdline: smp-test qr-brut\n"

@@ -9,9 +9,28 @@ refus par défaut, puis seulement rend les PMR.
 Les plages du firmware sont toujours reprogrammées : sur le Dynabook TECRA
 A50-J elles sont vides, et poser `PMEN.EPM` seul ne protégerait rien.
 
+La limite basse posée sur une unité propre à l'écran s'arrête sous la plage
+réservée (RMRR) de cet écran, et cette unité est armée en dernier. Une unité
+partagée avec d'autres périphériques dans cette situation est refusée.
+
+Trois entrées pour l'image d'essai, choisies par la ligne de commande et
+refusées par tout noyau construit sans `releve-i219` :
+
+| Option | Effet | Reste ouvert avant le relais du noyau |
+|---|---|---|
+| aucune | toutes les unités, avant la sortie du firmware | la plage réservée de l'écran |
+| `garde-ecran-exempte` | l'unité propre à l'écran n'est pas armée | le DMA de l'affichage |
+| `garde-apres-sortie` | en plus, armement juste après la sortie | tous les périphériques, un court instant |
+
+Les deux dernières servent à localiser une panne. Elles ne sont pas admises
+dans un système livré.
+
+- `nova_releve.h` : relevé affiché avant toute écriture (lecture seule), puis
+  un carré par étape. `NOVA_RELEVE_LABO` est réservé au banc QEMU.
 - `chargeur.sh archive source` : construction depuis l'archive vérifiée.
 - `test_hote.c` : unités simulées (`cc -std=gnu11 -fsanitize=address,undefined`).
 - `imitateur/` : premier étage EFI réservé au banc QEMU Q35. Il reproduit le
   comportement VT-d relevé sur le Dynabook. Ne jamais le placer sur une clé.
 
-Qualification sous QEMU seulement. Aucun essai physique.
+Qualification sous QEMU seulement. Le premier essai sur le Dynabook
+(22/12/2026, sans relevé ni repère) a donné un écran noir, cause non établie.
