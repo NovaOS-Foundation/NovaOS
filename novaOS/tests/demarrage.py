@@ -18,10 +18,10 @@ BANNER = b"NovaOS v0.20.0\r\n"
 # Captures PPM intégrales vérifiées visuellement en 800 × 600.
 SCREENS = {
     "demarrage-aarch64": "347d84189cf9f87bae5be047c3f9f1c09f316aa4183dd27aa81666045c18ab47",
-    "demarrage": "acd3d4579f98d3ad0148ac4fab68f37f1daecc914a7b52275e1c2eefbefe03ae",
-    "composition": "b5ec6e1a2c79b0f2f93279bd9cf516611ac7a5f65fda10658c3aae3161c9fcf3",
-    "frappe": "853d5eda21d2ac2c93c98fe4dfa34a68a33b0829c35dbbbb48a4f94099131ec9",
-    "saisie": "aa7f98d8ba64a2494b1fd58dd3f9af881705d66cc817101fceae09f76a70f5cc",
+    "demarrage": "14f6e17f46045e55e53632c72f44335c221779cc4216db2fdc41a2658a02d742",
+    "composition": "8e51b829952073ff8d7b843e47bc6350459546538d2469d0ab4d47ffc3d40000",
+    "frappe": "f3fe53c9075df05d331927e379d82d133012ba62ce9ce686170b9a98454b26f2",
+    "saisie": "0fe0fbcad2152ff865cb10c70bfa3ad15820d6763e792b910a7e5b2797d27d0e",
 }
 
 
@@ -121,13 +121,17 @@ def test_keyboard(vm, directory):
     ppm = directory / "defilement.ppm"
     rows = initial.split(b"\n", 3)[3]
     stride = 800 * 3
-    first = 330 * stride
-    height = 20 * stride
+    # Console Spleen 8×16 en 800×600 (font.rs) : lignes de 18 pixels, saisie
+    # à une colonne de 9 pixels sous la bannière centrée.
+    pitch, top = 18, (600 - 18) // 2 + 18 + 9
+    first = top * stride
+    height = pitch * stride
+    visible = (600 - top) // pitch
     prompt = rows[first:first + height]
-    # Les seize premières rangées de pixels portent les glyphes. Les quatre
+    # Les seize premières rangées de pixels portent les glyphes. Les deux
     # dernières d’une ligne validée sont uniformes, le curseur ayant disparu.
-    empty_line = prompt[:16 * stride] + rows[:4 * stride]
-    expected = rows[:first] + empty_line * 12 + prompt + rows[first + 13 * height:]
+    empty_line = prompt[:16 * stride] + rows[:2 * stride]
+    expected = rows[:first] + empty_line * (visible - 1) + prompt + rows[first + visible * height:]
     deadline = time.monotonic() + 5
     while time.monotonic() < deadline:
         qmp(vm, "screendump", filename=str(ppm))
@@ -284,6 +288,23 @@ def memory_scenarios(arch):
         scenario_vm(arch, name, memory_check(arch, access, cause))
     # v0.25.2 : un débordement de tampon de pile arrête le noyau au retour.
     scenario_vm(arch, "mem-canari", panic_check("Canari de pile corrompu"))
+
+
+def irq_orpheline(arch):
+    """Sans disque actif, une interruption sans titulaire ne doit rien bloquer."""
+    def verify(vm, directory, log):
+        deadline = time.monotonic() + 45
+        while time.monotonic() < deadline and vm.poll() is None:
+            report = log.read_text(errors="replace") if log.exists() else ""
+            if "IRQ orphelines bilan" in report or "Panique du noyau" in report:
+                lignes = re.findall(r"IRQ orpheline vecteur=(\S+) en_attente=false en_service=false", report)
+                if "IRQ orphelines bilan ok=true" in report and lignes == ["0xf0", "0x60", "0x51", "0x30"]:
+                    return
+                break
+            time.sleep(0.05)
+        raise RuntimeError("Interruption sans titulaire bloquante\n" + report[-550:])
+    for cpus in (1, 2, 4):
+        scenario_vm(arch, "irq-orpheline", verify, f"-{cpus}cpu", NOVA_VCPUS=str(cpus))
 
 
 def panic_check(expected):
@@ -637,6 +658,8 @@ def suite():
     process_test(arch)
     boot_fault(arch)
     memory_scenarios(arch)
+    if arch == "x86_64":
+        irq_orpheline(arch)
     for case in ("heap-test", "heap-oom", "heap-corrupt", "heap-guard", "heap-infallible", "heap-reentrant", "heap-metadata"):
         scenario_vm(arch, case, heap_check(arch, case))
     for case in ("sched-test", "sched-guard", "sched-fpu", "sched-stress"):
