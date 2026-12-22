@@ -10,7 +10,9 @@ build-std-features = ["compiler-builtins-mem"]
 
 [target.x86_64-unknown-none]
 rustflags = ["-C", "no-redzone=yes", "-C", "relocation-model=pie",
-             "-Z", "stack-protector=strong", "-Z", "cf-protection=branch"]
+             "-Z", "stack-protector=strong", "-Z", "cf-protection=branch",
+             # Tables de sauts emises sans NOTRACK ni ENDBR64 : interdites sous IBT.
+             "-C", "jump-tables=no"]
 
 [target.aarch64-unknown-none-softfloat]
 rustflags = ["-C", "no-redzone=yes", "-C", "relocation-model=pie", "-C", "link-arg=-zmax-page-size=4096",

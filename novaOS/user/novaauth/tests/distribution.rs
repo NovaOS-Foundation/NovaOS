@@ -59,6 +59,13 @@ fn paquet_entier_atteste_avant_publication() {
             verify(&key.verifying_key(), foreign, &valid).err(),
             Some(Error::Architecture)
         );
+        // v0.25.2 : ET_DYN (static-pie) admis, ET_REL et ET_CORE toujours refuses.
+        for (nature, admis) in [(1u16, false), (3, true), (4, false)] {
+            let mut e = elf(m, 4);
+            e[16..18].copy_from_slice(&nature.to_le_bytes());
+            let paquet = fixture(&key, m, 1, &[("alpha", &e)]);
+            assert_eq!(verify(&key.verifying_key(), m, &paquet).is_ok(), admis);
+        }
         let mut corrupt = valid.clone();
         *corrupt.last_mut().unwrap() ^= 1;
         assert_eq!(
