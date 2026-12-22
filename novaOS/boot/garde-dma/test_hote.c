@@ -33,12 +33,23 @@ static void e64(uint64_t a, uint64_t v) {
 #define NOVA_LIRE64 l64
 #define NOVA_ECRIRE32 e32
 #define NOVA_ECRIRE64 e64
+static unsigned etapes; static uint32_t classe = 3;
+#define NOVA_CLASSE(f) ((f) == 0x10 ? classe : 1)
+#define NOVA_ETAPE(n, faite) (etapes = etapes * 100 + (n) * 10 + (faite))
 #include "nova_garde_pmr.h"
 
 static uint8_t T[1024], C[480]; static uint32_t nt; static size_t nc;
 static void p(uint8_t *d, uint64_t v, int n) { while (n--) { *d++ = v; v >>= 8; } }
 static void sceller(void) { p(T + 4, nt, 4); T[9] = 0; uint8_t s = 0; for (uint32_t i = 0; i < nt; i++) s += T[i]; T[9] = -s; }
 static void drhd(uint64_t b, int tout) { p(T + nt, 0, 16); p(T + nt + 2, 16, 2); T[nt + 4] = tout; p(T + nt + 8, b, 8); nt += 16; }
+/* Portée directe 00:02.0 ajoutée au premier enregistrement (unité propre à l'écran). */
+static void propre(void) {
+    memmove(T + 72, T + 64, nt - 64); p(T + 64, 0x0801, 2); p(T + 66, 0, 4); T[70] = 2; T[71] = 0; p(T + 50, 24, 2); nt += 8; sceller();
+}
+static void rmrr(uint64_t d, uint64_t f, int dev) {
+    p(T + nt, 1, 2); p(T + nt + 2, 32, 2); p(T + nt + 4, 0, 4); p(T + nt + 8, d, 8); p(T + nt + 16, f - 1, 8);
+    p(T + nt + 24, 0x0801, 2); p(T + nt + 26, 0, 4); T[nt + 30] = dev; T[nt + 31] = 0; nt += 32; sceller();
+}
 static void mem(uint32_t t, uint64_t d, uint64_t f) { p(C + nc, 0, 48); p(C + nc, t, 4); p(C + nc + 8, d, 8); p(C + nc + 24, (f - d) / 4096, 8); nc += 48; }
 static struct nova_garde_rapport R;
 static void neuf(int n) {
@@ -92,5 +103,29 @@ int main(void) {
     REFUS(nc--, 2, "carte memoire EFI");
     REFUS(nc = 0, 2, "carte memoire EFI");
     neuf(1); assert(!strcmp(nova_garde_armer(&R, NULL, C, nc, 48), "table DMAR absente"));
+    /* Dynabook : écran au-dessus de la mémoire, rien ne change, écran armé en dernier. */
+    neuf(4); propre(); rmrr(0x64000000, 0x68800000, 2); etapes = 0; assert(!armer() && etapes == 2131);
+    assert(R.u[0].plm_limite == 0x5a700000 && R.u[0].drapeaux == 1 && R.u[0].plafond == 0x64000000 && R.u[3].drapeaux == 4);
+    /* Mémoire au-dessus de l'écran : seule son unité s'arrête dessous. */
+    neuf(4); propre(); rmrr(0x50000000, 0x54800000, 2); assert(!armer());
+    assert(R.u[0].plm_limite == 0x4ff00000 && R.u[1].plm_limite == 0x5a700000 && R.u[3].plm_limite == 0x5a700000);
+    nova_garde_sortie(&R); assert(R.pertes == 0);
+    /* Bloc de protection à cheval sur l'écran : arrondi vers le bas. */
+    neuf(4); propre(); rmrr(0x50080000, 0x54800000, 2); assert(!armer() && R.u[0].plm_limite == 0x4ff00000);
+    REFUS(propre(); rmrr(0x80000, 0x54800000, 2), 4, "ecran trop bas");
+    /* Une réservation qui n'est pas l'affichage n'abaisse rien. */
+    neuf(4); propre(); rmrr(0x50000000, 0x54800000, 3); assert(!armer() && R.u[0].plm_limite == 0x5a700000);
+    neuf(2); rmrr(0x64000000, 0x68800000, 2); assert(!armer() && R.u[1].plafond == 0);
+    REFUS(rmrr(0x50000000, 0x54800000, 2), 2, "ecran sous la memoire, unite partagee");
+    /* Écran exempté : aucune écriture sur son unité, les autres armées. */
+    neuf(4); propre(); rmrr(0x64000000, 0x68800000, 2); R.mode = 1; etapes = 0; assert(!armer() && etapes == 2130);
+    assert(l32(BASE + 0x64) == 0 && l32(BASE + 0x6c) == 0x5a700000 && l32(BASE + 0x3064) == 0x80000001u);
+    nova_garde_sortie(&R); assert(R.pertes == 0 && R.etat == 2 && l32(BASE + 0x64) == 0);
+    /* Armement après la sortie : rien d'écrit avant. */
+    neuf(4); propre(); rmrr(0x64000000, 0x68800000, 2); R.mode = 2; assert(!armer() && l32(BASE + 0x1064) == 0 && l32(BASE + 0x1068) == 0xfff00000);
+    nova_garde_sortie(&R); assert(R.pertes == 0 && l32(BASE + 0x1064) == 0x80000001u && l32(BASE + 0x64) == 0);
+    neuf(4); propre(); R.mode = 2; assert(!armer()); U[2].muette = true; nova_garde_sortie(&R); assert(R.pertes);
+    REFUS(R.mode = 1, 4, "ecran sans unite propre");
+    REFUS(R.mode = 3, 4, "mode inconnu");
     puts("garde PMR du chargeur : tous les cas passent"); return 0;
 }

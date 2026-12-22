@@ -1,19 +1,48 @@
 --- a/common/lib/misc.c
 +++ b/common/lib/misc.c
-@@ -245,6 +245,12 @@
+@@ -245,8 +245,41 @@
  
  no_unwind bool efi_boot_services_exited = false;
  
 +#if defined (__x86_64__)
 +#include <sys/cpu.h>
 +#include <lib/acpi.h>
++#include <lib/fb.h>
++uint32_t nova_pci32(uint32_t devfn, uint32_t o);
++void nova_etape(uint32_t n, bool faite);
 +#include <lib/nova_garde_pmr.h>
++
++uint32_t nova_pci32(uint32_t devfn, uint32_t o) {
++    outd(0xcf8, 0x80000000u | devfn << 8 | (o & 0xfc));
++    return ind(0xcfc);
++}
++
++// Un carré par étape, dessiné directement dans l'image. Gris : étape omise.
++void nova_etape(uint32_t n, bool faite) {
++    if (fb_fbs_count != 0 && fb_fbs[0].framebuffer_bpp == 32
++     && fb_fbs[0].framebuffer_width >= 640 && fb_fbs[0].framebuffer_height >= 120) {
++        for (uint32_t y = 40; y < 80; y++) {
++            volatile uint32_t *l = (void *)(uintptr_t)(fb_fbs[0].framebuffer_addr + y * fb_fbs[0].framebuffer_pitch);
++            for (uint32_t x = 0; x < 40; x++) l[n * 60 - 20 + x] = faite ? 0xffffff : 0x505050;
++        }
++    }
++    asm volatile ("mfence" ::: "memory");
++    stall(2000000);
++}
 +#endif
 +
  bool efi_exit_boot_services(void) {
      EFI_STATUS status;
++
++#if defined (__x86_64__)
++    if (nova_garde != NULL) {
++        nova_etape(1, true);
++    }
++#endif
  
-@@ -283,6 +289,17 @@
+     EFI_MEMORY_DESCRIPTOR tmp_mmap[1];
+     efi_mmap_size = sizeof(tmp_mmap);
+@@ -283,6 +316,23 @@
          goto fail;
      }
  
@@ -25,36 +54,83 @@
 +        if (refus != NULL) {
 +            panic(false, "NovaOS : garde DMA refusee avant ExitBootServices (%s)", refus);
 +        }
++        if (nova_garde->essais == 1) {
++            // La carte mémoire a pu changer pendant les repères : la relire.
++            nova_etape(4, true);
++            retries++;
++            goto retry;
++        }
 +    }
 +#endif
 +
      // Be gone, UEFI!
      status = gBS->ExitBootServices(efi_image_handle, efi_mmap_key);
      if (status) {
-@@ -305,6 +322,12 @@
+@@ -305,6 +355,14 @@
  #error Unknown architecture
  #endif
  
 +#if defined (__x86_64__)
 +    if (nova_garde != NULL) {
++        // Sans délai avant l'armement tardif : le repère vient ensuite.
 +        nova_garde_sortie(nova_garde);
++        nova_etape(5, true);
 +    }
 +#endif
 +
      // Go through new EFI memmap and free up bootloader entries
      size_t entry_count = efi_mmap_size / efi_desc_size;
  
+--- a/common/lib/panic.s2.c
++++ b/common/lib/panic.s2.c
+@@ -8,6 +8,7 @@
+ #   include <efi.h>
+ #endif
+ #include <lib/misc.h>
++#include <sys/cpu.h>
+ #include <lib/getchar.h>
+ #include <lib/gterm.h>
+ #include <lib/term.h>
+@@ -72,6 +73,16 @@
+         print("Press CTRL+ALT+DEL to reboot.");
+         rm_hcf();
+ #elif defined (UEFI)
++#if defined (__x86_64__)
++        // Essai NovaOS : écran peut-être perdu, le redémarrage rend le refus visible.
++        extern void *nova_garde;
++        if (nova_garde != NULL) {
++            print("Redemarrage dans 60 secondes.\n");
++            stall(60000000);
++            outb(0xcf9, 2);
++            outb(0xcf9, 6);
++        }
++#endif
+         print("System halted.");
+         for (;;) {
+ #if defined (__x86_64__) || defined (__i386__)
 --- a/common/protos/limine.c
 +++ b/common/protos/limine.c
-@@ -922,6 +922,27 @@
- FEAT_END
- #endif
+@@ -28,6 +28,9 @@
+ #include <sys/idt.h>
+ #include <fs/file.h>
+ #include <mm/pmm.h>
++#if defined (__x86_64__) && defined (UEFI)
++#include <lib/nova_releve.h>
++#endif
+ #include <pxe/tftp.h>
+ #include <drivers/edid.h>
+ #include <drivers/vga_textmode.h>
+@@ -919,6 +922,30 @@
  
+     keep_iommu_request->response = reported_addr(keep_iommu_response);
+     keep_iommu = true;
++FEAT_END
++#endif
++
 +#if defined (__x86_64__) && defined (UEFI)
 +FEAT_START
 +    // NovaOS : garde DMA demandée par le noyau. Compte rendu alloué ici, armement
 +    // entre GetMemoryMap et ExitBootServices.
-+    extern void *nova_garde;
 +    struct limine_bootloader_info_request *garde_req = _get_request((uint64_t[4]){
 +        LIMINE_COMMON_MAGIC, 0x7d1f0c5a9be34e62, 0xd3a86b1475f2c09e});
 +    if (garde_req == NULL || garde_req->revision != 0) {
@@ -66,11 +142,22 @@
 +    uint8_t *garde = ext_mem_alloc(64 + 16 * 136);
 +    memcpy(garde, "NVPMR001", 8);
 +    *(uint32_t *)(garde + 8) = 64 + 16 * 136;
-+    nova_garde = garde;
++    nova_garde = (void *)garde;
++    // Modes d'essai : le noyau les refuse hors du profil de relevé.
++    nova_garde->mode = strcmp(cmdline, "smp-test sans-qr garde-ecran-exempte") == 0 ? 1
++                     : strcmp(cmdline, "smp-test sans-qr garde-apres-sortie") == 0 ? 2 : 0;
 +    garde_req->response = reported_addr((void *)garde);
-+FEAT_END
++    nova_releve(nova_garde->mode);
+ FEAT_END
+ #endif
+ 
+@@ -1698,6 +1725,9 @@
+     rm_int(0x15, &r, &r);
+ #endif
+ 
++#if defined (__x86_64__) && defined (UEFI)
++    if (nova_garde != NULL) nova_etape(6, true);
 +#endif
-+
-     // Bootloader info feature
- FEAT_START
-     struct limine_bootloader_info_request *bootloader_info_request = get_request(LIMINE_BOOTLOADER_INFO_REQUEST_ID);
+     if (!keep_iommu) {
+         iommu_disable_all();
+     }
