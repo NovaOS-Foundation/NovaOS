@@ -10,27 +10,29 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 NOVA = HERE.parents[1]
-sys.path.insert(0, str(NOVA / "tests/ethernet_pci"))
+sys.path[:0] = [str(NOVA / "tests/ethernet_pci"), str(NOVA / "scripts")]
 from construire import compile as construire_paquets
+import protections_x86 as protections
 
 
 def run(argv, env):
     subprocess.run(argv, env=env, cwd=NOVA, check=True)
 
 
-def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False):
+def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=()):
     out = out.resolve()
-    root = (NOVA.parent.parent / "OS-build").resolve(strict=True)
+    root = protections.racine_build()
     if root not in out.parents or shutil.disk_usage(root).free < 32 << 30:
         raise ValueError("OS-build et réserve disque requis")
     out.mkdir(mode=0o700, exist_ok=False)
     construire_paquets(
         out / "paquets", 68 << 20, identification=True, paquets_seuls=True
     )
-    return compiler_systeme(out, source, temoin, collecte, choix_collecte, novalogs, usb_natif)
+    return compiler_systeme(out, source, temoin, collecte, choix_collecte, novalogs, usb_natif, sondes_ibt)
 
 
-def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False):
+def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=()):
+    canal = protections.canal()
     cfg = {
         **os.environ,
         "PATH": "/opt/homebrew/opt/llvm/bin:" + os.environ["PATH"],
@@ -39,14 +41,10 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
         "PYTHONDONTWRITEBYTECODE": "1",
         "NOVA_PAQUETS_ETHERNET": str(out / "paquets"),
         "RUSTC": subprocess.check_output(
-            ["rustup", "which", "--toolchain", "stable", "rustc"], text=True
+            ["rustup", "which", "--toolchain", canal, "rustc"], text=True
         ).strip(),
     }
     opts = [
-        "-C",
-        "no-redzone=yes",
-        "-C",
-        "relocation-model=static",
         "--remap-path-prefix",
         f"{NOVA.parent}=/nova",
         "--remap-path-prefix",
@@ -59,7 +57,7 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     cargo = [
         "rustup",
         "run",
-        "stable",
+        canal,
         "cargo",
         "build",
         "--offline",
@@ -70,9 +68,8 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     ]
     cfg["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(
         opts
+        + protections.PROGRAMME
         + [
-            "-C",
-            "link-arg=-zmax-page-size=4096",
             "-C",
             f"link-arg=-T{NOVA}/user/gestionnaire-4d/acteur.ld",
         ]
@@ -91,7 +88,8 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     )
     release = out / "cargo/x86_64-unknown-none/release"
     cfg["NOVA_A8_GESTIONNAIRE"] = str(release / "inventaire")
-    cfg["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(opts)
+    # Cette variable remplace les options de .cargo/config.toml : les reprendre toutes.
+    cfg["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(opts + protections.options_noyau())
     feature = "collecte-pci" if collecte or choix_collecte else "live-admission-a8"
     if novalogs:
         cfg["CARGO_ENCODED_RUSTFLAGS"] += '\x1f--cfg\x1fcurve25519_dalek_backend="serial"'
@@ -106,6 +104,10 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
         cfg["NOVA_Q35_MMIO_RESOURCE"] = str(temoin.resolve())
         feature = "mmio-temoin-q35"
     run([*cargo, "-p", "novaos", "--features", feature], cfg)
+    os.environ["PATH"] = cfg["PATH"]
+    for programme in (release / "inventaire", out / "paquets/alx.elf", out / "paquets/e1000e.elf"):
+        protections.verifier_programme(programme)
+    print("Protections du noyau :", protections.verifier_noyau(release / "novaos", sondes_ibt))
     stage = out / "stage"
     stage.mkdir()
     run(
@@ -132,11 +134,12 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     chemin = "    protocol: limine\n    path: boot():/NOVAOS.ELF#" + hashlib.blake2b(kernel).hexdigest()
     cmdline = "smp-test sans-qr" if choix_collecte else "smp-test"
     menu = (f"timeout: {duree}\neditor_enabled: no\nremember_last_entry: no\nserial: yes\nhash_mismatch_panic: yes\n"
-            f"\n/NovaOS diagnostic passif\n{chemin}\n    cmdline: {cmdline}\n")
+            f"\n/NovaOS diagnostic passif\n{chemin}\n    kaslr: yes\n    cmdline: {cmdline}\n")
     if choix_collecte:
-        menu += f"\n/NovaOS diagnostic passif + collecte QR\n{chemin}\n    cmdline: smp-test\n"
-        menu += f"\n/NovaOS diagnostic passif + QR brut sans compression\n{chemin}\n    cmdline: smp-test qr-brut\n"
+        menu += f"\n/NovaOS diagnostic passif + collecte QR\n{chemin}\n    kaslr: yes\n    cmdline: smp-test\n"
+        menu += f"\n/NovaOS diagnostic passif + QR brut sans compression\n{chemin}\n    kaslr: yes\n    cmdline: smp-test qr-brut\n"
     conf = menu.encode("ascii")
+    protections.verifier_image(kernel, conf)
     (stage / "limine.conf").write_bytes(conf)
     shutil.copyfile(source / "bin/BOOTX64.EFI", stage / "BOOTX64.EFI")
     run(
@@ -196,5 +199,7 @@ if __name__ == "__main__":
     mode.add_argument("--novalogs-q35", action="store_true", help="Export post-EBS si bail Q35, sinon collecte QR")
     mode.add_argument("--novalogs-usb", action="store_true", help="Observer la provenance USB sans signataire du banc")
     mode.add_argument("--photo-decodeurs", action="store_true", help="Photo par défaut, secours QR facultatif")
+    p.add_argument("--sonde-ibt", action="append", default=[], metavar="SYMBOLE",
+                   help="Noyau d'essai : cible volontairement sans ENDBR64")
     a = p.parse_args()
-    assembler(a.sortie, a.source_limine.resolve(strict=True), a.temoin_q35, a.collecte_pci, a.choix_collecte or a.photo_decodeurs, a.novalogs_q35, a.novalogs_usb or a.photo_decodeurs)
+    assembler(a.sortie, a.source_limine.resolve(strict=True), a.temoin_q35, a.collecte_pci, a.choix_collecte or a.photo_decodeurs, a.novalogs_q35, a.novalogs_usb or a.photo_decodeurs, a.sonde_ibt)

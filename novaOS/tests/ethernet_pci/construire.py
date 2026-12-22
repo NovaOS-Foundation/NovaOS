@@ -15,9 +15,10 @@ NOVA = Path(__file__).resolve().parents[2]
 SRC = NOVA / "user/ethernet-pci"
 sys.path[:0] = [
     str(NOVA / x)
-    for x in ("user/novaauth/service", "user/gestionnaire-4d", "boot/diagnostic-5o")
+    for x in ("user/novaauth/service", "user/gestionnaire-4d", "boot/diagnostic-5o", "scripts")
 ]
 from paquet_lab import build
+import protections_x86 as protections
 from preparer import signature
 from image5o import creer, lecteur, verifier
 
@@ -27,12 +28,13 @@ def empreinte(b):
 
 
 def compile(out, octets, *, identification=False, paquets_seuls=False):
-    build_root = (NOVA.parent.parent / "OS-build").resolve(strict=True)
+    build_root = protections.racine_build()
+    canal = protections.canal()
     if build_root not in out.parents or shutil.disk_usage(build_root).free < (32 << 30):
         raise ValueError("Répertoire neuf sous OS-build et réserve disque requis")
     out.mkdir(parents=True, exist_ok=False)
     rustc = subprocess.check_output(
-        ["rustup", "which", "--toolchain", "stable", "rustc"], text=True
+        ["rustup", "which", "--toolchain", canal, "rustc"], text=True
     ).strip()
     env = {
         **os.environ,
@@ -45,6 +47,8 @@ def compile(out, octets, *, identification=False, paquets_seuls=False):
         f"{NOVA.parent}=/nova",
         "--remap-path-prefix",
         f"{out}=/build",
+        "--remap-path-prefix",
+        f"{Path.home()}/.rustup=/rustup",
     ]
     rust = [
         rustc,
@@ -52,10 +56,8 @@ def compile(out, octets, *, identification=False, paquets_seuls=False):
         "--target=x86_64-unknown-none",
         "-Cpanic=abort",
         "-Copt-level=s",
-        "-Coverflow-checks=yes",
-        "-Crelocation-model=static",
+        *protections.PROGRAMME,
         "-Ccodegen-units=1",
-        "-Cno-redzone=yes",
         *opts,
     ]
 
@@ -91,7 +93,6 @@ def compile(out, octets, *, identification=False, paquets_seuls=False):
                 "--cfg",
                 "famille_" + nom,
                 "-Cstrip=symbols",
-                "-Clink-arg=-zmax-page-size=4096",
                 f"-Clink-arg=-T{NOVA}/user/gestionnaire-4d/acteur.ld",
                 "-L",
                 str(out),
@@ -139,7 +140,7 @@ def compile(out, octets, *, identification=False, paquets_seuls=False):
         [
             "rustup",
             "run",
-            "stable",
+            canal,
             "cargo",
             "build",
             "--offline",
