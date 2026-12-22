@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: BSD-2-Clause
+/* Unités VT-d simulées : verrou des bornes, acquittement tardif, pannes. */
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+static struct sim { uint8_t r[4096]; int delai; bool muette, rebelle; } U[17];
+#define BASE 0xfed90000ull
+#define NU(a) (&U[((a) - BASE) >> 12])
+static uint32_t l32(uint64_t a) {
+    struct sim *u = NU(a); uint32_t v; memcpy(&v, u->r + (a & 4095), 4);
+    if ((a & 4095) == 0x64) {
+        if (u->delai && !--u->delai && !u->muette) v = v >> 31 ? v | 1 : v & ~1u;
+        memcpy(u->r + 0x64, &v, 4);
+    }
+    return v;
+}
+static uint64_t l64(uint64_t a) { uint64_t v; memcpy(&v, NU(a)->r + (a & 4095), 8); return v; }
+static bool verrou(struct sim *u) { uint32_t v; memcpy(&v, u->r + 0x64, 4); return v & 0x80000001u; }
+static void e32(uint64_t a, uint32_t v) {
+    struct sim *u = NU(a); uint32_t o = a & 4095;
+    if (o == 0x64) { assert(v == 0x80000000u); u->delai = 3; }
+    else { assert(o == 0x68 || o == 0x6c); assert(!verrou(u)); v &= 0xfff00000; if (u->rebelle) v |= 0x40000000; }
+    memcpy(u->r + o, &v, 4);
+}
+static void e64(uint64_t a, uint64_t v) {
+    struct sim *u = NU(a); assert((a & 4095) == 0x70 || (a & 4095) == 0x78); assert(!verrou(u));
+    uint64_t cap; memcpy(&cap, u->r + 8, 8);
+    v &= cap & 64 ? 0x7ffff00000ull : 0; memcpy(u->r + (a & 4095), &v, 8);
+}
+#define NOVA_LIRE32 l32
+#define NOVA_LIRE64 l64
+#define NOVA_ECRIRE32 e32
+#define NOVA_ECRIRE64 e64
+#include "nova_garde_pmr.h"
+
+static uint8_t T[1024], C[480]; static uint32_t nt; static size_t nc;
+static void p(uint8_t *d, uint64_t v, int n) { while (n--) { *d++ = v; v >>= 8; } }
+static void sceller(void) { p(T + 4, nt, 4); T[9] = 0; uint8_t s = 0; for (uint32_t i = 0; i < nt; i++) s += T[i]; T[9] = -s; }
+static void drhd(uint64_t b, int tout) { p(T + nt, 0, 16); p(T + nt + 2, 16, 2); T[nt + 4] = tout; p(T + nt + 8, b, 8); nt += 16; }
+static void mem(uint32_t t, uint64_t d, uint64_t f) { p(C + nc, 0, 48); p(C + nc, t, 4); p(C + nc + 8, d, 8); p(C + nc + 24, (f - d) / 4096, 8); nc += 48; }
+static struct nova_garde_rapport R;
+static void neuf(int n) {
+    memset(U, 0, sizeof U); memset(&R, 0, sizeof R); memset(T, 0, sizeof T); memcpy(T, "DMAR", 4); nt = 48; nc = 0;
+    for (int i = 0; i < n; i++) {
+        p(U[i].r, 0x10, 4); p(U[i].r + 8, 0xd2008c40660462, 8); p(U[i].r + 16, 0xf050da, 8);
+        /* Valeurs relevées sur l'unité de l'I219 et du SSD : plages vides. */
+        p(U[i].r + 0x68, 0xfff00000, 4); p(U[i].r + 0x6c, 0x5a700000, 4);
+        p(U[i].r + 0x70, 0x7ffff00000, 8); p(U[i].r + 0x78, 0x49f700000, 8);
+        drhd(BASE + i * 4096, i == n - 1);
+    }
+    sceller(); mem(7, 0, 0xa0000); mem(7, 0x100000, 0x5a5ff000); mem(10, 0x5a5ff000, 0x5a723000);
+    mem(11, 0xe0000000, 0xf0000000); mem(0, 0x5b000000, 0x60000000); mem(7, 0x100000000, 0x49f800000);
+}
+static const char *armer(void) { return nova_garde_armer(&R, T, C, nc, 48); }
+#define REFUS(prep, n, motif) do { neuf(n); prep; const char *m = armer(); if (!m || strcmp(m, motif)) { printf("ligne %d : %s\n", __LINE__, m ? m : "accepte"); return 1; } } while (0)
+
+int main(void) {
+    neuf(4); assert(!armer()); assert(R.unites == 4 && R.etat == 1 && R.ram_basse == 0x5a723000);
+    for (int i = 0; i < 4; i++) {
+        assert(l32(BASE + i * 4096 + 0x64) == 0x80000001u);
+        assert(R.u[i].plm_base == 0 && R.u[i].plm_limite == 0x5a700000 && R.u[i].masque_bas == 0xfffff);
+        assert(R.u[i].phm_base == 0x100000000 && R.u[i].phm_limite == 0x49f700000 && R.u[i].masque_haut == 0xfffff);
+        assert(R.u[i].fw_plm_base == 0xfff00000 && R.u[i].fw_phm_base == 0x7ffff00000);
+    }
+    /* Nouvel essai d'ExitBootServices : aucune écriture (verrou simulé). */
+    assert(!armer() && R.essais == 2 && R.u[0].pmen_avant == 0 && R.u[0].fw_plm_base == 0xfff00000);
+    nova_garde_sortie(&R); assert(R.pertes == 0 && R.etat == 2);
+    /* Le firmware retire une PMR pendant la sortie : réarmée et comptée. */
+    p(U[2].r + 0x64, 0, 4); nova_garde_sortie(&R);
+    assert(R.pertes == 1 && l32(BASE + 0x2064) == 0x80000001u);
+    /* La mémoire a grandi entre deux essais. */
+    neuf(2); assert(!armer()); mem(7, 0x5a800000, 0x5a900000); assert(!strcmp(armer(), "PMR active mais incomplete"));
+    /* Sans mémoire haute : région haute vide, PHMR facultative. */
+    neuf(2); nc -= 48; assert(!armer() && R.u[0].phm_base > R.u[0].phm_limite);
+    neuf(2); nc -= 48; p(U[1].r + 8, 0xd2008c40660422, 8); assert(!armer());
+    neuf(16); assert(!armer() && R.unites == 16);
+    REFUS(p(U[1].r + 8, 0xd2008c40660422, 8), 2, "PMR haute absente");
+    REFUS(p(U[1].r + 8, 0xd2008c40660442, 8), 2, "unite sans PMR");
+    REFUS(p(U[0].r + 8, ~0ull, 8), 2, "unite sans PMR");
+    REFUS(U[1].muette = true, 2, "PMR non acquittee");
+    REFUS(U[1].rebelle = true, 2, "relecture PMR basse");
+    REFUS(p(U[0].r + 0x64, 0x80000001, 4), 2, "PMR deja active par le firmware");
+    REFUS(, 17, "unite VT-d");
+    REFUS(T[52] = 1; sceller(), 2, "couverture PCI");
+    REFUS(T[52 + 16] = 0; sceller(), 2, "couverture PCI");
+    REFUS(T[54] = 1; sceller(), 2, "unite VT-d");
+    REFUS(T[50] = 0; sceller(), 2, "table DMAR");
+    REFUS(T[50] = 200; sceller(), 2, "table DMAR");
+    REFUS(T[60]++, 2, "somme DMAR");
+    REFUS(nc--, 2, "carte memoire EFI");
+    REFUS(nc = 0, 2, "carte memoire EFI");
+    neuf(1); assert(!strcmp(nova_garde_armer(&R, NULL, C, nc, 48), "table DMAR absente"));
+    puts("garde PMR du chargeur : tous les cas passent"); return 0;
+}
