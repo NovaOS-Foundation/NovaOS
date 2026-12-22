@@ -5,6 +5,7 @@ import hashlib
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 
@@ -19,7 +20,7 @@ def run(argv, env):
     subprocess.run(argv, env=env, cwd=NOVA, check=True)
 
 
-def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=()):
+def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False):
     out = out.resolve()
     root = protections.racine_build()
     if root not in out.parents or shutil.disk_usage(root).free < 32 << 30:
@@ -28,10 +29,10 @@ def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, no
     construire_paquets(
         out / "paquets", 68 << 20, identification=True, paquets_seuls=True
     )
-    return compiler_systeme(out, source, temoin, collecte, choix_collecte, novalogs, usb_natif, sondes_ibt)
+    return compiler_systeme(out, source, temoin, collecte, choix_collecte, novalogs, usb_natif, sondes_ibt, garde_i219)
 
 
-def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=()):
+def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False):
     canal = protections.canal()
     cfg = {
         **os.environ,
@@ -103,6 +104,14 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
             raise ValueError("Le témoin est réservé au binaire de laboratoire distinct")
         cfg["NOVA_Q35_MMIO_RESOURCE"] = str(temoin.resolve())
         feature = "mmio-temoin-q35"
+    if garde_i219:
+        if feature != "photo-decodeurs":
+            raise ValueError("Essai DMA I219 réservé au profil photo")
+        # La remise du chargeur gardé : sans elle, le noyau refuserait de démarrer.
+        pe = (source / "bin/BOOTX64.EFI").read_bytes()
+        if any(struct.pack("<Q", x) not in pe for x in (0x7D1F0C5A9BE34E62, 0xD3A86B1475F2C09E)):
+            raise ValueError("Le chargeur ne porte pas la garde DMA")
+        feature += ",releve-i219"
     run([*cargo, "-p", "novaos", "--features", feature], cfg)
     os.environ["PATH"] = cfg["PATH"]
     for programme in (release / "inventaire", out / "paquets/alx.elf", out / "paquets/e1000e.elf"):
@@ -199,7 +208,9 @@ if __name__ == "__main__":
     mode.add_argument("--novalogs-q35", action="store_true", help="Export post-EBS si bail Q35, sinon collecte QR")
     mode.add_argument("--novalogs-usb", action="store_true", help="Observer la provenance USB sans signataire du banc")
     mode.add_argument("--photo-decodeurs", action="store_true", help="Photo par défaut, secours QR facultatif")
+    p.add_argument("--garde-i219", action="store_true",
+                   help="Avec --photo-decodeurs : garde DMA active et relevé de l'I219 en lecture seule")
     p.add_argument("--sonde-ibt", action="append", default=[], metavar="SYMBOLE",
                    help="Noyau d'essai : cible volontairement sans ENDBR64")
     a = p.parse_args()
-    assembler(a.sortie, a.source_limine.resolve(strict=True), a.temoin_q35, a.collecte_pci, a.choix_collecte or a.photo_decodeurs, a.novalogs_q35, a.novalogs_usb or a.photo_decodeurs, a.sonde_ibt)
+    assembler(a.sortie, a.source_limine.resolve(strict=True), a.temoin_q35, a.collecte_pci, a.choix_collecte or a.photo_decodeurs, a.novalogs_q35, a.novalogs_usb or a.photo_decodeurs, a.sonde_ibt, a.garde_i219)
