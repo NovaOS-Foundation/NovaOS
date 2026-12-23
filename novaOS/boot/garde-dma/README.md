@@ -48,3 +48,7 @@ rendu la carte réseau, le cinquième y a ajouté une seule interruption. Le pro
 VT-d n'accorde à la carte que deux pages, l'anneau en écriture et la trame en
 lecture, à des adresses où ne se trouve ni mémoire ni carte. Le bus mastering
 n'est ouvert que pour cet envoi. Tout est ensuite retiré, vidé et vérifié.
+
+`refus-i219` n'accorde que l'anneau. La trame est à une adresse interdite, où ne
+se trouve ni mémoire ni carte : VT-d doit refuser sa lecture et le noter. La
+carte reste ensuite fermée jusqu'à l'arrêt complet.
