@@ -43,6 +43,8 @@ static uint32_t pl(uint32_t x, uint32_t o) { return x >> 8 < 3 && (x & 7) == 0 ?
 static void pc(uint32_t x, uint32_t v) { ordre[n_ordre++] = x; if (x != collee) { uint32_t *c = &pci[x >> 8][x >> 3 & 31][1]; *c = (*c & 0xffff0000) | v; } }
 #define NOVA_PCI32(x, o) pl(x, o)
 #define NOVA_COMMANDE(x, v) pc(x, v)
+static uint64_t horloge; static unsigned coupes_a[8], n_tsc;
+#define NOVA_TSC() (coupes_a[n_tsc++ & 7] = n_ordre, ++horloge)
 #include "nova_garde_pmr.h"
 static void fonction(int b, int d, uint32_t classe, int secondaire, uint32_t cmd) {
     uint32_t *c = pci[b][d]; c[0] = 0x12348086; c[1] = 0x100000 | cmd; c[2] = classe << 24; c[3] = secondaire ? 1 << 16 : 0; c[6] = secondaire << 8;
@@ -145,7 +147,8 @@ int main(void) {
     /* Correction : rien d'écrit avant la sortie ; ensuite ponts, cartes, puis PMR. */
     neuf(4); propre(); rmrr(0x64000000, 0x68800000, 2); bus(); R.mode = 3; etapes = 0;
     assert(!armer() && !armer() && n_ordre == 0 && etapes == 0 && l32(BASE + 0x64) == 0 && l32(BASE + 0x3064) == 0);
-    nova_garde_sortie(&R); assert(R.pertes == 0 && R.etat == 2 && etapes == 39495969);
+    n_tsc = 0; nova_garde_sortie(&R); assert(R.pertes == 0 && R.etat == 2 && etapes == 39495969);
+    assert(n_tsc == 3 && coupes_a[0] == 0 && coupes_a[1] == 5 && R.tsc[1] < R.tsc[2] && R.tsc[2] < R.tsc[3]);
     assert(R.fonctions == 5 && R.ponts == 2 && R.coupees == 5 && R.restees == 0);
     assert(n_ordre == 5 && ordre[0] == 29 << 3 && ordre[1] == 0x100 && ordre[2] == 20 << 3);
     assert(pci[0][2][1] == 0x100007 && pci[0][0][1] == 0x100006 && pci[2][0][1] == 0x100002 && pci[2][1][1] == 0x100003);

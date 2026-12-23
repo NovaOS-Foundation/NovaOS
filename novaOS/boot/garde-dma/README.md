@@ -14,7 +14,8 @@ réservée (RMRR) de cet écran, et cette unité est armée en dernier. Une unit
 partagée avec d'autres périphériques dans cette situation est refusée.
 
 Options pour l'image d'essai, choisies par la ligne de commande et
-refusées par tout noyau construit sans `releve-i219` :
+refusées par tout noyau construit sans `releve-i219`. La cible `prise-i219`
+(prise de la carte sans interruption ni DMA) n'accepte que la dernière :
 
 | Option | Effet | Reste ouvert avant le relais du noyau |
 |---|---|---|
@@ -24,9 +25,8 @@ refusées par tout noyau construit sans `releve-i219` :
 | `garde-cartes-coupees` | sortie du firmware, puis bus mastering coupé (ponts d'abord), puis toutes les unités armées | tous les périphériques, jusqu'à la coupure ; l'écran intégré, jusqu'à l'armement |
 
 Sur le Dynabook, armer avant la sortie fige le firmware dans
-`ExitBootServices` (essai du 23/12/2026). `garde-cartes-coupees` est la
-correction candidate : elle deviendra le mode normal après un essai réussi sur
-la machine. La variante `b` de l'imitateur reproduit ce gel sous QEMU.
+`ExitBootServices` (essai du 23/12/2026). `garde-cartes-coupees` a réussi sur
+la machine le même jour : c'est le seul ordre accepté par `prise-i219`. La variante `b` de l'imitateur reproduit ce gel sous QEMU.
 
 Les autres options servent à localiser une panne. Elles ne sont pas admises
 dans un système livré.
@@ -38,5 +38,6 @@ dans un système livré.
 - `imitateur/` : premier étage EFI réservé au banc QEMU Q35. Il reproduit le
   comportement VT-d relevé sur le Dynabook. Ne jamais le placer sur une clé.
 
-Qualification sous QEMU seulement. Le premier essai sur le Dynabook
-(22/12/2026) a donné un écran noir, le second un gel dans `ExitBootServices`.
+Le premier essai sur le Dynabook
+(22/12/2026) a donné un écran noir, le second un gel dans `ExitBootServices`,
+le troisième (23/12/2026) a réussi en lecture seule.

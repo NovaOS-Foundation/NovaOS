@@ -30,6 +30,7 @@
 #define NOVA_POINT(n) nova_carre(n, true)
 #define NOVA_PCI32(bdf, o) nova_pci32(bdf, o)
 #define NOVA_COMMANDE(bdf, v) nova_commande(bdf, v)
+#define NOVA_TSC() rdtsc()
 #endif
 
 /* Protection complète, armée avant la sortie du firmware. */
@@ -69,10 +70,12 @@ struct nova_garde_rapport {
     uint32_t octets, unites, pertes, essais, etat, rmrr_couvertes;
     uint64_t ram_basse, ram_haute, mode;
     uint16_t coupees, restees, ponts, fonctions;
+    /* Horloge : appel et retour d'ExitBootServices, cartes coupées, PMR armées. */
+    uint64_t tsc[4];
     struct nova_garde_unite u[NOVA_PMR_UNITES];
 };
 _Static_assert(sizeof(struct nova_garde_unite) == 136, "remise garde");
-_Static_assert(sizeof(struct nova_garde_rapport) == 64 + 16 * 136, "remise garde");
+_Static_assert(sizeof(struct nova_garde_rapport) == 96 + 16 * 136, "remise garde");
 
 static uint16_t nova_l16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 static uint64_t nova_l64(const uint8_t *p) {
@@ -344,12 +347,16 @@ static const char *nova_garde_armer(struct nova_garde_rapport *r, const uint8_t 
  * mais la perte est comptée et le noyau refusera de démarrer.
  */
 static void nova_garde_sortie(struct nova_garde_rapport *r) {
+    r->tsc[1] = NOVA_TSC();
     if (r->mode == NOVA_CARTES_COUPEES) {
-        NOVA_POINT(3);
+        /* Couper d'abord : dessiner prolongerait la fenêtre. */
         nova_couper(r);
+        r->tsc[2] = NOVA_TSC();
+        NOVA_POINT(3);
         NOVA_POINT(4);
     }
     if (r->mode >= NOVA_APRES_SORTIE && nova_tout_armer(r, true) != NULL) r->pertes++;
+    if (r->mode == NOVA_CARTES_COUPEES) r->tsc[3] = NOVA_TSC();
     for (uint32_t i = 0; i < r->unites; i++) {
         struct nova_garde_unite *u = &r->u[i];
         u->gsts_apres = NOVA_LIRE32(u->base + 0x1c);
