@@ -20,7 +20,7 @@ def run(argv, env):
     subprocess.run(argv, env=env, cwd=NOVA, check=True)
 
 
-def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False, prise_i219=False, irq_i219=False, lien_i219=False, trame_i219=False, refus_i219=False, reception_i219=False, ecriture_i219=False):
+def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False, prise_i219=False, irq_i219=False, lien_i219=False, trame_i219=False, refus_i219=False, reception_i219=False, ecriture_i219=False, journal_usb=False):
     out = out.resolve()
     root = protections.racine_build()
     if root not in out.parents or shutil.disk_usage(root).free < 32 << 30:
@@ -29,10 +29,10 @@ def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, no
     construire_paquets(
         out / "paquets", 68 << 20, identification=True, paquets_seuls=True
     )
-    return compiler_systeme(out, source, temoin, collecte, choix_collecte, novalogs, usb_natif, sondes_ibt, garde_i219, prise_i219, irq_i219, lien_i219, trame_i219, refus_i219, reception_i219, ecriture_i219)
+    return compiler_systeme(out, source, temoin, collecte, choix_collecte, novalogs, usb_natif, sondes_ibt, garde_i219, prise_i219, irq_i219, lien_i219, trame_i219, refus_i219, reception_i219, ecriture_i219, journal_usb)
 
 
-def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False, prise_i219=False, irq_i219=False, lien_i219=False, trame_i219=False, refus_i219=False, reception_i219=False, ecriture_i219=False):
+def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False, prise_i219=False, irq_i219=False, lien_i219=False, trame_i219=False, refus_i219=False, reception_i219=False, ecriture_i219=False, journal_usb=False):
     canal = protections.canal()
     cfg = {
         **os.environ,
@@ -97,6 +97,10 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
         feature = "novalogs-diagnostic-q35"
     if usb_natif:
         feature = "photo-decodeurs" if choix_collecte else "novalogs-usb-natif"
+    if journal_usb:
+        if feature != "photo-decodeurs" or garde_i219:
+            raise ValueError("Le journal sur la clé complète le profil photo, sans essai I219")
+        feature = "novalogs-usb-ecriture"
     if (collecte or choix_collecte or novalogs or usb_natif) and temoin is not None:
         raise ValueError("Collecte et témoin de laboratoire incompatibles")
     if temoin is not None:
@@ -153,8 +157,10 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
             raise ValueError(f"Image utilisateur absente : {path.name}")
     duree = 8 if choix_collecte else 0
     chemin = "    protocol: limine\n    path: boot():/NOVAOS.ELF#" + hashlib.blake2b(kernel).hexdigest()
-    cmdline = "smp-test sans-qr" if choix_collecte else "smp-test"
+    cmdline = "smp-test sans-qr" if choix_collecte and not journal_usb else "smp-test"
     titre = "essai DMA et releve I219" if garde_i219 else "diagnostic passif"
+    if journal_usb:
+        titre += " + journal sur la cle USB"
     if garde_i219:
         # Armer avant ExitBootServices fige le firmware du Dynabook.
         titre = "essai v10 ACTIF : une ecriture interdite, refus attendu" if ecriture_i219 else "essai v9 ACTIF : une seule trame recue du Mac" if reception_i219 else "essai v8 ACTIF : un acces interdit, refus attendu" if refus_i219 else "essai v7 ACTIF : une seule trame envoyee au Mac" if trame_i219 else "essai v6 ACTIF : etat du cable reseau, sans envoi" if lien_i219 else "essai v5 ACTIF : prise de la carte reseau, une interruption" if irq_i219 else "essai ACTIF : prise de la carte reseau" if prise_i219 else "essai DMA : lecture seule"
@@ -163,7 +169,7 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     menu = (f"timeout: {duree}\neditor_enabled: no\nremember_last_entry: no\nserial: yes\nhash_mismatch_panic: yes\n"
             f"\n/NovaOS {titre}\n{chemin}\n    kaslr: yes\n    cmdline: {cmdline}\n")
     # Une planche QR cacherait l'écran de l'essai : une seule entrée.
-    if choix_collecte and not garde_i219:
+    if choix_collecte and not garde_i219 and not journal_usb:
         menu += f"\n/NovaOS diagnostic passif + collecte QR\n{chemin}\n    kaslr: yes\n    cmdline: smp-test\n"
         menu += f"\n/NovaOS diagnostic passif + QR brut sans compression\n{chemin}\n    kaslr: yes\n    cmdline: smp-test qr-brut\n"
     conf = menu.encode("ascii")
@@ -227,6 +233,8 @@ if __name__ == "__main__":
     mode.add_argument("--novalogs-q35", action="store_true", help="Export post-EBS si bail Q35, sinon collecte QR")
     mode.add_argument("--novalogs-usb", action="store_true", help="Observer la provenance USB sans signataire du banc")
     mode.add_argument("--photo-decodeurs", action="store_true", help="Photo par défaut, secours QR facultatif")
+    mode.add_argument("--journal-usb", action="store_true",
+                      help="Photo par défaut, puis journal écrit sur la clé par le pilote USB natif, sous la garde DMA permanente")
     p.add_argument("--garde-i219", action="store_true",
                    help="Avec --photo-decodeurs : garde DMA active et relevé de l'I219 en lecture seule")
     p.add_argument("--prise-i219", action="store_true",
@@ -246,4 +254,4 @@ if __name__ == "__main__":
     p.add_argument("--sonde-ibt", action="append", default=[], metavar="SYMBOLE",
                    help="Noyau d'essai : cible volontairement sans ENDBR64")
     a = p.parse_args()
-    assembler(a.sortie, a.source_limine.resolve(strict=True), a.temoin_q35, a.collecte_pci, a.choix_collecte or a.photo_decodeurs, a.novalogs_q35, a.novalogs_usb or a.photo_decodeurs, a.sonde_ibt, a.garde_i219, a.prise_i219, a.interruption_i219, a.lien_i219, a.trame_i219, a.refus_i219, a.reception_i219, a.ecriture_i219)
+    assembler(a.sortie, a.source_limine.resolve(strict=True), a.temoin_q35, a.collecte_pci, a.choix_collecte or a.photo_decodeurs or a.journal_usb, a.novalogs_q35, a.novalogs_usb or a.photo_decodeurs or a.journal_usb, a.sonde_ibt, a.garde_i219, a.prise_i219, a.interruption_i219, a.lien_i219, a.trame_i219, a.refus_i219, a.reception_i219, a.ecriture_i219, a.journal_usb)
