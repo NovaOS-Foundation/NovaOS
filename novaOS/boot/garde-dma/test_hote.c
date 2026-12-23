@@ -36,7 +36,22 @@ static void e64(uint64_t a, uint64_t v) {
 static unsigned etapes; static uint32_t classe = 3;
 #define NOVA_CLASSE(f) ((f) == 0x10 ? classe : 1)
 #define NOVA_ETAPE(n, faite) (etapes = etapes * 100 + (n) * 10 + (faite))
+#define NOVA_POINT(n) (etapes = etapes * 100 + (n) * 10 + 9)
+/* Bus simulé : 3 bus, 32 fonctions possibles par bus en fonction 0. */
+static uint32_t pci[3][32][8]; static uint32_t collee = ~0u; static unsigned ordre[64], n_ordre;
+static uint32_t pl(uint32_t x, uint32_t o) { return x >> 8 < 3 && (x & 7) == 0 ? pci[x >> 8][x >> 3 & 31][o / 4] : ~0u; }
+static void pc(uint32_t x, uint32_t v) { ordre[n_ordre++] = x; if (x != collee) { uint32_t *c = &pci[x >> 8][x >> 3 & 31][1]; *c = (*c & 0xffff0000) | v; } }
+#define NOVA_PCI32(x, o) pl(x, o)
+#define NOVA_COMMANDE(x, v) pc(x, v)
 #include "nova_garde_pmr.h"
+static void fonction(int b, int d, uint32_t classe, int secondaire, uint32_t cmd) {
+    uint32_t *c = pci[b][d]; c[0] = 0x12348086; c[1] = 0x100000 | cmd; c[2] = classe << 24; c[3] = secondaire ? 1 << 16 : 0; c[6] = secondaire << 8;
+}
+static void bus(void) {
+    memset(pci, 0xff, sizeof pci); collee = ~0u; n_ordre = 0;
+    fonction(0, 0, 6, 0, 6); fonction(0, 2, 3, 0, 7); fonction(0, 20, 12, 0, 6); fonction(0, 29, 6, 1, 7);
+    fonction(1, 0, 6, 2, 7); fonction(2, 0, 1, 0, 6); fonction(2, 1, 3, 0, 7);
+}
 
 static uint8_t T[1024], C[480]; static uint32_t nt; static size_t nc;
 static void p(uint8_t *d, uint64_t v, int n) { while (n--) { *d++ = v; v >>= 8; } }
@@ -126,6 +141,22 @@ int main(void) {
     nova_garde_sortie(&R); assert(R.pertes == 0 && l32(BASE + 0x1064) == 0x80000001u && l32(BASE + 0x64) == 0);
     neuf(4); propre(); R.mode = 2; assert(!armer()); U[2].muette = true; nova_garde_sortie(&R); assert(R.pertes);
     REFUS(R.mode = 1, 4, "ecran sans unite propre");
-    REFUS(R.mode = 3, 4, "mode inconnu");
+    REFUS(R.mode = 4, 4, "mode inconnu");
+    /* Correction : rien d'écrit avant la sortie ; ensuite ponts, cartes, puis PMR. */
+    neuf(4); propre(); rmrr(0x64000000, 0x68800000, 2); bus(); R.mode = 3; etapes = 0;
+    assert(!armer() && !armer() && n_ordre == 0 && etapes == 0 && l32(BASE + 0x64) == 0 && l32(BASE + 0x3064) == 0);
+    nova_garde_sortie(&R); assert(R.pertes == 0 && R.etat == 2 && etapes == 39495969);
+    assert(R.fonctions == 5 && R.ponts == 2 && R.coupees == 5 && R.restees == 0);
+    assert(n_ordre == 5 && ordre[0] == 29 << 3 && ordre[1] == 0x100 && ordre[2] == 20 << 3);
+    assert(pci[0][2][1] == 0x100007 && pci[0][0][1] == 0x100006 && pci[2][0][1] == 0x100002 && pci[2][1][1] == 0x100003);
+    for (int i = 0; i < 4; i++) assert(l32(BASE + i * 4096 + 0x64) == 0x80000001u);
+    assert(R.u[0].plm_limite == 0x5a700000);
+    /* Une carte qui refuse la coupure est comptée ; les PMR restent posées. */
+    neuf(4); propre(); bus(); collee = 0x200; R.mode = 3; assert(!armer()); nova_garde_sortie(&R);
+    assert(R.restees == 1 && R.coupees == 4 && R.pertes == 0);
+    /* Carte débranchée entre-temps, pont en boucle. */
+    neuf(4); propre(); bus(); R.mode = 3; pci[2][0][6] = 0; pci[1][0][6] = 0; assert(!armer() && R.unites == 4 && nova_n_maitres == 3);
+    neuf(4); propre(); bus(); R.mode = 3; assert(!armer()); memset(pci[2][0], 0xff, 32); nova_garde_sortie(&R); assert(R.coupees == 4 && R.restees == 0);
+    neuf(4); propre(); bus(); R.mode = 3; assert(!armer()); U[1].muette = true; nova_garde_sortie(&R); assert(R.pertes);
     puts("garde PMR du chargeur : tous les cas passent"); return 0;
 }
