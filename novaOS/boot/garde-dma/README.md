@@ -41,4 +41,5 @@ dans un système livré.
 Le premier essai sur le Dynabook
 (22/12/2026) a donné un écran noir, le second un gel dans `ExitBootServices`,
 le troisième (23/12/2026) a réussi en lecture seule, le quatrième a pris puis
-rendu la carte réseau.
+rendu la carte réseau, le cinquième y a ajouté une seule interruption. Le profil
+`lien-i219` lit l'état du câble pendant la prise, sans interruption ni trame.
