@@ -15,7 +15,7 @@ partagée avec d'autres périphériques dans cette situation est refusée.
 
 Options pour l'image d'essai, choisies par la ligne de commande et
 refusées par tout noyau construit sans `releve-i219`. La cible `prise-i219`
-(prise de la carte sans interruption ni DMA) n'accepte que la dernière :
+(prise de la carte sans DMA, avec un seul message pour `interruption-i219`) n'accepte que la dernière :
 
 | Option | Effet | Reste ouvert avant le relais du noyau |
 |---|---|---|
@@ -40,4 +40,5 @@ dans un système livré.
 
 Le premier essai sur le Dynabook
 (22/12/2026) a donné un écran noir, le second un gel dans `ExitBootServices`,
-le troisième (23/12/2026) a réussi en lecture seule.
+le troisième (23/12/2026) a réussi en lecture seule, le quatrième a pris puis
+rendu la carte réseau.
