@@ -160,7 +160,9 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     cmdline = "smp-test sans-qr" if choix_collecte and not journal_usb else "smp-test"
     titre = "essai DMA et releve I219" if garde_i219 else "diagnostic passif"
     if journal_usb:
-        titre += " + journal sur la cle USB"
+        # Le noyau pose la garde DMA : l'intitulé doit le dire avant le choix.
+        titre = "essai protection DMA permanente + journal sur la cle USB"
+        duree = 15
     if garde_i219:
         # Armer avant ExitBootServices fige le firmware du Dynabook.
         titre = "essai v10 ACTIF : une ecriture interdite, refus attendu" if ecriture_i219 else "essai v9 ACTIF : une seule trame recue du Mac" if reception_i219 else "essai v8 ACTIF : un acces interdit, refus attendu" if refus_i219 else "essai v7 ACTIF : une seule trame envoyee au Mac" if trame_i219 else "essai v6 ACTIF : etat du cable reseau, sans envoi" if lien_i219 else "essai v5 ACTIF : prise de la carte reseau, une interruption" if irq_i219 else "essai ACTIF : prise de la carte reseau" if prise_i219 else "essai DMA : lecture seule"
