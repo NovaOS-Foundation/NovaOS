@@ -28,8 +28,8 @@ SCREENS = {
 def wait_for_serial(vm, log, expected):
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline and vm.poll() is None:
-        # v0.25.1/v0.25.2 : les bilans « DMA ferme » et « CFI : » suivent la bannière.
-        data = re.sub(rb"(?:DMA ferme|CFI :)[^\r\n]*\r\n", b"", log.read_bytes()) if log.exists() else b""
+        # v0.25.1 et suivantes : les bilans « DMA ferme », « GARDE DMA » et « CFI : » suivent la bannière.
+        data = re.sub(rb"(?:DMA ferme|GARDE DMA|VTDM APIC|CFI :)[^\r\n]*\r\n", b"", log.read_bytes()) if log.exists() else b""
         if BANNER + expected.encode() + b"\r\n" in data:
             return
         time.sleep(0.05)
