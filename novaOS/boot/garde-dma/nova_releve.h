@@ -9,22 +9,9 @@
 #define NOVA_RELEVE
 #include <lib/nova_garde_pmr.h>
 extern struct nova_garde_rapport *nova_garde;
+extern bool nova_garde_essai;
 uint32_t nova_pci32(uint32_t devfn, uint32_t o);
 void nova_etape(uint32_t n, bool faite);
-
-/* La page est-elle projetée par le firmware ? Sinon, la lire planterait. */
-static bool nova_projetee(uint64_t va) {
-    uint64_t t, cr4;
-    asm volatile ("mov %%cr3, %0" : "=r" (t));
-    asm volatile ("mov %%cr4, %0" : "=r" (cr4));
-    for (int d = cr4 & (1 << 12) ? 48 : 39; d >= 12; d -= 9) {
-        uint64_t e = mminq((t & 0xffffffffff000ull) + ((va >> d) & 511) * 8);
-        if (!(e & 1)) return false;
-        if (d == 12 || (d <= 30 && e & 128)) return true;
-        t = e;
-    }
-    return false;
-}
 
 static void nova_releve_ecran(uint64_t rmrr, uint64_t rmrr_fin) {
     EFI_GUID guide = EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID;

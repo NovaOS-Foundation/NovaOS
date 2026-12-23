@@ -31,6 +31,24 @@
 #define NOVA_PCI32(bdf, o) nova_pci32(bdf, o)
 #define NOVA_COMMANDE(bdf, v) nova_commande(bdf, v)
 #define NOVA_TSC() rdtsc()
+#define NOVA_PROJETEE(va) nova_projetee(va)
+/*
+ * Droits de la page dans les tables du firmware : 0 absente, 1 lecture,
+ * 3 lecture et écriture. Lire une page absente planterait la machine.
+ */
+static uint32_t nova_projetee(uint64_t va) {
+    uint64_t t, cr4, droits = 3;
+    asm volatile ("mov %%cr3, %0" : "=r" (t));
+    asm volatile ("mov %%cr4, %0" : "=r" (cr4));
+    for (int d = cr4 & (1 << 12) ? 48 : 39; d >= 12; d -= 9) {
+        uint64_t e = mminq((t & 0xffffffffff000ull) + ((va >> d) & 511) * 8);
+        droits &= e;
+        if (!(droits & 1)) return 0;
+        if (d == 12 || (d <= 30 && e & 128)) return (uint32_t)droits;
+        t = e;
+    }
+    return 0;
+}
 #endif
 
 /* Protection complète, armée avant la sortie du firmware. */
@@ -45,6 +63,13 @@
  * les ponts puis les cartes perdent le bus mastering et les PMR sont armées.
  */
 #define NOVA_CARTES_COUPEES 3
+/*
+ * Système ordinaire (requête de révision 1) : même ordre, sans repère, sans
+ * pause et sans arrêt. Une étape impossible est laissée au noyau, qui coupe
+ * les cartes et pose sa propre protection de toute façon.
+ */
+#define NOVA_ORDINAIRE 4
+#define NOVA_COUPE(m) ((m) == NOVA_CARTES_COUPEES || (m) == NOVA_ORDINAIRE)
 #define NOVA_PMR_UNITES 16
 #define NOVA_MAITRES 128
 #define NOVA_PMR_ACTIVES 0x80000001u
@@ -87,6 +112,8 @@ static uint64_t nova_l64(const uint8_t *p) {
 #ifndef NOVA_RELEVE
 /* Attribué par le protocole Limine quand le noyau demande la garde. */
 struct nova_garde_rapport *nova_garde;
+/* Vrai pour les seuls modes d'essai : un arrêt y redémarre la machine. */
+bool nova_garde_essai;
 
 /* Fonctions à couper, recensées avant la sortie : actives d'abord, ponts en tête. */
 static uint16_t nova_maitres[NOVA_MAITRES];
@@ -275,7 +302,8 @@ static const char *nova_ecran(struct nova_garde_rapport *r, const uint8_t *dmar,
     }
     if (r->mode == NOVA_COMPLETE) return NULL;
     if (r->mode == NOVA_CARTES_COUPEES) return nova_recenser() ? NULL : "trop de cartes PCI";
-    if (r->mode > NOVA_CARTES_COUPEES) return "mode inconnu";
+    if (r->mode == NOVA_ORDINAIRE) return NULL; /* recensement déjà fait */
+    if (r->mode > NOVA_ORDINAIRE) return "mode inconnu";
     if (propre == NULL || propre->drapeaux & 4) return "ecran sans unite propre";
     propre->drapeaux |= 2;
     return NOVA_LIRE32(propre->base + 0x64) & NOVA_PMR_ACTIVES ? "PMR deja active par le firmware" : NULL;
@@ -292,7 +320,7 @@ static const char *nova_tout_armer(struct nova_garde_rapport *r, bool premier) {
             if (refus) return refus;
             faite = true;
         }
-        if (premier && r->mode != NOVA_CARTES_COUPEES) NOVA_ETAPE(2 + ecran, faite);
+        if (premier && !NOVA_COUPE(r->mode)) NOVA_ETAPE(2 + ecran, faite);
     }
     return NULL;
 }
@@ -323,6 +351,7 @@ static const char *nova_garde_armer(struct nova_garde_rapport *r, const uint8_t 
         struct nova_garde_unite *u = &r->u[vus++];
         uint64_t b = nova_l64(e + 8);
         if (b == 0 || (b & 4095) || nova_l16(e + 6) != 0) return "unite VT-d";
+        if (NOVA_PROJETEE(b) != 3) return "unite VT-d non projetee";
         defauts += e[4] & 1;
         u->drapeaux = (e[4] & 1) << 2 | (nova_affichage(e, 16, l) >= 0);
         u->plafond = 0;
@@ -348,6 +377,36 @@ static const char *nova_garde_armer(struct nova_garde_rapport *r, const uint8_t 
     if (refus) return refus;
     r->etat = 1;
     return r->mode >= NOVA_APRES_SORTIE ? NULL : nova_tout_armer(r, premier);
+}
+
+/*
+ * Système ordinaire, avant chaque essai d'ExitBootServices. Lectures seules.
+ * Le recensement passe d'abord : les cartes seront coupées même sans VT-d.
+ * Une liste incomplète est coupée quand même, mais jamais dite complète.
+ */
+static bool nova_recensee;
+static void nova_garde_preparer(struct nova_garde_rapport *r, const uint8_t *dmar,
+                                const uint8_t *carte, size_t taille, size_t pas) {
+    r->etat = 0;
+    nova_recensee = nova_recenser();
+    if (nova_garde_armer(r, dmar, carte, taille, pas) != NULL) r->etat = 0;
+}
+
+/* Système ordinaire, juste après la sortie : cartes coupées, puis PMR. */
+static void nova_garde_reduire(struct nova_garde_rapport *r) {
+    r->tsc[1] = NOVA_TSC();
+    nova_couper(r);
+    r->tsc[2] = NOVA_TSC();
+    bool armees = r->etat == 1 && nova_tout_armer(r, false) == NULL;
+    r->tsc[3] = NOVA_TSC();
+    nova_verifier_coupure(r);
+    for (uint32_t i = 0; r->etat == 1 && i < r->unites; i++) {
+        struct nova_garde_unite *u = &r->u[i];
+        u->gsts_apres = NOVA_LIRE32(u->base + 0x1c);
+        u->pmen_apres = NOVA_LIRE32(u->base + 0x64);
+    }
+    /* 2 : tout est coupé et armé. 3 : protection partielle, le noyau la pose. */
+    r->etat = armees && nova_recensee ? 2 : 3;
 }
 
 /*

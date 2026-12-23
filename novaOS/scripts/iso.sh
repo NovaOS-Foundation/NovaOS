@@ -4,6 +4,7 @@ root=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 . "$root/scripts/target.sh"
 
 (cd "$root/third_party/limine" && shasum -a 256 -c SHA256SUMS)
+(cd "$root/third_party/limine-garde" && shasum -a 256 -c SHA256SUMS)
 iso="$root/$iso"
 mkdir -p "$root/build"
 stage=$(mktemp -d "${NOVAOS_TMPDIR:-$root/build}/iso.XXXXXXXX")
@@ -17,8 +18,11 @@ if [ "$efi_loader" = "BOOTAA64.EFI" ]; then
     python3 -B "$root/scripts/efi_relais_cd.py" "$limine/limine-uefi-cd.bin" \
         "$esp/$efi_loader" "$stage/root/boot/limine-uefi-cd.bin"
 else
-    cp "$limine/limine-uefi-cd.bin" "$stage/root/boot/"
-    cp "$limine/$efi_loader" "$esp/"
+    # Limine 10.8.5 avec la garde DMA de NovaOS (boot/garde-dma) : les cartes sont
+    # coupées et les unités VT-d armées dès la sortie du firmware.
+    cp "$root/third_party/limine-garde/$efi_loader" "$esp/"
+    python3 -B "$root/scripts/efi_garde_cd.py" "$limine/limine-uefi-cd.bin" \
+        "$esp/$efi_loader" "$stage/root/boot/limine-uefi-cd.bin"
 fi
 cp "$root/boot/limine.conf" "$stage/root/"
 if [ "$#" -ne 0 ]; then

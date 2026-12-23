@@ -38,12 +38,15 @@ static unsigned etapes; static uint32_t classe = 3;
 #define NOVA_ETAPE(n, faite) (etapes = etapes * 100 + (n) * 10 + (faite))
 #define NOVA_POINT(n) (etapes = etapes * 100 + (n) * 10 + 9)
 /* Bus simulé : 3 bus, 32 fonctions possibles par bus en fonction 0. */
-static uint32_t pci[3][32][8]; static uint32_t collee = ~0u; static unsigned ordre[64], n_ordre;
-static uint32_t pl(uint32_t x, uint32_t o) { return x >> 8 < 3 && (x & 7) == 0 ? pci[x >> 8][x >> 3 & 31][o / 4] : ~0u; }
+static uint32_t pci[3][32][8]; static uint32_t collee = ~0u; static unsigned ordre[256], n_ordre;
+static uint32_t beaucoup = 1; /* fonctions visibles par emplacement, mêmes registres */
+static uint32_t pl(uint32_t x, uint32_t o) { return x >> 8 < 3 && (x & 7) < beaucoup ? pci[x >> 8][x >> 3 & 31][o / 4] | (o == 0xc && beaucoup > 1 ? 1u << 23 : 0) : ~0u; }
 static void pc(uint32_t x, uint32_t v) { ordre[n_ordre++] = x; if (x != collee) { uint32_t *c = &pci[x >> 8][x >> 3 & 31][1]; *c = (*c & 0xffff0000) | v; } }
 #define NOVA_PCI32(x, o) pl(x, o)
 #define NOVA_COMMANDE(x, v) pc(x, v)
 static uint64_t horloge; static unsigned coupes_a[8], n_tsc;
+static uint64_t cachee;
+#define NOVA_PROJETEE(a) ((a) == cachee ? 0u : 3u)
 #define NOVA_TSC() (coupes_a[n_tsc++ & 7] = n_ordre, ++horloge)
 #include "nova_garde_pmr.h"
 static void fonction(int b, int d, uint32_t classe, int secondaire, uint32_t cmd) {
@@ -143,7 +146,7 @@ int main(void) {
     nova_garde_sortie(&R); assert(R.pertes == 0 && l32(BASE + 0x1064) == 0x80000001u && l32(BASE + 0x64) == 0);
     neuf(4); propre(); R.mode = 2; assert(!armer()); U[2].muette = true; nova_garde_sortie(&R); assert(R.pertes);
     REFUS(R.mode = 1, 4, "ecran sans unite propre");
-    REFUS(R.mode = 4, 4, "mode inconnu");
+    REFUS(R.mode = 5, 4, "mode inconnu");
     /* Correction : rien d'écrit avant la sortie ; ensuite ponts, cartes, puis PMR. */
     neuf(4); propre(); rmrr(0x64000000, 0x68800000, 2); bus(); R.mode = 3; etapes = 0;
     assert(!armer() && !armer() && n_ordre == 0 && etapes == 0 && l32(BASE + 0x64) == 0 && l32(BASE + 0x3064) == 0);
@@ -165,5 +168,28 @@ int main(void) {
     neuf(4); propre(); bus(); R.mode = 3; pci[2][0][6] = 0; pci[1][0][6] = 0; assert(!armer() && R.unites == 4 && nova_n_maitres == 3);
     neuf(4); propre(); bus(); R.mode = 3; assert(!armer()); memset(pci[2][0], 0xff, 32); nova_garde_sortie(&R); assert(R.coupees == 4 && R.restees == 0);
     neuf(4); propre(); bus(); R.mode = 3; assert(!armer()); U[1].muette = true; nova_garde_sortie(&R); assert(R.pertes);
+    neuf(2); cachee = BASE + 4096; assert(!strcmp(armer(), "unite VT-d non projetee")); cachee = 0;
+    /* Système ordinaire : même ordre, aucun repère, aucun refus fatal. */
+#define PREPARER(prep) do { neuf(4); propre(); rmrr(0x64000000, 0x68800000, 2); bus(); R.mode = NOVA_ORDINAIRE; etapes = 0; prep; nova_garde_preparer(&R, T, C, nc, 48); } while (0)
+#define COUPEES() (R.coupees == 5 && !(pci[2][0][1] & 4) && !(pci[0][20][1] & 4) && pci[0][2][1] & 4)
+    PREPARER(); assert(R.etat == 1 && n_ordre == 0 && l32(BASE + 0x64) == 0);
+    nova_garde_preparer(&R, T, C, nc, 48); assert(R.etat == 1 && n_ordre == 0); /* nouvel essai de sortie */
+    n_tsc = 0; nova_garde_reduire(&R); assert(R.etat == 2 && R.pertes == 0 && R.restees == 0 && etapes == 0 && COUPEES());
+    assert(ordre[0] == 29 << 3 && coupes_a[0] == 0 && coupes_a[1] == 5);
+    for (int i = 0; i < 4; i++) assert(R.u[i].pmen_apres == 0x80000001u);
+    /* Table absente, refusée ou unité illisible : cartes coupées, rien d'armé. */
+    PREPARER(T[60]++); assert(R.etat == 0); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0);
+    PREPARER(cachee = BASE + 0x2000); cachee = 0; nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0);
+    PREPARER(p(U[1].r + 8, 0xd2008c40660442, 8)); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0);
+    PREPARER(); nova_garde_preparer(&R, NULL, C, nc, 48); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES());
+    /* Le firmware a déjà des PMR, ou une unité ne répond pas : jamais dit complet. */
+    PREPARER(p(U[1].r + 0x64, 0x80000001, 4)); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES());
+    PREPARER(U[2].muette = true); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0);
+    /* Une carte qui refuse la coupure reste signalée au noyau. */
+    PREPARER(); collee = 0x200; nova_garde_reduire(&R); assert(R.restees == 1 && R.coupees == 4 && R.etat == 2);
+    /* Trop de cartes : coupées dans la limite, jamais dit complet. */
+    neuf(4); propre(); bus(); R.mode = NOVA_ORDINAIRE;
+    fonction(1, 0, 6, 2, 7); for (int d = 1; d < 32; d++) { fonction(1, d, 2, 0, 6); fonction(2, d, 2, 0, 6); fonction(0, d, d == 2 ? 3 : d == 29 ? 6 : 2, d == 29, 6); }
+    beaucoup = 2; nova_garde_preparer(&R, T, C, nc, 48); assert(R.etat == 1 && !nova_recensee); n_ordre = 0; nova_garde_reduire(&R); assert(R.etat == 3 && R.coupees > 60 && nova_n_maitres == NOVA_MAITRES); beaucoup = 1;
     puts("garde PMR du chargeur : tous les cas passent"); return 0;
 }

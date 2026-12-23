@@ -1,6 +1,6 @@
 --- a/common/lib/misc.c
 +++ b/common/lib/misc.c
-@@ -244,10 +244,55 @@
+@@ -244,10 +244,56 @@
  #endif
  
  no_unwind bool efi_boot_services_exited = false;
@@ -39,6 +39,7 @@
 +}
 +
 +void nova_etape(uint32_t n, bool faite) {
++    if (nova_garde->mode == NOVA_ORDINAIRE) return;
 +    nova_carre(n, faite);
 +    stall(2000000);
 +}
@@ -56,13 +57,17 @@
      EFI_MEMORY_DESCRIPTOR tmp_mmap[1];
      efi_mmap_size = sizeof(tmp_mmap);
  
-@@ -283,6 +328,26 @@
+@@ -283,6 +329,30 @@
          goto fail;
      }
  
 +#if defined (__x86_64__)
 +    // NovaOS : protection DMA continue, armée à chaque essai avant la sortie.
-+    if (nova_garde != NULL) {
++    if (nova_garde != NULL && nova_garde->mode == NOVA_ORDINAIRE) {
++        // Aucun refus ici : le noyau décide avec sa propre vérification.
++        nova_garde_preparer(nova_garde, acpi_get_table("DMAR", 0),
++                            (void *)efi_mmap, efi_mmap_size, efi_desc_size);
++    } else if (nova_garde != NULL) {
 +        const char *refus = nova_garde_armer(nova_garde, acpi_get_table("DMAR", 0),
 +                                             (void *)efi_mmap, efi_mmap_size, efi_desc_size);
 +        if (refus != NULL) {
@@ -83,12 +88,14 @@
      // Be gone, UEFI!
      status = gBS->ExitBootServices(efi_image_handle, efi_mmap_key);
      if (status) {
-@@ -305,6 +370,14 @@
+@@ -305,6 +375,16 @@
  #error Unknown architecture
  #endif
  
 +#if defined (__x86_64__)
-+    if (nova_garde != NULL) {
++    if (nova_garde != NULL && nova_garde->mode == NOVA_ORDINAIRE) {
++        nova_garde_reduire(nova_garde);
++    } else if (nova_garde != NULL) {
 +        // Sans délai avant l'armement tardif : le repère vient ensuite.
 +        nova_garde_sortie(nova_garde);
 +        nova_etape(nova_garde->mode == NOVA_CARTES_COUPEES ? 7 : 5, true);
@@ -114,8 +121,8 @@
  #elif defined (UEFI)
 +#if defined (__x86_64__)
 +        // Essai NovaOS : écran peut-être perdu, le redémarrage rend le refus visible.
-+        extern void *nova_garde;
-+        if (nova_garde != NULL) {
++        extern bool nova_garde_essai;
++        if (nova_garde_essai) {
 +            print("Redemarrage dans 60 secondes.\n");
 +            stall(60000000);
 +            outb(0xcf9, 2);
@@ -137,7 +144,7 @@
  #include <pxe/tftp.h>
  #include <drivers/edid.h>
  #include <drivers/vga_textmode.h>
-@@ -922,6 +925,31 @@
+@@ -922,6 +925,39 @@
  FEAT_END
  #endif
  
@@ -147,7 +154,9 @@
 +    // entre GetMemoryMap et ExitBootServices.
 +    struct limine_bootloader_info_request *garde_req = _get_request((uint64_t[4]){
 +        LIMINE_COMMON_MAGIC, 0x7d1f0c5a9be34e62, 0xd3a86b1475f2c09e});
-+    if (garde_req == NULL || garde_req->revision != 0) {
++    // Révision 0 : essais. Révision 1 : système ordinaire, silencieux et sans arrêt.
++    if (garde_req == NULL || garde_req->revision > 1
++     || (garde_req->revision == 1 && !keep_iommu)) {
 +        break;
 +    }
 +    if (!keep_iommu) {
@@ -161,15 +170,21 @@
 +    nova_garde->mode = strcmp(cmdline, "smp-test sans-qr garde-ecran-exempte") == 0 ? 1
 +                     : strcmp(cmdline, "smp-test sans-qr garde-apres-sortie") == 0 ? 2
 +                     : strcmp(cmdline, "smp-test sans-qr garde-cartes-coupees") == 0 ? 3 : 0;
++    if (garde_req->revision == 1) {
++        nova_garde->mode = NOVA_ORDINAIRE;
++    }
++    nova_garde_essai = garde_req->revision == 0;
 +    garde_req->response = reported_addr((void *)garde);
-+    nova_releve(nova_garde->mode);
++    if (nova_garde_essai) {
++        nova_releve(nova_garde->mode);
++    }
 +FEAT_END
 +#endif
 +
      // Bootloader info feature
  FEAT_START
      struct limine_bootloader_info_request *bootloader_info_request = get_request(LIMINE_BOOTLOADER_INFO_REQUEST_ID);
-@@ -1698,6 +1726,9 @@
+@@ -1698,6 +1734,9 @@
      rm_int(0x15, &r, &r);
  #endif
  

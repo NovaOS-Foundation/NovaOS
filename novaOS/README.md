@@ -183,6 +183,8 @@ Les journaux et bilans de la matrice RAM sont conservés dans `build/`. Le test 
 
 ## Provenance de Limine
 
+Sur PC (x86_64), l’ISO démarre `third_party/limine-garde/BOOTX64.EFI` : la même version 10.8.5, reconstruite depuis l’archive officielle vérifiée avec le seul ajout de `boot/garde-dma` (`chargeur.sh archive source`, construction reproductible à l’octet près). Dès la sortie du firmware, les cartes perdent l’accès direct à la mémoire et les unités VT-d interdisent toute la mémoire vive, jusqu’à la protection posée par le noyau. [Garde DMA](boot/garde-dma/README.md)
+
 Les fichiers `BOOTX64.EFI`, `BOOTAA64.EFI` et `limine-uefi-cd.bin` proviennent de la distribution binaire officielle **v10.8.5**, commit `7a9013f305de0bea1f6310e76e7baba30499fef0`. Leurs empreintes SHA-256 sont contrôlées à chaque création d’ISO. Sur le CD AArch64 de développement, le relais UEFI de NovaOS s’exécute en premier puis charge le binaire Limine vérifié sous le nom `LIMINE.EFI`. [Contrat du BootID](docs/bootid-phase1-v0.21.0.md)
 
 Le noyau utilise la révision de base 3 du protocole via la crate `limine` 0.5.0. Les licences des composants tiers sont incluses dans `licenses/` et sur l’ISO. [Distribution Limine épinglée](https://github.com/Limine-Bootloader/Limine/tree/7a9013f305de0bea1f6310e76e7baba30499fef0) · [Liaisons Rust 0.5.0](https://docs.rs/limine/0.5.0/limine/)

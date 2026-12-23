@@ -6,6 +6,25 @@ régions protégées VT-d (PMR) de toutes les unités, entre `GetMemoryMap` et
 (`garde-dma-pmr` dans NovaKernel). Le noyau installe ensuite sa traduction en
 refus par défaut, puis seulement rend les PMR.
 
+## Système ordinaire
+
+Le noyau ordinaire fait la même demande en révision 1. Le chargeur suit alors
+le seul ordre éprouvé sur le Dynabook (sortie du firmware, cartes coupées,
+unités armées), sans repère à l'écran, sans pause et sans arrêt. Rien n'est
+écrit avant la sortie du firmware. Si une étape échoue (table absente, unité
+illisible, plage refusée), les cartes restent coupées et le compte rendu porte
+l'état 3 au lieu de 2 : le noyau pose de toute façon sa propre protection, et
+l'indique dans son journal (`protegee_des_le_chargeur`).
+
+`third_party/limine-garde/BOOTX64.EFI` est ce chargeur, construit par
+`chargeur.sh archive source`. Deux constructions dans des dossiers différents
+donnent le même fichier. `scripts/efi_garde_cd.py` le place dans l'image EFI de
+l'ISO. Les binaires officiels de `third_party/limine` ne changent pas.
+
+Il reste une fenêtre entre la sortie du firmware et la coupure des cartes.
+
+## Modes d'essai
+
 Les plages du firmware sont toujours reprogrammées : sur le Dynabook TECRA
 A50-J elles sont vides, et poser `PMEN.EPM` seul ne protégerait rien.
 
