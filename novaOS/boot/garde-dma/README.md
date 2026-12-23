@@ -52,3 +52,12 @@ n'est ouvert que pour cet envoi. Tout est ensuite retiré, vidé et vérifié.
 `refus-i219` n'accorde que l'anneau. La trame est à une adresse interdite, où ne
 se trouve ni mémoire ni carte : VT-d doit refuser sa lecture et le noter. La
 carte reste ensuite fermée jusqu'à l'arrêt complet.
+
+`reception-i219` attend au contraire une seule trame du câble, émission arrêtée.
+Un seul descripteur est offert, le tampon n'est accordé qu'en écriture et rien
+n'est lu avant le retrait des pages. Le contenu est alors jugé sur une copie,
+comme une donnée hostile. Tout refus de VT-d laisse la carte fermée jusqu'à
+l'arrêt complet.
+
+`ecriture-i219` fait la même réception sans accorder le tampon : VT-d doit
+refuser l'écriture et la noter. Une clé ne porte qu'un seul de ces essais.
