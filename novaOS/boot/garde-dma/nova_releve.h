@@ -107,6 +107,6 @@ static void nova_releve(uint64_t mode) {
     } else {
         print("Carte EFI illisible\n");
     }
-    print("\nAucun registre VT-d ecrit a ce stade. Photographie cet ecran.\nSuite dans 20 secondes : ecran noir, puis des carres blancs, un par etape.\n");
-    stall(20000000);
+    print("\nAucun registre VT-d ecrit a ce stade. Photographie cet ecran.\nSuite dans 10 secondes : ecran noir, puis des carres blancs, un par etape.\n");
+    stall(10000000);
 }

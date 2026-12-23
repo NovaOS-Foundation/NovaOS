@@ -25,7 +25,7 @@
 +    outd(0xcf8, 0x80000000u | bdf << 8 | 4);
 +    outw(0xcfc, (uint16_t)v);
 +}
-+
+ 
 +// Un carré par étape, dessiné directement dans l'image. Gris : étape omise.
 +static void nova_carre(uint32_t n, bool faite) {
 +    if (fb_fbs_count != 0 && fb_fbs[0].framebuffer_bpp == 32
@@ -43,7 +43,7 @@
 +    stall(2000000);
 +}
 +#endif
- 
++
  bool efi_exit_boot_services(void) {
      EFI_STATUS status;
  
@@ -56,7 +56,7 @@
      EFI_MEMORY_DESCRIPTOR tmp_mmap[1];
      efi_mmap_size = sizeof(tmp_mmap);
  
-@@ -283,6 +328,23 @@
+@@ -283,6 +328,26 @@
          goto fail;
      }
  
@@ -77,10 +77,13 @@
 +    }
 +#endif
 +
++#if defined (__x86_64__)
++    if (nova_garde != NULL) nova_garde->tsc[0] = rdtsc();
++#endif
      // Be gone, UEFI!
      status = gBS->ExitBootServices(efi_image_handle, efi_mmap_key);
      if (status) {
-@@ -305,6 +367,14 @@
+@@ -305,6 +370,14 @@
  #error Unknown architecture
  #endif
  
@@ -150,9 +153,9 @@
 +    if (!keep_iommu) {
 +        panic(true, "NovaOS : garde DMA sans Keep IOMMU");
 +    }
-+    uint8_t *garde = ext_mem_alloc(64 + 16 * 136);
-+    memcpy(garde, "NVPMR001", 8);
-+    *(uint32_t *)(garde + 8) = 64 + 16 * 136;
++    uint8_t *garde = ext_mem_alloc(sizeof(struct nova_garde_rapport));
++    memcpy(garde, "NVPMR002", 8);
++    *(uint32_t *)(garde + 8) = sizeof(struct nova_garde_rapport);
 +    nova_garde = (void *)garde;
 +    // Modes d'essai : le noyau les refuse hors du profil de relevé.
 +    nova_garde->mode = strcmp(cmdline, "smp-test sans-qr garde-ecran-exempte") == 0 ? 1
