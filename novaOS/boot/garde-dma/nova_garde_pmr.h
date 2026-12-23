@@ -88,7 +88,7 @@ static uint64_t nova_l64(const uint8_t *p) {
 /* Attribué par le protocole Limine quand le noyau demande la garde. */
 struct nova_garde_rapport *nova_garde;
 
-/* Fonctions à couper, recensées avant la sortie : ponts d'abord. */
+/* Fonctions à couper, recensées avant la sortie : actives d'abord, ponts en tête. */
 static uint16_t nova_maitres[NOVA_MAITRES];
 static uint32_t nova_n_maitres, nova_n_ponts;
 
@@ -96,7 +96,7 @@ static uint32_t nova_n_maitres, nova_n_ponts;
 static bool nova_recenser(void) {
     uint8_t bus[256] = {1};
     nova_n_maitres = nova_n_ponts = 0;
-    for (int passe = 0; passe < 2; passe++) {
+    for (int passe = 0; passe < 4; passe++) {
         for (uint32_t b = 0; b < 256; b++) {
             for (uint32_t d = 0; bus[b] && d < 32; d++) {
                 for (uint32_t f = 0; f < 8; f++) {
@@ -106,11 +106,11 @@ static bool nova_recenser(void) {
                         continue;
                     }
                     uint32_t entete = NOVA_PCI32(x, 0xc) >> 16 & 0xff, classe = NOVA_PCI32(x, 8) >> 24;
-                    bool pont = (entete & 0x7f) == 1;
+                    bool pont = (entete & 0x7f) == 1, active = NOVA_PCI32(x, 4) & 4;
                     uint32_t suite = NOVA_PCI32(x, 0x18) >> 8 & 0xff;
                     if (pont && suite > b) bus[suite] = 1;
                     /* L'écran intégré garde son accès ; pont hôte et ISA n'ont pas de moteur. */
-                    if (pont == (passe == 0) && (pont || (classe != 6 && !(classe == 3 && b == 0)))) {
+                    if (passe == !active * 2 + !pont && (pont || (classe != 6 && !(classe == 3 && b == 0)))) {
                         if (nova_n_maitres == NOVA_MAITRES) return false;
                         nova_maitres[nova_n_maitres++] = (uint16_t)x;
                         nova_n_ponts += pont;
@@ -132,8 +132,17 @@ static void nova_couper(struct nova_garde_rapport *r) {
         /* Absente depuis le recensement : plus rien à couper. */
         if (c == 0xffff || !(c & 4)) continue;
         NOVA_COMMANDE(nova_maitres[i], c & ~4u);
-        if (NOVA_PCI32(nova_maitres[i], 4) & 4) r->restees++; else r->coupees++;
+        r->coupees++;
     }
+}
+
+/* Relecture, hors de la fenêtre : la protection est déjà posée. */
+static void nova_verifier_coupure(struct nova_garde_rapport *r) {
+    for (uint32_t i = 0; i < nova_n_maitres; i++) {
+        uint32_t c = NOVA_PCI32(nova_maitres[i], 4) & 0xffff;
+        if (c != 0xffff && c & 4) r->restees++;
+    }
+    r->coupees -= r->restees < r->coupees ? r->restees : r->coupees;
 }
 
 /* Fonction directe du bus zéro désignée par une portée, ou -1. */
@@ -283,8 +292,7 @@ static const char *nova_tout_armer(struct nova_garde_rapport *r, bool premier) {
             if (refus) return refus;
             faite = true;
         }
-        if (r->mode == NOVA_CARTES_COUPEES) NOVA_POINT(5 + ecran);
-        else if (premier) NOVA_ETAPE(2 + ecran, faite);
+        if (premier && r->mode != NOVA_CARTES_COUPEES) NOVA_ETAPE(2 + ecran, faite);
     }
     return NULL;
 }
@@ -349,14 +357,16 @@ static const char *nova_garde_armer(struct nova_garde_rapport *r, const uint8_t 
 static void nova_garde_sortie(struct nova_garde_rapport *r) {
     r->tsc[1] = NOVA_TSC();
     if (r->mode == NOVA_CARTES_COUPEES) {
-        /* Couper d'abord : dessiner prolongerait la fenêtre. */
         nova_couper(r);
         r->tsc[2] = NOVA_TSC();
-        NOVA_POINT(3);
-        NOVA_POINT(4);
     }
     if (r->mode >= NOVA_APRES_SORTIE && nova_tout_armer(r, true) != NULL) r->pertes++;
-    if (r->mode == NOVA_CARTES_COUPEES) r->tsc[3] = NOVA_TSC();
+    if (r->mode == NOVA_CARTES_COUPEES) {
+        r->tsc[3] = NOVA_TSC();
+        /* Relire et dessiner plus tôt prolongeraient la fenêtre. */
+        nova_verifier_coupure(r);
+        for (uint32_t n = 3; n < 7; n++) NOVA_POINT(n);
+    }
     for (uint32_t i = 0; i < r->unites; i++) {
         struct nova_garde_unite *u = &r->u[i];
         u->gsts_apres = NOVA_LIRE32(u->base + 0x1c);

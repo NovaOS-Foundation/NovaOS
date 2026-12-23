@@ -147,13 +147,17 @@ int main(void) {
     /* Correction : rien d'écrit avant la sortie ; ensuite ponts, cartes, puis PMR. */
     neuf(4); propre(); rmrr(0x64000000, 0x68800000, 2); bus(); R.mode = 3; etapes = 0;
     assert(!armer() && !armer() && n_ordre == 0 && etapes == 0 && l32(BASE + 0x64) == 0 && l32(BASE + 0x3064) == 0);
-    n_tsc = 0; nova_garde_sortie(&R); assert(R.pertes == 0 && R.etat == 2 && etapes == 39495969);
+    n_tsc = 0; nova_garde_sortie(&R); assert(R.pertes == 0 && R.etat == 2 && etapes == 39495969 && n_tsc == 3);
     assert(n_tsc == 3 && coupes_a[0] == 0 && coupes_a[1] == 5 && R.tsc[1] < R.tsc[2] && R.tsc[2] < R.tsc[3]);
     assert(R.fonctions == 5 && R.ponts == 2 && R.coupees == 5 && R.restees == 0);
     assert(n_ordre == 5 && ordre[0] == 29 << 3 && ordre[1] == 0x100 && ordre[2] == 20 << 3);
     assert(pci[0][2][1] == 0x100007 && pci[0][0][1] == 0x100006 && pci[2][0][1] == 0x100002 && pci[2][1][1] == 0x100003);
     for (int i = 0; i < 4; i++) assert(l32(BASE + i * 4096 + 0x64) == 0x80000001u);
     assert(R.u[0].plm_limite == 0x5a700000);
+    /* Carte inactive recensée en dernier ; réveillée par le firmware, elle est coupée aussi. */
+    neuf(4); propre(); bus(); fonction(0, 29, 6, 1, 3); fonction(0, 21, 12, 0, 2); R.mode = 3; assert(!armer() && nova_n_maitres == 6 && nova_n_ponts == 2);
+    assert(nova_maitres[0] == 0x100 && nova_maitres[1] == 20 << 3 && nova_maitres[4] == 29 << 3 && nova_maitres[5] == 21 << 3);
+    pci[0][21][1] |= 4; nova_garde_sortie(&R); assert(R.coupees == 5 && R.restees == 0 && !(pci[0][21][1] & 4));
     /* Une carte qui refuse la coupure est comptée ; les PMR restent posées. */
     neuf(4); propre(); bus(); collee = 0x200; R.mode = 3; assert(!armer()); nova_garde_sortie(&R);
     assert(R.restees == 1 && R.coupees == 4 && R.pertes == 0);
