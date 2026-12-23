@@ -11,9 +11,11 @@ refus par défaut, puis seulement rend les PMR.
 Le noyau ordinaire fait la même demande en révision 1. Le chargeur suit alors
 le seul ordre éprouvé sur le Dynabook (sortie du firmware, cartes coupées,
 unités armées), sans repère à l'écran, sans pause et sans arrêt. Rien n'est
-écrit avant la sortie du firmware. Si une étape échoue (table absente, unité
-illisible, plage refusée), les cartes restent coupées et le compte rendu porte
-l'état 3 au lieu de 2 : le noyau pose de toute façon sa propre protection, et
+écrit avant la sortie du firmware. Tous les bus sont recensés, même sans pont
+connu, et seuls les ponts hôte et ISA, au bit câblé, sont laissés de côté. Si
+une étape échoue (table absente, unité illisible, plage refusée, carte qui garde
+son bit), les autres cartes sont coupées, les autres unités armées quand c'est
+possible, et le compte rendu porte l'état 3 au lieu de 2 : le noyau pose de toute façon sa propre protection, et
 l'indique dans son journal (`protegee_des_le_chargeur`).
 
 `third_party/limine-garde/BOOTX64.EFI` est ce chargeur, construit par

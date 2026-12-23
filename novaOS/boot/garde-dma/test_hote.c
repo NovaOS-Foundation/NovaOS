@@ -180,13 +180,16 @@ int main(void) {
     /* Table absente, refusée ou unité illisible : cartes coupées, rien d'armé. */
     PREPARER(T[60]++); assert(R.etat == 0); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0);
     PREPARER(cachee = BASE + 0x2000); cachee = 0; nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0);
-    PREPARER(p(U[1].r + 8, 0xd2008c40660442, 8)); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0);
+    PREPARER(p(U[1].r + 8, 0xd2008c40660442, 8)); nova_garde_reduire(&R);
+    assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0x80000001u && l32(BASE + 0x1064) == 0 && l32(BASE + 0x3064) == 0x80000001u);
     PREPARER(); nova_garde_preparer(&R, NULL, C, nc, 48); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES());
     /* Le firmware a déjà des PMR, ou une unité ne répond pas : jamais dit complet. */
     PREPARER(p(U[1].r + 0x64, 0x80000001, 4)); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES());
-    PREPARER(U[2].muette = true); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0);
+    PREPARER(U[2].muette = true); nova_garde_reduire(&R); assert(R.etat == 3 && COUPEES() && l32(BASE + 0x64) == 0x80000001u && l32(BASE + 0x3064) == 0x80000001u);
     /* Une carte qui refuse la coupure reste signalée au noyau. */
-    PREPARER(); collee = 0x200; nova_garde_reduire(&R); assert(R.restees == 1 && R.coupees == 4 && R.etat == 2);
+    PREPARER(); collee = 0x200; nova_garde_reduire(&R); assert(R.restees == 1 && R.coupees == 4 && R.etat == 3);
+    /* Autre bus racine, qu'aucun pont n'annonce : coupé aussi. */
+    PREPARER(pci[2][0][6] = 0; pci[1][0][6] = 0); nova_garde_reduire(&R); assert(R.etat == 2 && !(pci[2][0][1] & 4) && !(pci[1][0][1] & 4));
     /* Trop de cartes : coupées dans la limite, jamais dit complet. */
     neuf(4); propre(); bus(); R.mode = NOVA_ORDINAIRE;
     fonction(1, 0, 6, 2, 7); for (int d = 1; d < 32; d++) { fonction(1, d, 2, 0, 6); fonction(2, d, 2, 0, 6); fonction(0, d, d == 2 ? 3 : d == 29 ? 6 : 2, d == 29, 6); }

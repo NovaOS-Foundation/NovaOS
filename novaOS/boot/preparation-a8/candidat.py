@@ -108,6 +108,12 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
             raise ValueError("Le témoin est réservé au binaire de laboratoire distinct")
         cfg["NOVA_Q35_MMIO_RESOURCE"] = str(temoin.resolve())
         feature = "mmio-temoin-q35"
+    if garde_i219 or journal_usb:
+        # Sans la garde du chargeur, l'essai I219 refuserait de démarrer, et la
+        # clé de journal laisserait les cartes libres jusqu'au noyau.
+        pe = (source / "bin/BOOTX64.EFI").read_bytes()
+        if any(struct.pack("<Q", x) not in pe for x in (0x7D1F0C5A9BE34E62, 0xD3A86B1475F2C09E)):
+            raise ValueError("Le chargeur ne porte pas la garde DMA")
     if irq_i219 and not prise_i219:
         raise ValueError("Interruption de l'I219 sans prise")
     if lien_i219 and (irq_i219 or not prise_i219):
@@ -123,10 +129,6 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     if garde_i219:
         if feature != "photo-decodeurs":
             raise ValueError("Essai DMA I219 réservé au profil photo")
-        # La remise du chargeur gardé : sans elle, le noyau refuserait de démarrer.
-        pe = (source / "bin/BOOTX64.EFI").read_bytes()
-        if any(struct.pack("<Q", x) not in pe for x in (0x7D1F0C5A9BE34E62, 0xD3A86B1475F2C09E)):
-            raise ValueError("Le chargeur ne porte pas la garde DMA")
         feature += ",ecriture-i219" if ecriture_i219 else ",reception-i219" if reception_i219 else ",refus-i219" if refus_i219 else ",trame-i219" if trame_i219 else ",lien-i219" if lien_i219 else ",interruption-i219" if irq_i219 else ",prise-i219" if prise_i219 else ",releve-i219"
     run([*cargo, "-p", "novaos", "--features", feature], cfg)
     os.environ["PATH"] = cfg["PATH"]

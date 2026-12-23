@@ -25,12 +25,23 @@ SCREENS = {
 }
 
 
+def verifier_garde(brut):
+    """La garde DMA dit ce que la machine permet : active avec VT-d, absente sans."""
+    etats = re.findall(rb"^GARDE DMA (permanente|absente)", brut, re.M)
+    attendu = [] if os.environ.get("NOVA_ARCH") == "aarch64" else (
+        [b"permanente"] if os.environ.get("NOVA_VTD") == "1" else [b"absente"])
+    if etats != attendu:
+        raise RuntimeError(f"Garde DMA attendue : {attendu}, lue : {etats}")
+
+
 def wait_for_serial(vm, log, expected):
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline and vm.poll() is None:
         # v0.25.1 et suivantes : les bilans « DMA ferme », « GARDE DMA » et « CFI : » suivent la bannière.
-        data = re.sub(rb"(?:DMA ferme|GARDE DMA|VTDM APIC|CFI :)[^\r\n]*\r\n", b"", log.read_bytes()) if log.exists() else b""
+        brut = log.read_bytes() if log.exists() else b""
+        data = re.sub(rb"(?:DMA ferme|GARDE DMA|VTDM APIC|CFI :)[^\r\n]*\r\n", b"", brut)
         if BANNER + expected.encode() + b"\r\n" in data:
+            verifier_garde(brut)
             return
         time.sleep(0.05)
     raise RuntimeError(f"Diagnostic série attendu : {expected}")

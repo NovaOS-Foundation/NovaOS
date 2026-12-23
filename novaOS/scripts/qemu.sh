@@ -16,6 +16,9 @@ case "${NOVA_ARCH:-x86_64}" in
             machine=$machine,smm=on
             set -- -global driver=cfi.pflash01,property=secure,value=on "$@"
         fi
+        if [ "${NOVA_VTD:-0}" = 1 ]; then
+            set -- -device intel-iommu,intremap=on,eim=on,aw-bits=48 "$@"
+        fi
         set -- -machine "$machine" -cpu "${NOVA_X86_CPU:-max}" -vga "${NOVA_VGA:-std}" \
             -boot order=d -cdrom "$iso" "$@"
         ;;

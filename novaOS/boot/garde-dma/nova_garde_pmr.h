@@ -119,9 +119,14 @@ bool nova_garde_essai;
 static uint16_t nova_maitres[NOVA_MAITRES];
 static uint32_t nova_n_maitres, nova_n_ponts;
 
-/* Lecture seule. Faux si la liste déborde : rien ne doit être oublié. */
-static bool nova_recenser(void) {
+/*
+ * Lecture seule. Faux si la liste déborde : rien ne doit être oublié.
+ * `tous` : tous les bus, même sans pont qui y mène (autre bus racine), et
+ * toutes les classes sauf les ponts hôte et ISA, dont le bit est câblé.
+ */
+static bool nova_recenser(bool tous) {
     uint8_t bus[256] = {1};
+    for (uint32_t b = 0; tous && b < 256; b++) bus[b] = 1;
     nova_n_maitres = nova_n_ponts = 0;
     for (int passe = 0; passe < 4; passe++) {
         for (uint32_t b = 0; b < 256; b++) {
@@ -136,8 +141,10 @@ static bool nova_recenser(void) {
                     bool pont = (entete & 0x7f) == 1, active = NOVA_PCI32(x, 4) & 4;
                     uint32_t suite = NOVA_PCI32(x, 0x18) >> 8 & 0xff;
                     if (pont && suite > b) bus[suite] = 1;
+                    uint32_t sous = NOVA_PCI32(x, 8) >> 16;
+                    bool fixe = tous ? sous == 0x0600 || sous == 0x0601 : classe == 6;
                     /* L'écran intégré garde son accès ; pont hôte et ISA n'ont pas de moteur. */
-                    if (passe == !active * 2 + !pont && (pont || (classe != 6 && !(classe == 3 && b == 0)))) {
+                    if (passe == !active * 2 + !pont && (pont || (!fixe && !(classe == 3 && b == 0)))) {
                         if (nova_n_maitres == NOVA_MAITRES) return false;
                         nova_maitres[nova_n_maitres++] = (uint16_t)x;
                         nova_n_ponts += pont;
@@ -301,7 +308,7 @@ static const char *nova_ecran(struct nova_garde_rapport *r, const uint8_t *dmar,
         u->plafond = 0;
     }
     if (r->mode == NOVA_COMPLETE) return NULL;
-    if (r->mode == NOVA_CARTES_COUPEES) return nova_recenser() ? NULL : "trop de cartes PCI";
+    if (r->mode == NOVA_CARTES_COUPEES) return nova_recenser(false) ? NULL : "trop de cartes PCI";
     if (r->mode == NOVA_ORDINAIRE) return NULL; /* recensement déjà fait */
     if (r->mode > NOVA_ORDINAIRE) return "mode inconnu";
     if (propre == NULL || propre->drapeaux & 4) return "ecran sans unite propre";
@@ -311,19 +318,25 @@ static const char *nova_ecran(struct nova_garde_rapport *r, const uint8_t *dmar,
 
 /* L'affichage en dernier : si l'image se perd, le repère 3 manque. */
 static const char *nova_tout_armer(struct nova_garde_rapport *r, bool premier) {
+    const char *premier_refus = NULL;
     for (uint32_t ecran = 0; ecran < 2; ecran++) {
         bool faite = false;
         for (uint32_t i = 0; i < r->unites; i++) {
             struct nova_garde_unite *u = &r->u[i];
             if ((u->drapeaux & 1) != ecran || u->drapeaux & 2) continue;
             const char *refus = nova_pmr_armer(u, r->ram_basse, r->ram_haute);
-            if (refus) return refus;
+            /* Système ordinaire : une unité refusée ne prive pas les autres. */
+            if (refus && r->mode != NOVA_ORDINAIRE) return refus;
+            if (refus && !premier_refus) premier_refus = refus;
             faite = true;
         }
         if (premier && !NOVA_COUPE(r->mode)) NOVA_ETAPE(2 + ecran, faite);
     }
-    return NULL;
+    return premier_refus;
 }
+
+/* Une unité n'a pas de PMR : les autres sont armées, jamais dit complet. */
+static bool nova_sans_pmr;
 
 /* Avant ExitBootServices. Rend un motif de refus, ou NULL si tout est armé. */
 static const char *nova_garde_armer(struct nova_garde_rapport *r, const uint8_t *dmar,
@@ -369,7 +382,11 @@ static const char *nova_garde_armer(struct nova_garde_rapport *r, const uint8_t 
         } else if (u->base != b) {
             return "table DMAR modifiee";
         }
-        if (u->cap == ~0ull || !(u->cap & (1 << 5))) return "unite sans PMR";
+        if (u->cap == ~0ull || !(u->cap & (1 << 5))) {
+            if (r->mode != NOVA_ORDINAIRE) return "unite sans PMR";
+            u->drapeaux |= 2;
+            nova_sans_pmr = true;
+        }
     }
     if (defauts != 1) return "couverture PCI";
     r->unites = vus;
@@ -388,7 +405,8 @@ static bool nova_recensee;
 static void nova_garde_preparer(struct nova_garde_rapport *r, const uint8_t *dmar,
                                 const uint8_t *carte, size_t taille, size_t pas) {
     r->etat = 0;
-    nova_recensee = nova_recenser();
+    nova_sans_pmr = false;
+    nova_recensee = nova_recenser(true);
     if (nova_garde_armer(r, dmar, carte, taille, pas) != NULL) r->etat = 0;
 }
 
@@ -406,7 +424,7 @@ static void nova_garde_reduire(struct nova_garde_rapport *r) {
         u->pmen_apres = NOVA_LIRE32(u->base + 0x64);
     }
     /* 2 : tout est coupé et armé. 3 : protection partielle, le noyau la pose. */
-    r->etat = armees && nova_recensee ? 2 : 3;
+    r->etat = armees && nova_recensee && !nova_sans_pmr && r->restees == 0 ? 2 : 3;
 }
 
 /*
