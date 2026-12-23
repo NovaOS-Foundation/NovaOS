@@ -1,15 +1,18 @@
 --- a/common/lib/misc.c
 +++ b/common/lib/misc.c
-@@ -245,8 +245,41 @@
+@@ -244,10 +244,55 @@
+ #endif
  
  no_unwind bool efi_boot_services_exited = false;
- 
++
 +#if defined (__x86_64__)
 +#include <sys/cpu.h>
 +#include <lib/acpi.h>
 +#include <lib/fb.h>
 +uint32_t nova_pci32(uint32_t devfn, uint32_t o);
 +void nova_etape(uint32_t n, bool faite);
++static void nova_carre(uint32_t n, bool faite);
++static void nova_commande(uint32_t bdf, uint32_t v);
 +#include <lib/nova_garde_pmr.h>
 +
 +uint32_t nova_pci32(uint32_t devfn, uint32_t o) {
@@ -17,8 +20,14 @@
 +    return ind(0xcfc);
 +}
 +
++// Seize bits : le registre d'état voisin ne doit pas être acquitté.
++static void nova_commande(uint32_t bdf, uint32_t v) {
++    outd(0xcf8, 0x80000000u | bdf << 8 | 4);
++    outw(0xcfc, (uint16_t)v);
++}
++
 +// Un carré par étape, dessiné directement dans l'image. Gris : étape omise.
-+void nova_etape(uint32_t n, bool faite) {
++static void nova_carre(uint32_t n, bool faite) {
 +    if (fb_fbs_count != 0 && fb_fbs[0].framebuffer_bpp == 32
 +     && fb_fbs[0].framebuffer_width >= 640 && fb_fbs[0].framebuffer_height >= 120) {
 +        for (uint32_t y = 40; y < 80; y++) {
@@ -27,22 +36,27 @@
 +        }
 +    }
 +    asm volatile ("mfence" ::: "memory");
++}
++
++void nova_etape(uint32_t n, bool faite) {
++    nova_carre(n, faite);
 +    stall(2000000);
 +}
 +#endif
-+
+ 
  bool efi_exit_boot_services(void) {
      EFI_STATUS status;
-+
+ 
 +#if defined (__x86_64__)
 +    if (nova_garde != NULL) {
 +        nova_etape(1, true);
 +    }
 +#endif
- 
++
      EFI_MEMORY_DESCRIPTOR tmp_mmap[1];
      efi_mmap_size = sizeof(tmp_mmap);
-@@ -283,6 +316,23 @@
+ 
+@@ -283,6 +328,23 @@
          goto fail;
      }
  
@@ -56,7 +70,7 @@
 +        }
 +        if (nova_garde->essais == 1) {
 +            // La carte mémoire a pu changer pendant les repères : la relire.
-+            nova_etape(4, true);
++            nova_etape(nova_garde->mode == NOVA_CARTES_COUPEES ? 2 : 4, true);
 +            retries++;
 +            goto retry;
 +        }
@@ -66,7 +80,7 @@
      // Be gone, UEFI!
      status = gBS->ExitBootServices(efi_image_handle, efi_mmap_key);
      if (status) {
-@@ -305,6 +355,14 @@
+@@ -305,6 +367,14 @@
  #error Unknown architecture
  #endif
  
@@ -74,7 +88,7 @@
 +    if (nova_garde != NULL) {
 +        // Sans délai avant l'armement tardif : le repère vient ensuite.
 +        nova_garde_sortie(nova_garde);
-+        nova_etape(5, true);
++        nova_etape(nova_garde->mode == NOVA_CARTES_COUPEES ? 7 : 5, true);
 +    }
 +#endif
 +
@@ -120,13 +134,10 @@
  #include <pxe/tftp.h>
  #include <drivers/edid.h>
  #include <drivers/vga_textmode.h>
-@@ -919,6 +922,30 @@
+@@ -922,6 +925,31 @@
+ FEAT_END
+ #endif
  
-     keep_iommu_request->response = reported_addr(keep_iommu_response);
-     keep_iommu = true;
-+FEAT_END
-+#endif
-+
 +#if defined (__x86_64__) && defined (UEFI)
 +FEAT_START
 +    // NovaOS : garde DMA demandée par le noyau. Compte rendu alloué ici, armement
@@ -145,18 +156,22 @@
 +    nova_garde = (void *)garde;
 +    // Modes d'essai : le noyau les refuse hors du profil de relevé.
 +    nova_garde->mode = strcmp(cmdline, "smp-test sans-qr garde-ecran-exempte") == 0 ? 1
-+                     : strcmp(cmdline, "smp-test sans-qr garde-apres-sortie") == 0 ? 2 : 0;
++                     : strcmp(cmdline, "smp-test sans-qr garde-apres-sortie") == 0 ? 2
++                     : strcmp(cmdline, "smp-test sans-qr garde-cartes-coupees") == 0 ? 3 : 0;
 +    garde_req->response = reported_addr((void *)garde);
 +    nova_releve(nova_garde->mode);
- FEAT_END
- #endif
- 
-@@ -1698,6 +1725,9 @@
++FEAT_END
++#endif
++
+     // Bootloader info feature
+ FEAT_START
+     struct limine_bootloader_info_request *bootloader_info_request = get_request(LIMINE_BOOTLOADER_INFO_REQUEST_ID);
+@@ -1698,6 +1726,9 @@
      rm_int(0x15, &r, &r);
  #endif
  
 +#if defined (__x86_64__) && defined (UEFI)
-+    if (nova_garde != NULL) nova_etape(6, true);
++    if (nova_garde != NULL) nova_etape(nova_garde->mode == 3 ? 8 : 6, true);
 +#endif
      if (!keep_iommu) {
          iommu_disable_all();

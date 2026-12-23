@@ -26,6 +26,10 @@
 #define NOVA_CLASSE(devfn) (nova_pci32(devfn, 8) >> 24)
 /* Repère visible à l'écran entre deux étapes. */
 #define NOVA_ETAPE(n, faite) nova_etape(n, faite)
+/* Repère sans pause : aucune attente tant que la protection n'est pas posée. */
+#define NOVA_POINT(n) nova_carre(n, true)
+#define NOVA_PCI32(bdf, o) nova_pci32(bdf, o)
+#define NOVA_COMMANDE(bdf, v) nova_commande(bdf, v)
 #endif
 
 /* Protection complète, armée avant la sortie du firmware. */
@@ -34,7 +38,14 @@
 #define NOVA_ECRAN_EXEMPTE 1
 /* Essai : en plus, armement juste après la sortie du firmware. */
 #define NOVA_APRES_SORTIE 2
+/*
+ * Le firmware du Dynabook ne sort jamais si ses cartes sont bloquées avant
+ * ExitBootServices. Il sort donc sous sa propre traduction ; juste après,
+ * les ponts puis les cartes perdent le bus mastering et les PMR sont armées.
+ */
+#define NOVA_CARTES_COUPEES 3
 #define NOVA_PMR_UNITES 16
+#define NOVA_MAITRES 128
 #define NOVA_PMR_ACTIVES 0x80000001u
 #define NOVA_QUATRE_GIO 0x100000000ull
 
@@ -56,7 +67,8 @@ struct nova_garde_unite {
 struct nova_garde_rapport {
     char magie[8];
     uint32_t octets, unites, pertes, essais, etat, rmrr_couvertes;
-    uint64_t ram_basse, ram_haute, mode, reserve;
+    uint64_t ram_basse, ram_haute, mode;
+    uint16_t coupees, restees, ponts, fonctions;
     struct nova_garde_unite u[NOVA_PMR_UNITES];
 };
 _Static_assert(sizeof(struct nova_garde_unite) == 136, "remise garde");
@@ -72,6 +84,54 @@ static uint64_t nova_l64(const uint8_t *p) {
 #ifndef NOVA_RELEVE
 /* Attribué par le protocole Limine quand le noyau demande la garde. */
 struct nova_garde_rapport *nova_garde;
+
+/* Fonctions à couper, recensées avant la sortie : ponts d'abord. */
+static uint16_t nova_maitres[NOVA_MAITRES];
+static uint32_t nova_n_maitres, nova_n_ponts;
+
+/* Lecture seule. Faux si la liste déborde : rien ne doit être oublié. */
+static bool nova_recenser(void) {
+    uint8_t bus[256] = {1};
+    nova_n_maitres = nova_n_ponts = 0;
+    for (int passe = 0; passe < 2; passe++) {
+        for (uint32_t b = 0; b < 256; b++) {
+            for (uint32_t d = 0; bus[b] && d < 32; d++) {
+                for (uint32_t f = 0; f < 8; f++) {
+                    uint32_t x = b << 8 | d << 3 | f;
+                    if ((NOVA_PCI32(x, 0) & 0xffff) == 0xffff) {
+                        if (f == 0) break;
+                        continue;
+                    }
+                    uint32_t entete = NOVA_PCI32(x, 0xc) >> 16 & 0xff, classe = NOVA_PCI32(x, 8) >> 24;
+                    bool pont = (entete & 0x7f) == 1;
+                    uint32_t suite = NOVA_PCI32(x, 0x18) >> 8 & 0xff;
+                    if (pont && suite > b) bus[suite] = 1;
+                    /* L'écran intégré garde son accès ; pont hôte et ISA n'ont pas de moteur. */
+                    if (pont == (passe == 0) && (pont || (classe != 6 && !(classe == 3 && b == 0)))) {
+                        if (nova_n_maitres == NOVA_MAITRES) return false;
+                        nova_maitres[nova_n_maitres++] = (uint16_t)x;
+                        nova_n_ponts += pont;
+                    }
+                    if (f == 0 && !(entete & 0x80)) break;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+/* Un pont coupé arrête même une carte externe qui ignorerait son propre bit. */
+static void nova_couper(struct nova_garde_rapport *r) {
+    r->fonctions = (uint16_t)nova_n_maitres;
+    r->ponts = (uint16_t)nova_n_ponts;
+    for (uint32_t i = 0; i < nova_n_maitres; i++) {
+        uint32_t c = NOVA_PCI32(nova_maitres[i], 4) & 0xffff;
+        /* Absente depuis le recensement : plus rien à couper. */
+        if (c == 0xffff || !(c & 4)) continue;
+        NOVA_COMMANDE(nova_maitres[i], c & ~4u);
+        if (NOVA_PCI32(nova_maitres[i], 4) & 4) r->restees++; else r->coupees++;
+    }
+}
 
 /* Fonction directe du bus zéro désignée par une portée, ou -1. */
 static int nova_portee(const uint8_t *s) {
@@ -202,7 +262,8 @@ static const char *nova_ecran(struct nova_garde_rapport *r, const uint8_t *dmar,
         u->plafond = 0;
     }
     if (r->mode == NOVA_COMPLETE) return NULL;
-    if (r->mode > NOVA_APRES_SORTIE) return "mode inconnu";
+    if (r->mode == NOVA_CARTES_COUPEES) return nova_recenser() ? NULL : "trop de cartes PCI";
+    if (r->mode > NOVA_CARTES_COUPEES) return "mode inconnu";
     if (propre == NULL || propre->drapeaux & 4) return "ecran sans unite propre";
     propre->drapeaux |= 2;
     return NOVA_LIRE32(propre->base + 0x64) & NOVA_PMR_ACTIVES ? "PMR deja active par le firmware" : NULL;
@@ -219,7 +280,8 @@ static const char *nova_tout_armer(struct nova_garde_rapport *r, bool premier) {
             if (refus) return refus;
             faite = true;
         }
-        if (premier) NOVA_ETAPE(2 + ecran, faite);
+        if (r->mode == NOVA_CARTES_COUPEES) NOVA_POINT(5 + ecran);
+        else if (premier) NOVA_ETAPE(2 + ecran, faite);
     }
     return NULL;
 }
@@ -274,7 +336,7 @@ static const char *nova_garde_armer(struct nova_garde_rapport *r, const uint8_t 
     const char *refus = nova_ecran(r, dmar, n);
     if (refus) return refus;
     r->etat = 1;
-    return r->mode == NOVA_APRES_SORTIE ? NULL : nova_tout_armer(r, premier);
+    return r->mode >= NOVA_APRES_SORTIE ? NULL : nova_tout_armer(r, premier);
 }
 
 /*
@@ -282,7 +344,12 @@ static const char *nova_garde_armer(struct nova_garde_rapport *r, const uint8_t 
  * mais la perte est comptée et le noyau refusera de démarrer.
  */
 static void nova_garde_sortie(struct nova_garde_rapport *r) {
-    if (r->mode == NOVA_APRES_SORTIE && nova_tout_armer(r, true) != NULL) r->pertes++;
+    if (r->mode == NOVA_CARTES_COUPEES) {
+        NOVA_POINT(3);
+        nova_couper(r);
+        NOVA_POINT(4);
+    }
+    if (r->mode >= NOVA_APRES_SORTIE && nova_tout_armer(r, true) != NULL) r->pertes++;
     for (uint32_t i = 0; i < r->unites; i++) {
         struct nova_garde_unite *u = &r->u[i];
         u->gsts_apres = NOVA_LIRE32(u->base + 0x1c);

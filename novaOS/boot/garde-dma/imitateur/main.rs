@@ -51,6 +51,13 @@ extern "efiapi" fn sortie(_: efi::Event, _: *mut c_void) {
         b'h' => {}
         // p : firmware qui retire les PMR d'autrui pendant la sortie.
         b'p' => { w32(0x18, 0); attendre(0x1c, 1 << 31, 0); w32(0x64, 0); attendre(0x64, 1, 0) }
+        // b : firmware qui attend une carte (USB, SSD) pendant la sortie, et se
+        // fige si on l'a coupée avant. Gel observé sur le Dynabook le 23/12/2026.
+        b'b' => {
+            while unsafe { ((BAR + 8) as *const u32).read_volatile() } == 0 { core::hint::spin_loop() }
+            w32(0x18, 0);
+            attendre(0x1c, 1 << 31, 0)
+        }
         // Cas du Dynabook (EDK2) : traduction coupée, PMR intactes.
         _ => { w32(0x18, 0); attendre(0x1c, 1 << 31, 0) }
     }

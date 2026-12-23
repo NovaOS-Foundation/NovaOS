@@ -68,9 +68,9 @@ static void nova_releve_ecran(uint64_t rmrr, uint64_t rmrr_fin) {
 }
 
 static void nova_releve(uint64_t mode) {
-    static const char *noms[] = {"1 protection complete", "2 ecran sans protection avant NovaOS", "3 ecran exempte, armement apres le firmware"};
+    static const char *noms[] = {"protection complete avant la sortie", "ecran sans protection avant NovaOS", "secours : ecran exempte, armement apres le firmware", "correction : cartes coupees puis protegees a la sortie"};
     const uint8_t *dmar = acpi_get_table("DMAR", 0);
-    print("\e[2J\e[H\nNovaOS - releve avant essai DMA | entree %s\n\n", noms[mode]);
+    print("\e[2J\e[H\nNovaOS - releve avant essai DMA | %s\n\n", noms[mode]);
     print("Pont TOLUD %x BDSM %x BGSM %x TSEG %x\n", nova_pci32(0, 0xbc), nova_pci32(0, 0xb0), nova_pci32(0, 0xb4), nova_pci32(0, 0xb8));
     uint64_t rmrr = 0, fin = 0;
     uint32_t n = dmar ? (uint32_t)nova_l64(dmar + 4) : 0;
@@ -107,6 +107,6 @@ static void nova_releve(uint64_t mode) {
     } else {
         print("Carte EFI illisible\n");
     }
-    print("\nAucun registre VT-d ecrit a ce stade. Photographie cet ecran.\nSuite dans 40 secondes : ecran noir, puis un carre blanc de plus par etape.\n");
-    stall(40000000);
+    print("\nAucun registre VT-d ecrit a ce stade. Photographie cet ecran.\nSuite dans 20 secondes : ecran noir, puis des carres blancs, un par etape.\n");
+    stall(20000000);
 }

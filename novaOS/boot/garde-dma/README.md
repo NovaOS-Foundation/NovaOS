@@ -13,7 +13,7 @@ La limite basse posée sur une unité propre à l'écran s'arrête sous la plage
 réservée (RMRR) de cet écran, et cette unité est armée en dernier. Une unité
 partagée avec d'autres périphériques dans cette situation est refusée.
 
-Trois entrées pour l'image d'essai, choisies par la ligne de commande et
+Options pour l'image d'essai, choisies par la ligne de commande et
 refusées par tout noyau construit sans `releve-i219` :
 
 | Option | Effet | Reste ouvert avant le relais du noyau |
@@ -21,8 +21,14 @@ refusées par tout noyau construit sans `releve-i219` :
 | aucune | toutes les unités, avant la sortie du firmware | la plage réservée de l'écran |
 | `garde-ecran-exempte` | l'unité propre à l'écran n'est pas armée | le DMA de l'affichage |
 | `garde-apres-sortie` | en plus, armement juste après la sortie | tous les périphériques, un court instant |
+| `garde-cartes-coupees` | sortie du firmware, puis bus mastering coupé (ponts d'abord), puis toutes les unités armées | tous les périphériques, jusqu'à la coupure ; l'écran intégré, jusqu'à l'armement |
 
-Les deux dernières servent à localiser une panne. Elles ne sont pas admises
+Sur le Dynabook, armer avant la sortie fige le firmware dans
+`ExitBootServices` (essai du 23/12/2026). `garde-cartes-coupees` est la
+correction candidate : elle deviendra le mode normal après un essai réussi sur
+la machine. La variante `b` de l'imitateur reproduit ce gel sous QEMU.
+
+Les autres options servent à localiser une panne. Elles ne sont pas admises
 dans un système livré.
 
 - `nova_releve.h` : relevé affiché avant toute écriture (lecture seule), puis
@@ -33,4 +39,4 @@ dans un système livré.
   comportement VT-d relevé sur le Dynabook. Ne jamais le placer sur une clé.
 
 Qualification sous QEMU seulement. Le premier essai sur le Dynabook
-(22/12/2026, sans relevé ni repère) a donné un écran noir, cause non établie.
+(22/12/2026) a donné un écran noir, le second un gel dans `ExitBootServices`.
