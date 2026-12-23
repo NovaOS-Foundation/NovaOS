@@ -20,7 +20,7 @@ def run(argv, env):
     subprocess.run(argv, env=env, cwd=NOVA, check=True)
 
 
-def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False, prise_i219=False, irq_i219=False, lien_i219=False, trame_i219=False, refus_i219=False):
+def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False, prise_i219=False, irq_i219=False, lien_i219=False, trame_i219=False, refus_i219=False, reception_i219=False, ecriture_i219=False):
     out = out.resolve()
     root = protections.racine_build()
     if root not in out.parents or shutil.disk_usage(root).free < 32 << 30:
@@ -29,10 +29,10 @@ def assembler(out, source, temoin=None, collecte=False, choix_collecte=False, no
     construire_paquets(
         out / "paquets", 68 << 20, identification=True, paquets_seuls=True
     )
-    return compiler_systeme(out, source, temoin, collecte, choix_collecte, novalogs, usb_natif, sondes_ibt, garde_i219, prise_i219, irq_i219, lien_i219, trame_i219, refus_i219)
+    return compiler_systeme(out, source, temoin, collecte, choix_collecte, novalogs, usb_natif, sondes_ibt, garde_i219, prise_i219, irq_i219, lien_i219, trame_i219, refus_i219, reception_i219, ecriture_i219)
 
 
-def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False, prise_i219=False, irq_i219=False, lien_i219=False, trame_i219=False, refus_i219=False):
+def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=False, novalogs=False, usb_natif=False, sondes_ibt=(), garde_i219=False, prise_i219=False, irq_i219=False, lien_i219=False, trame_i219=False, refus_i219=False, reception_i219=False, ecriture_i219=False):
     canal = protections.canal()
     cfg = {
         **os.environ,
@@ -110,6 +110,8 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
         raise ValueError("Lecture du lien de l'I219 : prise seule, sans interruption")
     if refus_i219 and not trame_i219:
         raise ValueError("Essai du refus sans envoi de trame")
+    if (reception_i219 or ecriture_i219) and (refus_i219 or not trame_i219 or reception_i219 and ecriture_i219):
+        raise ValueError("Réception par l'I219 : --trame-i219, et un seul essai par clé")
     if trame_i219 and not lien_i219:
         raise ValueError("Envoi d'une trame par l'I219 sans lecture du lien")
     if prise_i219 and not garde_i219:
@@ -121,7 +123,7 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
         pe = (source / "bin/BOOTX64.EFI").read_bytes()
         if any(struct.pack("<Q", x) not in pe for x in (0x7D1F0C5A9BE34E62, 0xD3A86B1475F2C09E)):
             raise ValueError("Le chargeur ne porte pas la garde DMA")
-        feature += ",refus-i219" if refus_i219 else ",trame-i219" if trame_i219 else ",lien-i219" if lien_i219 else ",interruption-i219" if irq_i219 else ",prise-i219" if prise_i219 else ",releve-i219"
+        feature += ",ecriture-i219" if ecriture_i219 else ",reception-i219" if reception_i219 else ",refus-i219" if refus_i219 else ",trame-i219" if trame_i219 else ",lien-i219" if lien_i219 else ",interruption-i219" if irq_i219 else ",prise-i219" if prise_i219 else ",releve-i219"
     run([*cargo, "-p", "novaos", "--features", feature], cfg)
     os.environ["PATH"] = cfg["PATH"]
     for programme in (release / "inventaire", out / "paquets/alx.elf", out / "paquets/e1000e.elf"):
@@ -155,7 +157,7 @@ def compiler_systeme(out, source, temoin=None, collecte=False, choix_collecte=Fa
     titre = "essai DMA et releve I219" if garde_i219 else "diagnostic passif"
     if garde_i219:
         # Armer avant ExitBootServices fige le firmware du Dynabook.
-        titre = "essai v8 ACTIF : un acces interdit, refus attendu" if refus_i219 else "essai v7 ACTIF : une seule trame envoyee au Mac" if trame_i219 else "essai v6 ACTIF : etat du cable reseau, sans envoi" if lien_i219 else "essai v5 ACTIF : prise de la carte reseau, une interruption" if irq_i219 else "essai ACTIF : prise de la carte reseau" if prise_i219 else "essai DMA : lecture seule"
+        titre = "essai v10 ACTIF : une ecriture interdite, refus attendu" if ecriture_i219 else "essai v9 ACTIF : une seule trame recue du Mac" if reception_i219 else "essai v8 ACTIF : un acces interdit, refus attendu" if refus_i219 else "essai v7 ACTIF : une seule trame envoyee au Mac" if trame_i219 else "essai v6 ACTIF : etat du cable reseau, sans envoi" if lien_i219 else "essai v5 ACTIF : prise de la carte reseau, une interruption" if irq_i219 else "essai ACTIF : prise de la carte reseau" if prise_i219 else "essai DMA : lecture seule"
         duree = 15
         cmdline += " garde-cartes-coupees"
     menu = (f"timeout: {duree}\neditor_enabled: no\nremember_last_entry: no\nserial: yes\nhash_mismatch_panic: yes\n"
@@ -231,6 +233,10 @@ if __name__ == "__main__":
                    help="Avec --garde-i219 : prise et restitution de l'I219, sans interruption ni DMA")
     p.add_argument("--interruption-i219", action="store_true",
                    help="Avec --prise-i219 : ajoute une seule interruption par message")
+    p.add_argument("--reception-i219", action="store_true",
+                   help="avec --trame-i219 : une trame reçue au lieu d'être envoyée")
+    p.add_argument("--ecriture-i219", action="store_true",
+                   help="avec --trame-i219 : réception vers une adresse interdite, refus attendu")
     p.add_argument("--refus-i219", action="store_true",
                    help="Avec --trame-i219 : trame placée à une adresse interdite, refus attendu")
     p.add_argument("--trame-i219", action="store_true",
@@ -240,4 +246,4 @@ if __name__ == "__main__":
     p.add_argument("--sonde-ibt", action="append", default=[], metavar="SYMBOLE",
                    help="Noyau d'essai : cible volontairement sans ENDBR64")
     a = p.parse_args()
-    assembler(a.sortie, a.source_limine.resolve(strict=True), a.temoin_q35, a.collecte_pci, a.choix_collecte or a.photo_decodeurs, a.novalogs_q35, a.novalogs_usb or a.photo_decodeurs, a.sonde_ibt, a.garde_i219, a.prise_i219, a.interruption_i219, a.lien_i219, a.trame_i219, a.refus_i219)
+    assembler(a.sortie, a.source_limine.resolve(strict=True), a.temoin_q35, a.collecte_pci, a.choix_collecte or a.photo_decodeurs, a.novalogs_q35, a.novalogs_usb or a.photo_decodeurs, a.sonde_ibt, a.garde_i219, a.prise_i219, a.interruption_i219, a.lien_i219, a.trame_i219, a.refus_i219, a.reception_i219, a.ecriture_i219)
