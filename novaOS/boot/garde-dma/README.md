@@ -43,3 +43,8 @@ Le premier essai sur le Dynabook
 le troisième (23/12/2026) a réussi en lecture seule, le quatrième a pris puis
 rendu la carte réseau, le cinquième y a ajouté une seule interruption. Le profil
 `lien-i219` lit l'état du câble pendant la prise, sans interruption ni trame.
+
+`trame-i219` envoie ensuite une seule trame de 60 octets, réception arrêtée.
+VT-d n'accorde à la carte que deux pages, l'anneau en écriture et la trame en
+lecture, à des adresses où ne se trouve ni mémoire ni carte. Le bus mastering
+n'est ouvert que pour cet envoi. Tout est ensuite retiré, vidé et vérifié.
