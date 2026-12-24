@@ -1,6 +1,7 @@
 # Permanent DMA protection (x86_64 PC)
 
-Status: development branch, tested under QEMU only. No test on a PC.
+Status: development branch, tested under QEMU. One trial on a PC, on 24 December
+2026, failed: freeze during set-up.
 
 A card (network, USB, disk, hot-plugged card) can read and write memory without
 going through the processor. NovaOS forbids this by default at every boot and
@@ -36,13 +37,30 @@ NovaOS boots, but every PCI card found stays cut off: no disk, no USB stick.
 Bridges are cut off as well.
 The log says so (`GARDE DMA absente`). Leaving a card free would expose all
 memory. In that case, a card that refuses to be cut off stops the boot; with
-VT-d, it is simply blocked. The host and ISA bridges of Intel chips keep their
-hard-wired bit and are ignored.
+VT-d, it is simply blocked.
+
+## Host bridge and LPC/eSPI bridge
+
+NovaOS never writes the PCI command of the host bridge (class 0600) or of the
+LPC/eSPI bridge (class 0601) on bus 0. The latter links the PC to its embedded
+controller. Neither gets a grant: VT-d refuses their accesses, like those of any
+card, because they fall under the unit that covers the other PCI functions. The
+kernel does not exempt the same class announced on another bus.
+
+On 24 December 2026, a trial on the Dynabook froze while the protection was
+being set up. That write was due at that point, and no version tried
+earlier on this PC made it. The link with the freeze is not proven.
+
+The diagnostic stick displays each set-up step before running it. After a
+freeze, the "--" line, if it holds text, gives the read in progress. Otherwise it
+is the line with the highest number. After a halt, the cause follows that line.
 
 ## Limits
 
 - A short window remains between leaving the firmware and the cut-off.
 - A card can still talk directly to another one under the same bridge.
+- A hostile card that floods the refusal log can cause the USB stick write to be
+  refused. It gains no access from it.
 - NVMe and SATA have no ordinary driver: those disks stay blocked.
 - Only one card interrupt is routed at a time.
 - A USB controller limited to 32 bits is refused.
@@ -55,6 +73,8 @@ hard-wired bit and are ignored.
 - The stick is recognised by its port, size and partitions, not by the unique
   identifier of its partition.
 - A DMAR table that designates a card through its bridge leaves it blocked.
+- Without VT-d, nothing bounds the host bridge or the LPC/eSPI bridge, which are
+  left as they are.
 - Without VT-d, the integrated display is cut off too. The effect on the
   picture is unknown on a real PC.
 
