@@ -17,11 +17,11 @@ BUILD = ROOT / "build"
 BANNER = b"NovaOS v0.25.3\r\n"
 # Captures PPM intégrales vérifiées visuellement en 800 × 600.
 SCREENS = {
-    "demarrage-aarch64": "347d84189cf9f87bae5be047c3f9f1c09f316aa4183dd27aa81666045c18ab47",
-    "demarrage": "14f6e17f46045e55e53632c72f44335c221779cc4216db2fdc41a2658a02d742",
-    "composition": "8e51b829952073ff8d7b843e47bc6350459546538d2469d0ab4d47ffc3d40000",
-    "frappe": "f3fe53c9075df05d331927e379d82d133012ba62ce9ce686170b9a98454b26f2",
-    "saisie": "0fe0fbcad2152ff865cb10c70bfa3ad15820d6763e792b910a7e5b2797d27d0e",
+    "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
+    "demarrage": "661a0643b34868fce169a941f0bf4324c75933bf35eea49cad1bd589a296a2b0",
+    "composition": "2134c0f53eccb2ea5c95e50efd1529f08e995f51001eb74996d2f3d45680e77e",
+    "frappe": "e7c2dd74c6707d949e892a7ed63af79dac5ac87de8e821a4074ff79d5e1efe0e",
+    "saisie": "259d23cbd1e3e6690d7262c35b74e7deeecf16b3f3d6a3bc8ddcceb750e2afbc",
 }
 
 
