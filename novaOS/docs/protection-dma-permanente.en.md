@@ -1,6 +1,6 @@
 # Permanent DMA protection (x86_64 PC)
 
-Status: development branch, tested under QEMU. One trial on a PC, on 24 December
+Status: development branch, tested under QEMU. Two trials on a PC, on 24 December
 2026, failed: freeze during set-up.
 
 A card (network, USB, disk, hot-plugged card) can read and write memory without
@@ -36,8 +36,25 @@ The integrated display keeps only the range the firmware reserves for it.
 NovaOS boots, but every PCI card found stays cut off: no disk, no USB stick.
 Bridges are cut off as well.
 The log says so (`GARDE DMA absente`). Leaving a card free would expose all
-memory. In that case, a card that refuses to be cut off stops the boot; with
-VT-d, it is simply blocked.
+memory. In that case, a card or bridge that refuses to be cut off stops the boot;
+with VT-d, they are simply blocked.
+
+## Bridges and Thunderbolt ports
+
+During set-up, the kernel reads bus 0 only. It cuts off every bridge there, which
+stops everything behind it, even a card plugged in later. A card behind a bridge
+is read and cut off itself only if a driver asks for it, once VT-d is in place:
+only the bridges on its path are then reopened. Without VT-d, only buses that no
+bridge announces are read as well.
+
+Bridges reopened for a card stay open afterwards. Their other cards are still
+refused by VT-d. The diagnostic stick's survey also stops at bus 0: cards behind
+a bridge are listed from firmware data only.
+
+With VT-d, each unit receives an empty root for all 256 buses. A card hot-plugged
+behind a Thunderbolt port is therefore refused, even if its bridge ignores the
+cut-off. A DMAR table with no "all other functions" unit is refused, because
+cards could then escape translation. The log names the ports each unit covers.
 
 ## Host bridge and LPC/eSPI bridge
 
@@ -45,11 +62,12 @@ NovaOS never writes the PCI command of the host bridge (class 0600) or of the
 LPC/eSPI bridge (class 0601) on bus 0. The latter links the PC to its embedded
 controller. Neither gets a grant: VT-d refuses their accesses, like those of any
 card, because they fall under the unit that covers the other PCI functions. The
-kernel does not exempt the same class announced on another bus.
+loader also exempts these classes on another bus.
 
 On 24 December 2026, a trial on the Dynabook froze while the protection was
-being set up. That write was due at that point, and no version tried
-earlier on this PC made it. The link with the freeze is not proven.
+being set up. A second trial the same day located the freeze elsewhere: the first
+read of bus 01, behind a Thunderbolt port, almost immediately after leaving the
+firmware. The hardware cause is not proven.
 
 The diagnostic stick displays each set-up step before running it. After a
 freeze, the "--" line, if it holds text, gives the read in progress. Otherwise it
@@ -72,6 +90,12 @@ is the line with the highest number. After a halt, the cause follows that line.
   that durability is not proven.
 - The stick is recognised by its port, size and partitions, not by the unique
   identifier of its partition.
+- The loader still reads and cuts off, one by one, the cards already present
+  behind bridges, right after leaving the firmware. Booting with a Thunderbolt
+  device plugged in has not been tried on a real PC.
+- A card under a root bus other than bus 0 is refused.
+- Without VT-d, a bridge that announces too many buses can hide another root bus
+  from the kernel. Its cards are then cut off by the loader only.
 - A DMAR table that designates a card through its bridge leaves it blocked.
 - Without VT-d, nothing bounds the host bridge or the LPC/eSPI bridge, which are
   left as they are.
