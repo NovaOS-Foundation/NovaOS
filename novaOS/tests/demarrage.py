@@ -40,7 +40,9 @@ def wait_for_serial(vm, log, expected):
         # v0.25.1 et suivantes : les bilans « DMA ferme », « GARDE DMA » et « CFI : » suivent la bannière.
         brut = log.read_bytes() if log.exists() else b""
         data = re.sub(rb"(?:DMA ferme|GARDE DMA|VTDM APIC|CFI :)[^\r\n]*\r\n", b"", brut)
-        if BANNER + expected.encode() + b"\r\n" in data:
+        # Le PC annonce une seule fois l’horloge du LAPIC, même avec un processeur.
+        horloge = b"SMP LAPIC xAPIC\r\n" if os.environ.get("NOVA_ARCH") != "aarch64" else b""
+        if BANNER + horloge + expected.encode() + b"\r\n" in data:
             verifier_garde(brut)
             return
         time.sleep(0.05)
