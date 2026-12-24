@@ -96,7 +96,7 @@ c'est la ligne au plus grand numéro. Après un arrêt, la cause suit cette lign
   les ponts, juste après la sortie du firmware. Démarrer avec un appareil
   Thunderbolt branché n'a pas été essayé sur un vrai PC.
 - Une carte placée sous un autre bus racine que le bus 0 est refusée.
-- Sans VT-d, un pont qui annonce trop de bus peut masquer un autre bus racine au
+- Sans VT-d, ou sans unité « toutes les autres fonctions », un pont qui annonce trop de bus peut masquer un autre bus racine au
   noyau. Ses cartes ne sont alors coupées que par le chargeur.
 - Une table DMAR qui désigne une carte par son pont la laisse bloquée.
 - Sans VT-d, rien ne borne le pont hôte ni le pont LPC/eSPI, laissés tels quels.

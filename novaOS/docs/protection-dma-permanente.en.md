@@ -96,7 +96,7 @@ is the line with the highest number. After a halt, the cause follows that line.
   behind bridges, right after leaving the firmware. Booting with a Thunderbolt
   device plugged in has not been tried on a real PC.
 - A card under a root bus other than bus 0 is refused.
-- Without VT-d, a bridge that announces too many buses can hide another root bus
+- Without VT-d, or without an "all other functions" unit, a bridge that announces too many buses can hide another root bus
   from the kernel. Its cards are then cut off by the loader only.
 - A DMAR table that designates a card through its bridge leaves it blocked.
 - Without VT-d, nothing bounds the host bridge or the LPC/eSPI bridge, which are
