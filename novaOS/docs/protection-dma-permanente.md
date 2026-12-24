@@ -3,7 +3,8 @@
 État : branche de développement, essayée sous QEMU et sur un PC. Le 24 décembre
 2026, deux essais de la clé diagnostic ont figé pendant la pose. Le troisième,
 après correction, a réussi : quatre unités VT-d actives, journal écrit et relu
-sur la clé USB. Le profil ordinaire n'a pas encore démarré sur un PC.
+sur la clé USB. Le même jour, le noyau ordinaire a démarré jusqu'à son invite sur
+ce PC, et la clé diagnostic a réussi sur un second PC (deux unités VT-d).
 
 Une carte (réseau, USB, disque, carte branchée à chaud) peut lire et écrire la
 mémoire sans passer par le processeur. NovaOS l'interdit par défaut à chaque
@@ -16,7 +17,8 @@ démarrage et n'ouvre à une carte que les pages utiles à son pilote.
    mémoire vive. [Garde DMA](../boot/garde-dma/README.md)
 2. **Noyau**, avant l'ordonnanceur et les autres processeurs : lecture de la
    table DMAR, coupure des cartes, puis racine NovaOS vide sur toutes les
-   unités. Les interruptions envoyées par les cartes sont aussi refusées.
+   unités. Les interruptions envoyées par les cartes sont aussi refusées. Juste
+   avant, le noyau masque toutes les entrées de l'IOAPIC (voir plus bas).
 3. **Pilote** : il prend le domaine de sa seule carte, y pose ses pages avec un
    droit de lecture, d'écriture ou les deux. Le pilote USB pose tout avant
    d'ouvrir l'accès ; le disque pose et retire ses pages domaine ouvert, une
@@ -84,12 +86,31 @@ c'est la ligne au plus grand numéro. Après un arrêt, la cause suit cette lign
 Sur le Dynabook, l'ancienne horloge du PC (PIT, reliée au PIC) ne livre aucune
 interruption. Le noyau ordinaire l'attendait et n'aurait pas pu y démarrer. Il
 utilise maintenant l'horloge de chaque processeur (LAPIC), mesurée au démarrage,
-avec cinq essais au plus. Le clavier est aussi relevé à chaque tic. Ce chemin a
-été vérifié sous QEMU, pas encore sur un PC.
+avec cinq essais au plus. Le clavier est aussi relevé à chaque tic. Le 24 décembre
+2026, ce noyau a démarré sur le Dynabook et son clavier a répondu.
 
 L'option `etapes-ecran` affiche les étapes du démarrage ordinaire et un bilan.
 Elle sert aux essais sur PC : elle peut montrer des adresses du noyau et ne doit
 pas être livrée.
+
+## Entrées de l'IOAPIC
+
+L'IOAPIC transforme les lignes d'interruption du PC en messages. NovaOS ne s'en
+sert pas. Un firmware peut pourtant y laisser une entrée ouverte : sur un MSI
+GE62, VT-d a refusé plus de cent messages venus de cette puce pendant le
+démarrage. Leur origine probable est l'ancienne horloge, à
+travers le PIC, sur l'entrée 0.
+
+Avant la pose, le noyau lit la table MADT, relève chaque entrée de chaque IOAPIC,
+la masque puis la relit. Il ne change que le bit de masquage. VT-d refuse toujours
+l'ancien format : une entrée qui resterait ouverte n'atteindrait aucun processeur
+par ce chemin. Un échec est donc signalé (`GARDE DMA IOAPIC`) sans arrêter le PC.
+Seules les adresses `fec00000` à `fecfffff` sont acceptées, dans la limite de 32
+puces. Sans VT-d, ce masquage n'a pas lieu.
+
+La clé diagnostic affiche, pour chaque IOAPIC, le nombre d'entrées ouvertes avant,
+après et au moment de l'affichage, puis le détail des douze premières. Ce masquage
+a été vérifié sous QEMU avec un faux firmware, pas encore sur un PC.
 
 ## Limites
 

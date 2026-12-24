@@ -3,7 +3,8 @@
 Status: development branch, tested under QEMU and on a PC. On 24 December 2026,
 two trials of the diagnostic stick froze during set-up. The third, after a fix,
 succeeded: four VT-d units active, log written to the USB stick and read back.
-The ordinary profile has not booted on a PC yet.
+The same day, the ordinary kernel booted to its prompt on that PC, and the
+diagnostic stick succeeded on a second PC (two VT-d units).
 
 A card (network, USB, disk, hot-plugged card) can read and write memory without
 going through the processor. NovaOS forbids this by default at every boot and
@@ -16,7 +17,8 @@ opens to a card only the pages its driver needs.
    [DMA guard](../boot/garde-dma/README.md)
 2. **Kernel**, before the scheduler and the other processors: the DMAR table is
    read, cards are cut off, then an empty NovaOS root is set on every unit.
-   Interrupts sent by cards are refused too.
+   Interrupts sent by cards are refused too. Just before that, the kernel masks
+   every IOAPIC entry (see below).
 3. **Driver**: it takes the domain of its own card only, maps its pages with
    read access, write access or both. The USB driver maps everything before
    opening access; the disk maps and unmaps its pages with the domain open, one
@@ -83,11 +85,29 @@ is the line with the highest number. After a halt, the cause follows that line.
 On the Dynabook, the legacy PC clock (PIT, wired to the PIC) delivers no
 interrupt. The ordinary kernel waited for it and could not have booted there. It
 now uses each processor's own clock (LAPIC), measured at boot with at most five
-attempts. The keyboard is also polled at every tick. This path was checked under
-QEMU, not on a PC yet.
+attempts. The keyboard is also polled at every tick. On 24 December 2026 this
+kernel booted on the Dynabook and its keyboard answered.
 
 The `etapes-ecran` option shows the ordinary boot steps and a summary. It is for
 trials on a PC: it can reveal kernel addresses and must not be shipped.
+
+## IOAPIC entries
+
+The IOAPIC turns the PC's interrupt lines into messages. NovaOS does not use it.
+Firmware can still leave an entry open: on an MSI GE62, VT-d refused more than a
+hundred messages from this chip during boot. Their likely origin is the legacy
+clock, through the PIC, on entry 0.
+
+Before set-up, the kernel reads the MADT table, records every entry of every
+IOAPIC, masks it and reads it back. It changes the mask bit only. VT-d still
+refuses the legacy format, so an entry that stayed open would reach no processor
+that way. A failure is therefore reported (`GARDE DMA IOAPIC`) without stopping
+the PC. Only addresses `fec00000` to `fecfffff` are accepted, up to 32 chips.
+Without VT-d, this masking does not take place.
+
+For each IOAPIC, the diagnostic stick shows how many entries were open before,
+after and at display time, then the details of the first twelve. This masking was
+checked under QEMU with a simulated firmware, not on a PC yet.
 
 ## Limits
 
