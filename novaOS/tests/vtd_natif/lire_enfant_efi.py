@@ -92,7 +92,7 @@ class Enfant(v2.Continuite):
         if generation is not None:
             exiger(type(generation) is int and int(g) == generation, "Génération du lancement")
         efi = designation(enfant, mode, famille, int(g))
-        self.attendre("NovaOS v0.20.0")
+        self.lire(r"NovaOS v0\.(?:20\.0|25\.3)")  # preuves archivées, puis version courante
         injection = v2.INJECTIONS.get(mode)
         bsp = limine = None
         if mode not in VETO_BSP or injection:

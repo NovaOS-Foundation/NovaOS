@@ -148,11 +148,11 @@ dependencies = [
 
 [[package]]
 name = "nova-system"
-version = "0.2.0"
+version = "0.2.1"
 
 [[package]]
 name = "novaos"
-version = "0.20.0"
+version = "0.25.3"
 dependencies = [
  "ed25519-dalek",
  "font8x8",

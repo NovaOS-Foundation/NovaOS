@@ -1,5 +1,16 @@
 # Journal des versions
 
+## NovaOS v0.25.3 — Protection DMA permanente
+
+Version corrective de la 0.25, qui reste à clôturer. Résumé pour les PC x86_64 : [protection DMA](novaOS/docs/protection-dma-permanente.md) · [English](novaOS/docs/protection-dma-permanente.en.md)
+
+- À chaque démarrage, l’accès des cartes à la mémoire est coupé juste après la sortie du firmware. VT-d n’ouvre ensuite que les pages utiles à un pilote. Sans VT-d utilisable, les cartes PCI restent coupées.
+- Les interruptions des cartes à l’ancien format sont refusées. Avant la pose, le noyau relève et masque toutes les entrées de l’IOAPIC, qu’il n’utilise pas : un firmware peut en laisser une ouverte.
+- Le noyau ordinaire utilise l’horloge de chaque processeur (LAPIC) et relève le clavier à chaque tic. L’ancienne horloge du PC ne répond pas sur certains portables.
+- L’écran et le rapport de la clé diagnostic tirent leur numéro de la même source.
+- Le SDK `nova-system` passe en 0.2.1 : applications à adresse fixe, archive complète, modules `random` et `filter`.
+- NovaFS garde la version v0.9.13 P9, l’ABI native la version 1. Les commandes et `nsh` gardent leur numéro 0.20.0.
+
 ## NovaOS v0.20.0 — Clôture du jalon Rust et livraison du SDK 0.2.0
 
 - `JoinHandle::join(&self)` conserve le droit de collecte après une attente annulée. En 0.1.0, le passage du handle par valeur déclenchait son détachement à la sortie en erreur. Les deux invités QEMU ont vérifié le transfert du droit à un autre thread du processus et la collecte unique du résultat. [Contrat et qualification](novaOS/docs/rust-sdk-phase2-v0.20.0.md)

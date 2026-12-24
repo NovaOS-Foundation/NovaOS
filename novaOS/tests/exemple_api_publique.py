@@ -8,7 +8,7 @@ import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = "nova-system-0.2.0"
+PACKAGE = "nova-system-0.2.1"
 ARCHIVE = ROOT / "distribution/sdk" / (PACKAGE + ".tar.gz")
 EXAMPLE = ROOT / "novaOS/docs/api-publiques/fiches/process/self/exemple.rs"
 TARGETS = {"aarch64-unknown-none-softfloat": 183, "x86_64-unknown-none": 62}

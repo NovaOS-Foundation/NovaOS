@@ -67,7 +67,7 @@ def rejets(texte, cas, memoire, generation):
     for parasite in ("OEM reserve pid=1", "FERME depot", "ENFANT gestion pages=32",
                      "OEM publication pid=1", " OEM QI n=1", "OEM armement", "GARDE active",
                      "VTDM admission", "DXE efi", "OUV bsp", "AGT bsp", "N825 appel",
-                     "Panique", "FROID inconnu", "NovaOS v0.20.0", "BAIL appel", "NET4 activite"):
+                     "Panique", "FROID inconnu", "NovaOS v0.25.3", "BAIL appel", "NET4 activite"):
         refutation("interdit", lignes + [parasite])
     for autre in CAS:
         if autre != cas:

@@ -41,7 +41,7 @@ class Remise(Serie):
         origine = f"famille={famille} variante={variante}"
         generation, = self.lire(rf"AMONT efi {origine} generation=([1-9][0-9]{{0,19}}) etape=avant-relais")
         exiger(int(generation) < 1 << 64, "Génération EFI hors u64")
-        self.attendre("NovaOS v0.20.0")
+        self.lire(r"NovaOS v0\.(?:20\.0|25\.3)")  # preuves archivées, puis version courante
         decision = "non" if mode in VETO_BSP else "oui"
         motif = mode if mode in VETO_BSP else "ok"
         self.attendre(f"AMONT bsp {origine} generation={generation} decision={decision} motif={motif}")

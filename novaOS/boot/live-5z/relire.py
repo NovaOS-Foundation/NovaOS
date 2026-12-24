@@ -45,10 +45,12 @@ def nominal(dossier, empreinte):
                 "Changement de commande PCI USB")
     serie = (dossier / "serie.log").read_bytes()
     n = m["cpus"]
-    for signal in (b"NOVA5Z USB verifie", b"NovaOS v0.20.0", b"SMP memoire",
+    for signal in (b"NOVA5Z USB verifie", b"SMP memoire",
                    f"SMP rendezvous={((1 << n) - 1):#x} actifs={n} OK".encode(),
                    b"SMP arret motif=normal"):
         require(signal in serie, "Série incomplète")
+    # Les observations archivées portent 0.20.0.
+    require(b"NovaOS v0.20.0" in serie or b"NovaOS v0.25.3" in serie, "Version absente")
     return dict(mio=m["ram_mio"], cpu=n, lectures_firmware=t["efi"]["sata"]["rd_operations"],
                 octets_firmware=t["efi"]["sata"]["rd_bytes"], io_interne_apres_efi=0,
                 pages=pages["groupes"], descripteurs_limine=len(m["carte_limine"]))

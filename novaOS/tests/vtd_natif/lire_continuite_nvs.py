@@ -93,7 +93,7 @@ class Continuite(Serie):
         exiger(0 < int(g) < 1 << 64, "Génération EFI hors u64")
         if generation is not None:
             exiger(type(generation) is int and int(g) == generation, "Génération du lancement")
-        self.attendre("NovaOS v0.20.0")
+        self.lire(r"NovaOS v0\.(?:20\.0|25\.3)")  # preuves archivées, puis version courante
         injection = INJECTIONS.get(mode)
         bsp = limine = None
         if mode not in historique.VETO_BSP:
