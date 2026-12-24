@@ -1,7 +1,9 @@
 # Protection DMA permanente (PC x86_64)
 
-État : branche de développement, essayée sous QEMU. Deux essais sur PC, le 24
-décembre 2026, non réussis : gel pendant la pose.
+État : branche de développement, essayée sous QEMU et sur un PC. Le 24 décembre
+2026, deux essais de la clé diagnostic ont figé pendant la pose. Le troisième,
+après correction, a réussi : quatre unités VT-d actives, journal écrit et relu
+sur la clé USB. Le profil ordinaire n'a pas encore démarré sur un PC.
 
 Une carte (réseau, USB, disque, carte branchée à chaud) peut lire et écrire la
 mémoire sans passer par le processeur. NovaOS l'interdit par défaut à chaque
@@ -70,7 +72,8 @@ Le chargeur exempte aussi ces classes sur un autre bus.
 Le 24 décembre 2026, un essai sur le Dynabook s'est figé pendant la pose de la
 protection. Un second essai, le même jour, a situé le gel ailleurs : la première
 lecture du bus 01, derrière un port Thunderbolt, presque aussitôt après la sortie
-du firmware. La cause matérielle n'est pas prouvée.
+du firmware. La cause matérielle n'est pas prouvée. Sans cette lecture, le
+troisième essai ne s'est pas figé.
 
 La clé diagnostic affiche chaque étape de la pose avant de l'exécuter. Après un
 gel, la ligne « -- », si elle porte un texte, donne la lecture en cours. Sinon,

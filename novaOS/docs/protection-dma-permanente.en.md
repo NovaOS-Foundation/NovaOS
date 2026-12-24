@@ -1,7 +1,9 @@
 # Permanent DMA protection (x86_64 PC)
 
-Status: development branch, tested under QEMU. Two trials on a PC, on 24 December
-2026, failed: freeze during set-up.
+Status: development branch, tested under QEMU and on a PC. On 24 December 2026,
+two trials of the diagnostic stick froze during set-up. The third, after a fix,
+succeeded: four VT-d units active, log written to the USB stick and read back.
+The ordinary profile has not booted on a PC yet.
 
 A card (network, USB, disk, hot-plugged card) can read and write memory without
 going through the processor. NovaOS forbids this by default at every boot and
@@ -69,7 +71,8 @@ loader also exempts these classes on another bus.
 On 24 December 2026, a trial on the Dynabook froze while the protection was
 being set up. A second trial the same day located the freeze elsewhere: the first
 read of bus 01, behind a Thunderbolt port, almost immediately after leaving the
-firmware. The hardware cause is not proven.
+firmware. The hardware cause is not proven. Without that read, the third trial
+did not freeze.
 
 The diagnostic stick displays each set-up step before running it. After a
 freeze, the "--" line, if it holds text, gives the read in progress. Otherwise it
