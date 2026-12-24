@@ -191,6 +191,20 @@ extern "C" fn run() -> ! {
         check_eq!(collect(launch.value), 0);
         exit(8);
     }
+    if mode == 15 {
+        // L'enfant hérite de la restriction : le même lancement, réussi au
+        // mode 8, meurt ici sur l'appel retiré à son créateur.
+        let mask = !(1u128 << (abi::IPC_BOOTSTRAP & 0x7f));
+        let posed = call(abi::SYSCALL_FILTER, mask as u64, (mask >> 64) as u64, 0);
+        check_eq!(posed.status, abi::OK);
+        let launch = launch_reference();
+        check_eq!(launch.status, abi::OK);
+        let mut result = [0u64; 4];
+        let out = result.as_mut_ptr() as u64;
+        check_eq!(call(abi::PROCESS_WAIT, launch.value, out, 32).status, abi::OK);
+        check_eq!(core::hint::black_box(result)[2], 1);
+        exit(15);
+    }
     if mode == 7 {
         let right = word(1).load(Ordering::Acquire);
         let target = identity(wire::OFFERED, right);

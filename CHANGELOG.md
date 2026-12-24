@@ -8,6 +8,8 @@ Version corrective de la 0.25, qui reste à clôturer. Résumé pour les PC x86_
 - Les interruptions des cartes à l’ancien format sont refusées. Avant la pose, le noyau relève et masque toutes les entrées de l’IOAPIC, qu’il n’utilise pas : un firmware peut en laisser une ouverte.
 - Le noyau ordinaire utilise l’horloge de chaque processeur (LAPIC) et relève le clavier à chaque tic. L’ancienne horloge du PC ne répond pas sur certains portables.
 - L’écran et le rapport de la clé diagnostic tirent leur numéro de la même source.
+- Filtre des appels : dès qu’un programme pose une restriction, tout numéro hors de la table termine le programme. Un futur appel ne peut plus y échapper.
+- Aléa des programmes : l’appel est refusé, sans aucun octet, si le processeur n’a pas de générateur matériel en état.
 - Le SDK `nova-system` passe en 0.2.1 : applications à adresse fixe, archive complète, modules `random` et `filter`.
 - NovaFS garde la version v0.9.13 P9, l’ABI native la version 1. Les commandes et `nsh` gardent leur numéro 0.20.0.
 

@@ -80,6 +80,7 @@ def exercise(arch, cpus, suffix):
                    "SDK A annule transfere le handle de B a C collecte unique double join refuse",
                    "attente et join annules", "THREAD sorties concurrentes=2 dernier=",
                    "THREAD garde adresse=", "faute=confirmee",
+                   "THREAD filtre partage entre fils OK",
                    "THREAD destruction attentes=2 ipc=1 calcul=1 join=1 survivants=0"]
         if not all(marker in text for marker in markers):
             raise RuntimeError(f"témoignage utilisateur incomplet\n{text[-1800:]}")

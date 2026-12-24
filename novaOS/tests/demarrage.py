@@ -598,6 +598,14 @@ def abi_scenario(arch, ram, allow_firmware_limit=False, arm_pan=False):
         assert phases["repos_ui"]["processus"] == phases["repos_ui"]["chargeur"] == 0
         proof = re.search(r"ABI valide series=(\d+) preemptions=(\d+) attentes=(\d+) revocation=OK", report)
         assert "ABI attente plage reutilisee intacte et droit conserve OK" in report
+        assert "ABI filtrage des appels OK" in report
+        alea = re.search(r"ABI alea sources=(\d+) fiable=(true|false) OK", report)
+        # Attendu fixé par le processeur émulé, jamais déduit du noyau : le
+        # cortex-a76 par défaut n’a pas RNDR, le x86_64 par défaut a RDSEED.
+        attendu = os.environ.get("NOVA_ALEA_ATTENDU", "true" if arch == "x86_64" else "false")
+        assert alea and alea[2] == attendu, report[-3000:]
+        assert "NovaFuite" not in report
+        print("  " + alea[0], flush=True)
         assert proof and int(proof[1]) >= 4096 and int(proof[2]) > 0 and int(proof[3]) >= 2
         assert len(re.findall(r"^DEBUG pid=\d+ NovaABI$",report,re.M)) == 16
         assert len(re.findall(r"faute=ABI .*acces=retour cause=contexte",report)) == 2

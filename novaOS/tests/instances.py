@@ -26,6 +26,7 @@ def check(vm, directory, log):
             assert len({row[1] for row in families}) == 4
             assert all(pid < 2**63 < serial for _, serial, pid, _ in families)
             assert "INSTANCE catalogue SPAWN principal et travailleur=OK" in text
+            assert "INSTANCE filtre herite par le processus lance=OK" in text
             assert "anciennes_generations_refusees=OK" in text
             return {"familles": families, "cadres": int(result[1]), "tcb": int(result[2])}
         if vm.poll() is not None or "Panique du noyau" in text:

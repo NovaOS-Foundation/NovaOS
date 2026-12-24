@@ -13,6 +13,45 @@ fn store(i: usize, value: u64) {
     // Sûreté : index constants de la page RW pendant la phase de charge.
     unsafe { (DATA as *mut u64).add(i).write_volatile(value) };
 }
+/// Aléa du noyau. 19 : deux tirages distincts et non nuls. 119 : aucune source
+/// fiable, refus constant et tampon intact. Le noyau sait lequel attendre.
+fn random() -> Result<u64, u64> {
+    let mut words = [0u64; 8];
+    let base = words.as_mut_ptr() as u64;
+    let first = call(RANDOM_FILL, base, 32, 0);
+    let second = call(RANDOM_FILL, base + 32, 32, 0);
+    // Le tampon est écrit par le noyau, à l'insu du compilateur.
+    let w = core::hint::black_box(&words);
+    let refused = first.status == REFUSED;
+    let (status, len) = if refused { (REFUSED, 0) } else { (OK, 32) };
+    for (i, r) in [first, second].into_iter().enumerate() {
+        if r.status != status || r.value != len {
+            return Err(13);
+        }
+        for k in 0..4 {
+            // Refus : tout reste nul. Sinon aucun mot nul ni répété.
+            let v = w[4 * i + k];
+            if (v == 0) != refused || (!refused && i == 1 && v == w[k]) {
+                return Err(13);
+            }
+        }
+    }
+    let outside = if refused { REFUSED } else { BAD_ADDRESS };
+    for (addr, len, zero, expected) in [
+        (DATA, 0, 0, BAD_ARGUMENT),
+        (DATA, RANDOM_MAX as u64 + 1, 0, BAD_ARGUMENT),
+        (DATA, 8, 1, BAD_ARGUMENT),
+        (0x400000, 8, 0, outside),
+        (0, 8, 0, outside),
+        (0xffff_ffff_8000_0000, 8, 0, outside),
+        (u64::MAX - 3, 8, 0, outside),
+    ] {
+        if call(RANDOM_FILL, addr, len, zero).status != expected {
+            return Err(14);
+        }
+    }
+    Ok(if refused { 119 } else { 19 })
+}
 fn probe() -> Result<u64, u64> {
     let mode = word(0);
     let key = word(5);
@@ -49,6 +88,34 @@ fn probe() -> Result<u64, u64> {
         call(THREAD_ID, 0, 0, 0);
         return Err(17);
     }
+    // Modes 20 à 23 : restriction posée en gardant toute la table, puis numéro
+    // hors table, qui tue. Mode 24 : sans restriction, une simple erreur.
+    if (20..=23).contains(&mode) {
+        if filter(u128::MAX, 0).status != OK || call(PROCESS_ID, 0, 0, 0).value != p.value {
+            return Err(18);
+        }
+        call([0x1_0080, 0x1_ffff, 0x2_0001, u64::MAX][mode as usize - 20], 0, 0, 0);
+        return Err(19);
+    }
+    if mode == 25 {
+        let text = b"NovaFuite";
+        if filter(!bit(DEBUG_WRITE), 0).status != OK {
+            return Err(21);
+        }
+        call(DEBUG_WRITE, text.as_ptr() as u64, 9, 0);
+        return Err(22);
+    }
+    if mode == 24 {
+        for (id, expected) in [(0x1_0080, UNKNOWN_CALL), (0x1_ffff, UNKNOWN_CALL), (0x2_0001, BAD_VERSION)] {
+            if call(id, 0, 0, 0).status != expected {
+                return Err(20);
+            }
+        }
+        return Ok(24);
+    }
+    if mode == 19 {
+        return random();
+    }
     if mode == 12 {
         if wait(key, OUT, 32).status != DENIED {
             return Err(2);
@@ -84,30 +151,6 @@ fn probe() -> Result<u64, u64> {
         }
         if print(text.as_ptr() as u64, 7).status != LIMIT {
             return Err(6);
-        }
-        // Aléa du noyau : deux tirages distincts, non nuls, refus des bornes.
-        let mut first = [0u8; 32];
-        let mut second = [0u8; 32];
-        let random = |addr, len, zero| call(RANDOM_FILL, addr, len, zero);
-        let a = random(first.as_mut_ptr() as u64, 32, 0);
-        let b = random(second.as_mut_ptr() as u64, 32, 0);
-        if a.status != OK || a.value != 32 || b.status != OK || b.value != 32
-            || first == second || first == [0; 32] || second == [0; 32]
-        {
-            return Err(13);
-        }
-        for (addr, len, zero, expected) in [
-            (DATA, 0, 0, BAD_ARGUMENT),
-            (DATA, RANDOM_MAX as u64 + 1, 0, BAD_ARGUMENT),
-            (DATA, 8, 1, BAD_ARGUMENT),
-            (0x400000, 8, 0, BAD_ADDRESS),
-            (0, 8, 0, BAD_ADDRESS),
-            (0xffff_ffff_8000_0000, 8, 0, BAD_ADDRESS),
-            (u64::MAX - 3, 8, 0, BAD_ADDRESS),
-        ] {
-            if random(addr, len, zero).status != expected {
-                return Err(14);
-            }
         }
         // Alterner appels légitimes et sélecteurs malformés pendant les IRQ réelles.
         let mut n = 0;
