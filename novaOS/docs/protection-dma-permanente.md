@@ -79,6 +79,18 @@ La clé diagnostic affiche chaque étape de la pose avant de l'exécuter. Après
 gel, la ligne « -- », si elle porte un texte, donne la lecture en cours. Sinon,
 c'est la ligne au plus grand numéro. Après un arrêt, la cause suit cette ligne.
 
+## Horloge et clavier du noyau ordinaire
+
+Sur le Dynabook, l'ancienne horloge du PC (PIT, reliée au PIC) ne livre aucune
+interruption. Le noyau ordinaire l'attendait et n'aurait pas pu y démarrer. Il
+utilise maintenant l'horloge de chaque processeur (LAPIC), mesurée au démarrage,
+avec cinq essais au plus. Le clavier est aussi relevé à chaque tic. Ce chemin a
+été vérifié sous QEMU, pas encore sur un PC.
+
+L'option `etapes-ecran` affiche les étapes du démarrage ordinaire et un bilan.
+Elle sert aux essais sur PC : elle peut montrer des adresses du noyau et ne doit
+pas être livrée.
+
 ## Limites
 
 - Il reste une courte fenêtre entre la sortie du firmware et la coupure.

@@ -78,6 +78,17 @@ The diagnostic stick displays each set-up step before running it. After a
 freeze, the "--" line, if it holds text, gives the read in progress. Otherwise it
 is the line with the highest number. After a halt, the cause follows that line.
 
+## Clock and keyboard of the ordinary kernel
+
+On the Dynabook, the legacy PC clock (PIT, wired to the PIC) delivers no
+interrupt. The ordinary kernel waited for it and could not have booted there. It
+now uses each processor's own clock (LAPIC), measured at boot with at most five
+attempts. The keyboard is also polled at every tick. This path was checked under
+QEMU, not on a PC yet.
+
+The `etapes-ecran` option shows the ordinary boot steps and a summary. It is for
+trials on a PC: it can reveal kernel addresses and must not be shipped.
+
 ## Limits
 
 - A short window remains between leaving the firmware and the cut-off.
