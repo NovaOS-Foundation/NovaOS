@@ -53,8 +53,10 @@ a bridge are listed from firmware data only.
 
 With VT-d, each unit receives an empty root for all 256 buses. A card hot-plugged
 behind a Thunderbolt port is therefore refused, even if its bridge ignores the
-cut-off. A DMAR table with no "all other functions" unit is refused, because
-cards could then escape translation. The log names the ports each unit covers.
+cut-off. If the DMAR table has no "all other functions" unit, it must name every
+card and bridge on bus 0. In that case only, buses that no bridge announces are
+read as well. A card with no unit makes the table refused. The log names the
+ports each unit covers.
 
 ## Host bridge and LPC/eSPI bridge
 

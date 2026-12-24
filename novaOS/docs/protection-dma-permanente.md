@@ -54,9 +54,10 @@ bus 0 : les cartes derrière un pont y figurent d'après le seul firmware.
 
 Avec VT-d, chaque unité reçoit une racine vide pour les 256 bus. Une carte
 branchée à chaud derrière un port Thunderbolt est donc refusée, même si son pont
-ignore la coupure. Une table DMAR sans unité « toutes les autres fonctions » est
-refusée, car des cartes pourraient alors échapper à la traduction. Le journal
-nomme les ports que chaque unité couvre.
+ignore la coupure. Si la table DMAR n'a pas d'unité « toutes les autres
+fonctions », elle doit nommer chaque carte et chaque pont du bus 0. Dans ce seul
+cas, les bus qu'aucun pont n'annonce sont lus aussi. Une carte sans unité fait
+refuser la table. Le journal nomme les ports que chaque unité couvre.
 
 ## Pont hôte et pont LPC/eSPI
 
