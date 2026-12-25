@@ -2,7 +2,7 @@
 
 [Français](connectivite.md) · [Network milestones](proposition.md#jalons-réseau-validés) · [Exit criteria](jalon-prestable.en.md) · [Hardware and licences](../validation/v025-vsec-vtd/wifi.md)
 
-**Standing owner decision, 4 December 2026.** Native PCIe Ethernet qualification remains the priority for closing v0.25.0. Every row below is required before v0.30.0, even where wired service already works. This explicit addition to the frozen scope supersedes the conditional G10/H13 Wi-Fi priority. Prior server milestones remain in force. Planning grants no physical activation rights.
+**Standing owner decision, 4 December 2026.** On 4 December 2026, native PCIe Ethernet qualification was the priority for closing v0.25.0. On 25 December 2026 Théo replaced that condition: v0.25 closes on networking exercised under QEMU, with no new trial on a PC. Ethernet on a real PC is still required before the pre-stable. Every row below is required before v0.30.0, even where wired service already works. This explicit addition to the frozen scope supersedes the conditional G10/H13 Wi-Fi priority. Prior server milestones remain in force. Planning grants no physical activation rights.
 
 | Dependency order | Shared work or family | Exit evidence |
 |---|---|---|
@@ -15,7 +15,13 @@
 | 3 · iPhone USB tethering | Separate pairing control from network data. Study usbmux, trust negotiation with the device service and Apple Ethernet framing including NCM variants. | Consent on both devices, denial, changed identity, revocation and new pairing. Check traffic and loss of tethering. No implicit personal data access. |
 | 4 · Connection selection | Automatic policy using availability, priority and rights. Manual pinning and return to automatic selection. | Exercise wired, radio and shared links together. Explain selection. Test loss, return and oscillation. Check DNS, routes, firewall, quotas and rights at each transition. |
 
-USB and network policy can proceed independently after the shared foundations. The order creates no additional release number.
+USB and network policy can proceed independently after the shared foundations.
+
+## Fixed USB releases
+
+**Théo's decision, 18 December 2026.** The USB bus is set for v0.26.0, right after v0.25, and USB mass storage for v0.26.1. USB Ethernet is set for v0.30.1, after the v0.25.0 network base and the USB stack. Other physical qualifications belong to v0.30.2. The pre-stable moves from v0.30.0 to v0.32.0. The requirements on this page now target it. Wi-Fi, Android and iPhone tethering and connection selection keep no release number. **Order set on 25 December 2026:** v0.26 (USB), then v0.24.1, v0.24.2 and v0.24.3, then v0.27 (networking). v0.24.0 remains open. The USB mouse is out of v0.26 (decision of 22 December 2026).
+
+On real hardware the xHCI controller performs DMA. Physical use needs the same admission as the I219: the permanent DMA protection of v0.25.3 and guarantees equivalent to D1–D5, including preservation of the NVMe that shares the VT-d unit. It also needs an active-trial authorisation. A8 is closed today. Under QEMU no hardware admission is required. [Release table](jalon-prestable.en.md#release-order) · [Detailed criteria, French](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026)
 
 ## Selection, withdrawal and secrets
 

@@ -2,7 +2,7 @@
 
 [English](connectivite.en.md) · [Jalons réseau](proposition.md#jalons-réseau-validés) · [Sortie](jalon-prestable.md) · [Matériel et licences](../validation/v025-vsec-vtd/wifi.md)
 
-**Décision permanente MOA du 4 décembre 2026.** La qualification Ethernet PCIe native reste prioritaire pour clore v0.25.0. Toutes les lignes ci-dessous conditionnent v0.30.0, même sur un projet disposant déjà d'une liaison filaire. Cette décision complète le périmètre gelé. Elle remplace la priorité conditionnelle historique du Wi-Fi G10/H13. Les jalons serveur antérieurs restent en vigueur. Aucun droit d'activation physique ne découle de la feuille de route.
+**Décision permanente MOA du 4 décembre 2026.** Le 4 décembre 2026, la qualification Ethernet PCIe native était prioritaire pour clore v0.25.0. Le 25 décembre 2026, Théo a remplacé cette condition : la v0.25 se clôt sur le réseau essayé sous QEMU, sans nouvel essai sur PC. L'Ethernet sur un vrai PC reste exigé avant la pré-stable. Toutes les lignes ci-dessous conditionnent v0.30.0, même sur un projet disposant déjà d'une liaison filaire. Cette décision complète le périmètre gelé. Elle remplace la priorité conditionnelle historique du Wi-Fi G10/H13. Les jalons serveur antérieurs restent en vigueur. Aucun droit d'activation physique ne découle de la feuille de route.
 
 ## Dépendances et preuves à obtenir
 
@@ -17,7 +17,13 @@
 | 3 · iPhone par USB | Séparer le canal d'appairage du transport réseau. Étudier usbmux, le dialogue de confiance avec le service de l'appareil et le profil Ethernet Apple, y compris ses variantes de tramage NCM. | Consentement sur les deux appareils, refus, identité changée, révocation et réappairage. Vérifier les échanges et l'arrêt du partage. N'accorder aucun accès implicite aux données personnelles. |
 | 4 · Choix de connexion | Politique automatique selon disponibilité, priorité et autorisations. Commande manuelle pour imposer un lien ou revenir au choix automatique. | Tester Ethernet, radio et partage ensemble. Expliquer le choix, simuler perte, retour et oscillation. Contrôler DNS, route, pare-feu, quotas et droits à chaque transition. |
 
-L'ordre indique les dépendances. USB et politique réseau peuvent avancer séparément après le socle. Aucun numéro de livraison intermédiaire supplémentaire n'est imposé.
+L'ordre indique les dépendances. USB et politique réseau peuvent avancer séparément après le socle.
+
+## Versions fixées pour l'USB
+
+**Décision de Théo du 18 décembre 2026.** Le bus USB est fixé en v0.26.0, juste après la v0.25, et le stockage de masse USB en v0.26.1. L'Ethernet USB est fixé en v0.30.1, après le socle réseau de v0.25.0 et la pile USB. Les autres qualifications physiques relèvent de v0.30.2. La pré-stable passe de v0.30.0 à v0.32.0. Les exigences de cette page la visent désormais. Le Wi-Fi, les partages Android et iPhone et le choix de connexion restent sans numéro. **Ordre fixé le 25 décembre 2026 :** v0.26 (USB), puis v0.24.1, v0.24.2 et v0.24.3, puis v0.27 (réseau). La v0.24.0 reste ouverte. La souris USB est hors de la v0.26 (décision du 22 décembre 2026).
+
+Sur le vrai matériel, le contrôleur xHCI fait du DMA. Son usage physique demande la même admission que l'I219 : protection DMA permanente de v0.25.3 et garanties équivalentes à D1–D5, dont la préservation du NVMe qui partage l'unité VT-d. Il exige en plus une autorisation d'essai actif. A8 reste fermé aujourd'hui. Sous QEMU, aucune admission matérielle n'est requise. [Tableau et critères](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026)
 
 ## Sélection, retrait et secrets
 

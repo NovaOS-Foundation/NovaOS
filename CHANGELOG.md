@@ -1,15 +1,18 @@
 # Journal des versions
 
-## Après la v0.25.3 — Corrections de clôture (non publiées)
+## Clôture de la 0.25
+
+La bannière garde 0.25.3 : le noyau et les programmes x86_64 ordinaires ne changent pas d’un octet. [Dossier de clôture](novaOS/docs/cloture-v0.25.0.md) · [English](novaOS/docs/cloture-v0.25.0.en.md)
 
 - ARM : sur un processeur doté de BTI, `nsh` et le service NovaFS étaient arrêtés dès leur premier saut indirect, car aucun programme ne portait les pastilles attendues. Tous les programmes livrés les portent maintenant, `core` compris. La construction refuse un programme ARM sans pastille et `proc-test` vérifie qu’un saut vers une cible non marquée est toujours arrêté.
-- Les programmes C et C++ de laboratoire sont construits avec `-fPIE` sur x86_64, comme les autres programmes. Le noyau et les programmes x86_64 ordinaires ne changent pas.
-- `make net-host`, `make net-profile` et `tests/threads.py` emploient le compilateur daté du noyau.
-- **Limite.** Une application ARM construite avec le SDK 0.2.1 n’a pas de pastilles. Elle est refusée à la construction de l’image.
+- ARM : le chargeur Limine livré transmet toute la mémoire au noyau. Sans ce correctif, environ un démarrage sur deux était refusé sur `-cpu max`. Le chargeur x86_64 ne change pas. [Chargeur ARM](novaOS/boot/limine-arm/README.md)
+- Les programmes C et C++ de laboratoire sont construits avec `-fPIE` sur x86_64, comme les autres programmes.
+- `make net-host`, `make net-profile` et `tests/threads.py` emploient le compilateur daté du noyau. Le banc de démarrage attend l’aléa propre au processeur émulé.
+- **Limite.** Une application ARM faite avec le SDK 0.2.1 n’a pas de pastilles. Elle est refusée à la construction de l’image. Les applications x86_64 ne sont pas concernées.
 
 ## NovaOS v0.25.3 — Protection DMA permanente
 
-Version corrective de la 0.25, qui reste à clôturer. Résumé pour les PC x86_64 : [protection DMA](novaOS/docs/protection-dma-permanente.md) · [English](novaOS/docs/protection-dma-permanente.en.md)
+Version corrective de la 0.25. Résumé pour les PC x86_64 : [protection DMA](novaOS/docs/protection-dma-permanente.md) · [English](novaOS/docs/protection-dma-permanente.en.md)
 
 - À chaque démarrage, l’accès des cartes à la mémoire est coupé juste après la sortie du firmware. VT-d n’ouvre ensuite que les pages utiles à un pilote. Sans VT-d utilisable, les cartes PCI restent coupées.
 - Les interruptions des cartes à l’ancien format sont refusées. Avant la pose, le noyau relève et masque toutes les entrées de l’IOAPIC, qu’il n’utilise pas : un firmware peut en laisser une ouverte.

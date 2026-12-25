@@ -1,12 +1,28 @@
 # v0.30.0 · first autonomous pre-stable release
 
-**Required before v0.30.0 by project decision of 4 December 2026.** Qualify cryptographic agility, ML-KEM-768 with X25519, ML-DSA-65, hybrid ML-DSA-65 and Ed25519 signatures on executables and updates, hybrid SSH and TLS 1.3, post-quantum certificates and downgrade rejection. Integrate NovaAuth and NovaKeyStore. Preserve FIDO2, PIV and YubiKey. Follow FIPS 203, 204 and 205 as applicable. Use reviewed libraries and check protocol standards and registries before freezing identifiers. Prepare Secure Boot migration. Fully post-quantum Secure Boot follows v0.30.0. Implementation awaits review approval. PCIe Ethernet remains the v0.25.0 priority. [Audit FR](cryptographie/README.md) · [EN](cryptographie/README.en.md)
+**Required before v0.30.0 by project decision of 4 December 2026.** Qualify cryptographic agility, ML-KEM-768 with X25519, ML-DSA-65, hybrid ML-DSA-65 and Ed25519 signatures on executables and updates, hybrid SSH and TLS 1.3, post-quantum certificates and downgrade rejection. Integrate NovaAuth and NovaKeyStore. Preserve FIDO2, PIV and YubiKey. Follow FIPS 203, 204 and 205 as applicable. Use reviewed libraries and check protocol standards and registries before freezing identifiers. Prepare Secure Boot migration. Fully post-quantum Secure Boot follows v0.30.0. Implementation awaits review approval. PCIe Ethernet was the v0.25.0 priority. Since 25 December 2026, a trial on a real PC no longer conditions its closure. [Audit FR](cryptographie/README.md) · [EN](cryptographie/README.en.md)
 
-**Binding decision, 4 December 2026.** Qualify native PCIe Ethernet first for v0.25.0. USB-A/C Ethernet, internal PCIe and CNVi Wi-Fi, iPhone and Android USB tethering, security and concurrent interface selection and failover are also required before v0.30.0. See [dependencies and acceptance tests](connectivite.en.md).
+**Binding decision, 4 December 2026.** Native PCIe Ethernet was to be qualified first for v0.25.0. On 25 December 2026 Théo replaced that condition: v0.25 closes on networking exercised under QEMU, with no new trial on a PC. Ethernet on a real PC is still required. USB-A/C Ethernet, internal PCIe and CNVi Wi-Fi, iPhone and Android USB tethering, security and concurrent interface selection and failover are also required before v0.30.0. See [dependencies and acceptance tests](connectivite.en.md).
 
 **Project owner decision, 28 November 2026. Functional scope frozen.** v0.30.0 must install natively on physical hardware, support daily operation of a complete server and native development, and build NovaOS from inside NovaOS. The first stable release will receive its version and date after qualification and feedback from daily use of the pre-stable release. Published revisions retain their original evidence. [Français](jalon-prestable.md) · [Official roadmap](proposition.md) · [Decision register](decisions.md)
 
 As of 30 November 2026, T1–T6 is integrated for the experimental NovaFS P9 profile on Q35 and ArmVirt. The Ethernet v1 port exchanges filtered frames on both architectures. The [userspace IPv4/ARP and IPv6/ICMPv6/NDP stack](../architecture-ethernet/socle-reseau.en.md) has completed qualification on the private lab link. [Current priorities and proposed mandate (FR)](priorites-apres-t6.md) · [T6 qualification (EN)](https://github.com/NaviStorm/NovaOS/blob/5216a8008ffb96a18d2df03f228acb9d10bd2bce/novaFS/docs/transactions-natives/t6/report.en.md)
+
+## Release order
+
+**Théo's decisions, 18, 22 and 25 December 2026.** v0.25 closes on networking under QEMU. Then come v0.26 (USB), v0.24.1 to v0.24.3, and v0.27 (networking). v0.24.0 remains open. Earlier documents keep the old numbers: v0.26.x became v0.27.x, v0.27.x became v0.28.x, v0.28.x became v0.29.x, the v0.29.x candidate became v0.31.x and the v0.30.0 pre-stable became v0.32.0. Contents are unchanged. QEMU qualification is not physical qualification.
+
+| Release | Content |
+|---|---|
+| v0.26.0 | Full USB xHCI stack, hubs and hot-plug. USB mouse excluded. |
+| v0.26.1 | USB mass storage, BOT then UAS. Logs on the boot stick. |
+| v0.24.1, v0.24.2, v0.24.3 | Continuation of v0.24.0. |
+| v0.27.0 to v0.29.2 | Networking, SDK, application and distribution lots, formerly v0.26.0 to v0.28.2. Also takes the PC Ethernet trials [deferred from v0.25](../cloture-v0.25.0.en.md#deferred-to-v027). |
+| v0.30.0 | AHCI/SATA, read then write, with NovaFS. |
+| v0.30.1 | USB Ethernet, CDC-ECM/NCM then AX88179. |
+| v0.30.2 | Remaining physical qualifications, including NVMe on a real SSD. |
+| v0.31.x | Integrated candidate, formerly v0.29.x. |
+| v0.32.0 | First autonomous pre-stable, formerly v0.30.0. |
 
 ## Critical path and exit evidence
 

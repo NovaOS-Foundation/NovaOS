@@ -1,6 +1,16 @@
 # Registre des décisions d’architecture
 
-**Cryptographie obligatoire avant v0.30.0 · décision MOA du 4 décembre 2026.** Qualifier l'agilité cryptographique, ML-KEM-768 avec X25519, ML-DSA-65, les signatures hybrides ML-DSA-65 et Ed25519 des exécutables et mises à jour, SSH et TLS 1.3 hybrides, les certificats post-quantiques et le refus des rétrogradations. Intégrer NovaAuth et NovaKeyStore, préserver FIDO2, PIV et YubiKey. Respecter FIPS 203, 204 et 205 selon la primitive. Employer des bibliothèques éprouvées. Vérifier les normes et registres SSH et TLS avant de figer les identifiants. Préparer la migration Secure Boot. Le Secure Boot entièrement post-quantique est reporté après v0.30.0. La refonte attend la validation MOE de l'audit. Ethernet PCIe reste prioritaire pour v0.25.0. [Audit FR](cryptographie/README.md) · [EN](cryptographie/README.en.md)
+**Cryptographie obligatoire avant v0.30.0 · décision MOA du 4 décembre 2026.** Qualifier l'agilité cryptographique, ML-KEM-768 avec X25519, ML-DSA-65, les signatures hybrides ML-DSA-65 et Ed25519 des exécutables et mises à jour, SSH et TLS 1.3 hybrides, les certificats post-quantiques et le refus des rétrogradations. Intégrer NovaAuth et NovaKeyStore, préserver FIDO2, PIV et YubiKey. Respecter FIPS 203, 204 et 205 selon la primitive. Employer des bibliothèques éprouvées. Vérifier les normes et registres SSH et TLS avant de figer les identifiants. Préparer la migration Secure Boot. Le Secure Boot entièrement post-quantique est reporté après v0.30.0. La refonte attend la validation MOE de l'audit. Ethernet PCIe était prioritaire pour v0.25.0. Depuis le 25 décembre 2026, son essai sur un vrai PC n'en conditionne plus la clôture. [Audit FR](cryptographie/README.md) · [EN](cryptographie/README.en.md)
+
+## Clôture de la 0.25 et ordre des versions · décembre 2026
+
+| Date | Décision de Théo | Effet |
+|---|---|---|
+| 4 décembre | L'Ethernet PCIe natif est prioritaire pour clore la v0.25.0. | Remplacée le 25 décembre pour la clôture. L'Ethernet sur un vrai PC reste exigé avant la pré-stable. |
+| 18 décembre | La pile USB et le stockage USB passent en v0.26.0 et v0.26.1. Les versions suivantes sont décalées, la pré-stable devient v0.32.0. | [Versions fixées](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026) |
+| 22 décembre | La souris USB sort de la v0.26. | Sans numéro pour l'instant. |
+| 25 décembre | La v0.25 se clôt sur le réseau essayé sous QEMU, sans nouvel essai sur PC. | [Dossier de clôture](../cloture-v0.25.0.md) |
+| 25 décembre | Ordre : v0.26 (USB), puis v0.24.1, v0.24.2 et v0.24.3, puis v0.27 (réseau). | La v0.24.0 reste ouverte. |
 
 ## Rapprochement du 30 novembre 2026
 

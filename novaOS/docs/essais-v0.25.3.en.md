@@ -1,8 +1,10 @@
 # Trials of version 0.25.3
 
-[Français](essais-v0.25.3.md) · [Changelog](../../CHANGELOG.md) · [DMA protection](protection-dma-permanente.en.md)
+[Français](essais-v0.25.3.md) · [Changelog](../../CHANGELOG.md) · [DMA protection](protection-dma-permanente.en.md) · [0.25 closure](cloture-v0.25.0.en.md)
 
 Status on 25 December 2026. QEMU does not replace a trial on a real machine.
+
+The closure fixes of the same day change neither the x86_64 kernel nor the x86_64 programs tried below. They concern ARM and the network laboratories, exercised under QEMU only. [Table of trials](cloture-v0.25.0.en.md#trials-of-25-december-2026-under-qemu)
 
 ## Tried on a PC
 
@@ -26,6 +28,6 @@ These parts were only exercised under QEMU:
 - the full Ethernet service, including NovaNet and the NovaDrivers packages;
 - NovaAuth;
 - NovaFS and storage on real disks;
-- SDK 0.2.1 programs and their threads;
+- SDK 0.2.1 programs and their threads. On ARM, an application made with this SDK is now refused when the image is built;
 - the whole ARM (AArch64) version, never tried on a physical machine;
 - kernels compiled from the published revisions, whose code is identical to that of the tested images.
