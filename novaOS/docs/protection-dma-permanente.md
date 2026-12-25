@@ -1,10 +1,13 @@
 # Protection DMA permanente (PC x86_64)
 
-État : branche de développement, essayée sous QEMU et sur un PC. Le 24 décembre
+État : version 0.25.3, essayée sous QEMU et sur deux PC. Le 24 décembre
 2026, deux essais de la clé diagnostic ont figé pendant la pose. Le troisième,
 après correction, a réussi : quatre unités VT-d actives, journal écrit et relu
 sur la clé USB. Le même jour, le noyau ordinaire a démarré jusqu'à son invite sur
 ce PC, et la clé diagnostic a réussi sur un second PC (deux unités VT-d).
+Le 25 décembre, le noyau 0.25.3 a de nouveau démarré sur le premier PC, sans
+accès refusé. Le noyau ordinaire n'a pas été essayé sur le second. Les accès d'une
+carte hostile ou branchée à chaud n'ont été essayés que sous QEMU.
 
 Une carte (réseau, USB, disque, carte branchée à chaud) peut lire et écrire la
 mémoire sans passer par le processeur. NovaOS l'interdit par défaut à chaque
@@ -109,8 +112,9 @@ Seules les adresses `fec00000` à `fecfffff` sont acceptées, dans la limite de 
 puces. Sans VT-d, ce masquage n'a pas lieu.
 
 La clé diagnostic affiche, pour chaque IOAPIC, le nombre d'entrées ouvertes avant,
-après et au moment de l'affichage, puis le détail des douze premières. Ce masquage
-a été vérifié sous QEMU avec un faux firmware, pas encore sur un PC.
+après et au moment de l'affichage, puis le détail des douze premières. Le 24
+décembre 2026, ce masquage a fermé la seule entrée ouverte sur le MSI GE62, et
+VT-d n'y a plus rien refusé. Les échecs de masquage n'ont été vus que sous QEMU.
 
 ## Limites
 

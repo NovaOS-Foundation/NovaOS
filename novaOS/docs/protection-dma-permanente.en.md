@@ -1,10 +1,13 @@
 # Permanent DMA protection (x86_64 PC)
 
-Status: development branch, tested under QEMU and on a PC. On 24 December 2026,
+Status: version 0.25.3, tested under QEMU and on two PCs. On 24 December 2026,
 two trials of the diagnostic stick froze during set-up. The third, after a fix,
 succeeded: four VT-d units active, log written to the USB stick and read back.
 The same day, the ordinary kernel booted to its prompt on that PC, and the
-diagnostic stick succeeded on a second PC (two VT-d units).
+diagnostic stick succeeded on a second PC (two VT-d units). On 25 December, the
+0.25.3 kernel booted again on the first PC with no refused access. The ordinary
+kernel has not been tried on the second one. Accesses by a hostile or hot-plugged
+card were only exercised under QEMU.
 
 A card (network, USB, disk, hot-plugged card) can read and write memory without
 going through the processor. NovaOS forbids this by default at every boot and
@@ -106,8 +109,9 @@ the PC. Only addresses `fec00000` to `fecfffff` are accepted, up to 32 chips.
 Without VT-d, this masking does not take place.
 
 For each IOAPIC, the diagnostic stick shows how many entries were open before,
-after and at display time, then the details of the first twelve. This masking was
-checked under QEMU with a simulated firmware, not on a PC yet.
+after and at display time, then the details of the first twelve. On 24
+December 2026 this masking closed the only open entry on the MSI GE62, and VT-d
+refused nothing there afterwards. Masking failures were only seen under QEMU.
 
 ## Limits
 
