@@ -9,6 +9,8 @@ import subprocess
 import sys
 
 REPO = Path(__file__).resolve().parents[3]
+# Depuis la 0.25.2, le noyau exige la chaîne épinglée par novaOS/rust-toolchain.toml.
+CHAINE = "nightly-2026-12-18"
 TRIPLES = {"q35": "x86_64-unknown-none", "arm": "aarch64-unknown-none-softfloat"}
 MODES = ("auto-shell","config-shell","config4","config6","tcp4","tcp6","udp","udp-data","reseau","reseau-data","reseau-revocation","ipv4", "ipv4-data", "ipv4-revocation", "historique-88b5")
 
@@ -22,7 +24,9 @@ def acteur_charge(kernel, name="ethernet_client", ext="bin"):
     sys.path.insert(0, str(REPO/"novaOS/tests"))
     from gestionnaire_4d.qualifier import elf as segments
     image = kernel.read_bytes()
-    actors = {empreinte(p): p for p in kernel.parent.glob(f"build/novaos-*/out/{name}.{ext}")
+    actors = {empreinte(p): p for p in [*kernel.parent.glob(f"build/novaos-*/out/{name}.{ext}"),
+                                      # Rangement des sorties de build par Cargo depuis 1.100.
+                                      *kernel.parent.glob(f"build/novaos/*/out/{name}.{ext}")]
               if p.read_bytes() in image}
     if len(actors) != 1:
         raise ValueError("l’ELF exécuté doit contenir un seul acteur Ethernet identifiable")
@@ -53,7 +57,8 @@ def main():
     wt = REPO.parent/"OS-worktrees"
     tools = wt/"archives-ethernet-phase3/reproduction-8bd3f9c"
     python = wt/"tmp/ovmf-net-outils-20261125/venv12/bin/python"
-    rustc = subprocess.check_output(["rustup","which","--toolchain","stable","rustc"],text=True).strip()
+    # NOVAOS_RUSTC : même rustc épinglé, avec un sysroot local quand la cible n’est pas installée.
+    rustc = os.environ.get("NOVAOS_RUSTC") or subprocess.check_output(["rustup","which","--toolchain",CHAINE,"rustc"],text=True).strip()
     triple = TRIPLES[args.arch]
     target = out/("cargo-"+args.arch)
     historical = args.cas == "historique-88b5"
@@ -69,7 +74,7 @@ def main():
     if args.cas in ("udp","udp-data"):
         feature = "udp-lab"
     env = dict(os.environ, RUSTC=rustc, CARGO_TARGET_DIR=str(target), NOVAOS_ETH3_CASE="veille" if historical else args.cas,
-               PYTHONDONTWRITEBYTECODE="1", NOVAOS_TMPDIR=str(wt/"tmp"),
+               PYTHONDONTWRITEBYTECODE="1", NOVAOS_TMPDIR=str((wt/"tmp").resolve()),
                PATH=str(python.parent) + os.pathsep + os.environ["PATH"])
     env.pop("NOVAOS_ETH3B_DETAIL",None)
     env.pop("NOVAOS_TCP_ENTROPY",None)
@@ -82,7 +87,7 @@ def main():
             parser.error("le manifeste du terminal qualifié ne correspond pas à l'ELF, au profil ou à l'architecture")
     else:
         with (run/"build.log").open("xb") as log:
-            subprocess.run(["rustup","run","stable","cargo","build","--locked","--offline","--release",
+            subprocess.run(["rustup","run",CHAINE,"cargo","build","--locked","--offline","--release",
                             "--features",f"net-{args.arch}-lab,{feature}","--target",triple],
                            cwd=REPO/"novaOS",env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
         elf = target/triple/"release/novaos"

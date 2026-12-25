@@ -82,6 +82,46 @@ def qualification(worktrees, report, *, functional_guard=None, action="port Ethe
             report["liberation"]=utc()
 
 
+def support_kaslr(elf, firmware, out, limine):
+    """Support du témoin Q35 avec « kaslr: yes », exigé par le noyau depuis la 0.25.1.
+
+    Même chargeur, mêmes scellements et même enrôlement que virtio_net_relais_q35.support.
+    """
+    from hashlib import blake2b
+    from virt.firmware.varstore import autodetect
+    from virt.peutils.pesign import pe_authenticode_hash
+    from virtio_net_relais_q35 import ROOT
+    import pefile
+    esp = out / "esp"
+    efi = esp / "EFI/BOOT/BOOTX64.EFI"
+    efi.parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / "third_party/limine/BOOTX64.EFI", efi)
+    shutil.copyfile(elf, esp / "novaos.elf")
+    conf = esp / "limine.conf"
+    conf.write_text("timeout: 0\nserial: yes\neditor_enabled: no\nhash_mismatch_panic: yes\n"
+                    "\n/NovaOS\n    protocol: limine\n    kaslr: yes\n    path: boot():/novaos.elf#"
+                    + blake2b(elf.read_bytes()).hexdigest() + "\n    cmdline: net-q35-ethernet\n")
+    subprocess.run([limine, "enroll-config", efi, blake2b(conf.read_bytes()).hexdigest()], check=True)
+    h = pe_authenticode_hash(pefile.PE(str(efi))).hex()
+    subprocess.run(["virt-fw-vars", "-i", firmware/"OVMF_VARS.fd", "-o", out/"variables.fd",
+                    "--enroll-generate", "NovaOS Q35 relais", "--microsoft-kek", "none", "--no-microsoft",
+                    "--add-db-hash", "7a58904e-20f7-47ae-9f7c-674f87ef1104", h, "--sb"], check=True)
+    v = autodetect.open_varstore(str(out/"variables.fd")).get_varlist()
+    if v["SecureBootEnable"].data != b"\x01" or not v["PK"].data or bytes.fromhex(h) not in v["db"].data:
+        raise ValueError("Enrôlement Secure Boot de laboratoire")
+    subprocess.run(["qemu-img", "convert", "-f", "raw", "-O", "raw", f"fat:{esp}", out/"support.raw"], check=True)
+    dump(out/"entrees.json", {p.name: digest(p) for p in (esp/"novaos.elf", efi, conf, out/"support.raw",
+                                                         out/"variables.fd", firmware/"OVMF_CODE.fd")})
+
+
+def magasin(path):
+    """Empreintes des variables de confiance de la copie temporaire."""
+    from virt.firmware.varstore import autodetect
+    vars_ = autodetect.open_varstore(str(path)).get_varlist()
+    return dict(fichier=digest(path), **{n: sha256(bytes(vars_[n].data)).hexdigest() if n in vars_ else None
+                                         for n in ("PK", "KEK", "db", "dbx", "SecureBootEnable")})
+
+
 def vtd_trafic(out, cycles=1):
     """Relecture des permissions réellement utilisées, entre les transitions de BME."""
     bme=False
@@ -333,7 +373,7 @@ def main():
     sys.path[:0] = [str(NOVA/"scripts"), str(a.temoin/"novaOS/tests"), str(a.temoin/"novaOS/scripts")]
     from esp_installation import construire
     from virtio_net_dxe import firmware_files
-    from virtio_net_relais_q35 import support, verifier_tables
+    from virtio_net_relais_q35 import verifier_tables
     from virtio_net_confinement import capture
     from virtio_net_domaines_arm import verifier as verifier_domaines
     from installation_utm import lanceurs
@@ -427,10 +467,16 @@ def main():
                 report["limine_arm"] = digest(a.limine_arm or NOVA/"third_party/limine/BOOTAA64.EFI")
                 report["relais"] = None if a.cpu_max or a.cas=="temoin16" else digest(a.relais)
                 if a.cpu_max:
-                    args[args.index("-cpu")+1]="max"
+                    # « max » par défaut. neoverse-v1 : RNDR sans BTI, pour isoler l'effet de BTI.
+                    cpu=os.environ.get("NOVAOS_CPU_RNDR","max")
+                    if cpu not in ("max","neoverse-v1"): raise ValueError("cœur ArmVirt hors profil")
+                    args[args.index("-cpu")+1]=cpu
+                elif args[args.index("-cpu")+1] == "cortex-a72":
+                    # PAN (ARMv8.1) obligatoire depuis la 0.25.1 : cœur des essais courants.
+                    args[args.index("-cpu")+1]="cortex-a76"
             else:
                 firmware = a.archive/"ovmf-q35-01/variante"
-                support(a.elf, firmware, tmp, a.limine, ethernet=True)
+                support_kaslr(a.elf, firmware, tmp, a.limine)
                 report["entrees"] = json.loads((tmp/"entrees.json").read_text())
                 disk = tmp/"support.raw"
             host, guest = socket.socketpair()
@@ -506,6 +552,8 @@ def main():
             with (out/"qemu.trace").open("xb") as log:
                 debut_cpu=resource.getrusage(resource.RUSAGE_CHILDREN)
                 debut_vm=time.monotonic()
+                copie=tmp/("vars.fd" if a.arch=="arm" else "variables.fd")
+                report["magasin_avant"]=magasin(copie)
                 with subprocess.Popen(args, cwd=tmp, env=env_vm, pass_fds=(guest.fileno(),), stdin=subprocess.PIPE,
                                       stdout=subprocess.PIPE, stderr=log, bufsize=0) as vm:
                     guest.close()
@@ -574,6 +622,9 @@ def main():
                         if vm.poll() is None:
                             vm.kill()
                             vm.wait()
+                        report["magasin_apres"]=magasin(copie)
+                        if report["magasin_apres"]!=report["magasin_avant"]:
+                            raise ValueError("Copie du magasin UEFI modifiée pendant le démarrage")
                         fin_cpu=resource.getrusage(resource.RUSAGE_CHILDREN)
                         report["cpu_qemu"]=dict(utilisateur_s=fin_cpu.ru_utime-debut_cpu.ru_utime,systeme_s=fin_cpu.ru_stime-debut_cpu.ru_stime,reel_s=time.monotonic()-debut_vm)
                         peer.thread.join(3)
