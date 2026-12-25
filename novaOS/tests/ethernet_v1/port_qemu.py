@@ -464,7 +464,7 @@ def main():
                         report["elf_relu_esp"] = verifier(fp, 1024*1024, report["elf"])
                 tpm_socket = stack.enter_context(tpm(tmp,out,"labo"))
                 report["firmware"] = digest(tmp/"code.fd")
-                report["limine_arm"] = digest(a.limine_arm or NOVA/"third_party/limine/BOOTAA64.EFI")
+                report["limine_arm"] = digest(a.limine_arm or NOVA/"third_party/limine-arm/BOOTAA64.EFI")
                 report["relais"] = None if a.cpu_max or a.cas=="temoin16" else digest(a.relais)
                 if a.cpu_max:
                     # « max » par défaut. neoverse-v1 : RNDR sans BTI, pour isoler l'effet de BTI.

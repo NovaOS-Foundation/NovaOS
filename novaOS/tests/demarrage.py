@@ -568,7 +568,22 @@ def boot_fault(arch):
     scenario_vm(arch, "proc-boot-fault", verify)
 
 
+def alea_attendu(arch, extra):
+    """Aléa matériel fixé par le processeur émulé, jamais déduit du noyau."""
+    variable, defaut = (("NOVA_X86_CPU", "max") if arch == "x86_64" else ("NOVA_ARM_CPU", "cortex-a76"))
+    modele = extra.get(variable) or os.environ.get(variable) or defaut
+    # RDSEED ou RNDR. Les cortex-a72 et a76 n’ont pas RNDR.
+    connus = {("x86_64", "max"): "true", ("aarch64", "max"): "true",
+              ("aarch64", "cortex-a72"): "false", ("aarch64", "cortex-a76"): "false"}
+    attendu = connus.get((arch, modele)) or os.environ.get("NOVA_ALEA_ATTENDU")
+    if attendu not in ("true", "false"):
+        raise RuntimeError(f"processeur {modele} hors table : préciser NOVA_ALEA_ATTENDU=true ou false")
+    return attendu
+
+
 def abi_scenario(arch, ram, allow_firmware_limit=False, arm_pan=False):
+    extra = {"NOVA_ARM_CPU": "cortex-a76"} if arm_pan else {}
+    attendu = alea_attendu(arch, extra)
     measured = {}
     def verify(vm, directory, log):
         configured = qmp(vm, "query-memory-size-summary")["base-memory"]
@@ -610,9 +625,6 @@ def abi_scenario(arch, ram, allow_firmware_limit=False, arm_pan=False):
         assert "ABI attente plage reutilisee intacte et droit conserve OK" in report
         assert "ABI filtrage des appels OK" in report
         alea = re.search(r"ABI alea sources=(\d+) fiable=(true|false) OK", report)
-        # Attendu fixé par le processeur émulé, jamais déduit du noyau : le
-        # cortex-a76 par défaut n’a pas RNDR, le x86_64 par défaut a RDSEED.
-        attendu = os.environ.get("NOVA_ALEA_ATTENDU", "true" if arch == "x86_64" else "false")
         assert alea and alea[2] == attendu, report[-3000:]
         assert "NovaFuite" not in report
         print("  " + alea[0], flush=True)
@@ -634,7 +646,6 @@ def abi_scenario(arch, ram, allow_firmware_limit=False, arm_pan=False):
                         preemptions=int(proof[2]), attentes=int(proof[3]))
 
     label = f"{ram}-pan" if arm_pan else str(ram)
-    extra = {"NOVA_ARM_CPU": "cortex-a76"} if arm_pan else {}
     scenario_vm(arch, "abi-test", verify, f"-{label}", NOVA_RAM=str(ram), **extra)
     (BUILD / f"abi-{arch}-{label}.json").write_text(json.dumps(measured, indent=2) + "\n")
 

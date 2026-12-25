@@ -1,4 +1,4 @@
-"""Remplacer BOOTX64.EFI dans une copie de l'image FAT12 officielle vérifiée."""
+"""Remplacer un chargeur EFI dans une copie de l'image FAT12 officielle vérifiée."""
 from pathlib import Path
 import struct
 import sys
@@ -58,7 +58,8 @@ def remplacer(image, chargeur, nom=b"BOOTX64 EFI"):
 
 
 if __name__ == "__main__":
-    source, chargeur, sortie = map(Path, sys.argv[1:])
+    source, chargeur, sortie = map(Path, sys.argv[1:4])
+    nom = sys.argv[4].encode("ascii") if len(sys.argv) > 4 else b"BOOTX64 EFI"
     contenu = bytearray(source.read_bytes())
-    remplacer(contenu, chargeur.read_bytes())
+    remplacer(contenu, chargeur.read_bytes(), nom)
     sortie.write_bytes(contenu)

@@ -5,6 +5,7 @@ root=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 
 (cd "$root/third_party/limine" && shasum -a 256 -c SHA256SUMS)
 (cd "$root/third_party/limine-garde" && shasum -a 256 -c SHA256SUMS)
+(cd "$root/third_party/limine-arm" && shasum -a 256 -c SHA256SUMS)
 iso="$root/$iso"
 mkdir -p "$root/build"
 stage=$(mktemp -d "${NOVAOS_TMPDIR:-$root/build}/iso.XXXXXXXX")
@@ -14,8 +15,11 @@ limine="$root/third_party/limine"
 esp="$stage/root/EFI/BOOT"
 if [ "$efi_loader" = "BOOTAA64.EFI" ]; then
     sh "$root/scripts/construire-relais-bootid.sh" "$esp/$efi_loader"
-    cp "$limine/$efi_loader" "$esp/LIMINE.EFI"
-    python3 -B "$root/scripts/efi_relais_cd.py" "$limine/limine-uefi-cd.bin" \
+    # Limine 10.8.5 avec la carte mémoire complète (boot/limine-arm).
+    cp "$root/third_party/limine-arm/$efi_loader" "$esp/LIMINE.EFI"
+    python3 -B "$root/scripts/efi_garde_cd.py" "$limine/limine-uefi-cd.bin" \
+        "$esp/LIMINE.EFI" "$stage/limine-arm-cd.bin" "BOOTAA64EFI"
+    python3 -B "$root/scripts/efi_relais_cd.py" "$stage/limine-arm-cd.bin" \
         "$esp/$efi_loader" "$stage/root/boot/limine-uefi-cd.bin"
 else
     # Limine 10.8.5 avec la garde DMA de NovaOS (boot/garde-dma) : les cartes sont

@@ -48,7 +48,7 @@ def construire(elf, secteur, *, scenario="systeme-gpt", relais_boot=None, charge
     kernel = elf.read_bytes()
     if chargeur_labo is not None and scenario != "net-arm-p9":
         raise ValueError("Chargeur de laboratoire hors profil")
-    loader = (chargeur_labo or ROOT / "third_party/limine/BOOTAA64.EFI").read_bytes()
+    loader = (chargeur_labo or ROOT / "third_party/limine-arm/BOOTAA64.EFI").read_bytes()
     config = (ROOT / "boot/limine.conf").read_bytes() + f"    cmdline: {scenario}\n".encode("ascii")
     if kernel[:6] != b"\x7fELF\x02\x01" or kernel[18:20] != b"\xb7\0" or loader[:2] != b"MZ":
         raise ValueError("composant AArch64 invalide")
