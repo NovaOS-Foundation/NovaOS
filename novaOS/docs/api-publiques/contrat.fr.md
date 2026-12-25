@@ -6,7 +6,7 @@ Ce contrat régit toute interface publique de l’écosystème, y compris une in
 
 | Couche | Responsable et contrat |
 |---|---|
-| Porte noyau | Le registre TOML v1 fait autorité pour les 48 sélecteurs, les registres, le statut, les valeurs de retour et les dispositions. Le noyau vérifie capacité locale, droits, version, taille et plage complète avant copie. Une opération matérielle exige son courtier. |
+| Porte noyau | Le registre TOML v1 fait autorité pour les 50 sélecteurs, les registres, le statut, les valeurs de retour et les dispositions. Le noyau vérifie capacité locale, droits, version, taille et plage complète avant copie. Une opération matérielle exige son courtier. |
 | IPC | Chaque protocole possède un identifiant de famille, une version, des opérations, des statuts et un propriétaire. Les données traversent la frontière dans un format documenté par octet, sans adresse locale. Les mécanismes déjà livrés gardent leurs bornes et leurs octets. |
 | Services et pilotes | Un service d’inventaire peut publier une vue expurgée. Les pilotes isolés fournissent mesures et unités. L’autorité responsable vérifie les mutations au moment de l’effet. Lecture, abonnement, contrôle et délégation peuvent requérir quatre droits distincts. |
 | Bibliothèque publique | Fonctions exportées sous ABI C par ISA. La bibliothèque négocie avec le service, contrôle les arguments et libère chaque emprunt. Le SDK Rust source existant conserve sa qualification propre. |

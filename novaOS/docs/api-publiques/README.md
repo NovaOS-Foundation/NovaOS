@@ -4,6 +4,8 @@
 
 **État rapproché au 30 novembre 2026.** La [référence intégrale FR/EN](reference-locale.md) conserve la livraison du catalogue, avec **1 521 083 identifiants et 4 737 688 observations**. Le [registre natif courant](registre.csv) comprend **212 opérations ou familles dans 17 domaines**, couvre les 48 sélecteurs et renvoie à 12 paires de fiches FR/EN. Il inclut les apports clavier, terminal et stockage jusqu’à T6 ainsi que les [profils IPv4/ARP et IPv6/ICMPv6/NDP](../architecture-ethernet/socle-reseau.md) du lien QEMU privé. Ces unités de compte ont des périmètres différents. Le statut d’implémentation et la qualification se lisent sur chaque ligne.
 
+**Complément du 25 décembre 2026.** Le registre courant compte **258 opérations ou familles dans 17 domaines** et rattache les **50 sélecteurs** de l’ABI native v1. [L’aléa et la restriction des appels](appels-v0.25.3.md) y entrent en conception. Les paragraphes datés et le tableau ci-dessous gardent leurs comptes d’origine.
+
 **Révision auditée** `e1b799332863f0d058bebcebbe6aa5203e82b86d`, branche issue de 6C. Le registre inventorie **196 fonctions ou familles d’opérations dans 16 domaines**. Il rattache les 48 sélecteurs natifs à une fonction principale et conserve leur source canonique. **150** entrées sont retenues, **33** reportées et **13** exclues avec motif. Les 15 entrées NovaKeyStore sont des exigences de la pré-stable v0.30.0. [English report](README.en.md)
 
 | Livrable | Où vérifier |

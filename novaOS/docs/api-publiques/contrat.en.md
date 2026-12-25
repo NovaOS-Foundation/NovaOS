@@ -6,7 +6,7 @@ This contract covers every public interface in the ecosystem, including interfac
 
 | Layer | Owner and contract |
 |---|---|
-| Kernel gate | The v1 TOML register owns the 48 selectors, registers, status values, return values and layouts. The kernel verifies local capability, rights, version, size and the entire address range before copying. Hardware operations require their broker. |
+| Kernel gate | The v1 TOML register owns the 50 selectors, registers, status values, return values and layouts. The kernel verifies local capability, rights, version, size and the entire address range before copying. Hardware operations require their broker. |
 | IPC | Each protocol owns a family ID, version, operations and statuses. Messages specify their byte representation and cross the boundary without local pointers. Shipped formats retain their bytes and bounds. |
 | Services and drivers | An inventory service may publish a redacted view. Isolated drivers provide samples and units. The responsible authority rechecks mutations at effect time. Read, subscribe, control and delegate may each require a distinct right. |
 | Public library | Exported functions use the C ABI for the target ISA. The library negotiates with services, checks arguments and releases loans. The existing source-level Rust SDK keeps its own qualification scope. |
