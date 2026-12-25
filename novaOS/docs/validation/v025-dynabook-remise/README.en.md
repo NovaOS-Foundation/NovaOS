@@ -4,7 +4,7 @@
 
 **The private x86_64 EFI diagnostic builds. On an exact target match, the first blocker is DMA and interrupt protection at takeover.** The application uses the inherited console and returns `EFI_ABORTED` to its caller. It never attempts `ExitBootServices` (EBS). A separate ELF stops if another loader invokes it. No PE to BSP handoff took place. No bootable media have been qualified.
 
-Physical acquisition remains untested on both the Dynabook TECRA A50-J I219-V13 and MSI GE62 E2400. Software admission conditions remain unsatisfied and hardware feasibility is undetermined. MSI is outside this selection. The passive observations from e61efb0e retain their original scope.
+Physical acquisition remains untested on both the Dynabook TECRA A50-J I219-V13 and MSI GE62 E2400. Software admission conditions remain unsatisfied and hardware feasibility is undetermined. MSI is outside this selection. The passive observations from 7fde4fa2 retain their original scope.
 
 ## Responsibility and risk
 
@@ -50,7 +50,7 @@ Future acceptance requires demonstrated overlap before the first attempt, across
 
 Read-only local Linux `97d73c8251226cf27cc6656b4c542869bb8c69fa`. The files `drivers/firmware/efi/libstub/efi-stub-helper.c` and `pci.c` show map refresh on key rejection and optional bridge bus mastering restrictions outside bus zero. Those restrictions cannot establish protection of I219 on bus zero. In `drivers/iommu/intel/iommu.c`, the `platform_optin_force_iommu` policy differs from actual state. Some `init_dmars` branches can interrupt existing translation. `drivers/net/ethernet/intel/e1000e/netdev.c` and `drivers/pci/pci.c` distinguish memory enabling from bus mastering. No GPL code copied or such hardware action taken. Five hashes are in `linux.sha256`.
 
-- NovaOS `4fa341ff927236b763a688cb271c104f2dbdfecc` → measured `44ce140599501459b89404df0462291a009381e2`. NovaKernel `f9591d7c5e3cbd6f89192380a088a116da606844` → `1125e002c50faa0c605ce2cf6ac429963b076989`. NovaDrivers `af5747080584ada2f88130b2bdcec0f74b793dea` and NovaNet `bf3f5920e43b8e17a1a4924e844ef6739a362742` unchanged.
+- NovaOS `36a0a3e1608dc098989b0f83299a6cf7d17c6917` → measured `381175b21e2fb6ddf33d55dc9f13fa4da44aa196`. NovaKernel `f9591d7c5e3cbd6f89192380a088a116da606844` → `1125e002c50faa0c605ce2cf6ac429963b076989`. NovaDrivers `af5747080584ada2f88130b2bdcec0f74b793dea` and NovaNet `bf3f5920e43b8e17a1a4924e844ef6739a362742` unchanged.
 - PE `8117d5ff37c0e646f0eaff5c44c473f8437cd39a9c32a9af5b0008c584ca6e6f`. ELF `a30094f1ff6754d6036d74d8248109454bdfb115be630037417dddc8cd71183e`. [Build](../../../boot/dynabook-remise/qualifier.py). No PE execution, VM or guest RAM series. No PC, USB, image, real storage or traffic.
 - `OS-archives/v025-dynabook-remise-1312/MANIFESTE`, 52 verified entries, SHA-256 `463e6f9edd92ae71a6db4bd584f93afbcfb9c9f177b210986ab6edb209a95380`. This archive uses 1,620 KiB. Overall archives 89.00 GiB. Observed work peak 2.713 GiB. Free space 389.54 GiB initially, minimum sampled 384.72 GiB, 387.37 GiB after cleanup. These measurements cover the entire volume. Both checked assemblies (9,434 and 9,437 files) and only this run’s temporary products were removed. Bench idle, no lock acquired.
 - NovaOS, NovaKernel, NovaDrivers and NovaNet respectively have 68/54/9/5 local branches and 17/6/7/4 working trees. Local origin references 1/1/1/0. GitHub was not queried. One active task here, no new tree. Unpublished and suspended work awaits authorized review.

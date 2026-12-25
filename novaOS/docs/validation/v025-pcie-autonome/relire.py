@@ -12,7 +12,7 @@ import valider as precedent
 from valider import obs, voisins, lire, exiger, sha, refus
 import suite
 
-REV = "c35e55964afb4134a7911ac7976cf64718d09d21"
+REV = "b20858a0a8deb0161288deecc7cae19ae0a8ea8a"
 KERNEL = "8f20c7d3343b677b14e77ed3fcb4fbda40269d5c"
 VERDICTS = dict(n="Lu", e="Erreur", m="IrqAbsente", d="Delai", s="Interrompu", c="Contenu")
 QMP = [f"vtd_reg_read addr {o:#x} size {n:#x}" for o,n in obs.REG]

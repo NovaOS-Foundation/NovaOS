@@ -46,7 +46,7 @@ Avant de proposer un support distinct, préparer un appel explicite depuis un pa
 
 ## Réception et conservation
 
-- Candidat `9aa52bc9d3018c53724081ffd735de915e238d82` sur `7a98e1c528482b85aedc69110759c7822f8b6ce5`. Deux assemblages contrôlés, neuf verrous inchangés. Aucun changement du Live, d’A8, de e61efb0e ou des fournisseurs.
+- Candidat `bd283073945812c6855ef64894605235484b580c` sur `f4bcfa3e85e70312e068c354952db1f8f7e91870`. Deux assemblages contrôlés, neuf verrous inchangés. Aucun changement du Live, d’A8, de 7fde4fa2 ou des fournisseurs.
 - Darwin ARM64 et Rosetta x86_64, [21 cas](../../../boot/dynabook-remise/essai_appel.c) par ISA en version optimisée et sous UBSan. Contrôles de sélection et rejet d’une corruption du dernier octet. Huit altérations des preuves rejetées par le lecteur sur chaque ISA.
 - Premier écart de comparaison du COFF intermédiaire conservé. Son horodatage variable suffit à expliquer le SHA différent. Reconstitution en mémoire des seuls octets 4 à 7 pour le contrôle, sans modification du fichier ni tolérance sur le PE. Premier contrôle de dépendances interrompu par un répertoire courant incorrect, repris à la racine avant retrait.
 - Archive privée `OS-archives/v025-appel-dynabook-1312`, 34 pièces, 900 Kio avec manifeste SHA-256 `bb64fa49fdff06a3f7a1d02bd925beba7c708068b6f05cea76656a3abcf319f7`. Voir `serie.log`, `controle.json`, `vue-3.png`, `vue-4.png`, `comparaison-coff`, `retrait`. Empreintes et lectures vérifiées. Pic mesuré du lot 1 733 388 Kio, temporaire retiré après contrôle des dépendances, images et assemblages compris. Aucun envoi externe.

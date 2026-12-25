@@ -20,7 +20,7 @@ from test_continuite_nvs import campagne as amont
 from lire_remise_invitee import CAS as ANCIENS
 from test_remise_invitee import campagne as fermes
 
-MESURE = "ea7f9ecb4c726ce6de78be597558bdc6e590eefd"
+MESURE = "65d469ee05567dc50a3c759dafcb6d7b8e7fc1ac"
 COMPOSANTS = {
     "novaKernel": "75d5d12952c92c6310bb616e0deab56ecb2922e0",
     "novaDrivers": "7929b2b5ab7454f6ccdde8e34993b20811839247",

@@ -27,7 +27,7 @@ espace
 mkdir "$a" "$b"
 mkdir "$b/tmp" "$b/OS-build"
 controle
-revision=60dd4fd75d25cb9ab34c303e5957cf7c2f45b767
+revision=271b0522d2089b8ed78a3dbebd3898f25b774c58
 print -r -- "$revision" >"$a/mesure-3"
 for lock in components/*.lock.json; do
   h=$(git show "$revision:$lock" | shasum -a 256 | cut -d' ' -f1)

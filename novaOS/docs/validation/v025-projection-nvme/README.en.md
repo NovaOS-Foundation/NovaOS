@@ -6,7 +6,7 @@
 
 **MSI GE62 E2400 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.**
 
-The host check now receives the function, PCI words and ancestor windows of the NVMe controller. Local geometry agrees in Dynabook record R05 5725. Full replay stops at the first missing individual slot observation. This record supplies no current storage authority. The earlier passive checks on `e61efb0e` did not attempt takeover.
+The host check now receives the function, PCI words and ancestor windows of the NVMe controller. Local geometry agrees in Dynabook record R05 5725. Full replay stops at the first missing individual slot observation. This record supplies no current storage authority. The earlier passive checks on `7fde4fa2` did not attempt takeover.
 
 ## What reached the check
 
@@ -37,4 +37,4 @@ The first test expected a later error. Changing the child's CPU base already tri
 
 **Admission gap.** A complete enumeration would still require independent current NVMe custody bound to the same period. Lab `Attribution::du_domaine` leaves titles, manager evidence and origin absent. A native storage supervisor would have to provide domain, owner, generation and route. The resource manager must establish page assignments and exclusive delegation of the Ethernet child. The platform or its authenticated monitor must corroborate custody before first exposure, alias scope and NVMe continuity through return. No such source is established by the available material. MSI routing, aliases, GM107 non-interference, INTx masking and AHCI continuity remain unresolved.
 
-[19e47e1e](../v025-titres-nvme/README.en.md) and [fe806764](../v025-affectation-nvme/README.en.md) retain their original scope. No boot, new data acquisition, hardware access, ABI change, activation or expansion of authority.
+[d68d8206](../v025-titres-nvme/README.en.md) and [80ef5b1d](../v025-affectation-nvme/README.en.md) retain their original scope. No boot, new data acquisition, hardware access, ABI change, activation or expansion of authority.

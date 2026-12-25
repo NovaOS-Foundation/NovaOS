@@ -9,10 +9,10 @@ import sys
 
 ICI = Path(__file__).resolve().parent
 SIX = ICI.parent / "v025-net6"
-REV = "25ef9789b68511590ff9863b8725bb6800ef87e9"
+REV = "a9c7a51a03fc1c91a181d4c048a13c960b304b30"
 KERNEL = "22104022e1666f8262b17a5d2ddda0817c0caaf4"
 sys.path.insert(0, str(SIX))
-if hashlib.sha256((SIX / "campagne.py").read_bytes()).hexdigest() != "fe3adb0cde04c0d813dbfcf27b896fbb6460082bf935b15f1d9dd811487657d6":
+if hashlib.sha256((SIX / "campagne.py").read_bytes()).hexdigest() != "c6048156f220cc7df5ac3b81a51d43c47bec7f90ef7593de6c8cd7e8c9f1b48f":
     raise ValueError("Recette 6")
 import campagne as six
 
@@ -132,7 +132,7 @@ def temoins7(a):
         raise ValueError("Identité erronée acceptée")
     p = six.regressions.BASE / "relire.py"
     src = p.read_bytes()
-    if hashlib.sha256(src).hexdigest() != "6f06017ae7aff28a8f48676a844d271a984414a2d60ae41bf9ba595af6a523ba":
+    if hashlib.sha256(src).hexdigest() != "4cbd8263a762287ba0f093be7a235f11f19ffa61977066541d12fa24d1592e65":
         raise ValueError("Lecteur PCIe 2")
     ancien = 't["novaDrivers"]["commit"]=="b45d81074acc65425c54c52d57370d24b0d0ab0e"'
     code = remplacer(src.decode(), ancien, f't["novaDrivers"]["commit"]=="{DRIVERS}"')

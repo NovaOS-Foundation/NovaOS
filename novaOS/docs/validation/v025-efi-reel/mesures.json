@@ -237,7 +237,7 @@
     "xorriso": "329c1bcdfa88d7933fe49b71d476419ded0424155aeb507b6fa328959e458fbd"
   },
   "ovmf": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
-  "revision": "97c4006fab37ed66eff582da926129fb88190e3d",
+  "revision": "e72d1b50f9cfa56a23eefe7fcfbe429b40e8970e",
   "verrous": {
     "novaDrivers": "f39f54470afb2b2e27af708d68f440bbb4e71dac41aeed00b8267772afc6011e",
     "novaKernel": "f5b4690bd848240d590f71c5e5d5a060876c6a7543691e3176fb6d9f6ddf32d9"

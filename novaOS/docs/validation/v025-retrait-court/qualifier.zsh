@@ -25,8 +25,8 @@ export TMPDIR="$b/tmp" NOVAOS_TMPDIR="$b/tmp" CARGO_TARGET_DIR="$b/OS-build/carg
 export PATH="$(dirname "$RUSTC"):/opt/homebrew/opt/llvm/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.cargo/bin"
 run(){ (cd "$S" && "$py" -B components/novacoreutils.py run -- "$@"); }
 
-base=4b307a6948dae42571501a4c2dffb51823e51c05
-rev=090d901398551bf3b6d3c37ad272154c11c22d5b
+base=5d6146e548ca5f0bd710904f36308415e86c9fb5
+rev=1c2ae7d8f25ab38068b7c4c63851a461a96117d1
 S=$b/system
 host=$b/OS-build/host
 { date; uname -sm; sw_vers; "$RUSTC" -Vv; "$py" -V; shasum -a 256 "$RUSTC" "$py"; } >"$a/outils"

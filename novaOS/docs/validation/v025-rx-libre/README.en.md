@@ -48,7 +48,7 @@ One peer slot and one outstanding loan per direction are profile limits. Pressur
 
 RX 514 used index 1. In both directions, obsolete notice requests for 1 and 257 were rejected as 257 and 513 reused slot zero. Privileged tracking supplies the absolute rank. An identical descriptor image cannot establish the origin of a physical completion. TGP uses 16-byte descriptors. ALX uses 8-byte RFDs and 16-byte TPDs and RRDs. The readers reconcile ranks, contents, status, geometry, profile FCS handling, notices, copies and settlements.
 
-**Boundary check correction.** The initial check in `6a279ac0` assumed that a slot's entire tail retained its original sentinel. A shorter frame can legitimately leave part of the preceding frame on reuse. The new profile checks the sentinel on the first pass, then compares the suffix through byte 2,047 with an image taken before each submission. Two 2,048-byte images and two eight-byte ranks require 4,112 bytes of tracking. The permanent `queue_apres_reemploi_plus_court` test covers reuse and a corrupted tail. Short controls retain the original check.
+**Boundary check correction.** The initial check in `abe19e27` assumed that a slot's entire tail retained its original sentinel. A shorter frame can legitimately leave part of the preceding frame on reuse. The new profile checks the sentinel on the first pass, then compares the suffix through byte 2,047 with an image taken before each submission. Two 2,048-byte images and two eight-byte ranks require 4,112 bytes of tracking. The permanent `queue_apres_reemploi_plus_court` test covers reuse and a corrupted tail. Short controls retain the original check.
 
 ## IPC interruptions and outstanding loans
 

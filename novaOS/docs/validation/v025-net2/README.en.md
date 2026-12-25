@@ -8,10 +8,10 @@
 
 [direct.json](direct.json), [net2.json](net2.json) and [legacy.json](legacy.json) identify the exact inputs. Six fresh boots, one per build profile and ISA. The review tip adds reports. Measurements belong to the technical revisions.
 
-- Base NovaOS 5b9b4f38, Kernel 84d23581 and Drivers a2e6093b. Only those two supplier locks changed. NovaNet 2ec802c3eac30bafda509eaa32a383b2714567de is unchanged.
+- Base NovaOS 3803e0fa, Kernel 84d23581 and Drivers a2e6093b. Only those two supplier locks changed. NovaNet 2ec802c3eac30bafda509eaa32a383b2714567de is unchanged.
 - NovaKernel 305d94e8 then 2c0514f9728c33ad496d31cd902027ce5a7c259c. The process fixture under `ethernet-net2-ram` creates three address spaces per generation, assigns directional IPC endpoints and checks exits. No new selector. Frames retained by the preceding fixture remain outside the launched address spaces.
 - NovaDrivers e947bc16119084809d6d51dbcbb82fbca7d7943e. Under a private build setting the port accepts the lab decoder before the first submission. Changing that choice mid-lease fails. Addresses and permitted exchanges are fixture specific. This defines no Live policy.
-- NovaOS 3be0fee9 measures the direct UDP codec path. Technical candidate 70d6012c adds the NovaNet neighbour cache, the UDP session, post-exit checks and measurement with prepared log space. The third control rebuilds the historical profile at the same revision without `--net2`.
+- NovaOS f14662eb measures the direct UDP codec path. Technical candidate 52ee1d16 adds the NovaNet neighbour cache, the UDP session, post-exit checks and measurement with prepared log space. The third control rebuilds the historical profile at the same revision without `--net2`.
 
 ## Executed path
 

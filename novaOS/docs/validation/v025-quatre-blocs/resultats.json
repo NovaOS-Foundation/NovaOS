@@ -1,5 +1,5 @@
 {
-  "base": "35c3f0107d64f614f71cb35f80a75e472965b708",
+  "base": "8aa2b4376270b4c8a1b09767fd6dc8e478c32541",
   "drivers": "623aa23274634f0c746f048121b37cbb0dbe33de",
   "hotes": {
     "ethernet-aarch64": "280a588762f118bf6aacc07a29d3c71eb1a4bdb597c014406fb82865af723bbb",
@@ -20,7 +20,7 @@
       "controles_firmware": 12,
       "kernel": "c967e5ea5e7f8ba11c49e79d2bcdb5f3dae5b670",
       "mutations_refusees": 48,
-      "novaos": "58369e2b15f95e22870111cdcdd801b55851a6ff",
+      "novaos": "07bdf59a451d6040dd0fde08abc1c1c35bf0a533",
       "produits": {
         "NOVAOS.ELF": "e4fa4a7ab8cba139c46ab58e50910c9b039c77b199bd84fd01ae5b36e1c56e00",
         "acteur.elf": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",
@@ -167,7 +167,7 @@
       "controles_firmware": 2,
       "kernel": "78416cee9751559845b2fdd0193ba8c9b064f868",
       "mutations_refusees": 16,
-      "novaos": "364129b5caa23b1486e0134730fc8281530667b9",
+      "novaos": "f81e2080ec302504aa7c81ccf00f80c838494735",
       "produits": {
         "NOVAOS.ELF": "a76709ebcef965a4f3b8ed7d13653c27a7461dd0ef311078d45a247f53acc356",
         "acteur.elf": "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497",

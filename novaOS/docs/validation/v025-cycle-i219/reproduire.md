@@ -20,7 +20,7 @@ shasum -a 256 -c "$a/lecteurs.sha256"
 for mode in arm64 x86_64;do
   /usr/bin/arch "-$mode" /usr/bin/python3 -B "$D/relire.py" "$a"|cmp - "$a/bilan-$mode"
 done
-git merge-base --is-ancestor 8b77236c591540328c1ec2d65a1a56ae9c40af5b HEAD
+git merge-base --is-ancestor ad8e4204c03cee933909fc2fdfd6e4ad7293ffc8 HEAD
 git -C ../NovaKernel merge-base --is-ancestor 077c711a174af8ef24edaa1efee7f6e1a7e712fa HEAD
 ```
 
@@ -46,9 +46,9 @@ export LIM="$t/OS-archives/historique-worktrees-20261207/preuves-lancement-gener
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 D=novaOS/docs/validation/v025-cycle-i219
 ref45=$t/OS-archives/v025-detenteur-protege-1312
-base=1af4f5f27eacfbbaf127d71eaafbd8220a501272
-produit=5e67a3d33bd4b2cd3db11f33758270064cb2a609
-temoin=8b77236c591540328c1ec2d65a1a56ae9c40af5b
+base=944e11814660c4e66b3e26f64cf1818fc02dc550
+produit=feb8b8385ddd2d33565cb71120fefbc78a704638
+temoin=ad8e4204c03cee933909fc2fdfd6e4ad7293ffc8
 port=novaOS/kernel/src/hardware/physical_dma/port_oem.rs
 espace
 [[ ! -e "$b" && ! -L "$b" ]]

@@ -6,9 +6,9 @@
 
 | Dépôt / Repository | Révision / Revision |
 |---|---|
-| NovaOS base | `fb8bad276c91077371eb95243d60472b31955efa` |
-| NovaOS import PHY | `6134e31c675f7dfc8c393331bbb31b950d114885` |
-| NovaOS mesure / measured | `0c80b211615222116a5166f19c37e13131211db0` |
+| NovaOS base | `70b9969f52000e10fdd15360a2a25d183a8b9c08` |
+| NovaOS import PHY | `b355c379a48eee82662d028416522705b65f6332` |
+| NovaOS mesure / measured | `0ed68fc6db8c1674a595cc1d9228b7df1325379b` |
 | NovaKernel | `22104022e1666f8262b17a5d2ddda0817c0caaf4` → `c05bd53625aeaa4c105df13bcbb33488677d3a75` |
 | NovaDrivers | `1f06b218a384a04feb01ea3ddfb92acab393b17d` → `e4f86417a1c883184ce6ae2ea537f3563861a077` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -41,11 +41,11 @@ The initial check incorrectly expected ten reads for ALX drift. Word 0x1580 is s
 
 ## Build and scope
 
-The standalone `courtier_invite.rs` root lacked the `phy` module used by `registres::implantation`. E0432 was reproduced at NovaOS lock introduction `b2f30dcf5c37de29fca37745488861fda865c1ee` (NovaDrivers `627789da558e092657d367536920fa60aaa39afc`) and at baseline. Its NovaOS parent `4e57431d890a75e91b6e2ca2d736c05ecbdc739e` builds. A separate fix declares the existing module. The [build regression](construire_invite.py) requires a linked standalone binary and both negative cases.
+The standalone `courtier_invite.rs` root lacked the `phy` module used by `registres::implantation`. E0432 was reproduced at NovaOS lock introduction `db8f42c0e27b73a8a64747faafbfde5b4c36db64` (NovaDrivers `627789da558e092657d367536920fa60aaa39afc`) and at baseline. Its NovaOS parent `a18e31e4929ff25b1fd0d206f75ce3743be9a337` builds. A separate fix declares the existing module. The [build regression](construire_invite.py) requires a linked standalone binary and both negative cases.
 
 [Assemblies](identite.json) and [products](produits.json) separate the fix from the integration. Loadable segments and stripped products match the corrected control for x86, Arm, Q35, both passive profiles and the standalone broker. Full x86 kernel ELFs differ. The standalone broker and Arm kernel also match in full. Automatic rust-objcopy stripping warned about missing libLLVM on its search path. Explicit llvm-objcopy and comparisons succeeded. These products were built without booting them.
 
-Only the host fixture implements `ActiviteModele`. Arm excludes this kernel module. Declaring PHY repairs the old standalone build without changing its processing. No guest consumes the new integration. No boots, menu, firmware or VM replay at any size. NET4 Ring 3/EL0, 82574L and NVMe/AHCI observations remain historical at `25ef9789b68511590ff9863b8725bb6800ef87e9`. Their functional paths are unchanged. No new physical network, performance or storage measurements. Death between TX consumption and DD and hardware completion after sealing remain unexercised. MSI 3/4 remains unexplained.
+Only the host fixture implements `ActiviteModele`. Arm excludes this kernel module. Declaring PHY repairs the old standalone build without changing its processing. No guest consumes the new integration. No boots, menu, firmware or VM replay at any size. NET4 Ring 3/EL0, 82574L and NVMe/AHCI observations remain historical at `a9c7a51a03fc1c91a181d4c048a13c960b304b30`. Their functional paths are unchanged. No new physical network, performance or storage measurements. Death between TX consumption and DD and hardware completion after sealing remain unexercised. MSI 3/4 remains unexplained.
 
 8,743 common entries match across all three assemblies. All nine locks and both chain suites pass. Git missing-object messages come from two negative tests on isolated copies. Registry checks cover 900 paths, 9 ABI and 5 registry tests, 257 functions, 17 domains, 48 selectors and 12 FR/EN sheet pairs. Route replay matches 40 TGP and 30 ALX refusals exactly. The separate NV25 fixture imports the changed model and reproduces 18 exchanges and 4 refusals with 22 distinct challenges in total. Both bare-target libraries are compile-only there. This witness does not use the new broker path.
 

@@ -63,7 +63,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 [[ $(git -C ../NovaKernel rev-parse HEAD) = 0614080cacdba128928cdac3e0678b4a7b15fc59 ]]
 shasum -a 256 -c "$PREUVES/verrous-apres"
 mkdir "$NEUF"
-print -r -- c3adc7ca2f104fa8e3f8c357883d04838ca05a6e >"$NEUF/mesure"
+print -r -- f981d6c75283b33f1fdae0686b705f4e4ecc2178 >"$NEUF/mesure"
 zsh "$PREUVES/construire-2.zsh" "$(cat "$NEUF/mesure")"
 mkdir "$NEUF/produits"
 for cpu in x86_64-unknown-none aarch64-unknown-none-softfloat; do
@@ -94,7 +94,7 @@ Verify scripts against the manifest first. Preserve and stop on a binary mismatc
 
 ## Réception / Acceptance
 
-Témoin NET4 de [la réception précédente](../v025-reception-retrait/README.md), NovaOS `da99d7621338da503b9499a040ac71e704ca00d0` et NovaKernel `94768b06a992f1ad3d3f16d9659a90aa1d41c20b`. Même chemin `finprog-v025-1211-net4` après retrait du témoin. rustc et Cargo 1.99.1, profil release verrouillé hors ligne. Les acteurs sont identiques au témoin et incorporés une fois dans chaque noyau. Les points d’entrée et trois segments chargés changent. Les quatre jeux de permissions restent RW, RX, R, RW. Les différences comptent les octets à indice égal dans chaque segment, écarts de longueur compris. Elles n'identifient pas une cause unique.
+Témoin NET4 de [la réception précédente](../v025-reception-retrait/README.md), NovaOS `9795759833984b54972a5c4169b0a060ad2d6d24` et NovaKernel `94768b06a992f1ad3d3f16d9659a90aa1d41c20b`. Même chemin `finprog-v025-1211-net4` après retrait du témoin. rustc et Cargo 1.99.1, profil release verrouillé hors ligne. Les acteurs sont identiques au témoin et incorporés une fois dans chaque noyau. Les points d’entrée et trois segments chargés changent. Les quatre jeux de permissions restent RW, RX, R, RW. Les différences comptent les octets à indice égal dans chaque segment, écarts de longueur compris. Elles n'identifient pas une cause unique.
 
 Baseline and candidate used the same build location sequentially. Release builds used locked offline inputs. Actor images match the baseline and occur exactly once in their corresponding kernels. Entry points and three loaded segments differ. Segment permissions remain RW, RX, R, RW. Counts compare equal offsets within each segment and include size differences. No single cause or universal equivalence is inferred.
 

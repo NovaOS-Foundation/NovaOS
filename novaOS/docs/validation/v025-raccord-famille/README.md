@@ -6,9 +6,9 @@
 
 | Dépôt / Repository | Révision / Revision |
 |---|---|
-| NovaOS base | `fb8bad276c91077371eb95243d60472b31955efa` |
-| NovaOS import PHY | `6134e31c675f7dfc8c393331bbb31b950d114885` |
-| NovaOS mesure / measured | `0c80b211615222116a5166f19c37e13131211db0` |
+| NovaOS base | `70b9969f52000e10fdd15360a2a25d183a8b9c08` |
+| NovaOS import PHY | `b355c379a48eee82662d028416522705b65f6332` |
+| NovaOS mesure / measured | `0ed68fc6db8c1674a595cc1d9228b7df1325379b` |
 | NovaKernel | `22104022e1666f8262b17a5d2ddda0817c0caaf4` → `c05bd53625aeaa4c105df13bcbb33488677d3a75` |
 | NovaDrivers | `1f06b218a384a04feb01ea3ddfb92acab393b17d` → `e4f86417a1c883184ce6ae2ea537f3563861a077` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -41,11 +41,11 @@ Le premier précontrôle attendait à tort dix lectures sur la dérive ALX. Le m
 
 ## Compilation et portée
 
-L’entrée autonome `courtier_invite.rs` ne déclarait pas `phy`, nécessaire à `registres::implantation`. Régression E0432 reproduite à l’introduction du verrou NovaOS `b2f30dcf5c37de29fca37745488861fda865c1ee` (NovaDrivers `627789da558e092657d367536920fa60aaa39afc`) et à la base. Son parent NovaOS `4e57431d890a75e91b6e2ca2d736c05ecbdc739e` compile. Le correctif séparé déclare le module existant. La [régression de construction](construire_invite.py) exige l’édition de liens autonome et conserve les deux négatifs.
+L’entrée autonome `courtier_invite.rs` ne déclarait pas `phy`, nécessaire à `registres::implantation`. Régression E0432 reproduite à l’introduction du verrou NovaOS `db8f42c0e27b73a8a64747faafbfde5b4c36db64` (NovaDrivers `627789da558e092657d367536920fa60aaa39afc`) et à la base. Son parent NovaOS `a18e31e4929ff25b1fd0d206f75ce3743be9a337` compile. Le correctif séparé déclare le module existant. La [régression de construction](construire_invite.py) exige l’édition de liens autonome et conserve les deux négatifs.
 
 [Assemblages](identite.json) et [produits](produits.json) distinguent cette correction du raccord. Entre témoin corrigé et candidat, les segments chargeables et produits sans symboles concordent pour les noyaux x86, Arm, Q35, les deux profils passifs et le courtier autonome. Les ELF x86 complets des noyaux diffèrent. Le courtier autonome et le noyau Arm concordent aussi intégralement. Avertissement de dépouillement automatique rust-objcopy (libLLVM absente de sa recherche). La passe explicite llvm-objcopy et les comparaisons aboutissent. Les constructions ne sont pas des démarrages.
 
-Le seul implémentant de `ActiviteModele` est le banc hôte. Arm exclut ce module noyau. La déclaration PHY répare la compilation de l’ancien binaire autonome sans changer son traitement. Aucun scénario invité ne consomme ce nouveau raccord. Aucun démarrage, menu, firmware ou rejeu VM, à aucune taille. Les témoins NET4 Ring 3/EL0, 82574L et NVMe/AHCI restent attribués à `25ef9789b68511590ff9863b8725bb6800ef87e9` dans leur portée historique. Leurs chemins fonctionnels restent inchangés. Aucune nouvelle mesure réseau physique, de performances ou de stockage. Mort entre consommation TX et DD et fin matérielle après scellement non exercées. MSI 3/4 de cause inconnue.
+Le seul implémentant de `ActiviteModele` est le banc hôte. Arm exclut ce module noyau. La déclaration PHY répare la compilation de l’ancien binaire autonome sans changer son traitement. Aucun scénario invité ne consomme ce nouveau raccord. Aucun démarrage, menu, firmware ou rejeu VM, à aucune taille. Les témoins NET4 Ring 3/EL0, 82574L et NVMe/AHCI restent attribués à `a9c7a51a03fc1c91a181d4c048a13c960b304b30` dans leur portée historique. Leurs chemins fonctionnels restent inchangés. Aucune nouvelle mesure réseau physique, de performances ou de stockage. Mort entre consommation TX et DD et fin matérielle après scellement non exercées. MSI 3/4 de cause inconnue.
 
 8 743 entrées communes identiques entre les trois assemblages. Les neuf verrous et les deux suites de chaîne passent. Les messages Git d’objet absent proviennent des deux négatifs sur copies isolées. Registre sur 900 chemins, 9 tests ABI et 5 tests de registre, 257 fonctions, 17 domaines, 48 sélecteurs et 12 paires de fiches FR/EN. La relecture des trajets retrouve exactement 40 refus TGP et 30 ALX. Le banc NV25 distinct, qui importe le modèle modifié, retrouve au total 18 échanges et 4 refus avec 22 défis distincts. Les deux bibliothèques sur cibles nues y sont seulement compilées. Ce témoin ne passe pas par le nouveau courtier.
 

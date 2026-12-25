@@ -6,7 +6,7 @@
 
 ## Cause and change
 
-At the [lot 7 baseline](../v025-net7/README.en.md) the producer populated its inventory through traffic and required every entry at close. An untouched slot was missing. It also assumed paired traffic, a final offer and one ALX notification. The coverage condition first appears in `0ec8266d7ad600c85fe1e2919e388a502507502e` (source review). This laboratory limitation could force retention. It establishes neither a silicon defect nor a kernel traffic minimum.
+At the [lot 7 baseline](../v025-net7/README.en.md) the producer populated its inventory through traffic and required every entry at close. An untouched slot was missing. It also assumed paired traffic, a final offer and one ALX notification. The coverage condition first appears in `27d73320a2064c89456c280e517e7eb3d36a6d5f` (source review). This laboratory limitation could force retention. It establishes neither a silicon defect nor a kernel traffic minimum.
 
 1. Under protection before bus mastering, [initialiser](../../../tests/ethernet_pci/files7.rs) checks bases, cursors, causes, no pending access and journal origin, then reads every zero descriptor. TGP has 512 entries and ALX 768 for 256 indices per direction. ALX has separate RX offer and return descriptors. An unwritten ALX doorbell differs from wrap to zero. TGP's two setup writes are accounted for separately from deposits.
 2. The supplier RAM bus observes CPU and NIC writes on their common path, without aliasing in this model. Checked absolute rank, address, length and bytes must match. The last four mutations suffice for the current serialized step. Gaps, overflow and even reverted changes prevent return. This instrumentation is specific to the model.
@@ -32,7 +32,7 @@ The NV25 host peer imports the changed bus. Across both architectures the reader
 
 [Assembly identity](identite.json) isolates three test files, the NovaDrivers lock alone and two receipt artifacts. The other 8,735 files or links are identical. All nine locks are checked including compositions bound to the new integrator revision. No change to contracts, guest code or the 48 ABI selectors.
 
-Guest results remain attributed to lot 7 revision `25ef9789b68511590ff9863b8725bb6800ef87e9`. Only its validation directory changed up to baseline. The three changed modules feed host tests. Guest inputs for Q35 Ring 3, ArmVirt/GICv2 EL0, 82574L and autonomous NVMe/AHCI remain identical. No new boots, qualification of those binaries, ALX timing or new protocol. Death between TX consumption and DD and an old DMA or IRQ completing in hardware after sealing remain unexercised. MSI 3/4 remains unexplained.
+Guest results remain attributed to lot 7 revision `a9c7a51a03fc1c91a181d4c048a13c960b304b30`. Only its validation directory changed up to baseline. The three changed modules feed host tests. Guest inputs for Q35 Ring 3, ArmVirt/GICv2 EL0, 82574L and autonomous NVMe/AHCI remain identical. No new boots, qualification of those binaries, ALX timing or new protocol. Death between TX consumption and DD and an old DMA or IRQ completing in hardware after sealing remain unexercised. MSI 3/4 remains unexplained.
 
 During preparation, an out-of-scope TX reference in the rejection branch prevented compilation. The scenario now supplies its own payload and remains exercised. The initial reader also expected the late TGP cause on ALX. It now checks 1 and 0x8000 respectively without changing the trace. The recipe documents assembly and comparison preparation failures.
 

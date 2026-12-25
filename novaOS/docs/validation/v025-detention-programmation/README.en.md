@@ -8,12 +8,12 @@
 
 | Repository | Baseline | Measured revision |
 |---|---|---|
-| NovaOS | `7572a82a4209458522c08fb10f8748cc04c58e83` | `ddd85c890cac15b3358a59343728e9d5495f3c40` |
+| NovaOS | `4f02cbb6baaefeade9ac58d0fa679b0c20ae1f4d` | `6e6d9b69b260eab04c71496132f555fdb50fe34b` |
 | NovaKernel | `ab0d48c2ff556ef5ee64ac26bc9908c06abd9750` | `2d121dcda3b81e55fe573969e2e2aa922a904873` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` | unchanged |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | unchanged |
 
-The exact binary reference comes from NovaOS `bdbe260888219a49b7abcd0253e05e34c3985df9`, before the documentation commit. Only the NovaKernel lock changed. All nine locks and successor rejection cases are checked locally.
+The exact binary reference comes from NovaOS `34f4074234ef2202283ac231bfe669fde850249e`, before the documentation commit. Only the NovaKernel lock changed. All nine locks and successor rejection cases are checked locally.
 
 ```text
 Domain.oem → Depot<RecuPrive> → Recu → Box<Detention<K,A>>

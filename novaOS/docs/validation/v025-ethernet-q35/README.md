@@ -25,13 +25,13 @@ Sur les quatre retraits nominaux, huit WAIT achevés, plus de contexte ni de rou
 
 ## Provenance et corrections
 
-Base `22f0da147b16d42d6440089daaf8cfad025fda77`. Construction comparative à `0faad4a45f20faabd2da3ab6f3eba025c1c2a503`, campagne finale à `68ab2631c3437c3228d15f214c6423e516a1426c`, arbre `cde1bf29735ad2db3f62a776be5f47f65a08be23`. Les ajouts de revue sont documentaires. Les neuf verrous sont identiques. Les reçus reflètent les révisions intégratrices et leurs preuves de filiation.
+Base `b0b55e77cd762314ba88593024e122a0b1dc2b24`. Construction comparative à `2df7485050eb2764cc2e6cd8579c74143adbd273`, campagne finale à `d8dd8527817e483c73e5bbc111ea35d3e4744b3b`, arbre `cde1bf29735ad2db3f62a776be5f47f65a08be23`. Les ajouts de revue sont documentaires. Les neuf verrous sont identiques. Les reçus reflètent les révisions intégratrices et leurs preuves de filiation.
 
 Deux constructions au même chemin, cible Cargo neuve, profil `vtd-natif-q35` x86_64 sans système. Identité des 187 chemins système distincts de `novaos.d` (répertoires comparés récursivement) et des 45 entrées de sortie, dont les ELF embarqués. Même ELF de travail `5fd73605b274f220c508107173b1b098a2e4d70b49d520fdce2ace98b67c500e`. Même ELF dépouillé dans chaque préparation `2d116b0cb5f011607f5b0df0887e72a9720cbc49fd35327819c59e80b5a48e7a`. Avertissements conservés, dont le SIGABRT de rust-objcopy sur le script de construction hôte (libLLVM.dylib introuvable). Cargo termine et le dépouillement explicite par llvm-objcopy réussit.
 
-Deux défauts du premier raccord remontent à `0faad4a4`.
+Deux défauts du premier raccord remontent à `2df74850`.
 
-1. Le lecteur du PID cherchait encore le verrou sous l’ancienne racine relative. Refus avant VM, copie retirée intacte. `a2fa09c3200ab5df9dfaf8d7ee40750372fe07ec` rattache ce lecteur au verrou partagé et ajoute sa régression.
+1. Le lecteur du PID cherchait encore le verrou sous l’ancienne racine relative. Refus avant VM, copie retirée intacte. `c5664e0ce9e8b054690b259d7b862187d12c18e6` rattache ce lecteur au verrou partagé et ajoute sa régression.
 2. Les douze parcours à cette révision sont conservés séparément. Création, ouvertures des VM, contrôles de confiance et retrait sous verrou, mais le parent relisait aussi le SHA de la copie hors verrou. Aucun écart ni accès concurrent constaté. Le candidat supprime cette lecture. Le parent transmet le SHA initial puis celui du journal précédent. L’enfant vérifie sous verrou l’accord lié au SHA effectivement lu, à l’image et au scénario, puis contrôle la copie avant et après utilisation. Les douze ouvertures ont été rejouées sur cette nouvelle chaîne.
 
 La première suite comptait 934 trames, 615 TX et 612 livrées. Le différentiel des captures se chiffre à quatre ACK TCP sortants sans données de moins sur le candidat, deux par famille IP. La cause temporelle exacte reste inconnue. Les deux passages conservent trois séries de 96 tours et les mêmes rangs de perte. Le nombre de lectures du voisin varie aussi, avec deux lectures supplémentaires après faute dans chaque cas.

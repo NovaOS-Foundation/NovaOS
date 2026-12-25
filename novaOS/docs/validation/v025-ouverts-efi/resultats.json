@@ -3,7 +3,7 @@
     "novaDrivers": "7929b2b5ab7454f6ccdde8e34993b20811839247",
     "novaKernel": "5bfa0331eb14a83cca7db71db37523427254724f",
     "novaNet": "bf3f5920e43b8e17a1a4924e844ef6739a362742",
-    "novaOS": "0d9a643e7c7743699f574f3dc748d893cfc775f2",
+    "novaOS": "8ed4b8c7629504127893d2187184d74098e99232",
     "produits": {
       "OS-build/continuite/aarch64": {
         "sha256": "089552ff6693d3cdd4042d2a2a5f0f788cc137e85fb06b2ba0b34f1bc026b5d7",

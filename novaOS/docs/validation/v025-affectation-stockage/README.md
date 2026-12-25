@@ -34,11 +34,11 @@ La mémoire du journal dépend des visites effectuées et du chemin des ponts. L
 
 ## Qualification et défaut corrigé
 
-À `a4c325e3`, par ISA, 551 exécutions réussies pour 275 noms distincts, 92 refus attendus à la compilation. Onze occurrences ignorées concernent quatre essais qui exigent des pièces privées distinctes. Les contrôles séparés sur dossiers retrouvent 40 refus Dynabook et 30 MSI, avec veto GM107. Les 48 sélecteurs sont préservés.
+À `53c0cdac`, par ISA, 551 exécutions réussies pour 275 noms distincts, 92 refus attendus à la compilation. Onze occurrences ignorées concernent quatre essais qui exigent des pièces privées distinctes. Les contrôles séparés sur dossiers retrouvent 40 refus Dynabook et 30 MSI, avec veto GM107. Les 48 sélecteurs sont préservés.
 
-À cette révision, le typage strict de `ethernet-oem-froid-ram` a détecté le sélecteur hôte `emprunt_nvme` dans une expression partagée de `ressources_natives.rs`. Le correctif `6f730baa` sélectionne la fonctionnalité déclarée `nvme-lab` sous test Darwin. Le contrôle `-Dunexpected_cfgs` reste actif pour le profil concerné. [Le lecteur](relire.py) exige la première erreur et le succès ultérieur. Sur le correctif, 61 essais et deux points ciblés réussis par ISA, 16 refus de compilation attendus par ISA, huit typages de profils et 68 exclusions. Les deux éditions ont produit les ELF passifs `photo-decodeurs` et `live-admission-a8`. Empreinte SHA-256 du Live dépouillé corrigé `eda86603d0466723bbb9055657bf049f5717aded207f6be1da4a2b4b8e3654b9`.
+À cette révision, le typage strict de `ethernet-oem-froid-ram` a détecté le sélecteur hôte `emprunt_nvme` dans une expression partagée de `ressources_natives.rs`. Le correctif `8d797c65` sélectionne la fonctionnalité déclarée `nvme-lab` sous test Darwin. Le contrôle `-Dunexpected_cfgs` reste actif pour le profil concerné. [Le lecteur](relire.py) exige la première erreur et le succès ultérieur. Sur le correctif, 61 essais et deux points ciblés réussis par ISA, 16 refus de compilation attendus par ISA, huit typages de profils et 68 exclusions. Les deux éditions ont produit les ELF passifs `photo-decodeurs` et `live-admission-a8`. Empreinte SHA-256 du Live dépouillé corrigé `eda86603d0466723bbb9055657bf049f5717aded207f6be1da4a2b4b8e3654b9`.
 
-| Q35 à `a4c325e3`, 256 Mio, deux vCPU, sans NIC | Administratives | READ | Octets lus | Livraisons client | Fin |
+| Q35 à `53c0cdac`, 256 Mio, deux vCPU, sans NIC | Administratives | READ | Octets lus | Livraisons client | Fin |
 |---|---:|---:|---:|---:|---|
 | Lecture | 16 | 6 | 10 240 | 6 | Époques 1 et 2 retirées |
 | Retrait | 6 | 1 | 512 | 0 | Une complétion, quarantaine sans reprise |

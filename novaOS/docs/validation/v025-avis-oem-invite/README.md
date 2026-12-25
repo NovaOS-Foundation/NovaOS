@@ -34,7 +34,7 @@ Les refus comprennent aussi l’incarnation périmée avant la programmation et 
 
 | Dépôt | Entrée | Candidat mesuré |
 |---|---|---|
-| NovaOS | `0b681864b017acde293a547c31d47ed051f80dd2` | `45244a61543952a24e9535060d686760e6ace2af` |
+| NovaOS | `c214ef46074af8c79126725d4b61853f44751af3` | `541c327e5a266657b5876a679c9452d8ca53045f` |
 | NovaKernel | `b875773a98f89410f4a0f82b3e9fa98a225d428d` | `9220036063b7c05c51b8509900f963bfd0416747` |
 | NovaDrivers | `6c4c30c88b3c60188f9d1cdad379912e702d40a3` | `d4d1337c67f1bef9391eb79dc14abc6b75c081e5` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | `2ec802c3eac30bafda509eaa32a383b2714567de` |

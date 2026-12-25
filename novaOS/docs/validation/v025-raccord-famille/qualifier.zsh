@@ -29,7 +29,7 @@ run(){ (cd "$S" && "$py" -B components/novacoreutils.py run -- "$@"); }
 O=$PWD
 git clone --local --no-hardlinks --no-checkout . "$b/ancien"
 test ! -e "$b/ancien/.git/objects/info/alternates"
-for paire in base:fb8bad276c91077371eb95243d60472b31955efa temoin:6134e31c675f7dfc8c393331bbb31b950d114885 system:0c80b211615222116a5166f19c37e13131211db0;do
+for paire in base:70b9969f52000e10fdd15360a2a25d183a8b9c08 temoin:b355c379a48eee82662d028416522705b65f6332 system:0ed68fc6db8c1674a595cc1d9228b7df1325379b;do
  n=${paire%:*}; r=${paire#*:}
  espace >>"$a/espace"
  (cd "$b/ancien";git checkout -q --detach "$r";assemble "$r" "$b/$n") >"$a/assemble-$n" 2>&1
@@ -40,7 +40,7 @@ regression(){
  shift 2
  run "$py" -B "$O/$Y/construire_invite.py" "$b/$nom.elf" "$@" >"$a/reg-$nom" 2>&1
 }
-for paire in avant:4e57431d890a75e91b6e2ca2d736c05ecbdc739e introduction:b2f30dcf5c37de29fca37745488861fda865c1ee;do
+for paire in avant:a18e31e4929ff25b1fd0d206f75ce3743be9a337 introduction:db8f42c0e27b73a8a64747faafbfde5b4c36db64;do
  n=${paire%:*}; r=${paire#*:}
  (cd "$b/ancien";git checkout -q --detach "$r";assemble "$r" "$b/$n") >"$a/assemble-$n" 2>&1
  if [[ "$n" = avant ]];then regression "$b/$n" "$n";else regression "$b/$n" "$n" --attendre-e0432;fi

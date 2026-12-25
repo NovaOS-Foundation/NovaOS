@@ -6,11 +6,11 @@
 
 **MSI GE62 E2400 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.**
 
-The reported passive checks on `e61efb0e` made no takeover attempt. All work here ran offline. Live, A8, the ABI and access rights remain unchanged.
+The reported passive checks on `7fde4fa2` made no takeover attempt. All work here ran offline. Live, A8, the ABI and access rights remain unchanged.
 
 ## Change and scope
 
-[19e47e1e](../v025-titres-nvme/README.en.md) already checked page ownership up to the last page. The host bench compared the full BAR0 base, including its high word, with the admission value. The borrow still lacked a comparison with an independent resource assignment and decoder windows. A base alone carries no size or provenance.
+[d68d8206](../v025-titres-nvme/README.en.md) already checked page ownership up to the last page. The host bench compared the full BAR0 base, including its high word, with the admission value. The borrow still lacked a comparison with an independent resource assignment and decoder windows. A base alone carries no size or provenance.
 
 In NovaKernel `d6e0c8ec`, `Exclusions::confronter` and the targeted `verifier_affectation_nvme` share `rapprocher_barres` in `boot/diagnostic-5u/remise_plateforme.rs`. The historical path retains its complete inventory check. The macOS entry checks one identified endpoint and one assignment. An additional memory base requires its own assignment and therefore fails this targeted check. Endpoints require six physical configuration words. The historical bridge path requires two. A 64-bit BAR uses two physical words and one PI index. The rule compares physical slot zero, both address halves, segment, RID, base and full size. It checks ordering, alignment, inclusive ends and decoder bounds without allocation. Windows must be ordered, disjoint and untranslated. One must cover the entire range. No fixed NVMe size is assumed.
 

@@ -6,12 +6,12 @@
 
 | Composant / Component | Entrée / Baseline | Candidat mesuré / Measured candidate |
 |---|---|---|
-| NovaOS | `0748e44aca11a730a52e9c3847433b1c4b5242a9` | `1e9ebc0f335bff4ccb0d67939d0e04ac7f4c432d` |
+| NovaOS | `38be1bd9df095823b4ef3c153de2f4bdba369e0e` | `a28f43c5f4cdc0e1cba80f478077f84f07eafec4` |
 | NovaKernel | `be51c64025ca9e56079e624824bd52813a0d8a81` | `81ab163514c0cc9d7f76d396b14c67d90a837c41` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` | Identique / Same |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` | Identique / Same |
 
-**FR.** Branche `codex/ethernet-pcie-v025`. Seul le verrou NovaKernel change. La remise documentaire, fille directe du candidat, ajoute ce dossier et ses lecteurs. Utiliser `git log -1 --format=%H -- novaOS/docs/validation/v025-remise-fermee/README.md` à la remise. Le candidat antérieur de capture mixte était `24d2d218aac8a0e9d3471670b4702a1b6c1eba36`. Les travaux suivants sont les apports avant intégration locale, sans fusion.
+**FR.** Branche `codex/ethernet-pcie-v025`. Seul le verrou NovaKernel change. La remise documentaire, fille directe du candidat, ajoute ce dossier et ses lecteurs. Utiliser `git log -1 --format=%H -- novaOS/docs/validation/v025-remise-fermee/README.md` à la remise. Le candidat antérieur de capture mixte était `8f9fd27a01a21556af8d66756ee94dba3a595c7d`. Les travaux suivants sont les apports avant intégration locale, sans fusion.
 
 **EN.** The same branch pins only a new NovaKernel revision. The documentation commit directly follows the measured candidate and adds this directory including its readers. The command above identifies that commit at delivery. The earlier mixed capture candidate is listed separately. Work below was reviewed and integrated locally without a branch merge.
 
@@ -41,7 +41,7 @@ py=/opt/homebrew/bin/python3
 for isa in arm64 x86_64;do
  /usr/bin/arch "-$isa" /usr/bin/python3 -B novaOS/tests/vtd_natif/plateformes_remise_test.py --rapports "$a/../v025-courtier-passif/physique/rapports"
 done
-echo 'eeb14873ce16c6301ccd348eb14f56f53bcafbf90c1bd2f2c1b33451cc0fbe1f  '"$d/resultats.json" | shasum -a 256 -c -
+echo '80776ad397099d6babc4822cde8ce83aa557284637b69a9270a7813f4558553b  '"$d/resultats.json" | shasum -a 256 -c -
 ~~~
 
 - `v025-mixte-1212` · `elf-1` et / and `observe-2` · SHA-256 MANIFESTE `540d2832887545dcbc3927ead3026298c5ef26dd55e326da3aa56eda10e3b406`.
@@ -60,7 +60,7 @@ set -o pipefail
 umask 077
 t=$(cd ../../.. && pwd -P)
 ref=$t/OS-archives/v025-remise-fermee-1212
-mesure=1e9ebc0f335bff4ccb0d67939d0e04ac7f4c432d
+mesure=a28f43c5f4cdc0e1cba80f478077f84f07eafec4
 test "$(git rev-parse HEAD)" = "$mesure"
 test "$(git -C ../NovaKernel rev-parse HEAD)" = "81ab163514c0cc9d7f76d396b14c67d90a837c41"
 test "$(git -C ../NovaDrivers rev-parse HEAD)" = "7929b2b5ab7454f6ccdde8e34993b20811839247"

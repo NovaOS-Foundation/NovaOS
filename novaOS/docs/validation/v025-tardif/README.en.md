@@ -6,7 +6,7 @@
 
 | Question | Result on this candidate | Limit and next decisive evidence |
 |---|---|---|
-| 82574L MSI attribution | Both MSI and both MSI-X cycles were correlated within the observed QEMU intervals. | Keep `2dec6d85` cycle 1 open. Only contemporary evidence tying later counts to that lease could clarify the original case. Capture reminders, APIC deliveries and counter boundaries if it recurs. |
+| 82574L MSI attribution | Both MSI and both MSI-X cycles were correlated within the observed QEMU intervals. | Keep `81505647` cycle 1 open. Only contemporary evidence tying later counts to that lease could clarify the original case. Capture reminders, APIC deliveries and counter boundaries if it recurs. |
 | Exit after TX consumption and before completion | Exercised on TGP and ALX in fixed OEM RAM. All three controls per family also retained the debt. | The emulated 82574L would require a controlled pause after consumption and before completion writeback. Available local observations do not expose one. |
 | Earlier operation completed after sealing | Unknown drain stops before sealing. Two kinds of provider contradiction were injected after sealing on retained host allocations. | A reliable source of DMA drain and IRQ purge evidence is required for the target. A silent read could remain invisible if a provider consistently conceals it. |
 
@@ -20,9 +20,9 @@ Triples count immediate notifications, remaps and guest IRQs relative to lease e
 
 | Measurement | MSI 1 | MSI 2 | MSI-X 1 | MSI-X 2 |
 |---|---|---|---|---|
-| Archived `2dec6d85` | 2/4/3 | 1/2/2 | 2/4/4 | 2/4/4 |
-| Archived `298dc25f` | 1/2/2 | 1/2/2 | 2/4/4 | 2/4/4 |
-| Executed `e7285990` | 1/2/2 | 1/2/2 | 2/4/4 | 2/4/4 |
+| Archived `81505647` | 2/4/3 | 1/2/2 | 2/4/4 | 2/4/4 |
+| Archived `67310f6c` | 1/2/2 | 1/2/2 | 2/4/4 | 2/4/4 |
+| Executed `23c82150` | 1/2/2 | 1/2/2 | 2/4/4 | 2/4/4 |
 | ITR or EITR reminders / APIC calls | 1/2 | 1/2 | 2/4 | 2/4 |
 | Cumulative entry → before close → freeze → return → exit | 0→2→2→2→2 | 2→4→4→4→4 | 0→4→4→4→4 | 4→8→8→8→8 |
 
@@ -49,7 +49,7 @@ Samples are taken during submission before exit, after join, and at the final ch
 
 In all eight cases the privileged submission/recognized completion/settlement counts stay at TX `2/1/1` and RX `1/1/1`. The pilot never collects rank 2. PID 4 receives no stale notification. The old capabilities fail and the new receive root is empty. The deposit retains 258 TGP or 259 ALX pages, five tables, context and route. Only two publication invalidations occurred. The neighbor is intact, nothing returned, readmission denied. The reader rejects 284 mutations including omission of the premature reassignment refusal.
 
-With emulated 82574L, `retard` already shows TX DD at the active and loss checkpoints, late RX, count 2→3 before cutoff, one pending bit purged, zero settlements and eight retained frames. In [historical tests](../v025-irq82574/README.en.md) at `ef834e2e`, `multi-attente` disables TX without consumption, `multi-scelle` exercises a late software call, and `multi-pendant-msix` has a pending interrupt. Local QEMU 11.1.4 lists `e1000e_tx_disabled` and `e1000e_tx_descr`. Neither this catalog nor available local sources provided the required stopping point. This does not establish emulator atomicity. No timing lottery was attempted.
+With emulated 82574L, `retard` already shows TX DD at the active and loss checkpoints, late RX, count 2→3 before cutoff, one pending bit purged, zero settlements and eight retained frames. In [historical tests](../v025-irq82574/README.en.md) at `e5e28532`, `multi-attente` disables TX without consumption, `multi-scelle` exercises a late software call, and `multi-pendant-msix` has a pending interrupt. Local QEMU 11.1.4 lists `e1000e_tx_disabled` and `e1000e_tx_descr`. Neither this catalog nor available local sources provided the required stopping point. This does not establish emulator atomicity. No timing lottery was attempted.
 
 ## 3. Operation initiated before closure
 
@@ -74,7 +74,7 @@ A separate final safety veto protects all test assets. Only the first DMA case r
 
 Fixed controls per family include `trames` and `perte-active` with release, `mort-trames` and `perte-due` with RX outstanding, and `wait-avis` with settled counts and a missing acknowledgement. `perte-active` requires a fresh lease in the same boot. `auto-descente` goes from 1,000 to 100 Mbit/s on a second incarnation. `auto-due` retains the allocation. The 82574L suite also covers `multi-reprise` and `multi-neuf`. Both hybrid transports use distinct storage and modeled network leases. The ordinary canaries are VirtIO-blk.
 
-- `e7285990` omitted the mandatory `LIEN reprise prematuree refusee` line in the TX reader. The guest had stopped normally. `74a9c07f` requires the line and rejects its removal. The original trace and firmware check remain without a retroactive verdict. Offline replay and a fresh run used the same ELF. Both earlier valid `trames` runs were retained. Two development errors in the MSI reader (tuple vs JSON array and misidentifying the final line as admission) were corrected before commit. See `msi/contre-lecture.*`.
+- `23c82150` omitted the mandatory `LIEN reprise prematuree refusee` line in the TX reader. The guest had stopped normally. `a4a33f28` requires the line and rejects its removal. The original trace and firmware check remain without a retroactive verdict. Offline replay and a fresh run used the same ELF. Both earlier valid `trames` runs were retained. Two development errors in the MSI reader (tuple vs JSON array and misidentifying the final line as admission) were corrected before commit. See `msi/contre-lecture.*`.
 - Per Darwin ARM64 and x86_64 Rosetta host, 56 reservation tests passed, 67 common tests passed with 2 skipped then exercised on private inputs, plus fixed 4, automatic 6, renegotiation 10, OEM 3, automatic OEM 7, service 3, status 3 and both link dialogs. ABI checks 9 + 5, 48 selectors, three ancestry tests, six profile exclusions. All 70 PCIe refusals (40 TGP and 30 ALX) and the GM107 veto stand.
 - Debug stripping with `rust-objcopy` reported SIGABRT once per OEM build and six times in the common build. The dynamic loader could not find `@rpath/libLLVM.dylib`. Compilation succeeded. Explicit `llvm-objcopy` derivatives were compared with staged products. No ELF difference was attributed to the warning.
 - Changes affect private Q35 scenarios, the OEM actor and readers. Fixed NET4, NET4SVC1, ArmVirt/GICv2 and earlier mode coverage stay at [their prior revision](../v025-auto-oem/README.en.md). No repeat of 513 iterations, 4/16/32/64/128 GiB runs, complete boot menu or physical diagnostics. These changes do not alter memory geometry, speed calculation or public interfaces. The recipe identifies product differences and the execution boundary.

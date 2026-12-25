@@ -6,9 +6,9 @@ From the physical path of the NovaOS checkout at the documentation commit, on Da
 
 | Entrée / Input | Valeur / Value |
 |---|---|
-| NovaOS témoin / baseline | `9b1eeb490f1fd2c1a1ace488e8e58b5efeab3bc8` |
+| NovaOS témoin / baseline | `1ebf865143f28fcb5220ac5c9b9c66aec8b54f9d` |
 | NovaKernel témoin / baseline | `dd632951787999f6e22e8fa43697f442184bf9d7` |
-| NovaOS mesuré / measured | `9c86a656fb4f6614a7bb217b8e67a40e40ea1201` |
+| NovaOS mesuré / measured | `59a6b165937af3fbe66654ea8c1fc71240ab8a7d` |
 | NovaKernel mesuré / measured | `0ba3c14ae30ef643833912215eaeffddab92cc09` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -34,7 +34,7 @@ espace
 mkdir "$b" "$a"
 mkdir "$b/tmp" "$b/OS-build"
 controle
-assemble 9b1eeb490f1fd2c1a1ace488e8e58b5efeab3bc8 "$b/temoin" >"$a/assemblage-avant"
+assemble 1ebf865143f28fcb5220ac5c9b9c66aec8b54f9d "$b/temoin" >"$a/assemblage-avant"
 cp "$b/temoin/components/.novacoreutils.json" "$a/recu-avant.json"
 zsh "$J/construire.zsh" avant
 shasum -a 256 "$D/"*.zsh "$D/"*.py >"$a/fige"

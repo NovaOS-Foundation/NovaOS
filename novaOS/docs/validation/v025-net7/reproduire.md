@@ -62,7 +62,7 @@ P=$(cd .. && pwd -P)
 S="$TOP/OS-build/NovaOS/$LOT-relecture/system"
 mkdir "${S:h}"
 /opt/homebrew/bin/python3 -B components/novacoreutils.py assemble \
-  --revision 25ef9789b68511590ff9863b8725bb6800ef87e9 "$P/NovaCoreUtils" "$S" \
+  --revision a9c7a51a03fc1c91a181d4c048a13c960b304b30 "$P/NovaCoreUtils" "$S" \
   --novafs-repo "$P/NovaFS" --novasdk-repo "$P/NovaSDK" \
   --novakernel-repo "$P/NovaKernel" --novadrivers-repo "$P/NovaDrivers" \
   --novashell-repo "$P/NovaShell" --novanet-repo "$P/NovaNet" \

@@ -10,11 +10,11 @@
 
 The [protection decisions](../v025-garde-dynabook/README.en.md) and [D1–D3 guarantees](../v025-garanties-admission/README.en.md) require protection of the verifier, its data and the first allocations from their first exposure. The platform authority or its authenticated monitor must corroborate filtering or prior inhibition with draining, bus masters and aliases, persistent agents including ME/SMM, EFI exit attempts and overlapping protections through the last invalidation. We lack an identified producer and a channel tied to this boot. The local records do not establish that the BIOS is incapable of providing this service.
 
-The broker may establish ownership after `ExitBootServices` under continuous protection. It still needs an exclusive delegation for child `00:1f.6`, the decoders and attributes for **all 32 pages** of BAR0 `[0x84400000, 0x84420000)`. The parent window cannot establish this assignment. The I219 and the NVMe controller `58:00.0` behind `00:1d.0` share unit `0xfed91000`. The [local projection of R05 5725](../v025-projection-nvme/README.en.md) stops at the first missing individual probe result, `00:01.0`. The P25 records and passive diagnostics from `e61efb0e` remain separate acquisitions. None provides continuity for a current handoff. Another snapshot alone would leave this question open.
+The broker may establish ownership after `ExitBootServices` under continuous protection. It still needs an exclusive delegation for child `00:1f.6`, the decoders and attributes for **all 32 pages** of BAR0 `[0x84400000, 0x84420000)`. The parent window cannot establish this assignment. The I219 and the NVMe controller `58:00.0` behind `00:1d.0` share unit `0xfed91000`. The [local projection of R05 5725](../v025-projection-nvme/README.en.md) stops at the first missing individual probe result, `00:01.0`. The P25 records and passive diagnostics from `7fde4fa2` remain separate acquisitions. None provides continuity for a current handoff. Another snapshot alone would leave this question open.
 
 ## x86_64 Live calls
 
-Line references below cover the sixteen files checked against NovaOS `f5d3f9c8`, NovaKernel `31027e10` and NovaDrivers `af574708`. Kernel Rust paths start at `novaOS/kernel/src`.
+Line references below cover the sixteen files checked against NovaOS `934be85f`, NovaKernel `31027e10` and NovaDrivers `af574708`. Kernel Rust paths start at `novaOS/kernel/src`.
 
 | Boundary | Call and possible outcome |
 |---|---|

@@ -12,7 +12,7 @@ z=$ARCHIVE
 I=novaOS/docs/validation/v025-anneaux-invites
 Y=novaOS/docs/validation/v025-raccord-famille
 H=novaOS/docs/validation/v025-pcie-autonome
-rev=cac662c34a73ac439cf387af4ed9ce9aa67074cd
+rev=1bd33d4189aa1f8608e046cd0ec7b4b6a614a380
 export GIT_ALLOW_PROTOCOL=file
 P=$(cd .. && pwd -P)
 export CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0 RUSTUP_TOOLCHAIN=stable GIT_TERMINAL_PROMPT=0 PYTHONDONTWRITEBYTECODE=1 GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1

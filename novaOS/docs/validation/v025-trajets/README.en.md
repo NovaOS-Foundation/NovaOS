@@ -8,9 +8,9 @@
 |---|---|---|
 | NovaKernel | `4d2079b1fe7ec0433b429342ed7ba222a5218f02` | `e882f61cb0b0815db7788300e8e0d8f1fb47a451` |
 | NovaDrivers | `38799c105f02494b4f5020d7c0ce185ceec5ed3d` | `3b2e8cded2fea641916db6fb36408809828bceaa` |
-| NovaOS | `ed278457640099476db5c444c7a4d0afe9a98097` | `e25b5680c7e703f19f3d50e0631630a6f82ac22b` |
+| NovaOS | `bb41d03f22790bd113c34818d0ddc0f7f8edc82f` | `b6b03b4ab95e1e24880906137e027621703e6510` |
 
-Each successor lock adds two named edges. Seven locks are unchanged. Initial children 3d06b31a, df6e3acc and 99c3a91c were development steps. Results refer to the final inputs above unless marked historical. The report commit adds this directory. The 33bfa7c6 freeze and suspended work remain intact.
+Each successor lock adds two named edges. Seven locks are unchanged. Initial children 3d06b31a, df6e3acc and 5b017fd0 were development steps. Results refer to the final inputs above unless marked historical. The report commit adds this directory. The 33bfa7c6 freeze and suspended work remain intact.
 
 ## Path decisions in NovaKernel
 

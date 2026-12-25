@@ -26,7 +26,7 @@ def read(old, new):
     def digest(data):
         return hashlib.sha256(data).hexdigest()
 
-    rev = "32afda90648d404a49f391f907aedb5053078fe0"
+    rev = "8f2437efc8c5ea0e993eca38c942ec3bb2662f4f"
     tech = load(new, "tech")
     require(tech["novaOS"] == rev and
             tech["novaDrivers"]["commit"] == "bc1e1d82a47221cfe134094d78761163c03bab31" and
@@ -99,7 +99,7 @@ def read(old, new):
             retire["original"] == before["fichier"] and retire["controles"] == [
                 dict(essai="isolation", avant=before["fichier"], apres=after["fichier"],
                      bases_verifiees=True, initialisations=changes)], "cycle Q35")
-    require(load(old, "tech")["novaOS"] == "0fc01322d6ac62b7383fa4c23615327c322cdf3a",
+    require(load(old, "tech")["novaOS"] == "ef2ae1239e97636133c47d2b243158ac9c01deca",
             "témoin des traces")
     return dict(revision=rev, modeles=model, constructions=dict(zip(("q35", "arm"), builds)), invites=rows,
                 verrous={k: tech[k]["lock_sha256"] for k in ("novaDrivers", "novaKernel")},

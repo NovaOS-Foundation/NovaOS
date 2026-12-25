@@ -8,9 +8,9 @@
 
 | Role | Revision |
 |---|---|
-| NovaOS baseline | `941c7f1a532104a71449913b8993732c537f9555` |
-| NovaOS reader with the nine original locks | `27c6b2314d1727acf8070613a7655bba4fb403c6` |
-| Measured NovaOS | `8c1633f6ed988a1efc002f7accfeed663f6fa10f` |
+| NovaOS baseline | `07c1c156fab50c05126ad07d2217bdf6405ddae3` |
+| NovaOS reader with the nine original locks | `34bacf567ce0618a80541a682ef82fac5c862eaf` |
+| Measured NovaOS | `67f29e67504c1c8a71d80d82e916a6b351421fd7` |
 | Historical NovaKernel delivery | `f3efc891e01352b49225941d15b74cb28be73910` |
 | Required NovaKernel child | `e4c8cb630538721f04a826566b61831f91e026ed` |
 | Kernel tree | `0ded90b1b1a9886c28ae04beff3f24b577518b2d` |

@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import sys
 
-REV = "b39113fa1681856cbb2a96434941ac2aa20699eb"
+REV = "34275a0c8acf09265246a26d157ada38e5a36a81"
 
 
 def sha(path):

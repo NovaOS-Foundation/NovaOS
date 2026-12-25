@@ -2,7 +2,7 @@
 
 13 December 2026 · [Français](README.md) · [Recipe, revisions and evidence](reproduire.md)
 
-**Dynabook I219-V13 and MSI E2400.** Physical takeover has never been tested on either PC. Software admission requirements remain unmet. Hardware feasibility is undetermined. The reported passive checks on `e61efb0e` were separate.
+**Dynabook I219-V13 and MSI E2400.** Physical takeover has never been tested on either PC. Software admission requirements remain unmet. Hardware feasibility is undetermined. The reported passive checks on `7fde4fa2` were separate.
 
 ## I219 decision
 
@@ -40,4 +40,4 @@
 
 **Preflight incident.** After the nominal case, the new missing-reference case skipped its own setup and inherited an occupied `UNITES` registry. The original assertion stopped the ARM64 test. Each handoff case now starts in an independent context. Only the reference supplied to the consumer is omitted. The storage holder remains checked on rejection. The initial result is retained in `pre1.log`. The fix precedes the first commit of the harness. The [independent reader](../../../tests/vtd_natif/passe_nvme.py) verifies the sequence and rejects 34 mutations, including identical alterations on both architectures. [R05 checks](../../../tests/vtd_natif/projection_r05.py) remain separate.
 
-**Test selection.** The first assembly `e8231e13` with NovaKernel `157b7bc1` passed the tests. Type checking `ethernet-oem-froid-ram` produced eight additional warnings. Rust checked the private `emprunt_nvme` name in the same attribute as the target condition even when that condition was false. Seven sites were in `mmio_passif.rs`, one in `ressources_natives.rs`. The corrected candidate selects Darwin tests before evaluating the private condition. The recipe treats these warnings as errors for the closed profile. The reader also checks their absence from all four final logs.
+**Test selection.** The first assembly `4244bc8b` with NovaKernel `157b7bc1` passed the tests. Type checking `ethernet-oem-froid-ram` produced eight additional warnings. Rust checked the private `emprunt_nvme` name in the same attribute as the target condition even when that condition was false. Seven sites were in `mmio_passif.rs`, one in `ressources_natives.rs`. The corrected candidate selects Darwin tests before evaluating the private condition. The recipe treats these warnings as errors for the closed profile. The reader also checks their absence from all four final logs.

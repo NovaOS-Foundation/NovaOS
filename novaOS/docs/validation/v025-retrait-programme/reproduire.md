@@ -4,12 +4,12 @@
 
 | Dépôt / Repository | Témoin / Baseline | Mesuré / Measured |
 |---|---|---|
-| NovaOS | `fe476f1cccd750fce596a0189ff0181ee98112b8` | `da99d7621338da503b9499a040ac71e704ca00d0` |
+| NovaOS | `e3ce0ed0cc5c1697a66760c2f449ae21758be531` | `9795759833984b54972a5c4169b0a060ad2d6d24` |
 | NovaKernel | `a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3` | `94768b06a992f1ad3d3f16d9659a90aa1d41c20b` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` | inchangé / unchanged |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | inchangé / unchanged |
 
-Depuis NovaOS au commit documentaire, sur Darwin ARM64 avec Rosetta, neuf fournisseurs locaux et [outils contrôlés](../v025-pcie-autonome/outils.sha256). TOP désigne le parent de OS-build. ARCHIVE doit être un nouveau chemin privé, LOT un nom simple inédit. LAB et LIM désignent l'interpréteur du banc et l'archive Limine, OEM et RAPPORTS les relevés privés existants DMAR et trajets. HIST désigne l'archive privée de la [réception précédente](../v025-reception-elf/README.md), en lecture seule. Les deux références NovaOS du témoin ont le même verrou Kernel. La comparaison emploie les ELF déjà mesurés à a47a420a4d7cd8193698f2c46e7ee809c5c16466. Aucun téléchargement.
+Depuis NovaOS au commit documentaire, sur Darwin ARM64 avec Rosetta, neuf fournisseurs locaux et [outils contrôlés](../v025-pcie-autonome/outils.sha256). TOP désigne le parent de OS-build. ARCHIVE doit être un nouveau chemin privé, LOT un nom simple inédit. LAB et LIM désignent l'interpréteur du banc et l'archive Limine, OEM et RAPPORTS les relevés privés existants DMAR et trajets. HIST désigne l'archive privée de la [réception précédente](../v025-reception-elf/README.md), en lecture seule. Les deux références NovaOS du témoin ont le même verrou Kernel. La comparaison emploie les ELF déjà mesurés à 71ef01bc2332e98efe9422043973636f9819fe10. Aucun téléchargement.
 
 Run from the NovaOS documentation commit on Darwin ARM64 with Rosetta and nine local repositories. TOP is the parent of OS-build, ARCHIVE a new private location, LOT a fresh simple name, LAB and LIM the pinned interpreter and Limine archive. OEM and RAPPORTS point to the existing private DMAR and route reports. HIST is the read-only prior reception archive. Its measured binaries use the same Kernel pin as the baseline. All Git transfers below are local. The isolated index restores the original component definitions for replay after the lock change.
 
@@ -31,10 +31,10 @@ Q14=$v/v025-retrait-programme
 (cd "$Q14"; shasum -a 256 -c SHA256SUMS)
 source "$I/env.zsh"
 hist=$HIST
-base=fe476f1cccd750fce596a0189ff0181ee98112b8
+base=e3ce0ed0cc5c1697a66760c2f449ae21758be531
 ks=a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3
 kc=94768b06a992f1ad3d3f16d9659a90aa1d41c20b
-oc=da99d7621338da503b9499a040ac71e704ca00d0
+oc=9795759833984b54972a5c4169b0a060ad2d6d24
 espace
 [[ ! -e "$b" && ! -L "$b" && ! -e "$a" && ! -L "$a" ]]
 git diff --exit-code "$oc" -- components novaOS/tests
@@ -48,8 +48,8 @@ git -C "$b/integrateur" diff --exit-code "$base" -- components
 (cd "$b/integrateur"; assemble "$base" "$b/temoin") >"$a/assemble-avant"
 cp "$b/temoin/components/.novacoreutils.json" "$a/recu-avant.json"
 (cd "$b/temoin"; "$py" -B components/novacoreutils.py check) >"$a/check-avant" 2>&1
-sed -e "s/a47a420a4d7cd8193698f2c46e7ee809c5c16466/$oc/g" -e "s/$ks/$kc/g" "$Q12/qualifier.zsh" >"$a/qualifier.zsh"
-sed -e "s/a47a420a4d7cd8193698f2c46e7ee809c5c16466/$oc/g" "$Q12/chaine.zsh" >"$a/chaine.zsh"
+sed -e "s/71ef01bc2332e98efe9422043973636f9819fe10/$oc/g" -e "s/$ks/$kc/g" "$Q12/qualifier.zsh" >"$a/qualifier.zsh"
+sed -e "s/71ef01bc2332e98efe9422043973636f9819fe10/$oc/g" "$Q12/chaine.zsh" >"$a/chaine.zsh"
 shasum -a 256 components/*.lock.json >"$a/verrous-apres"
 shasum -a 256 "$a/"{qualifier,chaine}.zsh "$Q7/"{construire,passif}.zsh "$Q13/analyser.py" "$Q8/elf.py" "$I/env.zsh" "$V"/reservation{.py,_cas.rs,_hote.rs,_ipc.rs} >"$a/fige"
 zsh "$a/qualifier.zsh" >"$a/qualification" 2>&1 || { tail -12 "$a/qualification"|cut -c1-155;exit 1; }

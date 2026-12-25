@@ -32,7 +32,7 @@ mkdir "$a" "$b"
 mkdir "$b/tmp" "$b/OS-build"
 controle
 id=2
-revision=fe8ace81777fb1837a5676cac8b30ab852fcc964
+revision=060cb05d2be7d3dd13b3ac04f99fe5239a183d21
 [[ $(git rev-parse HEAD) == "$revision" && -z $(git status --porcelain) ]]
 print -r -- "$revision" >"$a/mesure-$id"
 shasum -a 256 components/*.lock.json >"$a/locks-$id"
@@ -57,7 +57,7 @@ cmp "$a/q35-$id/avant" "$a/q35-$id/apres"
 (cd "$a/elf-$id"; shasum -a 256 -c empreintes; shasum -a 256 NOVAOS.ELF)
 ```
 
-Pour le candidat initial, repartir de sa révision `3932877fbeac3c41aeaaaf424c04363a27096265` dans un environnement propre distinct. Employer `id=1`, un autre `LOT` et uniquement les sept premiers profils, de `perte-active` à `wait-avis`. Le lecteur de la seconde révision exige un sondage commun absent de la première. Le lecteur hors ligne de la remise rapproche les deux réceptions archivées.
+Pour le candidat initial, repartir de sa révision `ecc7040c3ad8521973f8e0b95732f507236fb33c` dans un environnement propre distinct. Employer `id=1`, un autre `LOT` et uniquement les sept premiers profils, de `perte-active` à `wait-avis`. Le lecteur de la seconde révision exige un sondage commun absent de la première. Le lecteur hors ligne de la remise rapproche les deux réceptions archivées.
 
 The recipes select TGP then ALX explicitly for each case. The first run covers seven pairs of cases. The final candidate adds the stale WAIT and the pre-delivery close. Each rerun needs its own build and measurement record. Keep the two readers separate.
 

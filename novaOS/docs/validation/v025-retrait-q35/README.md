@@ -6,15 +6,15 @@
 
 ## Exécutions et lecture
 
-Base `f93e16fbbb849756287c1b2f2360387adb9b4b84`. Le [lot précédent](../v025-ethernet-q35/README.md) mesurait notamment une fenêtre de silence après verdict. Le [banc multidomaine](../vtd-multidomaines-physiques/README.md) possédait déjà les deux admissions et le témoin disque. Nous ajoutons les retours du port en Ring 3, les bornes des journaux, les anneaux et le suivi IRQ. Les trois synthèses proviennent du lecteur `4618d4f1f7ee56824e6ed049de45d83c9c1aa250`. La pointe documentaire reprend ce code.
+Base `d7ae6c2f3b638201f9615d02f9f468785dcc35f7`. Le [lot précédent](../v025-ethernet-q35/README.md) mesurait notamment une fenêtre de silence après verdict. Le [banc multidomaine](../vtd-multidomaines-physiques/README.md) possédait déjà les deux admissions et le témoin disque. Nous ajoutons les retours du port en Ring 3, les bornes des journaux, les anneaux et le suivi IRQ. Les trois synthèses proviennent du lecteur `fe289721e451f303e260d08c3f3940c86d149314`. La pointe documentaire reprend ce code.
 
 | Révision exécutée | Démarrages et synthèse | Résultat au moment de la collecte |
 | --- | --- | --- |
-| `d701c6531a770fd06748e7945de8dbda78908a02` | [5 profils](d701c653.json) | Contrôles historiques réussis. Échec de la relecture ajoutée, « Collecte d’un autre pilote ». |
-| `2dec6d854c6fa208ae1f2fef9913d12cfdf60545` | [5 profils](2dec6d85.json) | Contrôles historiques réussis. Échec du lecteur sur l’égalité MSI, « IRQ non attribuée ». |
-| `71f9a66e34c74e6bdec9d06f722fd6995bd16680` | [2 nominaux](resultats.json) | Nouvelles bornes mesurées. Collecte et lecture réussies. Les trois refus inchangés sont repris des deux séries précédentes. |
+| `29c05d91f642c88c6a80110e4bd963a7d734b3c7` | [5 profils](29c05d91.json) | Contrôles historiques réussis. Échec de la relecture ajoutée, « Collecte d’un autre pilote ». |
+| `81505647937228e7f6a5188109adc097836699e5` | [5 profils](81505647.json) | Contrôles historiques réussis. Échec du lecteur sur l’égalité MSI, « IRQ non attribuée ». |
+| `ba67b8f4584fe83639968c2a873f2f2af58c2e08` | [2 nominaux](resultats.json) | Nouvelles bornes mesurées. Collecte et lecture réussies. Les trois refus inchangés sont repris des deux séries précédentes. |
 
-Ces douze démarrages comprennent six parcours nominaux de deux incarnations chacun. Les premiers échecs restent dans les archives. À partir de d701c653, les ancres de ligne des opérations 3 et 4 ignoraient les lignes intérieures. De plus, le test d’altération confondait la clé de domaine « 56 » avec un indice de liste. 2dec6d85 corrige les deux erreurs. La bijection MSI introduite elle aussi en d701c653 est corrigée en 71f9a66e. Le dernier lecteur étend aux refus le contrôle des routes. Les champs communs des cinq verdicts déjà relus pour la première série et des quatre indépendants de la deuxième concordent. Les trois synthèses restent identiques après ce dernier contrôle.
+Ces douze démarrages comprennent six parcours nominaux de deux incarnations chacun. Les premiers échecs restent dans les archives. À partir de 29c05d91, les ancres de ligne des opérations 3 et 4 ignoraient les lignes intérieures. De plus, le test d’altération confondait la clé de domaine « 56 » avec un indice de liste. 81505647 corrige les deux erreurs. La bijection MSI introduite elle aussi en 29c05d91 est corrigée en ba67b8f4. Le dernier lecteur étend aux refus le contrôle des routes. Les champs communs des cinq verdicts déjà relus pour la première série et des quatre indépendants de la deuxième concordent. Les trois synthèses restent identiques après ce dernier contrôle.
 
 ## Ordre constaté dans chacun des deux profils nominaux
 
@@ -28,20 +28,20 @@ Seule la **fermeture** périmée est effectivement rappelée en Ring 3. Soumissi
 
 ## Interruptions par incarnation
 
-Règle [qualifier.py à la base](https://github.com/NovaOS-Foundation/NovaOS/blob/f93e16fbbb849756287c1b2f2360387adb9b4b84/novaOS/tests/vtd_natif/qualifier.py#L183-L185), objet `5ed3aa9c5ca3805826f8683662fb6ef6e4395f91`. Même port Q35 82574, même mode MSI, même lecture DD de l’invité. Le scénario multi ajoute le voisin et déplace l’index. Lire la route de la table de chaque admission. Exiger l’origine MSI et `0 < IRQ au DD ≤ remappages`. En MSI-X, deux annonces du vecteur 0, quatre remappages, quatre IRQ et drainage 2 puis 4 pour les causes 0x400000 puis 0x100000, IMS et PBA nuls.
+Règle [qualifier.py à la base](https://github.com/NovaOS-Foundation/NovaOS/blob/d7ae6c2f3b638201f9615d02f9f468785dcc35f7/novaOS/tests/vtd_natif/qualifier.py#L183-L185), objet `5ed3aa9c5ca3805826f8683662fb6ef6e4395f91`. Même port Q35 82574, même mode MSI, même lecture DD de l’invité. Le scénario multi ajoute le voisin et déplace l’index. Lire la route de la table de chaque admission. Exiger l’origine MSI et `0 < IRQ au DD ≤ remappages`. En MSI-X, deux annonces du vecteur 0, quatre remappages, quatre IRQ et drainage 2 puis 4 pour les causes 0x400000 puis 0x100000, IMS et PBA nuls.
 
 | Série et mode | Cycle 1 | Cycle 2 |
 | --- | --- | --- |
-| d701c653 MSI | 1 / 2 / 2 | 1 / 2 / 2 |
-| 2dec6d85 MSI | 2 / 4 / 3 | 1 / 2 / 2 |
-| 71f9a66e MSI | 1 / 2 / 2 | 1 / 2 / 2 |
+| 29c05d91 MSI | 1 / 2 / 2 | 1 / 2 / 2 |
+| 81505647 MSI | 2 / 4 / 3 | 1 / 2 / 2 |
+| ba67b8f4 MSI | 1 / 2 / 2 | 1 / 2 / 2 |
 | Chaque série MSI-X | 2 / 4 / 4 | 2 / 4 / 4 |
 
-La ligne DD est lue avant l’appel de fermeture. Les remappages sont comptés depuis le jalon d’admission jusqu’à cet appel, avec un sous-total au jalon actif. Les trois grandeurs n’ont pas le même point de mesure. Chaque triplet donne annonces du modèle, lignes de remappage QEMU, IRQ invitées au relevé DD. En 2dec6d85 les annonces 0x1 et 0x80 et quatre remappages précèdent la fermeture 1. **Cause du 3/4 inconnue.** Ni le second cycle ni le nouveau passage ne permettent de reconstruire le compteur au gel de ce premier cycle. Les anciennes bornes absentes sont `null`.
+La ligne DD est lue avant l’appel de fermeture. Les remappages sont comptés depuis le jalon d’admission jusqu’à cet appel, avec un sous-total au jalon actif. Les trois grandeurs n’ont pas le même point de mesure. Chaque triplet donne annonces du modèle, lignes de remappage QEMU, IRQ invitées au relevé DD. En 81505647 les annonces 0x1 et 0x80 et quatre remappages précèdent la fermeture 1. **Cause du 3/4 inconnue.** Ni le second cycle ni le nouveau passage ne permettent de reconstruire le compteur au gel de ce premier cycle. Les anciennes bornes absentes sont `null`.
 
 Le lecteur contrôle les préfixes série, capture et trace, les origines et destinations, y compris les intervalles intercycles et la fin. Dans le profil multi, SID 0038, entrée 6, APIC 0 vecteur 0x56. Le disque utilise 0040, entrée 5, vecteur 0x51. L’amorce nulle est isolée. Aucun remappage NIC hors fenêtre dans les traces conservées. Cela borne les observations disponibles.
 
-En 71f9a66e seulement, lecture du [mot de suivi](https://github.com/NovaOS-Foundation/NovaKernel/blob/f3efc891e01352b49225941d15b74cb28be73910/novaOS/kernel/src/hardware/physical_dma/suivi_irq.rs) du noyau arrêté. Comptes cumulés admission → activité → gel observé après retrait de route → sortie, sans incident. MSI 0 → 2 → 2 → 2 puis 2 → 4 → 4 → 4. MSI-X 0 → 2 → 4 → 4 puis 4 → 6 → 8 → 8. Le contrôle vérifie les bits ouvert, gel puis fermeture et la monotonie. Le compte scellé reste stable à la borne suivante. Aucun événement tardif injecté après scellement dans la VM. L’absence de remappage observé ne qualifie pas le traitement universel d’une IRQ tardive.
+En ba67b8f4 seulement, lecture du [mot de suivi](https://github.com/NovaOS-Foundation/NovaKernel/blob/f3efc891e01352b49225941d15b74cb28be73910/novaOS/kernel/src/hardware/physical_dma/suivi_irq.rs) du noyau arrêté. Comptes cumulés admission → activité → gel observé après retrait de route → sortie, sans incident. MSI 0 → 2 → 2 → 2 puis 2 → 4 → 4 → 4. MSI-X 0 → 2 → 4 → 4 puis 4 → 6 → 8 → 8. Le contrôle vérifie les bits ouvert, gel puis fermeture et la monotonie. Le compte scellé reste stable à la borne suivante. Aucun événement tardif injecté après scellement dans la VM. L’absence de remappage observé ne qualifie pas le traitement universel d’une IRQ tardive.
 
 ## Quarantaines et voisin
 

@@ -281,8 +281,8 @@ def campagne(root):
     r = lire(root / "retrait.json")
     exiger({"PK", "KEK", "db", "dbx"} <= r["bases"].keys(), "Bases protégées")
     mesure = p["revision"] not in (
-        "d701c6531a770fd06748e7945de8dbda78908a02",
-        "2dec6d854c6fa208ae1f2fef9913d12cfdf60545",
+        "29c05d91f642c88c6a80110e4bd963a7d734b3c7",
+        "81505647937228e7f6a5188109adc097836699e5",
     )
     profils = tuple(p["profils"]) if mesure else CAS
     exiger(profils in (CAS, NOMINAUX), "Liste des profils")

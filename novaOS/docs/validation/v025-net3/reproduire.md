@@ -33,9 +33,9 @@ Exporter les chemins absolus déjà admis du [lot 2](../v025-net2/reproduire.md)
 | OEM | Archives ACPI privées des deux PC | Private ACPI inputs |
 | RAPPORTS | Rapports passifs privés des trajets | Private passive path reports |
 
-Choisir un ID libre, y compris les suffixes -direct, -net2 et -temoin. Le [script](rejouer.zsh) regroupe les phases exécutées séparément. Syntaxe et pièces vérifiées. Le script consolidé n'a pas fait l'objet d'une seconde campagne intégrale. Exiger les mêmes verrous que 7cc8486b. Les témoins direct 3be0fee9 et net2 70d6012c emploient chacun leur propre contrôleur d'assemblage isolé. Le premier essai avec les verrous courants a été refusé comme attendu pour les anciennes sources. L'orchestrateur hôte lit les sorties avec chaque lecteur d'origine. Le dernier témoin exerce `--net2` sur 7cc8486b.
+Choisir un ID libre, y compris les suffixes -direct, -net2 et -temoin. Le [script](rejouer.zsh) regroupe les phases exécutées séparément. Syntaxe et pièces vérifiées. Le script consolidé n'a pas fait l'objet d'une seconde campagne intégrale. Exiger les mêmes verrous que 285aa172. Les témoins direct f14662eb et net2 52ee1d16 emploient chacun leur propre contrôleur d'assemblage isolé. Le premier essai avec les verrous courants a été refusé comme attendu pour les anciennes sources. L'orchestrateur hôte lit les sorties avec chaque lecteur d'origine. Le dernier témoin exerce `--net2` sur 285aa172.
 
-Choose a fresh ID including the three suffixes. The script combines separately executed phases. Syntax and artefacts checked. No second end-to-end campaign of the combined script. Require the same locks as 7cc8486b. Direct and net2 use isolated copies of their respective assembly controllers after the current locks correctly refused old sources. Host orchestration uses each original reader. The final witness exercises `--net2` on 7cc8486b.
+Choose a fresh ID including the three suffixes. The script combines separately executed phases. Syntax and artefacts checked. No second end-to-end campaign of the combined script. Require the same locks as 285aa172. Direct and net2 use isolated copies of their respective assembly controllers after the current locks correctly refused old sources. Host orchestration uses each original reader. The final witness exercises `--net2` on 285aa172.
 
 ```sh
 ID=net3rejeu01 zsh "$D/rejouer.zsh"

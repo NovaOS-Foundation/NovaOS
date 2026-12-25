@@ -6,12 +6,12 @@
 
 | Rôle / role | Commit |
 |---|---|
-| NovaOS départ / baseline | `0623920fb7638544bd8c55624c2f7a994368d102` |
-| NovaOS test seul / failing witness | `c2fd4737904b62e7ce3a668e48f8dcca7ae2c2fb` |
+| NovaOS départ / baseline | `e968b5163416f2807bc6665d77199411070afbb9` |
+| NovaOS test seul / failing witness | `273ebdbb1d016f64becf1958f1d5d4b18b0dfc93` |
 | NovaDrivers avant / before | `430d042a9008cf6283e6d68d035dbc8d2bc6ea2b` |
 | NovaDrivers corrigé / fix | `16341b839b10859e6d8778e13ea8354c943c44a2` |
 | NovaKernel inchangé / unchanged | `ccd2d20b7d363c9298a47f24ea80fe9200d0226b` |
-| NovaOS mesuré / executed | `69fa3c357a5f4a412f1f8dc8d82f0d86245e6a2f` |
+| NovaOS mesuré / executed | `2e5d683a747ba21e8e3e983ccec16b7c82b28f9c` |
 
 La revue suivante ajoute uniquement ce dossier. Le seul verrou modifié est NovaDrivers, SHA-256 `93a8f6f0db1a45ddfbdb611e2962c9da2f863af042c6fcc55c0c9503599ba596`. Un enfant direct remplace phy.rs, silicium.rs et port.rs. Aucun changement de droit, d’ABI, de producteur privilégié ou de diagnostic EFI livré.
 
@@ -38,9 +38,9 @@ Both actors and kernels were rebuilt offline. Guests ran the isolated path on RA
 
 ## Relecture sans démarrage / Replay without booting
 
-Depuis ce dossier, définir PHOTO (archive privée de cette revue) et OLD (archive P25-2B mesurée à 9a3c0084). Comparer visuellement les neuf originaux. Les calculs ne font pas de reconnaissance de caractères. Les JSON exacts concernent ces archives, les reçus de nouvelles constructions peuvent différer.
+Depuis ce dossier, définir PHOTO (archive privée de cette revue) et OLD (archive P25-2B mesurée à e4567c16). Comparer visuellement les neuf originaux. Les calculs ne font pas de reconnaissance de caractères. Les JSON exacts concernent ces archives, les reçus de nouvelles constructions peuvent différer.
 
-From here set PHOTO to this private archive and OLD to the earlier P25-2B evidence at 9a3c0084. Compare all nine originals visually. The readers do not perform OCR. Exact JSON comparisons apply to the retained archives. New build receipts can differ.
+From here set PHOTO to this private archive and OLD to the earlier P25-2B evidence at e4567c16. Compare all nine originals visually. The readers do not perform OCR. Exact JSON comparisons apply to the retained archives. New build receipts can differ.
 
 ```sh
 set -eu

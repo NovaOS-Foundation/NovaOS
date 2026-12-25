@@ -6,10 +6,10 @@
 
 | Composant / Component | Référence / Revision |
 |---|---|
-| NovaOS départ / baseline | `9448c86b11ecbdb4c8a6f9f1992c7c926d9517fa` |
-| NovaOS initial / first run | `e8231e13684053de22bbab5cf6b10c25c48172bf` |
+| NovaOS départ / baseline | `1a652f25905760ee688d510bc68bec31f5811e3c` |
+| NovaOS initial / first run | `4244bc8b10ced3b861939e5df0ce1ffd5aa3b1b4` |
 | NovaKernel initial / first run | `157b7bc16b6bf5d24197bb7ef62daf75938362c5` |
-| NovaOS corrigé / tested | `f991c2d81d0581bc63c682380f68180b590dbaac` |
+| NovaOS corrigé / tested | `60fe06fbbaad2dcade5209ca489b2f380f2395d4` |
 | NovaKernel départ / baseline | `9c6c996a22343a7ec6fb8ca0547d6c2ee98f5629` |
 | NovaKernel agent titres_bar / visits | `3c6219f2b254d84e338ce1867d99a561d6046c5b` |
 | NovaKernel agent relais_titres / borrow | `3c197c3f07f0b047614496cf8e2f075906377899` |
@@ -45,7 +45,7 @@ for isa in arm64 x86_64; do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$dossier/relire.py" "$archive" | cmp - "$archive/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 9c6c996a22343a7ec6fb8ca0547d6c2ee98f5629 618f627e28e6b7d5a372501da6679ef14873dd4d
-git merge-base --is-ancestor 9448c86b11ecbdb4c8a6f9f1992c7c926d9517fa f991c2d81d0581bc63c682380f68180b590dbaac
+git merge-base --is-ancestor 1a652f25905760ee688d510bc68bec31f5811e3c 60fe06fbbaad2dcade5209ca489b2f380f2395d4
 ```
 
 ## Reconstruction ciblée · Targeted rebuild
@@ -66,7 +66,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$CARGO_TARGET_DIR"
-assemble f991c2d81d0581bc63c682380f68180b590dbaac "$S"
+assemble 60fe06fbbaad2dcade5209ca489b2f380f2395d4 "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 export DYLD_FALLBACK_LIBRARY_PATH="$("$RUSTC" --print sysroot)/lib"
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/emprunt" --emprunt-nvme > "$a/emprunt.log" 2>&1
@@ -124,7 +124,7 @@ espace
 
 ```zsh
 espace
-assemble 9448c86b11ecbdb4c8a6f9f1992c7c926d9517fa "$b/base"
+assemble 1a652f25905760ee688d510bc68bec31f5811e3c "$b/base"
 (cd "$b/base" && "$py" -B components/novacoreutils.py check)
 precedent="$t/OS-archives/v025-projection-nvme-1312"
 (cd "$precedent"

@@ -36,8 +36,8 @@ umask 077
 export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0
 export CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0 PYTHONDONTWRITEBYTECODE=1
 unset CARGO_TARGET_DIR
-test "$(git -C "$BASE" rev-parse HEAD)" = ed278457640099476db5c444c7a4d0afe9a98097
-test "$(git -C "$TECH" rev-parse HEAD)" = e25b5680c7e703f19f3d50e0631630a6f82ac22b
+test "$(git -C "$BASE" rev-parse HEAD)" = bb41d03f22790bd113c34818d0ddc0f7f8edc82f
+test "$(git -C "$TECH" rev-parse HEAD)" = b6b03b4ab95e1e24880906137e027621703e6510
 (cd "$REPORT" && shasum -a 256 -c SHA256SUMS)
 B="$TOP/OS-build/NovaOS/$ID"
 S="$B/system"

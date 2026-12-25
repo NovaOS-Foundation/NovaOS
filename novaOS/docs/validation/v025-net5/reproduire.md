@@ -4,7 +4,7 @@
 
 ## Entrées / Inputs
 
-Darwin ARM64, Rosetta, outils du [manifeste PCIe 2](../v025-pcie-autonome/outils.sha256), magasins inactifs et neuf dépôts voisins aux révisions des verrous. Le chemin du laboratoire et ses originaux sont ceux du banc Foundation. Conserver les objets historiques auxiliaires du registre. Travailler depuis la racine de l’intégrateur à la pointe de revue. Les scripts assemblent hors ligne la révision mesurée `b39113fa1681856cbb2a96434941ac2aa20699eb`. Le reçu attendu est `0403f39bbf4b20ac770e1aeddafef01fc23c1c777d2e120e015e8500dcc7d8f9`.
+Darwin ARM64, Rosetta, outils du [manifeste PCIe 2](../v025-pcie-autonome/outils.sha256), magasins inactifs et neuf dépôts voisins aux révisions des verrous. Le chemin du laboratoire et ses originaux sont ceux du banc Foundation. Conserver les objets historiques auxiliaires du registre. Travailler depuis la racine de l’intégrateur à la pointe de revue. Les scripts assemblent hors ligne la révision mesurée `34275a0c8acf09265246a26d157ada38e5a36a81`. Le reçu attendu est `0403f39bbf4b20ac770e1aeddafef01fc23c1c777d2e120e015e8500dcc7d8f9`.
 
 Use the existing authorized Darwin lab with Rosetta, the pinned tools, inactive firmware stores, nine locked neighbours and local historical objects. Start at the integrator review checkout. Both recipes assemble the measured commit offline. LAB names the existing lab Python, LIM the pinned Limine source archive. OEM and RAPPORTS name the existing private offline inventories. TOP contains OS-build and OS-worktrees. Choose fresh IDs and absolute output directories on the private archive. The parent of each output must exist.
 
@@ -47,13 +47,13 @@ cmp "$R/resultats.json" "$TEMP/resultats.json"
 cmp "$R/temoins.json" "$TEMP/temoins.json"
 ```
 
-Pour reproduire les deux acceptations indues de b39113fa, lancer depuis la racine de revue la version initiale des 26 mutations avec le lecteur de l’assemblage mesuré. Le contrôle doit sortir en erreur en nommant les deux altérations acceptées. Pour le lecteur corrigé, les 30 mutations doivent être refusées.
+Pour reproduire les deux acceptations indues de 34275a0c, lancer depuis la racine de revue la version initiale des 26 mutations avec le lecteur de l’assemblage mesuré. Le contrôle doit sortir en erreur en nommant les deux altérations acceptées. Pour le lecteur corrigé, les 30 mutations doivent être refusées.
 
 To reproduce the two incorrect acceptances, run the initial 26 mutations with the measured reader. Expect failure naming both mutations. The reviewed reader must reject all 30.
 
 ```zsh
 set -o pipefail
-git show aa3cbac5f3190da2a84f18350dcee68b3b7dcad1:novaOS/tests/vtd_natif/test_relire_bail.py |
+git show b5fe113c1342717c2f83f89ea5ab4647e9d82d43:novaOS/tests/vtd_natif/test_relire_bail.py |
   NOVA_PROFIL_RETRAIT_Q35=bail5 PYTHONPATH="$S/novaOS/tests/vtd_natif" "$LAB" -B - "$F"
 ```
 

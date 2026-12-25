@@ -21,7 +21,7 @@ from oem_avis_q35 import relire
 mixte = runpy.run_path(str(ICI.parent / "v025-capture-mixte/verifier.py"))
 source = mixte["source"]
 exiger, sha, lire, paires = (source[x] for x in ("exiger", "sha", "lire", "paires"))
-MESURE = "1e9ebc0f335bff4ccb0d67939d0e04ac7f4c432d"
+MESURE = "a28f43c5f4cdc0e1cba80f478077f84f07eafec4"
 KERNEL = "81ab163514c0cc9d7f76d396b14c67d90a837c41"
 ISA = ("aarch64", "x86_64")
 FAMILLES = ("TGP", "ALX")

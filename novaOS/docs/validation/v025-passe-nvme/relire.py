@@ -12,7 +12,7 @@ projection = run_path(str(ICI.parent / "v025-projection-nvme/relire.py"))
 ancien = projection["ancien"]
 passe = run_path(str(ICI.parents[2] / "tests/vtd_natif/passe_nvme.py"))
 exiger = ancien["exiger"]
-OS = "f991c2d81d0581bc63c682380f68180b590dbaac"
+OS = "60fe06fbbaad2dcade5209ca489b2f380f2395d4"
 NOYAU = "618f627e28e6b7d5a372501da6679ef14873dd4d"
 
 
@@ -31,10 +31,10 @@ def relire(rep):
                and recu["novaKernel"]["commit"] == noyau, nom)
         return {k: v["commit"] for k, v in recu.items() if k != "novaOS"}
 
-    base = composants("base-recu.json", "9448c86b11ecbdb4c8a6f9f1992c7c926d9517fa", "9c6c996a22343a7ec6fb8ca0547d6c2ee98f5629")
+    base = composants("base-recu.json", "1a652f25905760ee688d510bc68bec31f5811e3c", "9c6c996a22343a7ec6fb8ca0547d6c2ee98f5629")
     exiger(composants("recu.json", OS, NOYAU) == dict(base, novaKernel=NOYAU), "composition")
     premier = json.loads(initial("recu.json"))
-    exiger(premier["novaOS"] == "e8231e13684053de22bbab5cf6b10c25c48172bf" and
+    exiger(premier["novaOS"] == "4244bc8b10ced3b861939e5df0ce1ffd5aa3b1b4" and
            premier["novaKernel"]["commit"] == "157b7bc16b6bf5d24197bb7ef62daf75938362c5", "premier assemblage")
     exiger(initial("types-verif.log").count("warning: unexpected `cfg` condition name: `emprunt_nvme`") == 8,
            "premiers avertissements")

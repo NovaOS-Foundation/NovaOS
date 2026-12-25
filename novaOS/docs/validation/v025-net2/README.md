@@ -8,10 +8,10 @@
 
 Les identités complètes figurent dans [direct.json](direct.json), [net2.json](net2.json) et [legacy.json](legacy.json). Six démarrages neufs, un par combinaison profil de construction et ISA. La pointe de revue ajoute les rapports. Les mesures restent attachées aux sources techniques.
 
-- Base NovaOS 5b9b4f38, Kernel 84d23581 et Drivers a2e6093b. Seuls ces deux verrous fournisseurs évoluent. NovaNet 2ec802c3eac30bafda509eaa32a383b2714567de reste identique.
+- Base NovaOS 3803e0fa, Kernel 84d23581 et Drivers a2e6093b. Seuls ces deux verrous fournisseurs évoluent. NovaNet 2ec802c3eac30bafda509eaa32a383b2714567de reste identique.
 - NovaKernel 305d94e8 puis 2c0514f9728c33ad496d31cd902027ce5a7c259c. Le profil de laboratoire `ethernet-net2-ram` du témoin de processus crée trois espaces distincts par génération, distribue les extrémités IPC directionnelles et suit les sorties. Pas de nouveau sélecteur. Les cadres retenus du témoin précédent restent exclus des espaces lancés.
 - NovaDrivers e947bc16119084809d6d51dbcbb82fbca7d7943e. Le port du pilote accepte le décodeur du banc sous configuration privée avant la première soumission. Le changement de ce choix en cours de bail est refusé. L'adressage et les échanges autorisés sont ceux du banc. Ce décodeur ne définit aucune politique Live.
-- NovaOS 3be0fee9 mesure le raccord direct avec encodage UDP. Le candidat technique 70d6012c ajoute notamment le cache voisin NovaNet, la session UDP, le contrôle après sortie et les mesures avec espace de journal préparé. Le profil historique reconstruit sur cette même révision sans `--net2` est le troisième témoin.
+- NovaOS f14662eb mesure le raccord direct avec encodage UDP. Le candidat technique 52ee1d16 ajoute notamment le cache voisin NovaNet, la session UDP, le contrôle après sortie et les mesures avec espace de journal préparé. Le profil historique reconstruit sur cette même révision sans `--net2` est le troisième témoin.
 
 ## Parcours effectivement exécuté
 

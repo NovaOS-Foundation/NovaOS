@@ -23,7 +23,7 @@ from agents_q35 import TRACES, verifier_isolement
 from test_dxe import campagne as dxe
 from test_enfant_efi import campagne as amont
 
-MESURE = "a16fae5324738bc42b8ac06dc8c6abd03dd0f11e"
+MESURE = "34887337a51266067538e032be8c8716174cb231"
 PE = "75d299600d991153fff2e7a414984755b30fb25c7e9667be33689f489ee77a06"
 REFERENCE = "v025-ouverts-1213"
 REQUETE = enfant["REQUETE"]
@@ -294,7 +294,7 @@ def verifier_sources(a, index):
                 exiger(f"{cible} {h}" in (a / etape / "sonde").read_text().splitlines(), cible)
 
 
-INITIAL = "a408c0698c615b50945208afb0aeac08d49fc5c3"
+INITIAL = "5ef6b1c1f5808f241b16688041fde97d55f5b972"
 
 
 def premier(a, vus, generations):

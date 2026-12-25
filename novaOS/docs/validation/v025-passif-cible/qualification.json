@@ -1,5 +1,5 @@
 {
-  "base": "e7d90056a01498eb9e8dc2a12077b844c1cd8817",
+  "base": "62f2a276ddb590423bc98450569253da5017adce",
   "locks": {
     "novaauth.lock.json": "3044bba13f346240b58cc6c5c112557a65d1b971daccc99c94aba6ce1b272d74",
     "novacoreutils.lock.json": "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b",
@@ -14,23 +14,23 @@
   "revisions": [
     {
       "role": "construction",
-      "commit": "e7fd1dfc68e6682445c74ae1fd11f57efc95c441",
+      "commit": "9ec99c4d6c39d2a7ab3a5357287c667ef34499bc",
       "tree": "62bd2e32c2e854320d1e3113d35b8cb6d2d23ac2",
-      "parent": "e7d90056a01498eb9e8dc2a12077b844c1cd8817",
+      "parent": "62f2a276ddb590423bc98450569253da5017adce",
       "receipt_sha256": "88fa5b032df5e954194d51244739902c5704fc3a4df54e365e99e6c6a59e990d"
     },
     {
       "role": "serie",
-      "commit": "f42867f9a680d11ce51aaf6c2f86b3254e21a76b",
+      "commit": "6bf9d5bc56c37243f9f615bfb815e2f89abdec0e",
       "tree": "5865f7df8e5132c35a9b0ea1faf262df545ba527",
-      "parent": "e7fd1dfc68e6682445c74ae1fd11f57efc95c441",
+      "parent": "9ec99c4d6c39d2a7ab3a5357287c667ef34499bc",
       "receipt_sha256": "e2671c01c0af5eb7a9e06424664df52090c6388948bfcc6713d8b1c2d372fbd1"
     },
     {
       "role": "video",
-      "commit": "4b9f1c283713ed206f64e6f97da5c45f630ba96f",
+      "commit": "3949711a432eaf444bfcca1b3bdf3fa1a295c2ff",
       "tree": "aa83a3e88758e02a5c21131f1d18cc3bc339ad3b",
-      "parent": "f42867f9a680d11ce51aaf6c2f86b3254e21a76b",
+      "parent": "6bf9d5bc56c37243f9f615bfb815e2f89abdec0e",
       "receipt_sha256": "8f43af971f14dc42431bf12663c51f09e9b9c2b8fdebd35f7c507a29627d8b58"
     }
   ],
@@ -64,7 +64,7 @@
   },
   "q35": [
     {
-      "commit": "f42867f9a680d11ce51aaf6c2f86b3254e21a76b",
+      "commit": "6bf9d5bc56c37243f9f615bfb815e2f89abdec0e",
       "image": "passif",
       "memory_MiB": 384,
       "guest_shutdown": true,
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "commit": "f42867f9a680d11ce51aaf6c2f86b3254e21a76b",
+      "commit": "6bf9d5bc56c37243f9f615bfb815e2f89abdec0e",
       "image": "temoin",
       "memory_MiB": 384,
       "guest_shutdown": true,
@@ -116,7 +116,7 @@
       ]
     },
     {
-      "commit": "4b9f1c283713ed206f64e6f97da5c45f630ba96f",
+      "commit": "3949711a432eaf444bfcca1b3bdf3fa1a295c2ff",
       "image": "passif",
       "memory_MiB": 384,
       "guest_shutdown": true,
@@ -132,7 +132,7 @@
       "ppm_sha256": "368b86864fc6270ee5e2b753a9aa1342eab31faa4f1926498bc49e401f515a6b"
     },
     {
-      "commit": "4b9f1c283713ed206f64e6f97da5c45f630ba96f",
+      "commit": "3949711a432eaf444bfcca1b3bdf3fa1a295c2ff",
       "image": "temoin",
       "memory_MiB": 384,
       "guest_shutdown": true,

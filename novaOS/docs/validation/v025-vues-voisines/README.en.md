@@ -2,14 +2,14 @@
 
 13 December 2026 · [Français](README.md) · [Recipe and revisions](reproduire.md) · [Offline reader](relire.py)
 
-**The TGP cold path now checks both complete PCI reservations and all four requested leaves before preparation and at every subsequent boundary through return.** The result covers the Darwin model at `c25b3f9a`. This extra veto grants no I219 title. ALX retains its own storage constraints.
+**The TGP cold path now checks both complete PCI reservations and all four requested leaves before preparation and at every subsequent boundary through return.** The result covers the Darwin model at `c2b0f747`. This extra veto grants no I219 title. ALX retains its own storage constraints.
 
 | Platform | Status on 13 December 2026 |
 |---|---|
 | Dynabook TECRA A50-J, I219-V13 | Physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined. |
 | MSI GE62, E2400 | Physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined. The GM107 veto stands. |
 
-The passive checks on `e61efb0e` belong to that product. Live is unchanged. A8 remains closed. Physical mandate 3 has not started.
+The passive checks on `7fde4fa2` belong to that product. Live is unchanged. A8 remains closed. Physical mandate 3 has not started.
 
 ## Executed path
 
@@ -46,7 +46,7 @@ Across 34 paths per ISA there were 63 observations, 162 callbacks, 157 descripto
 - Darwin ARM64 and x86_64 under Rosetta each passed 78 tests in the extended selection including 8 new tests, with 16 expected compile failures. The two private cases requiring `perimetre_dynabook.py` and `projection_r05.py` were excluded. No new collection. Counts from overlapping suites are reported separately.
 - Per ISA, 70 alias tests, 53 registry tests, 44 borrow tests, 20 cold tests, 1 continuity test, 62 reservation tests, 70 cooperation tests, 25 5U tests, 18 inventory tests both with and without the registry. Archived inputs retained 40 and 30 software refusals. The ABI has 48 selectors. There were 13 cold and 10 registry exclusions. Five x86_64 consumers were type-checked. Warnings from the five type checks and the NVMe build match the previous logs, including unused items and deprecated `fetch_update`.
 - A development version of the reader mutated a matching `bornes` field in an earlier NVMe assignment trace. The reader now isolates the selected trace before each mutation. `contre-exemple-lecteur` preserves this case. Eight targeted mutations were rejected per ISA. No prior product commit was affected.
-- [The ELF comparison](comparer.py) found the same 1,298,212 bytes of `.text` and the same four READ actors (manager, driver, block and client) in both products. The complete ELF files differ. All 713,548 changed bytes in `.rodata` belong to four copies of `storage-media.bin`, the shell and seven utilities. `sched/process/ipc/nvme_port.rs::nvme_group` only selects `storage-media.bin` for modes starting at `profile::INIT`. This comparison locates the differences. Their cause and the behavior of other selections remain outside this result. No new boot, OVMF copy or bench lock. The 384 MiB and 4, 16, 32, 64 and 128 GiB points were omitted as the guest rule and NVMe geometry are unchanged. The four series delivered in [eea73837](../v025-alias-nvme/README.en.md) were checked offline against their own product revision `cdc0bfe1`. They alone establish 30 administrative commands and 7 READs, with no WRITE or FLUSH. All 12 Ethernet reference refusals across 4 leases remain historical.
+- [The ELF comparison](comparer.py) found the same 1,298,212 bytes of `.text` and the same four READ actors (manager, driver, block and client) in both products. The complete ELF files differ. All 713,548 changed bytes in `.rodata` belong to four copies of `storage-media.bin`, the shell and seven utilities. `sched/process/ipc/nvme_port.rs::nvme_group` only selects `storage-media.bin` for modes starting at `profile::INIT`. This comparison locates the differences. Their cause and the behavior of other selections remain outside this result. No new boot, OVMF copy or bench lock. The 384 MiB and 4, 16, 32, 64 and 128 GiB points were omitted as the guest rule and NVMe geometry are unchanged. The four series delivered in [4994050f](../v025-alias-nvme/README.en.md) were checked offline against their own product revision `5b8d2912`. They alone establish 30 administrative commands and 7 READs, with no WRITE or FLUSH. All 12 Ethernet reference refusals across 4 leases remain historical.
 
 ## Next integration point
 

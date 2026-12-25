@@ -6,12 +6,12 @@
 
 ## Entrées et attribution
 
-Témoin puis candidat mesuré. La pointe documentaire `7ce4977051b8802d809e137f5d2a5192fb34e7e6` ajoute huit fichiers de rapport, sans changer l’assemblage testé. Les deux reçus correspondent octet pour octet aux archives. Un seul des neuf verrous change, NovaKernel.
+Témoin puis candidat mesuré. La pointe documentaire `b1066bc96943259a2795ada759b64ce464e5bea2` ajoute huit fichiers de rapport, sans changer l’assemblage testé. Les deux reçus correspondent octet pour octet aux archives. Un seul des neuf verrous change, NovaKernel.
 
 | NovaOS | NovaKernel |
 |---|---|
-| `8e49bed9064ca8d6e6812f11933d1d8da427ef0b` | `ecffd2ac6f36e5bd0c86c276f683efe614f26202` |
-| `a47a420a4d7cd8193698f2c46e7ee809c5c16466` | `a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3` |
+| `75660c0872477d5db949e64617e9b04d4b05af7f` | `ecffd2ac6f36e5bd0c86c276f683efe614f26202` |
+| `71ef01bc2332e98efe9422043973636f9819fe10` | `a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3` |
 
 NovaDrivers `e166f119f2294446e3767ccb8ce14d7d8847be97` · NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`.
 
@@ -52,8 +52,8 @@ Pour les cinq démarrages Ethernet, `bail_q35.profil` traduit `retard` en `multi
 
 Le canari `sata.raw` à 06.0 et le témoin actif en lecture à 08.0 sont **VirtIO-blk**. Compteurs du canari et du support de démarrage inchangés, aucune écriture ni FLUSH supplémentaire du témoin. Les relevés finaux donnent 270 lectures pour multi-msi, 273 pour multi-msix, 272 pour multi-reprise, 273 pour multi-neuf et 134 pour retard. Les domaines et routes du voisin ont été suivis aux jalons.
 
-**Erratum ciblé FR/EN.** L’expression « témoin SATA » dans [titulaire, ligne 33](../v025-titulaire-oem/README.md#L33) et [publication, ligne 36](../v025-publication-oem/README.md#L36) désigne en réalité VirtIO-blk. Les archives aux révisions `6c0ad44b7c6ac0fcff7b9998f15c605532efe723` et `9c86a656fb4f6614a7bb217b8e67a40e40ea1201` confirment chacune les trois profils reprise, neuf et retard et la même sélection des périphériques. Les résultats d’isolation et de comptabilité gardent cette portée. Les rapports historiques et leurs empreintes sont conservés.
+**Erratum ciblé FR/EN.** L’expression « témoin SATA » dans [titulaire, ligne 33](../v025-titulaire-oem/README.md#L33) et [publication, ligne 36](../v025-publication-oem/README.md#L36) désigne en réalité VirtIO-blk. Les archives aux révisions `c8edb6746e5705c8f5b26d6c0ba07007c235b88e` et `59a6b165937af3fbe66654ea8c1fc71240ab8a7d` confirment chacune les trois profils reprise, neuf et retard et la même sélection des périphériques. Les résultats d’isolation et de comptabilité gardent cette portée. Les rapports historiques et leurs empreintes sont conservés.
 
-Les profils distincts `sata` (ide-hd sur ide.0) et `nvme` (nvme à 06.0) refusent respectivement « AHCI herite actif » et « propriete NVMe non remise ». Zéro trame, zéro remappage, aucune prise, écriture ou commande FLUSH supplémentaire. Les lectures autonomes de [PCIe lot 2](../v025-pcie-autonome/README.md) restent à NovaOS `c35e55964afb4134a7911ac7976cf64718d09d21`, Kernel `8f20c7d3343b677b14e77ed3fcb4fbda40269d5c`. Leurs profils voisin-nvme/ahci avec suite-pcie sont distincts et n’ont pas été rejoués.
+Les profils distincts `sata` (ide-hd sur ide.0) et `nvme` (nvme à 06.0) refusent respectivement « AHCI herite actif » et « propriete NVMe non remise ». Zéro trame, zéro remappage, aucune prise, écriture ou commande FLUSH supplémentaire. Les lectures autonomes de [PCIe lot 2](../v025-pcie-autonome/README.md) restent à NovaOS `b20858a0a8deb0161288deecc7cae19ae0a8ea8a`, Kernel `8f20c7d3343b677b14e77ed3fcb4fbda40269d5c`. Leurs profils voisin-nvme/ahci avec suite-pcie sont distincts et n’ont pas été rejoués.
 
 Aucun nouvel accès OEM, aucune preuve physique TGP/ALX, aucune levée des 70 refus ou du veto GM107. Mort entre consommation TX et DD et ancienne opération DMA/IRQ après scellement toujours hors preuve. Mandat 3 non engagé. A8 fermé, v0.25.0 ouverte.

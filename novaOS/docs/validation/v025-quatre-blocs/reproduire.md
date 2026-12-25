@@ -55,7 +55,7 @@ construire() {
   [[ $(wc -l <"$a/locks-$numero") -eq 9 ]]
   zsh novaOS/docs/validation/v025-titulaire-invite/construire.zsh "$numero"
 }
-construire 1 58369e2b15f95e22870111cdcdd801b55851a6ff
+construire 1 07bdf59a451d6040dd0fde08abc1c1c35bf0a533
 S="$b/composition-1"
 run "$py" -B "$F/hotes.py" "$b/OS-build/hotes-finaux"
 run "$py" -B "$V/reservation.py" "$b/OS-build/reservation-finale"
@@ -88,7 +88,7 @@ controle
 [[ ! -e "$Q/inactif/admission.fd" ]]
 mkdir "$b/campagne-1-terminee"
 mv "$Q" "$b/auxiliaires" "$S" "$b/campagne-1-terminee/"
-construire 2 364129b5caa23b1486e0134730fc8281530667b9
+construire 2 f81e2080ec302504aa7c81ccf00f80c838494735
 cmp "$a/elf-1/acteur.elf" "$a/elf-2/acteur.elf"
 zsh "$R/intercale.zsh" 2 q35-intercale
 conserver 2 q35-intercale intercale-meme-alx

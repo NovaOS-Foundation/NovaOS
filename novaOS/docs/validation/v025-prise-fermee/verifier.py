@@ -10,10 +10,10 @@ import sys
 ICI = Path(__file__).resolve().parent
 commun = runpy.run_path(str(ICI.parent / "v025-perte-active/verifier.py"))
 exige, lire, sha, gel = (commun[n] for n in ("verifier", "lire", "sha", "gel"))
-OS = "da162a09dc188d649bde8a30d5bc366b88578793"
+OS = "dcef912b09318ba587143018e3453a86fdc429a4"
 NOYAU = "75946b6702743d6f2804eb9428b7336be63591d0"
-OBSERVATEUR = "fdbb502f359e5e53e7add5e965b858e5c97d2c9d"
-RELECTURE = "c45dfd6ee976a8c7eade507332e44c632949823b"
+OBSERVATEUR = "fdd2c9fcc40c6d8ce41a42a769e24c3f9e5cb4b4"
+RELECTURE = "61a33b8c11ae305750113af8b5efb9428e28cbf1"
 PILOTE = "4feabb25744863fe227baf87d0b1dba310f74f05"
 NET = "2ec802c3eac30bafda509eaa32a383b2714567de"
 LECTEUR = "7a6c5f726c7044f8d95d44f28257fbe8c2efc8c8e415caa21a0264ab5c5bd5a8"

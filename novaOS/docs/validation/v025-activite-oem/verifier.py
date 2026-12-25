@@ -6,7 +6,7 @@ import json
 import re
 import sys
 
-OS = "c214cb984c0bcd4fb404ae962bc4a1f9e618ee8b"
+OS = "3837f98f3d0a1782f5db2303b6aed276c3155270"
 NOYAU = "baefdd93792ba07eea714bb2304108d848779c3c"
 DOSSIER = Path(__file__).resolve().parent
 
@@ -106,7 +106,7 @@ def serie(texte):
 
 
 def versions(avant, apres):
-    exiger(avant["novaOS"] == "0462ab34f8d3cf3ef20a582be66231035193da31"
+    exiger(avant["novaOS"] == "4d275ec87b335da1088c032bd1286ca9babc6087"
            and avant["novaKernel"]["commit"] == "533c37957637728fee44bfb08afa91b86f1e2201", "base")
     exiger(apres["novaOS"] == OS and apres["novaKernel"]["commit"] == NOYAU, "révisions")
     exiger(avant.keys() == apres.keys() and len(avant) == 10, "assemblage")

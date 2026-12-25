@@ -6,7 +6,7 @@
 
 ## Revisions and integration
 
-The documentation baseline NovaOS `4f805a23dfbe84ef18def83cb90fe8a4ccd0a395` follows measured build `fe8ace81777fb1837a5676cac8b30ab852fcc964`. All three branches started from the documentation baseline and NovaKernel `66c4b910e1679df8a330f41092d2c07b024ad9dd`. The coordinator applied reviewed diffs on `codex/ethernet-pcie-v025` and owned the shared changes to `physical_dma/natif.rs`. All twelve other Git blobs match the agent tips. Only the NovaKernel lock changed.
+The documentation baseline NovaOS `3bd647bfb783f79fe47149316fbb3b47c00badbb` follows measured build `060cb05d2be7d3dd13b3ac04f99fe5239a183d21`. All three branches started from the documentation baseline and NovaKernel `66c4b910e1679df8a330f41092d2c07b024ad9dd`. The coordinator applied reviewed diffs on `codex/ethernet-pcie-v025` and owned the shared changes to `physical_dma/natif.rs`. All twelve other Git blobs match the agent tips. Only the NovaKernel lock changed.
 
 | Area | NovaKernel | NovaOS | Approximate active time |
 |---|---|---|---|
@@ -14,7 +14,7 @@ The documentation baseline NovaOS `4f805a23dfbe84ef18def83cb90fe8a4ccd0a395` fol
 | MAC/PHY | `348eae29eecc1cec0e7647ea5e0aae51696cf311` | `332e633e438a63014a3d33bafac5ba978b52fd9b` | 23 min |
 | IRQ and withdrawal | `3184c68b1af803fd3209b730144214cdbf5ee02d` | `080d37faf9a082bb68aeb887eddddb5b6053398d` | 21 min |
 
-Measured NovaOS `da162a09dc188d649bde8a30d5bc366b88578793`, NovaKernel `75946b6702743d6f2804eb9428b7336be63591d0`, NovaDrivers `4feabb25744863fe227baf87d0b1dba310f74f05`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. The documentation tip follows this build. The receipt includes contribution history, assembly references and product digests.
+Measured NovaOS `dcef912b09318ba587143018e3453a86fdc429a4`, NovaKernel `75946b6702743d6f2804eb9428b7336be63591d0`, NovaDrivers `4feabb25744863fe227baf87d0b1dba310f74f05`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. The documentation tip follows this build. The receipt includes contribution history, assembly references and product digests.
 
 ## Changes
 
@@ -44,7 +44,7 @@ All 19 boots ran sequentially in three series. Each series verified inactive var
 
 **82574L provenance.** The first preflight stopped before launch on an embedded driver mismatch. The executable segment grew from 30,533 to 30,837 bytes and the read-only segment changed from 6,592 to 6,560. The four system call sites kept their addresses. Within the 237 checked bytes at `0x1001678`, the displacement at `0x1001696` now leads to `0x1009968` then `0x1007830`, previously `0x1009988` then `0x1007700`. The 69-byte target routine is identical. This local observation does not establish overall equivalence.
 
-Observer `fdbb502f359e5e53e7add5e965b858e5c97d2c9d` pins the actor and range separately for `irq82574-prise`. The two 9,061-file assemblies differ in four Python tools, the receipt and its generated digest. The first inventory omitted the digest. Both receipt histories were checked against their respective commits. The same nine provider revisions apply. The booted kernel and its driver come from the measured build. The initial offline check of the five runs stopped at the first seal because the historical reader expected phase 0. Offline correction `c45dfd6ee976a8c7eade507332e44c632949823b` requires phase 6 for the new edition and phase 0 for the previous one. The two-cycle traces show 0, 0, 4, 2, 6, 6, 4, 2, 6, 6. Ten reader and two layout tests passed. The original five records were reread without booting again. The historical result reproduced byte for byte.
+Observer `fdd2c9fcc40c6d8ce41a42a769e24c3f9e5cb4b4` pins the actor and range separately for `irq82574-prise`. The two 9,061-file assemblies differ in four Python tools, the receipt and its generated digest. The first inventory omitted the digest. Both receipt histories were checked against their respective commits. The same nine provider revisions apply. The booted kernel and its driver come from the measured build. The initial offline check of the five runs stopped at the first seal because the historical reader expected phase 0. Offline correction `61a33b8c11ae305750113af8b5efb9428e28cbf1` requires phase 6 for the new edition and phase 0 for the previous one. The two-cycle traces show 0, 0, 4, 2, 6, 6, 4, 2, 6, 6. Ten reader and two layout tests passed. The original five records were reread without booting again. The historical result reproduced byte for byte.
 
 ### Incidents and limits
 

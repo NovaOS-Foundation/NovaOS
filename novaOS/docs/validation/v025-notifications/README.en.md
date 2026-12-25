@@ -4,11 +4,11 @@
 
 ## Decision on 11 December 2026
 
-At `d0cab0e924ff2177bd769f3a598e1a0c656d92c7`, the test driver inferred a cause from the length reported by the peer after returning credit. The broker now observes progress in the leased pages, notifies the isolated driver and checks delivery state before retirement. The driver decodes the message and reads the slot. TX credit and RX loan return still require descriptor validation and privileged settlement.
+At `980572e6d0690d574ea6475a566f40876cf6e84e`, the test driver inferred a cause from the length reported by the peer after returning credit. The broker now observes progress in the leased pages, notifies the isolated driver and checks delivery state before retirement. The driver decodes the message and reads the slot. TX credit and RX loan return still require descriptor validation and privileged settlement.
 
 | Measured input | Revision or SHA-256 |
 |---|---|
-| NovaOS | `09317c4ddbd169ec624d6ac748b81a4d459782ab` |
+| NovaOS | `5c907112ac6237ef5c0733d3e652aea2e5863f29` |
 | NovaKernel | `db59f6da6b7187e3448488669130d39ebae37146` |
 | NovaDrivers | `a06e57caa4de18776c406208b76339e7399a2721` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -49,6 +49,6 @@ Each long dialogue runs Ethernet, IPv4/IPv6, DHCP, DNS, UDP and TCP (410 TX and 
 
 Darwin ARM64 and x86_64 under Rosetta passed 54 general tests each. The two private-input tests use the separate inventory and passive report checks. The readers checked 36 programming cases, 76 short retirements and 103 historical cases. Balances, locks, 70 PCIe refusals, GM107 veto, 48 selectors and 12 documentation pairs were checked. Compiling the standalone profile does not execute this guest path.
 
-The only supplier change is in test code gated by `ethernet-net3-ram` or `ethernet-net4-ram`. The actor is gated by `net3_ram`. No shared IRQ or IPC implementation, 82574L, NVMe or AHCI consumer, or other supplier lock changed. [Historical witnesses](../v025-pages-anneaux/temoins.json) remain attributed to NovaOS `1f4961b3ebfb762e209aab41d3193f0fd9019887` and Kernel `fe9c48d1a1f8d05d3f32aa0ac161600309d32844` based on unchanged paths. No new binary result for those witnesses. No change to address handling, allocator or geometry justified replay at 16, 32, 64 or 128 GiB. Neither RAM size establishes high placement or pressure. The previous rebuild discrepancy remains open.
+The only supplier change is in test code gated by `ethernet-net3-ram` or `ethernet-net4-ram`. The actor is gated by `net3_ram`. No shared IRQ or IPC implementation, 82574L, NVMe or AHCI consumer, or other supplier lock changed. [Historical witnesses](../v025-pages-anneaux/temoins.json) remain attributed to NovaOS `977c8c8bbdd65d0ab706d3fa3932a08a3f6259f3` and Kernel `fe9c48d1a1f8d05d3f32aa0ac161600309d32844` based on unchanged paths. No new binary result for those witnesses. No change to address handling, allocator or geometry justified replay at 16, 32, 64 or 128 GiB. Neither RAM size establishes high placement or pressure. The previous rebuild discrepancy remains open.
 
 The advance covers guest notification and retirement. The connection to an admitted NIC source, actual drainage and [platform guarantees](../v025-retrait-court/plateformes.md) remain open. Dynabook requires initial DMA protection, PI/GCD and BAR exclusivity, persistent agent control, UEFI handoff, NVMe preservation and MAC/PHY idle with SWFLAG. MSI requires initial protection and handoff, bidirectional DMI/PEG and local separation, GM107 non-interference, SATA preservation, ALX idle and MSI purge with INTx masked. MSI 3/4 remains unexplained. Death between TX consumption and DD and late DMA/IRQ after sealing remain untested. No physical test. A8 closed, v0.25.0 open.

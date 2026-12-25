@@ -31,8 +31,8 @@ def comparer(ancien, nouveau):
     a, b = [json.loads((p / recu).read_bytes()) for p in (ancien, nouveau)]
     noms = set("novaOS coreutils novaFS novaSDK novaKernel novaDrivers novaShell novaNet novaAuth novaKeyStore".split())
     exiger(a.keys() == b.keys() == noms, "fournisseurs")
-    exiger(a["novaOS"] == "4b307a6948dae42571501a4c2dffb51823e51c05" and
-           b["novaOS"] == "090d901398551bf3b6d3c37ad272154c11c22d5b", "révisions")
+    exiger(a["novaOS"] == "5d6146e548ca5f0bd710904f36308415e86c9fb5" and
+           b["novaOS"] == "1c2ae7d8f25ab38068b7c4c63851a461a96117d1", "révisions")
     exiger(a["novaDrivers"]["commit"] == "66ba20d51eabd7b7817a426c7fa557863551609b" and
            b["novaDrivers"]["commit"] == "1f06b218a384a04feb01ea3ddfb92acab393b17d", "pilote")
     # Les deux reçus ont été vérifiés chacun par l'assembleur. Les preuves

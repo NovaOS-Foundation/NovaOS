@@ -14,9 +14,9 @@ sha = HYBRIDE["sha"]
 lire = HYBRIDE["lire"]
 NET = "2ec802c3eac30bafda509eaa32a383b2714567de"
 CANDIDATS = {
-    1: ("3932877fbeac3c41aeaaaf424c04363a27096265", "5b30c587059b496db58bd8f453d69708d4e3f775",
+    1: ("ecc7040c3ad8521973f8e0b95732f507236fb33c", "5b30c587059b496db58bd8f453d69708d4e3f775",
         "a5aef7de207ccf3a7bcd1805c27b6e4aceb0e57e", "dc15ec2e758fe5f2901940bff7bcff00fb649c32e40ec321fb73f611110c10ad"),
-    2: ("fe8ace81777fb1837a5676cac8b30ab852fcc964", "66c4b910e1679df8a330f41092d2c07b024ad9dd",
+    2: ("060cb05d2be7d3dd13b3ac04f99fe5239a183d21", "66c4b910e1679df8a330f41092d2c07b024ad9dd",
         "4feabb25744863fe227baf87d0b1dba310f74f05", "7a6c5f726c7044f8d95d44f28257fbe8c2efc8c8e415caa21a0264ab5c5bd5a8"),
 }
 PROFILS = "perte-active perte-due perte-breve suivi-incomplet trames mort-trames wait-avis perte-wait ferme-avis".split()

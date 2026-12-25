@@ -48,7 +48,7 @@ def main():
         print("NET4 repris du démarrage à 384 Mio, sans recompilation",file=f)
         for b in builds:
             print(json.dumps(b),file=f)
-    env = changer(historique["env.zsh"].decode(),"cac662c34a73ac439cf387af4ed9ce9aa67074cd",REV)
+    env = changer(historique["env.zsh"].decode(),"1bd33d4189aa1f8608e046cd0ec7b4b6a614a380",REV)
     texte = changer(historique["invite.zsh"].decode(),"source novaOS/docs/validation/v025-anneaux-invites/env.zsh",env)
     texte = changer(texte,'run "$py" -B "$F/construire_isolation.py" "--$profil" >"$a/build" 2>&1',
                     '(cd "$S" && "$py" -B components/novacoreutils.py check)')

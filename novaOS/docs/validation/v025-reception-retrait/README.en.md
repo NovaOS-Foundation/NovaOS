@@ -6,11 +6,11 @@
 
 ## Inputs and products
 
-- A · NovaOS `a47a420a4d7cd8193698f2c46e7ee809c5c16466` / NovaKernel `a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3` · `prog-v025-1211/comparaison`.
+- A · NovaOS `71ef01bc2332e98efe9422043973636f9819fe10` / NovaKernel `a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3` · `prog-v025-1211/comparaison`.
 - B · A → `finprog-v025-1211/comparaison`.
-- C · NovaOS `da99d7621338da503b9499a040ac71e704ca00d0` / NovaKernel `94768b06a992f1ad3d3f16d9659a90aa1d41c20b` · `finprog-v025-1211/comparaison`.
+- C · NovaOS `9795759833984b54972a5c4169b0a060ad2d6d24` / NovaKernel `94768b06a992f1ad3d3f16d9659a90aa1d41c20b` · `finprog-v025-1211/comparaison`.
 - NovaDrivers `e166f119f2294446e3767ccb8ce14d7d8847be97` · NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`.
-- NovaOS docs · `c166a645aec888de4059ee00530299f4b887af0d`.
+- NovaOS docs · `beafd640bb4be9a885eaa9964baa9170a8f19d2f`.
 
 A and C are archived inputs. B rebuilds A at C's location. The launchers needed additional build outputs including novaos.d and 82574-natif.elf. Both assemblies used their own nine locks and matched the original receipts. Rebuilding C reproduced all six raw files and five stripped derivatives byte for byte. The compared ELF files were never rewritten.
 

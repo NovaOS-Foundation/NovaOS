@@ -1,6 +1,6 @@
 # Qualification v0.25.0 · Replay
 
-Depuis ce dossier, vérifier les pièces versionnées puis les archives privées originales. OLD est la preuve du lot transfert UEFI mesuré à 0fc01322. E est celle de cette campagne. Z contient les archives passives. Vérifier leurs manifestes privés avant lecture. Ne pas publier les journaux. Le lecteur compare les lignes BAIL et les résultats des deux invités à leur portée. Les chemins de construction et les identifiants locaux peuvent changer lors d’un nouveau passage. Examiner chaque différence avant réemploi.
+Depuis ce dossier, vérifier les pièces versionnées puis les archives privées originales. OLD est la preuve du lot transfert UEFI mesuré à ef2ae123. E est celle de cette campagne. Z contient les archives passives. Vérifier leurs manifestes privés avant lecture. Ne pas publier les journaux. Le lecteur compare les lignes BAIL et les résultats des deux invités à leur portée. Les chemins de construction et les identifiants locaux peuvent changer lors d’un nouveau passage. Examiner chaque différence avant réemploi.
 
 Use verified private evidence roots OLD (previous transfer), E (this run) and Z (passive archives). The exact comparison below applies to retained evidence. Explain any differences on a fresh replay. The model tests and guest runs exercise distinct paths.
 
@@ -27,7 +27,7 @@ umask 077
 : "${Z:?}" "${OLD:?}" "${TOP:?}" "${ID:?}" "${REPORT:?}" "${LAB:?}" "${LIM:?}" "${OEM:?}" "${RAPPORTS:?}"
 [[ "$ID" = [a-zA-Z0-9]* && "$ID" != */* ]] || exit 1
 export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 PYTHONDONTWRITEBYTECODE=1
-test "$(git rev-parse HEAD)" = 32afda90648d404a49f391f907aedb5053078fe0
+test "$(git rev-parse HEAD)" = 8f2437efc8c5ea0e993eca38c942ec3bb2662f4f
 test -z "$(git status --porcelain)"
 (cd "$REPORT" && shasum -a 256 -c SHA256SUMS)
 t=$TOP

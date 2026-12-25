@@ -21,7 +21,7 @@ pages="$t/OS-archives/v025-p252b-resultats/pages.txt"
 espace
 mkdir "$b"
 mkdir "$a" "$b/tmp" "$b/OS-build"
-assemble cf283000e99aafcc4d1908423c8f1c0b93c9a921 "$S"
+assemble 8535927acbccb8ac6fe0fb373f316536721968bc "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check)
 serie_hote() {
  local nom=$1

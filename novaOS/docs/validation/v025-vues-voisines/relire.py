@@ -13,7 +13,7 @@ ICI = Path(__file__).resolve().parent
 reference = run_path(str(ICI.parent / "v025-alias-nvme/relire.py"))
 ancien = reference["ancien"]
 exiger = ancien["exiger"]
-OS = "c25b3f9a36547955d16a57e01221661299401a27"
+OS = "c2b0f747c6c12e22f5d2d8e19404268331114db2"
 NOYAU = "81ffb2e6434619c1eddfd73a777432503f3676af"
 PILOTES = "af5747080584ada2f88130b2bdcec0f74b793dea"
 
@@ -101,7 +101,7 @@ def valider(d):
         exiger(len(recu) == 10 and recu["novaOS"] == revision, nom)
         return {k: v["commit"] for k, v in recu.items() if k != "novaOS"}
 
-    base = composants("base-recu.json", "eea73837a0f6734e665102a90e927eaf71ce5220")
+    base = composants("base-recu.json", "4994050f7513917e3918468c14f7526273364ba8")
     exiger(base["novaKernel"] == "45604b28220d68dc242eaf71eca787180ed47b29" and
            base["novaDrivers"] == "7929b2b5ab7454f6ccdde8e34993b20811839247", "bases")
     exiger(composants("recu.json", OS) == dict(base, novaKernel=NOYAU, novaDrivers=PILOTES),
@@ -217,7 +217,7 @@ def verifier_historique(d):
         reference["invite"](ancienne / "q35", d.parent / "v025-registre-nvme-1312")
     exiger(texte.getvalue() == (d / "historique-arm64").read_text(), "relecture historique")
     preuve = json.loads((ancienne / "q35/entrees.json").read_bytes())
-    exiger(preuve["revision"] == "cdc0bfe1a1ede28d93fd5c5c395a49509efedee1", "produit historique")
+    exiger(preuve["revision"] == "5b8d29125c1bd51ced90098466c41e4d9ec31c86", "produit historique")
     lignes = (d / "comparaison").read_text().splitlines()
     def comparer(champ):
         avant, apres = lignes[champ].split()[1:]

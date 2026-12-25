@@ -21,10 +21,10 @@ n=$m/resultats
 g=novaOS/boot/passif-cible
 E=novaOS/tests/efi_cooperation
 mode=${1:?net2/direct/legacy}
-rev=70d6012cc9c5affa91d93de408161cbc834d8d83
+rev=52ee1d16665d118038d2b009beda8d1a4f6589cf
 opts=(--net2)
 case "$mode" in
- direct) rev=3be0fee92b2f6a52209990fd5d3e8cd22782ae6c ;;
+ direct) rev=f14662eb306bf7264faa971d9e1e5fb2e6d0b7ad ;;
  legacy) opts=() ;;
  net2) ;;
  *) exit 2 ;;

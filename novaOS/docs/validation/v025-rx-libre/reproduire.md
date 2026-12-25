@@ -4,7 +4,7 @@
 
 | Dépôt / Repository | Base | Agent | Intégration mesurée / Measured integration |
 |---|---|---|---|
-| NovaOS | `d885ee9ecd15f957873bd82b554257f323953234` | `ed83421fc3d4717b9aaecc04689522151d388b00` → `7e814178198be4d92b640ee844a947c5e2937483` | `36352a87a443c42ccd7ffb5b1fbd01f65f30ad07` |
+| NovaOS | `9b5b897398cef7029da4b452c72c51682701874b` | `ed83421fc3d4717b9aaecc04689522151d388b00` → `7e814178198be4d92b640ee844a947c5e2937483` | `aee58dd1ccdd18dab4a6b7ec513137511cae24a6` |
 | NovaKernel | `e102bfa0831d94ccbe1266e60394ac49b32ebff0` | CodexDev | `70274da658523e82e1bc1bd2e4d3d20782985655` |
 | NovaDrivers | `284fee3846a2845de65911256a4d9ba4e844a11f` | `cbb7a8ef6b012205ee306f9e2845dd2d8855b30a` | `da31bbafbe14391ada6b1535e6b58ec424b2bd8f` |
 | NovaNet | `89478d0fb7b2bf7552d6a9f129e5cadb15dc3167` | `425f9403156f4f0105eb644b39018b6b1bf723f2` | `ebe41e8d218c8ae55eb164e582340d5e70cf8ad3` |
@@ -37,7 +37,7 @@ python3 -B "$V/test_novanet_oem.py" "$A/novanet-2" | cmp - "$A/contre-2.json"
 | Pièce / Evidence | SHA-256 |
 |---|---|
 | MANIFESTE · 434 fichiers / files | `653a194b9f68d637d457645e76c4d41245b836229373ed1355a7bd832797131e` |
-| resultats.json | `bc161833a07e3716959b6b4b83b885eff1d5e570cbc6bcf08720fb3db9d8ea8c` |
+| resultats.json | `6f0a817976fc5106dc59097c7c67f38ff9b5c6b4fb986b40442922d4451ffdb6` |
 | elf-1/acteur.elf | `39c70c30927892f9871c712205d933fcdf2ececf8157e7ca4a39a3f4e442882d` |
 | elf-1/novaos | `9f2c16d42551ed3d53160986774929e7bdc1501b70b5917caf2ad0adc6bfd163` |
 | autonome-1/NOVAOS.ELF | `18a752e0e1a955912921598237243e3b92ca5eafd0e57a4f7b84ac0da9b01b25` |
@@ -58,7 +58,7 @@ set -o pipefail
 umask 077
 : ${A:?} ${ARCHIVE:?} ${PREFIXE:?} ${LAB:?} ${LIM:?}
 export ARCHIVE LAB LIM
-revue=36352a87a443c42ccd7ffb5b1fbd01f65f30ad07
+revue=aee58dd1ccdd18dab4a6b7ec513137511cae24a6
 [[ "$(git rev-parse HEAD)" = "$revue" && -z "$(git status --porcelain)" ]]
 [[ "$ARCHIVE" = /*/OS-archives/* && ! -e "$ARCHIVE" && ! -L "$ARCHIVE" ]]
 (cd "$A" && echo '653a194b9f68d637d457645e76c4d41245b836229373ed1355a7bd832797131e  MANIFESTE' | shasum -a 256 -c - && shasum -a 256 -c MANIFESTE >/dev/null)
@@ -130,7 +130,7 @@ EN · Darwin ARM64 and x86_64 under Rosetta passed 80 integrated tests each, inc
 
 ## Produits et incidents / Products and incidents
 
-FR · Les dix comparaisons de témoins avec `6a279ac0de6f534c7087308cf06e9f4fba3b643b` ont la même entrée et au moins un segment chargé différent. Dans les quatre noyaux NET4 et service, seul le segment en lecture seule change. Le code et les données de lecture des acteurs diffèrent. Pour le noyau OEM témoin, les segments exécutable, en lecture seule et dernier inscriptible diffèrent. Les binaires exacts ont donc été rejoués par scénario. Le nouveau profil autonome n’avait pas d’équivalent antérieur. Les différences détaillées sont conservées dans `comparaisons.json`. Aucune explication unique attribuée au compilateur.
+FR · Les dix comparaisons de témoins avec `abe19e27367dc6db1b13cd9d0e1224dd4478ff94` ont la même entrée et au moins un segment chargé différent. Dans les quatre noyaux NET4 et service, seul le segment en lecture seule change. Le code et les données de lecture des acteurs diffèrent. Pour le noyau OEM témoin, les segments exécutable, en lecture seule et dernier inscriptible diffèrent. Les binaires exacts ont donc été rejoués par scénario. Le nouveau profil autonome n’avait pas d’équivalent antérieur. Les différences détaillées sont conservées dans `comparaisons.json`. Aucune explication unique attribuée au compilateur.
 
 EN · All ten control products compared with the revision above retained their entry points and differed in at least one load segment. Only the read-only segment changed in the four NET4 and service kernels. Actor code and read-only data changed. The previous OEM profile's new kernel differed in executable, read-only and final writable segments. The exact products were therefore exercised by scenario. The autonomous profile had no earlier equivalent. The archive retains the segment comparisons without attributing all differences to one compiler effect.
 

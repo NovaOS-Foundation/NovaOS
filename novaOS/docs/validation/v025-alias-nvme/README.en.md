@@ -2,7 +2,7 @@
 
 13 December 2026 · [Français](README.md) · [Procedure, revisions and evidence](reproduire.md) · [Earlier registry](../v025-registre-nvme/README.en.md)
 
-**Dynabook I219-V13 and MSI E2400.** Physical takeover was never tested on either computer. Software admission conditions remain unmet. Hardware feasibility remains undetermined. The passive observations on `e61efb0e` are separate. A8 remains closed. Live is unchanged. Physical mandate 3 has not started.
+**Dynabook I219-V13 and MSI E2400.** Physical takeover was never tested on either computer. Software admission conditions remain unmet. Hardware feasibility remains undetermined. The passive observations on `7fde4fa2` are separate. A8 remains closed. Live is unchanged. Physical mandate 3 has not started.
 
 ## Before the first CPU mapping
 
@@ -22,7 +22,7 @@ The historical `memory::map_io` accepts an existing identical leaf. Success alon
 
 The guest reader checks events after each operation, the loaded product and manager exits. The key and virtual addresses are compared inside the kernel and never exported by these messages. The reader does not directly inspect guest page tables or TLBs.
 
-## Acceptance of `cdc0bfe1`
+## Acceptance of `5b8d2912`
 
 Four sequential Q35 x86_64 boots with 2 vCPUs, 256 MiB and no NIC. The same loaded ELF was used for all four. Its four actors match `78688864`. All three boots with a controller reported BAR0 at `0xc000000000`. The only page offsets mapped were 0 and 0x1000 in that order. Confirmed removals occurred in reverse order.
 

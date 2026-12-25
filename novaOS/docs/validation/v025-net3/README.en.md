@@ -13,10 +13,10 @@ Accept the integration **in the guest RAM profile**. On x86_64 Ring 3 and AArch6
 | NovaKernel | `b2b88476202394d3aa68d557769b13e780cac146` | Private extension of Bail and IPC departure in thread_probe.rs enabled only for the fixture |
 | NovaDrivers | `bfc5a2f283fdcf57455829609d51ed569566cefb` | Actor relay, checked calls and 128-byte PORTAL messages |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | Existing pinned modules running in the station |
-| NovaOS | `7cc8486bdf154082b4d52b957ef48a25220454aa` | Measured sources, two successor locks, dialogue and reader |
-| NovaOS | `cc27f877f2225554071d83df7829aab853067a22` | Host orchestration of Q35, optional clock and series reader |
+| NovaOS | `285aa1729c54c296e147a5766cd868cd0b22c299` | Measured sources, two successor locks, dialogue and reader |
+| NovaOS | `3db629784b2cd60ebebbeeee29769b6b3491365d` | Host orchestration of Q35, optional clock and series reader |
 
-The seven remaining locks match 1ada9240. No selector change. Subsequent reports and calculations retain the original execution revisions. [Results](resultats.json) identify receipts, binaries, images, serial logs and readers by profile.
+The seven remaining locks match d3884225. No selector change. Subsequent reports and calculations retain the original execution revisions. [Results](resultats.json) identify receipts, binaries, images, serial logs and readers by profile.
 
 ## Traffic through the broker
 

@@ -4,13 +4,13 @@
 
 **The Q35 manager refuses a second request confined to the last BAR page, outside the CPU mapping.** The range list survives admission. The Ethernet supervisor still reports `TitresAbsents` as its first refusal.
 
-**Dynabook I219-V13 and MSI E2400.** Physical takeover was never tested on either PC. Software admission conditions remain unsatisfied and hardware feasibility is undetermined. The reported passive checks on `e61efb0e` were separate.
+**Dynabook I219-V13 and MSI E2400.** Physical takeover was never tested on either PC. Software admission conditions remain unsatisfied and hardware feasibility is undetermined. The reported passive checks on `7fde4fa2` were separate.
 
 ## Scope of the manager
 
 In NovaKernel `6100be4e`, `pci_inventory/lab_resources.rs::check_bars` checked overlaps and discarded `occupied` on return. `physical_dma::natif::reserver` reserves a domain and `viommu_partage::reserver` arbitrates a SID. Neither retains the BARs to process a second request. The private `nvme-registre-lab` profile retains the original inventory result. Earlier profiles still discard it.
 
-Paths below are relative to `novaOS/kernel/src` in NovaKernel `93a05b10`. The assembled candidate is NovaOS `1d7cdcde`.
+Paths below are relative to `novaOS/kernel/src` in NovaKernel `93a05b10`. The assembled candidate is NovaOS `f2f2a78e`.
 
 | Boundary | Evidence and decision |
 |---|---|
@@ -25,7 +25,7 @@ Exclusive Rust borrowing serializes requests within this admission only. Reserva
 
 ## Acceptance
 
-One Q35 x86_64 ELF, two vCPUs, 256 MiB, no NIC. The same four scenarios and disposable read-only media as [1d85bfb5](../v025-superviseur-nvme/README.en.md). The bench geometry is fixed. The registry adds no device pages or CPU mappings. The 384 MiB and 4, 16, 32, 64 and 128 GiB matrix, ArmVirt, unrelated boot paths and physical hardware were outside this targeted run.
+One Q35 x86_64 ELF, two vCPUs, 256 MiB, no NIC. The same four scenarios and disposable read-only media as [ece95771](../v025-superviseur-nvme/README.en.md). The bench geometry is fixed. The registry adds no device pages or CPU mappings. The 384 MiB and 4, 16, 32, 64 and 128 GiB matrix, ArmVirt, unrelated boot paths and physical hardware were outside this targeted run.
 
 | Scenario | Driver / block / client PID, VT-d epoch | Conflicts | READ / QEMU CQE / client reads | Completion |
 |---|---|---:|---|---|

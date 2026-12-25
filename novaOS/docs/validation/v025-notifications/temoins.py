@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-REV = "09317c4ddbd169ec624d6ac748b81a4d459782ab"
+REV = "5c907112ac6237ef5c0733d3e652aea2e5863f29"
 KERNEL = "db59f6da6b7187e3448488669130d39ebae37146"
 DRIVERS = "a06e57caa4de18776c406208b76339e7399a2721"
 NET = "2ec802c3eac30bafda509eaa32a383b2714567de"

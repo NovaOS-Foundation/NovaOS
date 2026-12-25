@@ -17,7 +17,7 @@ The [bridge](../../../tests/ethernet_pci/echange_nv25.py) starts two [Rust proce
 
 ## Results and limits
 
-Measured revision `edc544f2dfb0c02550cb736e8e869f702312ef0f`, tree `e5319b2fc50f926d8d93bb17d0c38fe06db22858`, from Foundation `93b81b25744ff3d19671fcdce50e243660ee3ce1`. Review additions leave harness inputs unchanged. All nine locks are unchanged. No provider, service, capability, ABI, P9 or boot image change.
+Measured revision `3bd6b049f6196d531ac49dc5ea9ea3282758b9c5`, tree `e5319b2fc50f926d8d93bb17d0c38fe06db22858`, from Foundation `93b81b25744ff3d19671fcdce50e243660ee3ce1`. Review additions leave harness inputs unchanged. All nine locks are unchanged. No provider, service, capability, ABI, P9 or boot image change.
 
 | Check | Observed scope |
 |---|---|

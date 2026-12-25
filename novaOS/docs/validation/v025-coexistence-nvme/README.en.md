@@ -7,11 +7,11 @@
 - Dynabook I219-V13 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.
 - MSI E2400 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.
 
-The passive observations on `e61efb0e` retain their original scope.
+The passive observations on `7fde4fa2` retain their original scope.
 
 ## Kernel checks
 
-The private `nvme-titulaire-lab` feature extends the `nvme-vues-lab` read profile. It excludes OEM profiles, physical entry points and other compositions. NovaOS `e6fbb86f` uses NovaKernel `c2f783ab`. All five boots loaded the same ELF on x86_64 Q35 with two vCPUs, 256 MiB, no NIC and a read-only synthetic disk when the controller was present.
+The private `nvme-titulaire-lab` feature extends the `nvme-vues-lab` read profile. It excludes OEM profiles, physical entry points and other compositions. NovaOS `2a62731d` uses NovaKernel `c2f783ab`. All five boots loaded the same ELF on x86_64 Q35 with two vCPUs, 256 MiB, no NIC and a read-only synthetic disk when the controller was present.
 
 1. `sched/process/nvme.rs::session` creates the [control Child](../../../user/nvme_titulaire.rs) after the storage group. The kernel designates its only SEND root as the bootstrap channel. The process checks its privilege level, confirms that RECEIVE fails and sends its PID and privilege level. The kernel checks the source, length and contents of the message. The IPC table supplies the node generation. No channel key appears in the traces.
 2. In `exercise`, checks of the [I219 plan](../v025-voisin-invite/README.en.md) and NVMe domain precede the joint check. The storage BAR spans 16 KiB. The two CPU mappings cover 8 KiB. The TGP proposal uses offsets `0` and `0x5000`. Inspection of the new process's page tables found no aliases of private storage frames. No Ethernet page was mapped.

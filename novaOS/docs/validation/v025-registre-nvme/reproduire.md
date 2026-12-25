@@ -6,21 +6,21 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `1d85bfb5a705dc1672c6894861ebc82791d560a7` |
+| NovaOS départ / baseline | `ece95771c6b43d77fa3bfd83b6f11f58d4ca5eec` |
 | NovaKernel départ / baseline | `6100be4ea2f4ca708a97bd2d76df752effedfefb` |
 | NovaKernel plages PCI / PCI ranges | `7d7fb469030b2619123f573cf316d07fe3f74e47` |
 | NovaKernel domaine et bail / domain and lease | `ef1de89f0128cecdf159f3c1ae8398146609e456` |
 | NovaOS tests et lecteur / tests and reader | `6fe2db2228eb23f6788a42a23ba76b1d119e8093` |
 | NovaKernel intégré / integrated | `93a05b1092f5452310b1ebdb1dc0aea1fb7fd33f` |
-| NovaOS mesuré / measured | `1d7cdcde8fb1464b75fb9c54f7e59fc390599c62` |
+| NovaOS mesuré / measured | `f2f2a78e6f9a6f14b980aacfeaea0ed1d63042ae` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
 ## Vérifier sans démarrer · Offline replay
 
-Depuis cette remise de NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes, les deux bilans hôtes et les traces invitées. La référence de comparaison est [1d85bfb5](../v025-superviseur-nvme/README.md). Sa campagne et son lecteur historique restent intacts.
+Depuis cette remise de NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes, les deux bilans hôtes et les traces invitées. La référence de comparaison est [ece95771](../v025-superviseur-nvme/README.md). Sa campagne et son lecteur historique restent intacts.
 
-From the Foundation NovaOS delivery on Darwin, the first block checks the recorded hashes, both host reports and guest traces. The separate 1d85bfb5 campaign supplies the command and actor baseline.
+From the Foundation NovaOS delivery on Darwin, the first block checks the recorded hashes, both host reports and guest traces. The separate ece95771 campaign supplies the command and actor baseline.
 
 ```zsh
 set -eu
@@ -42,7 +42,7 @@ for isa in arm64 x86_64;do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$d/relire.py" "$a" | cmp - "$a/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 6100be4ea2f4ca708a97bd2d76df752effedfefb 93a05b1092f5452310b1ebdb1dc0aea1fb7fd33f
-git merge-base --is-ancestor 1d85bfb5a705dc1672c6894861ebc82791d560a7 1d7cdcde8fb1464b75fb9c54f7e59fc390599c62
+git merge-base --is-ancestor ece95771c6b43d77fa3bfd83b6f11f58d4ca5eec f2f2a78e6f9a6f14b980aacfeaea0ed1d63042ae
 ```
 
 ## Construction et essais hôtes · Build and host tests
@@ -64,7 +64,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble 1d7cdcde8fb1464b75fb9c54f7e59fc390599c62 "$S"
+assemble f2f2a78e6f9a6f14b980aacfeaea0ed1d63042ae "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-registre-nvme-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
@@ -168,7 +168,7 @@ controle;espace
 [[ ! -e "$Q/inactif" && ! -e "$a/q35.log" && -e "$Q/entrees.json" && -e "$a/recu.json" ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 (cd "$S"; shasum -c "$a/verrous-final")
-git diff --exit-code 3a66b2c6942a3c2481f0750ab5495010df6219a0 HEAD -- "$V/titulaire_nvme_q35.py" novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
+git diff --exit-code 6b938cf6a6ec2e390bcf92b182fd14b79304c66f HEAD -- "$V/titulaire_nvme_q35.py" novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
 cmp "$V/titulaire_nvme_q35.py" "$S/$V/titulaire_nvme_q35.py"
 "$LAB" -B "$S/$V/confinement_local.py"
 point_hote

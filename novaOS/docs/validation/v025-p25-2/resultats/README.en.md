@@ -4,7 +4,7 @@
 
 The operator reports normal operation and automatic shutdown on both machines. No incident reported. Exact timing, effective BIOS, boot menu, Secure Boot during and after, cable, file checks, medium readback and subsequent OS return were not separately documented. Do not inherit P25-1 settings. For future sessions record “no incident reported” by default and distinguish explicitly confirmed checks.
 
-Reference d4eada055dd1649e8fa0d9d58a88bec0b34d066f and [expected file](../identite.json). All 19 original HEIC files and hashes remain private. Photos 5744–5752 give [MSI](M.txt) pages 1–9 and 5753–5762 give [Dynabook](D.txt) pages 1–10. Visual transcription included expansion of repeated rows and GUIDs. Two ambiguous glyphs were resolved against the photos and the full digest, in 87C8BAD7 and at the end of 51DD8B21…C748. Run `python3 -B relire.py` here to check 20 reconstructed FV paths, page order, both SHA-256 values over ASCII rows joined with LF without trailing LF, rejection of the partial record by the original reader and ten negative cases. A display hash authenticates neither firmware nor media. Handle numbers are local to one boot.
+Reference d8f50a89a7a07a30ec06135e7abe941132439165 and [expected file](../identite.json). All 19 original HEIC files and hashes remain private. Photos 5744–5752 give [MSI](M.txt) pages 1–9 and 5753–5762 give [Dynabook](D.txt) pages 1–10. Visual transcription included expansion of repeated rows and GUIDs. Two ambiguous glyphs were resolved against the photos and the full digest, in 87C8BAD7 and at the end of 51DD8B21…C748. Run `python3 -B relire.py` here to check 20 reconstructed FV paths, page order, both SHA-256 values over ASCII rows joined with LF without trailing LF, rejection of the partial record by the original reader and ten negative cases. A display hash authenticates neither firmware nor media. Handle numbers are local to one boot.
 
 ## MSI GE62 6QC
 
@@ -20,7 +20,7 @@ Partial only. Among 578 handles and 1,282 open records, I219-V13 H82 has B117=D1
 
 H406, A172 and I175 cover 20 siblings, seven storage markers and boot H72. The bus file identifier 3C1DE39F-D207-408A-AACC-731CFB7F1DD7 also appears on MSI. Sizes and versions differ. The binaries cannot be identified as equal.
 
-The display limit dates to 262095124520e58550fc21078a3a8f815f236ac8. After collection and comparison, more than 160 lines trigger retention of 159 followed by STOP, then hashing. Neither inventory cap (4,096 and 16,384) triggered that message. The first 32 lines, 80 offers and two root summaries left 45 auxiliary rows through H34 A141. The number discarded is unknown.
+The display limit dates to cee75dee7f37509f52384e1f5cd00adaf9563b84. After collection and comparison, more than 160 lines trigger retention of 159 followed by STOP, then hashing. Neither inventory cap (4,096 and 16,384) triggered that message. The first 32 lines, 80 offers and two root summaries left 45 auxiliary rows through H34 A141. The number discarded is unknown.
 
 Only Dynabook needs another selection to see remaining NIC opens, downstream links, agent images including A137 and storage/boot overlaps. Resolve identities again within one observation. Initial and continuous protection, fixed decoders and BAR ownership, persistent agents and actual drainage remain separate obligations.
 

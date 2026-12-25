@@ -6,7 +6,7 @@
 
 | Dépôt / Repository | Base | Mesure / Measurement |
 |---|---|---|
-| NovaOS | `d18fdc5204225166734e3f1bcb13ee58e666bf46` | `bbbac7f02d47738dac532e555632b2ad81035af2` (F), `f1db5cb7443b8a71768d373b53edff1da4c8a6ed` (I, G) |
+| NovaOS | `b1b0bda2497237e64f7d403f9d886ba773e9f4c0` | `e49b790f1acbcb32090bef2a4f6c855e54461862` (F), `b56644d38cc707d9d7d73529ad58109700b2b620` (I, G) |
 | NovaKernel | `4a5d294a654b3bebbdd731ca517b6f25d7015f4f` | `5cb1b9cda7321dd27bfe0ffed4037068e754ed13` |
 | NovaDrivers | `b45d81074acc65425c54c52d57370d24b0d0ab0e` | = |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | = |
@@ -20,7 +20,7 @@
 
 [F](resultats.json) · [I](trace.json) · [G](temoins.json) · [SHA-256](SHA256SUMS)
 
-Only the Kernel lock changed, in two steps through `a8c8bea2afec9cf54617b30e1e96b2f54325b1cb`. Changes cover the Q35 broker and harness, selection of the driver exit path, collectors and readers. The review tip adds this dossier and recipe. Measurements belong to the revisions above. Two exploratory boots at b03b54f3 and three at a906105b are excluded from final counts.
+Only the Kernel lock changed, in two steps through `a8c8bea2afec9cf54617b30e1e96b2f54325b1cb`. Changes cover the Q35 broker and harness, selection of the driver exit path, collectors and readers. The review tip adds this dossier and recipe. Measurements belong to the revisions above. Two exploratory boots at e94fb112 and three at fa585e8a are excluded from final counts.
 
 ## Emulated 82574L
 

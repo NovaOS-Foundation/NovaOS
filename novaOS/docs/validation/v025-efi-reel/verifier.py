@@ -26,7 +26,7 @@ def read(old, new):
     def digest(data):
         return hashlib.sha256(data).hexdigest()
 
-    rev = "97c4006fab37ed66eff582da926129fb88190e3d"
+    rev = "e72d1b50f9cfa56a23eefe7fcfbe429b40e8970e"
     tech = load(new, "tech")
     require(tech["novaOS"] == rev and
             tech["novaDrivers"]["commit"] == "37907fdeb4781d5cc3971580b7fd35d9f7acc920" and
@@ -99,7 +99,7 @@ def read(old, new):
             retire["original"] == before["fichier"] and retire["controles"] == [
                 dict(essai="isolation", avant=before["fichier"], apres=after["fichier"],
                      bases_verifiees=True, initialisations=changes)], "cycle Q35")
-    require(load(old, "tech")["novaOS"] == "32afda90648d404a49f391f907aedb5053078fe0",
+    require(load(old, "tech")["novaOS"] == "8f2437efc8c5ea0e993eca38c942ec3bb2662f4f",
             "témoin des traces")
     require("Ran 1 test" in log("test-lecteur") and log("test-lecteur").strip().endswith("OK"), "homonyme")
     require(log("host").count("echo_prive_avant_acquittement ... ok") == 2, "régression pair")

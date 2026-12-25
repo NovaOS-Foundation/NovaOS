@@ -6,19 +6,19 @@
 
 | Dépôt / Repository | Base | Mesure / Measured |
 |---|---|---|
-| NovaOS | `487659f9e0509c4a167ac89a5ff2c1c026b2dc53` | `66edfe225d2b05294b5235dbeb3757ff465814f9` |
+| NovaOS | `8848a2666bce3294823adcdce8491fd4e1c7f920` | `20e9675d8c7a280d316ea837eddb4e9ab3c8d9c3` |
 | NovaKernel | `664fb8ee108b780905a99d8bcbb3c2f364945758` | `85489a8933ca5cfac275fbc17e5eaae7636bb584` |
 | NovaDrivers | `e032981af92942db9e5025da02def6293ef44282` | `502eb355bd705beff6cd2f15ecfe7626af1fe7e9` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | `49ce100194e023f55b8c1f25c69ec48801125ae6` |
-| NovaOS · lecteurs / readers | `66edfe225d2b05294b5235dbeb3757ff465814f9` | `b3784878a1fffa0475b4be38b158b46b0e8371a7` |
+| NovaOS · lecteurs / readers | `20e9675d8c7a280d316ea837eddb4e9ab3c8d9c3` | `ff95e5f2f2b1fa46836076da7ed8f8c9c50a0d72` |
 
 | Agent · branche / branch | Contribution | Reprise locale / Local integration |
 |---|---|---|
 | NovaDrivers · `codex/v025-renego-renegociation-1212` | `520ae355c89a61ec6ab107b23d30bc09433ee7a5` | `502eb355bd705beff6cd2f15ecfe7626af1fe7e9` |
 | NovaNet · `codex/v025-renego-service-1212` | `f9956f9993479367b30543fc8083c491e5035b98` | `49ce100194e023f55b8c1f25c69ec48801125ae6` |
-| NovaOS · `codex/v025-renego-reception-1212` | `22ecc4bcc29207dd346e82a257be32bb5248c450` | `1fe105147200877749e11167a31398ba9c8b21a8` |
+| NovaOS · `codex/v025-renego-reception-1212` | `22ecc4bcc29207dd346e82a257be32bb5248c450` | `f59a36e8fc8cf34b19e0eb221a82cd3cee7ea040` |
 
-Pour chaque paire, parent commun et arbres identiques à la reprise. La branche de chantier est `codex/ethernet-pcie-v025`. L'intégrateur a raccordé le courtier et le contrôle de cause TX dans NovaKernel (`629feb5ffc256f28b03d873e26d52c33a2b0e079`, puis révision mesurée), la station, le service, la construction et trois verrous dans NovaOS. NovaNet conserve la projection de 71 fichiers et l'ancre 07A. La décision `cec5392de0f4d9f8e2fce2cf439a0edfd13dcb88` est restée sur sa branche documentaire. Comparaison avec le lot [vitesses](../v025-vitesses/reproduire.md) mesuré à `0e125748ed41dea2ab3fdb944c408461e4000a2b`, relu à `c471076e36b4ccb375890ba189140386e8a3ff81`.
+Pour chaque paire, parent commun et arbres identiques à la reprise. La branche de chantier est `codex/ethernet-pcie-v025`. L'intégrateur a raccordé le courtier et le contrôle de cause TX dans NovaKernel (`629feb5ffc256f28b03d873e26d52c33a2b0e079`, puis révision mesurée), la station, le service, la construction et trois verrous dans NovaOS. NovaNet conserve la projection de 71 fichiers et l'ancre 07A. La décision `cec5392de0f4d9f8e2fce2cf439a0edfd13dcb88` est restée sur sa branche documentaire. Comparaison avec le lot [vitesses](../v025-vitesses/reproduire.md) mesuré à `23bcfd45949e8f838961c32e245f7acb9f067b7d`, relu à `0eed5586def7cca97c280102f3ff041c6b83e571`.
 
 Each pair shares a parent and identical trees at integration. The coordinator wired the broker and stale TX cause check in NovaKernel, then connected station, service, build and three supplier pins in NovaOS. NovaNet retains its 71-file projection and 07A anchor. The independent decision branch is unchanged. The previous speeds run has separate measured and reader revisions above.
 
@@ -66,8 +66,8 @@ umask 077
 : ${LOT:?} ${PREUVES:?} ${ARCHIVE:?} ${LAB:?} ${LIM:?} ${PRECEDENT:?}
 export LOT PREUVES ARCHIVE LAB LIM PRECEDENT
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
-mesure=66edfe225d2b05294b5235dbeb3757ff465814f9
-lecture=b3784878a1fffa0475b4be38b158b46b0e8371a7
+mesure=20e9675d8c7a280d316ea837eddb4e9ab3c8d9c3
+lecture=ff95e5f2f2b1fa46836076da7ed8f8c9c50a0d72
 [[ $(git rev-parse HEAD) = "$mesure" && -z $(git status --porcelain) ]]
 [[ ! -e "$a" && ! -L "$a" && ! -e "$b" && ! -L "$b" ]]
 espace

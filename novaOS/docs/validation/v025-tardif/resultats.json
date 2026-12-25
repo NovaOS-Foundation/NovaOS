@@ -1,6 +1,6 @@
 {
-  "revision": "e7285990afe580c44cae6eeaec37d066d45df431",
-  "lecteurs": "74a9c07fe5acbb70e684feb220ef2e0697669bd1",
+  "revision": "23c82150309614760671b023f932e6b7d4e52f2e",
+  "lecteurs": "a4a33f2855d652f7a79a5abc0ebd2df1d8805088",
   "agent_msi": "b1e206901336e0cdbb91f24ef1f7f636bbe079cb",
   "fournisseurs": {
     "coreutils": "543aeb997dc2edca011e4ed5123c615a3c9eeb27",
@@ -1001,7 +1001,7 @@
   },
   "initial_tx_avant_tgp": "1e51352e34fb6a82b58f41dd22f48e9a061b75717fd2b655b66aee1874ff134c",
   "precedent": {
-    "revision": "2dec6d854c6fa208ae1f2fef9913d12cfdf60545",
+    "revision": "81505647937228e7f6a5188109adc097836699e5",
     "noyau": "bfc8abb4cd88ab506d3c29c8fe9ab23f6f984afb20f46343719e3c81d74455af",
     "pilote": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
     "profil": "historique",
@@ -1476,7 +1476,7 @@
     }
   },
   "reference": {
-    "revision": "298dc25f03519ccd9299c81ea8d09445fcb0a910",
+    "revision": "67310f6c4afcb75981feb540aa8a76a78e99c386",
     "noyau": "21c926f1837a5e75c29c8407c4ea6e287b2d5477e910992cda56706dca6218a5",
     "pilote": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
     "profil": "reference",
@@ -2555,7 +2555,7 @@
     }
   ],
   "mesures": {
-    "revision": "e7285990afe580c44cae6eeaec37d066d45df431",
+    "revision": "23c82150309614760671b023f932e6b7d4e52f2e",
     "noyau": "ad7cd94b2628374c4fb26d4d8318690102a5ff1db1bd406a6c142e3a8cac6700",
     "pilote": "8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692",
     "profil": "mesure",

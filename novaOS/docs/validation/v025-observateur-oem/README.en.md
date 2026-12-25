@@ -48,7 +48,7 @@ Each successful lease completed both IRQ purges and reached queue sequence 5, wi
 
 ## Incidents and scope
 
-- First candidate `8524d9ad` with NovaDrivers `fe33e196` ran twelve complete cases before `obs-absent-tgp` stalled after the intended veto. On `REFUSED` the driver skipped the report handshake and the client still awaited word 29. The success-only rendezvous dates to `284fee38`. The first reproduced failure in this variant is on the first candidate. `3ccb5f0c` waits for comparison after this veto and propagates the same error 12. All twenty cases ran again. The incomplete original still fails validation.
+- First candidate `f759df85` with NovaDrivers `fe33e196` ran twelve complete cases before `obs-absent-tgp` stalled after the intended veto. On `REFUSED` the driver skipped the report handshake and the client still awaited word 29. The success-only rendezvous dates to `284fee38`. The first reproduced failure in this variant is on the first candidate. `3ccb5f0c` waits for comparison after this veto and propagates the same error 12. All twenty cases ran again. The incomplete original still fails validation.
 - The initial aggregate reader expected 1,000 Mbit/s even for `obs-due`. Mode 25 calls for 100 Mbit/s. The original failure is stored under `refus-bilan`. [Tests](test_verifier.py) check the exact mode and units on both sides. A corrected interim report also distinguishes DD from the 82574L active milestone. [Measurement details](reproduire.md#82574l).
 - The recipe separates earlier RX, NET4 and 82574L controls. The historical MSI 3/4 discrepancy remains unresolved. No PC admission, physical test or new hardware guarantee. A8 closed, v0.25.0 open, physical mandate 3 unstarted.
 

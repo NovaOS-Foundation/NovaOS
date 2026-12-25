@@ -6,14 +6,14 @@
 
 | Dépôt / Repository | Entrée / Base | Produit mesuré / Measured source |
 |---|---|---|
-| NovaOS | `7142f14cf67b8870d4ff6975169bf48bfa0c8d80` | `24d2d218aac8a0e9d3471670b4702a1b6c1eba36` |
+| NovaOS | `aecc9d0ecae180d5f978778092ead2511966eb9f` | `8f9fd27a01a21556af8d66756ee94dba3a595c7d` |
 | NovaKernel | `4efb8463ea67d2aa363840ee2202a8664c144d96` | `be51c64025ca9e56079e624824bd52813a0d8a81` |
 | NovaDrivers | `3ccb5f0c3de6202dc599861cb7264b2215062b93` | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `f821372f76c44f89a065c9a6647e17bbfa3eb38b` | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
 - NovaKernel · Port `5045bf8ed2fb1977bd746579954e07ce5a4ade8c`, journal `4a8c68114e961d085270189b6cca2a467ae8ae52`. Branches sœurs depuis le même parent, fichiers identiques à leur reprise. Sibling branches, both files integrated byte for byte.
 - NovaOS · lecteur / reader `8987741833f435ab7b6bfe10d7d2e85972e13d45`. Le raccord vérifie aussi la trace intercalée ALX et les mutations associées. Integration additionally checks the interleaved ALX trace and its mutations.
-- Témoin antérieur / previous control · NovaOS `90b8f80d58a33a2002a2bd8284529ade61f3e712`, lecteurs / readers `4d82684b895bec63b0a6954f18f4a0b3d98c3a51`. Les anciens résultats restent à leurs révisions. Historical results retain those revisions.
+- Témoin antérieur / previous control · NovaOS `21443698556778b8805226a1acd4763e6f636de7`, lecteurs / readers `d67180806d4a87f6b340142b158d153e073e5ff0`. Les anciens résultats restent à leurs révisions. Historical results retain those revisions.
 
 ## Relecture · Offline checks
 
@@ -38,8 +38,8 @@ py=/opt/homebrew/bin/python3
 
 Dépendances antérieures vérifiées / verified prior inputs
 * `v025-observateur-suite-1212` · manifeste `e4b5398421c1743c343c8916a3f72ce3c110c4eb96265dc0d0b3f75ff1b231da`. Séries `obs-court` et `obs-asym` et modèle Limine `f70857989e7c5154dc9e299073b33da4c998f1752475c47f460a66e0fdbb1d5a`. Historical controls and loader.
-* `v025-quatre-blocs-1212/elf-2/acteur.elf` · `61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497`, NovaOS `364129b5caa23b1486e0134730fc8281530667b9`. Acteur du seul banc hybride, réutilisé sans copie supplémentaire. Reused only in the hybrid tests.
-* `resultats.json` · `d4414adcc07f9cc816d631ca218bd715f00b1403d4c716d6073a5f6940052d5f`. Empreintes complètes par ELF, image, chargeur et série, comptes et identités par essai mixte. Full ELF, image, loader and trace hashes, identities and counts per mixed run.
+* `v025-quatre-blocs-1212/elf-2/acteur.elf` · `61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497`, NovaOS `f81e2080ec302504aa7c81ccf00f80c838494735`. Acteur du seul banc hybride, réutilisé sans copie supplémentaire. Reused only in the hybrid tests.
+* `resultats.json` · `91514bb7958c92625428b142dd188e29b4f5b45d7885061c33bdacc185384be4`. Empreintes complètes par ELF, image, chargeur et série, comptes et identités par essai mixte. Full ELF, image, loader and trace hashes, identities and counts per mixed run.
 
 ## Reconstruction et réception · Rebuild and acceptance
 
@@ -64,7 +64,7 @@ Dépendances antérieures vérifiées / verified prior inputs
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 controle
 espace
-zsh "$a/construire.zsh" 24d2d218aac8a0e9d3471670b4702a1b6c1eba36 "$i" "$profil"
+zsh "$a/construire.zsh" 8f9fd27a01a21556af8d66756ee94dba3a595c7d "$i" "$profil"
 if [[ $i = 1 ]]; then
   "$py" -B "$V/test_separation_oem.py" "$S"
   zsh "$a/filiations.zsh" 1

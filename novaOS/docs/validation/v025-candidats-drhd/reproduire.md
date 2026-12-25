@@ -21,7 +21,7 @@ shasum -a 256 -c "$a/sources.sha256"
 for mode in arm64 x86_64;do
   /usr/bin/arch "-$mode" /usr/bin/python3 -B "$D/relire.py" "$a"|cmp - "$a/bilan-$mode"
 done
-git merge-base --is-ancestor 908c7d0333ba1a6437c9dd28a20a9c8e54552dcb HEAD
+git merge-base --is-ancestor 77806df9c38e8da7123489f4c8df041191646c52 HEAD
 git -C ../NovaKernel merge-base --is-ancestor 1125e002c50faa0c605ce2cf6ac429963b076989 HEAD
 ```
 
@@ -56,7 +56,7 @@ cmp "$a/verrous" "$ref/verrous"
 cp "$ref/natif.sha256" "$a/natif.sha256"
 ```
 
-FR — La base `0f17c44e123921f83ae02545ad4a2e5feca5b4cd` a servi au premier écart. Reconstituer uniquement le candidat figé ci-dessous. L'assemblage restitue NovaKernel `1125e002c50faa0c605ce2cf6ac429963b076989`, NovaDrivers `af5747080584ada2f88130b2bdcec0f74b793dea` et NovaNet `bf3f5920e43b8e17a1a4924e844ef6739a362742`. La comparaison porte sur les lignes de résultat, sans dépendre des chemins temporaires intégrés aux binaires.
+FR — La base `ef69423e5c12129a6bea27b36faa87b80f893e30` a servi au premier écart. Reconstituer uniquement le candidat figé ci-dessous. L'assemblage restitue NovaKernel `1125e002c50faa0c605ce2cf6ac429963b076989`, NovaDrivers `af5747080584ada2f88130b2bdcec0f74b793dea` et NovaNet `bf3f5920e43b8e17a1a4924e844ef6739a362742`. La comparaison porte sur les lignes de résultat, sans dépendre des chemins temporaires intégrés aux binaires.
 
 EN — The first discrepancy was measured from the baseline above. Only the pinned candidate needs rebuilding. Assembly restores the listed provider revisions. Compare result rows independently of temporary paths embedded in executables.
 
@@ -69,7 +69,7 @@ S="$b/candidat"
 [[ ! -e "$S" && ! -L "$S" ]]
 shasum -a 256 components/*.lock.json >"$a/verrous-final"
 cmp "$a/verrous" "$a/verrous-final"
-assemble 908c7d0333ba1a6437c9dd28a20a9c8e54552dcb "$S"
+assemble 77806df9c38e8da7123489f4c8df041191646c52 "$S"
 cp "$S/components/.novacoreutils.json" "$a/recu-final.json"
 cmp "$a/recu-final.json" "$ref/recu-final.json"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -c "$a/verrous-final";shasum -c "$a/natif.sha256"; shasum -c "$ref54/sources.sha256" >/dev/null)

@@ -6,16 +6,16 @@
 
 | Rôle / Role | Commit |
 |---|---|
-| NovaOS, parent des trois apports / parent of all three contributions | `3daf75eb8f7c2c02009fecc0a032791914dbff18` |
+| NovaOS, parent des trois apports / parent of all three contributions | `1d87b7b29ac6fd6c2d490b8578d2c8d7fb7e0e06` |
 | Dynabook · projection_invitee | `e4d042e7a1da59f3cb4e529a7909377edf20f7a2` |
 | MSI · depot_invite | `79271fb51b355d3ee376d2143c3ce11a3c981d64` |
 | Contrôle indépendant / Independent review · preuves_invitees | `5304ac24409870496c8c557996c7cb3c9d297645` |
-| NovaOS intégré et exécuté / Integrated and tested | `bc6ffb0635085ce2296b9828c28edf2ff946b6ff` |
+| NovaOS intégré et exécuté / Integrated and tested | `c3a298d73012507e6a4014d4a74c0c9cb6fced7c` |
 | NovaKernel | `c0b237afa22a8c311295fe951294ccedcb6e8677` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
-Les six fichiers des agents sont inchangés à l’intégration. Les neuf verrous et les projections fournisseurs sont identiques. Les preuves Git embarquées dans les reçus changent avec NovaOS. Comparer les objets à leur propre révision. La remise suivante n’ajoute que la documentation et la synthèse. Le candidat 82574L antérieur reste identifié par `a16fae5324738bc42b8ac06dc8c6abd03dd0f11e`, consolidation `bf0fc86cf3ca1fe0de87b994b34ea0abb163d292`.
+Les six fichiers des agents sont inchangés à l’intégration. Les neuf verrous et les projections fournisseurs sont identiques. Les preuves Git embarquées dans les reçus changent avec NovaOS. Comparer les objets à leur propre révision. La remise suivante n’ajoute que la documentation et la synthèse. Le candidat 82574L antérieur reste identifié par `34887337a51266067538e032be8c8716174cb231`, consolidation `4b4aedcb049db9edec305f52bfe0e2c2802b2671`.
 
 All six agent files match the integrated revision. The nine locks and provider projections are unchanged. Git evidence embedded in the receipts varies with NovaOS. Compare objects to their own revision. The subsequent delivery adds only reports and the summary.
 
@@ -44,7 +44,7 @@ df -k "$T"
 mkdir "$SORTIE"
 mkdir "$SORTIE/tmp"
 export TMPDIR="$SORTIE/tmp" NOVAOS_TMPDIR="$SORTIE/tmp"
-rev=bc6ffb0635085ce2296b9828c28edf2ff946b6ff
+rev=c3a298d73012507e6a4014d4a74c0c9cb6fced7c
 "$py" -B components/novacoreutils.py assemble --revision "$rev" "$P/NovaCoreUtils" "$SORTIE/system" \
   --novafs-repo "$P/NovaFS" --novasdk-repo "$P/NovaSDK" --novakernel-repo "$P/NovaKernel" \
   --novadrivers-repo "$P/NovaDrivers" --novashell-repo "$P/NovaShell" --novanet-repo "$P/NovaNet" \

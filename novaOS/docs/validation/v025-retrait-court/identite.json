@@ -1,5 +1,5 @@
 {
-  "base": "4b307a6948dae42571501a4c2dffb51823e51c05",
+  "base": "5d6146e548ca5f0bd710904f36308415e86c9fb5",
   "commun_sha256": "e0e50863be2b0c67ef96275368a56574a5bc30b498e32f3c390a80e5647a086d",
   "delta": {
     "components/.novacoreutils.json": [
@@ -76,5 +76,5 @@
     ]
   },
   "identiques": 8735,
-  "mesure": "090d901398551bf3b6d3c37ad272154c11c22d5b"
+  "mesure": "1c2ae7d8f25ab38068b7c4c63851a461a96117d1"
 }

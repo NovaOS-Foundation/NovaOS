@@ -64,7 +64,7 @@ def voisins(z,b):
     résultat = {}
     for m in ("nvme","ahci"):
         t,c = [json.loads((z/n/f"suite_{m}.json").read_bytes()) for n in ("origine","voisins")]
-        exige(t["revision"]=="b0077a6557794f903c1c1323864e31c6615c4744" and c["revision"]==REV,"versions")
+        exige(t["revision"]=="c029cd5c7742dff407860d1ec83d7532d41c97d3" and c["revision"]==REV,"versions")
         résultat[m] = [t["kernel"],c["kernel"]]
     for i,k in enumerate(("elf","sans_symboles","pilote_82574")):
         résultat[k] = [(z/n/"82574").read_text().splitlines()[i].split()[0] for n in ("origine","voisins")]

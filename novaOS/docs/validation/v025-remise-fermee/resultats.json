@@ -1,7 +1,7 @@
 {
   "assemblage": {
     "novaKernel": "81ab163514c0cc9d7f76d396b14c67d90a837c41",
-    "novaOS": "1e9ebc0f335bff4ccb0d67939d0e04ac7f4c432d",
+    "novaOS": "a28f43c5f4cdc0e1cba80f478077f84f07eafec4",
     "produits": {
       "OS-build/continuite/aarch64": {
         "sha256": "0f52c5dea0cb38f9ee6b4b36e1fffb1d0dab7a70185e3914ae9d7955a9ad4d54",

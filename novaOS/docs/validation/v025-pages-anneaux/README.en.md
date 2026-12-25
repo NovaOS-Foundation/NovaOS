@@ -4,11 +4,11 @@
 
 ## Scope on 11 December 2026
 
-Relative to NovaOS `e462eea848bc944e9da60ccfdc5be7f2a38b086c`, the broker now owns complete pages instead of just the current slot. On both architectures the isolated driver proposes its plan over PORTAL. The kernel checks resources, programs the model, reads it back and copies the response before arming. Station, driver and software peer have separate address spaces. The calls, allocations, exchanges and process exits run in the guest. The card registers, translations, causes and acknowledgements remain simulated. Both profiles run with `-nic none`.
+Relative to NovaOS `904642adccf18a82eba0938f4101dee6ff4c7a65`, the broker now owns complete pages instead of just the current slot. On both architectures the isolated driver proposes its plan over PORTAL. The kernel checks resources, programs the model, reads it back and copies the response before arming. Station, driver and software peer have separate address spaces. The calls, allocations, exchanges and process exits run in the guest. The card registers, translations, causes and acknowledgements remain simulated. Both profiles run with `-nic none`.
 
 | Executed revision | Identity |
 |---|---|
-| NovaOS | `1f4961b3ebfb762e209aab41d3193f0fd9019887` |
+| NovaOS | `977c8c8bbdd65d0ab706d3fa3932a08a3f6259f3` |
 | NovaKernel | `fe9c48d1a1f8d05d3f32aa0ac161600309d32844` |
 | NovaDrivers | `a06e57caa4de18776c406208b76339e7399a2721` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -31,7 +31,7 @@ Settlement checks completion before credit and clears settled ranges. After exit
 
 ## Geometry correction
 
-In `d029d9da121fd9a48b459d91e6b0f387e899865c` (Kernel) and `cac662c34a73ac439cf387af4ed9ce9aa67074cd` (NovaOS reader) the 16-byte wire stride was applied to ALX RFD. Addresses diverged from index 1 and exceeded the useful extent from index 128. The old model held one slot. No physical overrun observed. This run supersedes historical RFD addressing claims. Independent identity, IPC and accounting evidence stays attributed to its original revision.
+In `d029d9da121fd9a48b459d91e6b0f387e899865c` (Kernel) and `1bd33d4189aa1f8608e046cd0ec7b4b6a614a380` (NovaOS reader) the 16-byte wire stride was applied to ALX RFD. Addresses diverged from index 1 and exceeded the useful extent from index 128. The old model held one slot. No physical overrun observed. This run supersedes historical RFD addressing claims. Independent identity, IPC and accounting evidence stays attributed to its original revision.
 
 Independent layout reference, NovaDrivers `novaOS/user/killer-e2400/profil-cpu.toml`, lines 10–15. The [reader](../../../tests/vtd_natif/lire_pages.py) reconstructs words, ranks and addresses. At one-based ranks 255, 256, 257 both guests report hexadecimal TPD `1fe0/1ff0/1000`, RFD `27f0/27f8/2000`, RRD `3fe0/3ff0/3000`. The last RFD occupies [0x27f8, 0x2800). The kernel rejects 16 bytes at that address and any start at 0x2800. Rank 1 is rejected while rank 257 occupies slot zero.
 

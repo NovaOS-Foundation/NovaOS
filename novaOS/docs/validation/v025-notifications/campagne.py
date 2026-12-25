@@ -8,7 +8,7 @@ import sys
 
 ICI = Path(__file__).resolve().parent
 SOURCE = ICI.parent/"v025-anneaux-invites"
-REV = "09317c4ddbd169ec624d6ac748b81a4d459782ab"
+REV = "5c907112ac6237ef5c0733d3e652aea2e5863f29"
 KERNEL = "db59f6da6b7187e3448488669130d39ebae37146"
 DRIVERS = "a06e57caa4de18776c406208b76339e7399a2721"
 NET = "2ec802c3eac30bafda509eaa32a383b2714567de"
@@ -20,7 +20,7 @@ def somme(b):
 
 def sources():
     m = (SOURCE/"SHA256SUMS").read_bytes()
-    if somme(m)!="68700daeaf1bcb8c3dc120f8b1f18b790d953f1c0fed3b9e43b87692a4763f14":
+    if somme(m)!="ec19bcc8b1a6f32acb83ee8ffdb08cdebf4903fc347f8296fcb2f9ab1702fd48":
         raise ValueError("manifeste historique")
     textes = {}
     for ligne in m.decode().splitlines():
@@ -47,7 +47,7 @@ def commande(nom, args):
         raise ValueError("profil")
     avant = sources()
     local = (ICI/"campagne.py").read_bytes()
-    env = changer(avant["env.zsh"].decode(),"cac662c34a73ac439cf387af4ed9ce9aa67074cd",REV)
+    env = changer(avant["env.zsh"].decode(),"1bd33d4189aa1f8608e046cd0ec7b4b6a614a380",REV)
     texte = changer(avant[nom+".zsh"].decode(),"source novaOS/docs/validation/v025-anneaux-invites/env.zsh",env)
     if nom=="invite":
         texte = changer(texte,"$S/$I/relire.py","$S/$V/lire_pages.py")

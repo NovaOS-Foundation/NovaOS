@@ -21,9 +21,9 @@ In NovaKernel, `sched/process/nvme.rs::coexistence` takes the period out of its 
 
 `COEX ... vide=true` retains its meaning of an empty native registry. Separate `DOMAINE RAM` records report presence, state and closure of the private domain. The predicate requires no borrow, engine, published context, page, table, leaf, translation, route, IRQ or reserved destination. This path does not map Ethernet pages, access the MAC, issue network commands, publish DMA or IRQ resources, or take over or return a network controller.
 
-## Candidate `c332fc49` measurements
+## Candidate `b2f24d12` measurements
 
-One x86_64 ELF, five Q35 boots without a NIC, two vCPUs and 256 MiB. All five embedded actors match those measured at `e6fbb86f` and delivered at `0a914929`. Identifiers are local to each boot.
+One x86_64 ELF, five Q35 boots without a NIC, two vCPUs and 256 MiB. All five embedded actors match those measured at `2a62731d` and delivered at `1c74711e`. Identifiers are local to each boot.
 
 | Scenario | NVMe leases | Checks | Positive decisions | Confirmed on return | Admin | READ completed / delivered | Storage outcome |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -47,7 +47,7 @@ LBAs 0, 2047 and 1024 delivered 512, 512 and 4,096 bytes per successful read lea
 
 ## Offline reader correction
 
-The global replacement introduced at `3a66b2c6` and reused at `6c5c9a4d` targeted the first occurrence of `disponible=false`. In the new withdrawal trace, line 56 reports the RAM return and line 60 the end of the NVMe borrow. The storage reader accepted the first mutation because its fields were unchanged. The initial result is retained in `mutation-initiale`. The [acceptance reader](relire.py) now targets each producer and event. On rehashed copies, a RAM-only change must leave NVMe validation intact and fail RAM validation. A change to the end of the borrow must fail NVMe validation. The historical readers, measured kernel and original records are unchanged.
+The global replacement introduced at `6b938cf6` and reused at `55794e21` targeted the first occurrence of `disponible=false`. In the new withdrawal trace, line 56 reports the RAM return and line 60 the end of the NVMe borrow. The storage reader accepted the first mutation because its fields were unchanged. The initial result is retained in `mutation-initiale`. The [acceptance reader](relire.py) now targets each producer and event. On rehashed copies, a RAM-only change must leave NVMe validation intact and fail RAM validation. A change to the end of the borrow must fail NVMe validation. The historical readers, measured kernel and original records are unchanged.
 
 The 35 alterations at two checkpoints ran on the host. The 62 [independent reader](../../../tests/vtd_natif/domaine_nvme.py) mutations used offline copies of guest traces. Q35 exercised SEND losses and rejection of the old identities.
 
@@ -59,4 +59,4 @@ The first missing producer sits between PCI resource management and the NVMe sup
 
 The next useful integration would borrow revocable evidence from the resource manager that actually holds the storage assignment and exclusive rights over every page. The supervisor must compare the function, full extent, owner, generation, DID and epoch of the same boot. Any lapse or change, including on return, must invalidate the borrow. Acceptance requires verifiable coverage from this independent source and rejection of a foreign last page despite two valid CPU views. Assignment corroboration, origin and route must remain separate decisions. Copying occupancy records from `pci_inventory/lab_resources.rs::Registre` cannot meet that requirement.
 
-The platform authority or an authenticated monitor must establish continuous custody from before first exposure, exclusive PI/GCD delegation of the child, control over persistent agents including ME/SMM and NVMe continuity on the shared unit. No such source has been established on either PC. MSI still requires alias coverage, DMI/PEG paths, INTx, GM107 non-interference and AHCI continuity. The passive `e61efb0e` results retain their original scope.
+The platform authority or an authenticated monitor must establish continuous custody from before first exposure, exclusive PI/GCD delegation of the child, control over persistent agents including ME/SMM and NVMe continuity on the shared unit. No such source has been established on either PC. MSI still requires alias coverage, DMI/PEG paths, INTx, GM107 non-interference and AHCI continuity. The passive `7fde4fa2` results retain their original scope.

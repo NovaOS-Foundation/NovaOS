@@ -6,7 +6,7 @@
 
 | Dépôt / Repository | Entrée / Baseline | Produit exécuté / Exercised build |
 |---|---|---|
-| NovaOS | `bc0120dfa9a455227c4ea8c085d5810eb74a6533` | `ea7f9ecb4c726ce6de78be597558bdc6e590eefd` |
+| NovaOS | `89c92c4a1537f59bc1c3d8fea8e68203b0365811` | `65d469ee05567dc50a3c759dafcb6d7b8e7fc1ac` |
 | NovaKernel | `9bbee6fc05cde665cb81b31f49d293b807cad5b6` | `75d5d12952c92c6310bb616e0deab56ecb2922e0` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` | inchangé / unchanged |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` | inchangé / unchanged |
@@ -16,7 +16,7 @@
 | projection_invitee · émission EFI / EFI producer | `66b0f57351be43035ec4f32cfa51e6e17860f8e3` |
 | depot_invite · import BSP / BSP import | `584c657d0c4bb36c58c2f9546334d00b889e2483` |
 | preuves_invitees · scénarios et lecteurs / scenarios and readers | `7a8c008c811d8cf81fe00396b44517d5b94c0511` |
-| NovaOS · lecteur consolidé et résultats / consolidated reader and results | `54dcb18ce539af7d01731844792dc44533452216` |
+| NovaOS · lecteur consolidé et résultats / consolidated reader and results | `fe1d72ce4d8591cdf9ca93b3db70a2b676814728` |
 
 **FR.** Branche `codex/ethernet-pcie-v025`. Reprise contrôlée des trois apports sans fusion de branches. Seul le verrou NovaKernel a changé parmi les neuf. Les ajouts après mesure sont limités à ce dossier. Obtenir la révision de remise avec `git log -1 --format=%H -- novaOS/docs/validation/v025-continuite-nvs/README.md`. Les indices 2 et 3 désignent les produits amont et BSP seul issus de la même révision.
 
@@ -30,7 +30,7 @@
 | Acteur Ring 3 / embedded actor | `ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3` |
 | NOVAOS.ELF BSP seul / loaded BSP-only control | `ddaeed43708338c92145f1432f5c4d5825ee44e1d9b319ff7e2041ef3ecaed73` |
 | EDU / loaded EDU kernel | `e1608a6b89dd22a9e65311c54782516a298572b8e5ae9ef10e1afe969a93c90a` |
-| resultats.json | `076db3b32e3b8c6bc49a73867a862305bfc1e24855c28cd71f77a9bad7ad8d02` |
+| resultats.json | `dcb25c37724f84af3bb78191dca36217eec29540f054b8a6cd877cc7e5b0371c` |
 
 ## Relecture hors ligne / Offline verification
 
@@ -69,7 +69,7 @@ set -o pipefail
 umask 077
 t=$(cd ../../.. && pwd -P)
 ref=$t/OS-archives/v025-continuite-nvs-1213
-mesure=ea7f9ecb4c726ce6de78be597558bdc6e590eefd
+mesure=65d469ee05567dc50a3c759dafcb6d7b8e7fc1ac
 [[ "$(git rev-parse HEAD)" = "$mesure" && -z "$(git status --porcelain)" ]]
 [[ "$(git -C ../NovaKernel rev-parse HEAD)" = 75d5d12952c92c6310bb616e0deab56ecb2922e0 ]]
 [[ "$(git -C ../NovaDrivers rev-parse HEAD)" = 7929b2b5ab7454f6ccdde8e34993b20811839247 ]]
@@ -161,9 +161,9 @@ espace
 | Dossiers, lecteurs NVS, amont v1 et BSP seul, lanceur, consolidation / platform files, NVS, v1 and BSP-only readers, launcher, consolidation | 9, 7, 6, 4, 3, 11 tests |
 | Traces altérées / altered traces | 9 102 + 2 966 + 4 640 = 16 708 rejets / rejections on 384 MiB, 4 GiB and BSP-only runs |
 
-**FR.** Contrôles distincts des comptes par ISA. Six exclusions de construction du PE, 13 pour chacun des deux profils noyau, neuf mutations de séparation, trois tests de filiation, 9 + 5 contrôles du registre ABI. Les 48 sélecteurs et les 257 fonctions contrôlées restent inchangés. Pour la v1, les 577 entrées du manifeste et les traces des 57 démarrages ont été relues à la référence `bc0120df`. Le nouveau lecteur a été confronté aux anciennes pièces. Les 896 refus sur les données croisées par ISA et les trois substitutions de produits rejetées avant lancement ne sont pas des démarrages.
+**FR.** Contrôles distincts des comptes par ISA. Six exclusions de construction du PE, 13 pour chacun des deux profils noyau, neuf mutations de séparation, trois tests de filiation, 9 + 5 contrôles du registre ABI. Les 48 sélecteurs et les 257 fonctions contrôlées restent inchangés. Pour la v1, les 577 entrées du manifeste et les traces des 57 démarrages ont été relues à la référence `89c92c4a`. Le nouveau lecteur a été confronté aux anciennes pièces. Les 896 refus sur les données croisées par ISA et les trois substitutions de produits rejetées avant lancement ne sont pas des démarrages.
 
-**EN.** Additional checks outside the per-ISA table covered six PE exclusions, 13 exclusions for each kernel profile, nine separation mutations, three ancestry tests and 9 + 5 ABI checks. The 48 selectors and 257 checked functions remain unchanged. The v1 manifest with 577 entries and traces of 57 historical boots were checked at `bc0120df`. Cross-checks against older inputs produced 896 refusals per host ISA. Three product substitutions were rejected before launch. These checks add no guest runs.
+**EN.** Additional checks outside the per-ISA table covered six PE exclusions, 13 exclusions for each kernel profile, nine separation mutations, three ancestry tests and 9 + 5 ABI checks. The 48 selectors and 257 checked functions remain unchanged. The v1 manifest with 577 entries and traces of 57 historical boots were checked at `89c92c4a`. Cross-checks against older inputs produced 896 refusals per host ISA. Three product substitutions were rejected before launch. These checks add no guest runs.
 
 ## Incidents et régressions / Findings and regressions
 
@@ -181,7 +181,7 @@ espace
 
 ## Portée des produits / Binary scope
 
-**FR.** Comparaison par position avec le produit de `9dcbb9efed762aa19e86d3febef0936987731a8c`, détails dans le champ `elf` des mesures. L’amont gagne une requête de 48 octets. L’entrée change et le segment exécutable diffère sur 1 245 554 octets, dont 58 880 supplémentaires. Le segment en lecture seule diffère sur 4 380 216 octets. Le BSP seul diffère sur 12 354 octets exécutables, 2 875 643 en lecture seule et sept en écriture. EDU conserve le code principal et diffère sur 41 600 octets en lecture seule. Les trois produits sont exercés séparément. La présence d’une seule requête est vérifiée dans l’amont, Arm, A8 et photo, son absence dans le BSP seul, x86 et Q35 ordinaires.
+**FR.** Comparaison par position avec le produit de `37985aa68d0add70d5b0ce263f86b4f5664ed91e`, détails dans le champ `elf` des mesures. L’amont gagne une requête de 48 octets. L’entrée change et le segment exécutable diffère sur 1 245 554 octets, dont 58 880 supplémentaires. Le segment en lecture seule diffère sur 4 380 216 octets. Le BSP seul diffère sur 12 354 octets exécutables, 2 875 643 en lecture seule et sept en écriture. EDU conserve le code principal et diffère sur 41 600 octets en lecture seule. Les trois produits sont exercés séparément. La présence d’une seule requête est vérifiée dans l’amont, Arm, A8 et photo, son absence dans le BSP seul, x86 et Q35 ordinaires.
 
 **EN.** The `elf` field compares positions against the prior build above. The upstream image adds one 48-byte request. Its entry point changed. The executable segment differs at 1,245,554 bytes including 58,880 new bytes and the read-only segment at 4,380,216 bytes. BSP-only differs at 12,354 executable, 2,875,643 read-only and seven writable bytes. EDU retains the main code and differs at 41,600 read-only bytes. All three builds were exercised separately. One request was found in the upstream, Arm, A8 and photo builds and none in the BSP-only, ordinary x86 and ordinary Q35 products.
 

@@ -4,9 +4,9 @@
 
 | Dépôt / Repository | Révision / Revision |
 |---|---|
-| NovaOS base | `fb8bad276c91077371eb95243d60472b31955efa` |
-| NovaOS import PHY | `6134e31c675f7dfc8c393331bbb31b950d114885` |
-| NovaOS mesure / measured | `0c80b211615222116a5166f19c37e13131211db0` |
+| NovaOS base | `70b9969f52000e10fdd15360a2a25d183a8b9c08` |
+| NovaOS import PHY | `b355c379a48eee82662d028416522705b65f6332` |
+| NovaOS mesure / measured | `0ed68fc6db8c1674a595cc1d9228b7df1325379b` |
 | NovaKernel | `22104022e1666f8262b17a5d2ddda0817c0caaf4` → `c05bd53625aeaa4c105df13bcbb33488677d3a75` |
 | NovaDrivers | `1f06b218a384a04feb01ea3ddfb92acab393b17d` → `e4f86417a1c883184ce6ae2ea537f3563861a077` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |

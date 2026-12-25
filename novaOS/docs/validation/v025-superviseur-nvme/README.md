@@ -4,11 +4,11 @@
 
 **Q35 a fourni quatre baux de stockage et aucune référence utilisable par Ethernet.** Au cours des quatre démarrages, le noyau a interrogé trois fois chaque bail courant. Le premier refus est toujours `TitresAbsents`. Le pilote et les clients ont conservé leur fonctionnement en lecture. Trois retraits confirmés et une quarantaine rendent les quatre vues indisponibles.
 
-**Dynabook I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Même constat pour le MSI E2400. Les résultats passifs rapportés sur `e61efb0e` concernent un autre produit et n’étaient pas une tentative de prise.
+**Dynabook I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Même constat pour le MSI E2400. Les résultats passifs rapportés sur `7fde4fa2` concernent un autre produit et n’étaient pas une tentative de prise.
 
 ## Ce qui a été exécuté
 
-NovaOS `1c47985d`, NovaKernel `6100be4e`. Q35 x86_64 TCG, 2 vCPU, 256 Mio, sans NIC. Un même ELF pour les quatre démarrages. Le support de test est un RAW de 1 Mio attaché en lecture seule, secteurs de 512 octets. La cellule `absent` démarre sans périphérique NVMe. Les identifiants sont locaux à chaque démarrage.
+NovaOS `15077010`, NovaKernel `6100be4e`. Q35 x86_64 TCG, 2 vCPU, 256 Mio, sans NIC. Un même ELF pour les quatre démarrages. Le support de test est un RAW de 1 Mio attaché en lecture seule, secteurs de 512 octets. La cellule `absent` démarre sans périphérique NVMe. Les identifiants sont locaux à chaque démarrage.
 
 | Scénario | PID pilote / bloc / client et époque VT-d | Refus de référence | READ / complétions QEMU / lectures client | Fin |
 |---|---|---:|---|---|

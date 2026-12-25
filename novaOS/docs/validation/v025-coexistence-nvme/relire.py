@@ -18,7 +18,7 @@ inv = run_path(str(ICI.parents[2] / "tests/vtd_natif/superviseur_nvme.py"))
 registre = run_path(str(ICI.parents[2] / "tests/vtd_natif/registre_nvme.py"))
 alias = run_path(str(ICI.parents[2] / "tests/vtd_natif/alias_nvme.py"))
 exiger = ancien["exiger"]
-OS = "e6fbb86f536442b915d842fc7c46e3fa4cede97b"
+OS = "2a62731d9518c97cdb3a5ab73f370938aa00c9ca"
 NOYAU = "c2f783ab49d9b005359a4f67db3a471085a73900"
 
 
@@ -39,7 +39,7 @@ def valider(d):
         exiger(len(recu) == 10 and recu["novaOS"] == revision, nom)
         return {k: v["commit"] for k, v in recu.items() if k != "novaOS"}
 
-    base = composants("base-recu.json", "2bd158ce2e9e90e67b31302b739cfbbd9d01a63f")
+    base = composants("base-recu.json", "8414004469ceac7074a7c74c6c4ecbcd2c11c8be")
     exiger(base["novaKernel"] == "947f7d3f115a80a62cf22c10df5022996da654b7" and
            base["novaDrivers"] == "af5747080584ada2f88130b2bdcec0f74b793dea", "bases")
     exiger(composants("recu.json", OS) == dict(base, novaKernel=NOYAU),
@@ -281,7 +281,7 @@ def invite(d, reference):
            "54 mutations de coexistence rejetées sur copies." in commun.getvalue(), "coexistence")
     print(commun.getvalue()[len(mesures.getvalue()):], end="")
     entrees = produits(d)
-    exiger(comparaison["revision"] == "23a7ed91c2237de5e5f5c237d734ec9d7e0ccb2a", "référence des chargeurs")
+    exiger(comparaison["revision"] == "b94fd590a6ef83e5ffc8996cb10048c2af57602b", "référence des chargeurs")
     # enroll-config inscrit le condensat de la configuration du candidat.
     # Les empreintes de PE doivent donc être vérifiées dans leur propre série.
     chargeurs = [l.split() for l in (d.parent / "chargeurs").read_text().splitlines()]

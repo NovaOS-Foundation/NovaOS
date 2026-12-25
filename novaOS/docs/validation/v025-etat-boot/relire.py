@@ -14,8 +14,8 @@ PRECEDENT = ICI.parent / "v025-plan-dynabook/relire.py"
 V2 = runpy.run_path(str(PRECEDENT))
 V1 = V2["V1"]
 exiger, sommes = V1["exiger"], V1["sommes"]
-BASE = "a6119d4d60dee08d2e328526bb4feb5a1b609b68"
-CANDIDAT = "83af3a0ae5d59b2e98c3a43ff72f5b78662d5c70"
+BASE = "802d2a81a593e70e3054898a6242cbf3dbbfe80e"
+CANDIDAT = "b8e395454fe55e5caf5f2b61e24ba9968452d173"
 HISTORIQUE = "30f21d7b021c8cf22328b95ce2095f2f681d613755445019a1dcaa1291975942"
 
 

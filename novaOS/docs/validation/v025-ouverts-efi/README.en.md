@@ -30,7 +30,7 @@ QMP `query-pci` independently confirms **0000:00:05.0**, 1af4:1001, I/O BAR0 at 
 
 ## Runs and limits
 
-One integrated product `0d9a643e7c7743699f574f3dc748d893cfc775f2`, four Q35 x86_64 TCG series, one vCPU, no NIC. Each row covers TGP and ALX together.
+One integrated product `8ed4b8c7629504127893d2187184d74098e99232`, four Q35 x86_64 TCG series, one vCPU, no NIC. Each row covers TGP and ALX together.
 
 | Format and memory | Boots | Final closed-domain verdicts | Rejected mutations per host ISA |
 |---|---:|---|---:|

@@ -4,10 +4,10 @@
 
 | État / State | NovaOS | NovaKernel |
 |---|---|---|
-| Témoin / Baseline | `424434726950a4bac1bfa647389bfa1a86220aa7` | `18b002f5c47e360c0d339bd86f56fa379e785a79` |
-| Prise / Take | `380514563cdd4ca7921855906063337333214465` | `59258734af49881158d058530e39a4de3a8d2665` |
-| Suivi / IRQ tracker | `def2331e2951f5c17a84ecab81cc0b7f9a819237` | `199454df5cc770ea83e9d0816c4175b95c74f094` |
-| Retrait mesuré / Measured retirement | `e30e66d8ba2d062b6b4ff25c2443b12abf518db5` | `10ddef3f222e9a4aa59dbff2a86c4ca17123eb09` |
+| Témoin / Baseline | `d0100074e7b6240e1e6a7e60b2e6fc02887cb4ad` | `18b002f5c47e360c0d339bd86f56fa379e785a79` |
+| Prise / Take | `8e3e68077de3fdf9148062ab2b97613cd33781e0` | `59258734af49881158d058530e39a4de3a8d2665` |
+| Suivi / IRQ tracker | `7d78a9107718cfdfea18eb4331b6975024f6a605` | `199454df5cc770ea83e9d0816c4175b95c74f094` |
+| Retrait mesuré / Measured retirement | `2a6ab9e7f052cb6dae93fe3cb847f0cacc41572b` | `10ddef3f222e9a4aa59dbff2a86c4ca17123eb09` |
 
 NovaDrivers `e166f119f2294446e3767ccb8ce14d7d8847be97`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. Neuf fournisseurs contrôlés. Les reçus Drivers, Auth, KeyStore ou Net incorporent aussi des éléments propres à la révision NovaOS. Sur les quatre états, les commits et arbres inclus ont été comparés aux objets Git correspondants et les identifiants intégrateur vérifiés avant de comparer les huit voisins. Une comparaison brute de ces reçus signalait donc des écarts légitimes. Seul le verrou Kernel évolue, trois étapes de 3, 2 et 1 remplacements, quatre sources distinctes sur 252. L’ultime commit de documentation ajoute ce dossier et ses recettes.
 
@@ -32,7 +32,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 mkdir "$b" "$a"
 mkdir "$b/tmp" "$b/OS-build"
 espace
-base=424434726950a4bac1bfa647389bfa1a86220aa7
+base=d0100074e7b6240e1e6a7e60b2e6fc02887cb4ad
 git clone --local --no-hardlinks --no-checkout --no-tags --template= "$O" "$b/source"
 git -C "$b/source" checkout --detach "$base"
 (cd "$b/source" && assemble "$base" "$b/temoin") > "$a/assemblage-avant"

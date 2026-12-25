@@ -4,7 +4,8 @@
       "cycles": [
         {
           "annonces": [
-            "e1000e_irq_msi_notify MSI notify 0x1"
+            "e1000e_irq_msi_notify MSI notify 0x1",
+            "e1000e_irq_msi_notify MSI notify 0x80"
           ],
           "cadres_rendus": 8,
           "did": 1,
@@ -12,16 +13,16 @@
           "epoque": 2,
           "incarnation": 1,
           "index_irq": 6,
-          "irq_invite": 2,
+          "irq_invite": 3,
           "pid": 1,
           "rappel": 10,
-          "remappages": 2,
-          "remappages_au_jalon_actif": 2,
+          "remappages": 4,
+          "remappages_au_jalon_actif": 4,
           "retour": 0,
           "suivi": null,
           "trames": [
-            "496f5350e1d9de85deb85cce7d458172ad2f83816e1be7c4453d96bd498ebc9e",
-            "36258cdbb50507b109fa1e053991af253d1e300d3a389f7a7cd8a81457269d46"
+            "ec53241804b0b4e8fc36e0fab394e6d95477a859d7af62d73a8fd89c0b6b085a",
+            "e5ae50d17e7dab10703944e9e0de5dd39bccb0fbc1306dd5658b28810f13e16c"
           ],
           "wait_apres": 10,
           "wait_avant": 7
@@ -44,8 +45,8 @@
           "retour": 0,
           "suivi": null,
           "trames": [
-            "496f5350e1d9de85deb85cce7d458172ad2f83816e1be7c4453d96bd498ebc9e",
-            "36258cdbb50507b109fa1e053991af253d1e300d3a389f7a7cd8a81457269d46"
+            "ec53241804b0b4e8fc36e0fab394e6d95477a859d7af62d73a8fd89c0b6b085a",
+            "e5ae50d17e7dab10703944e9e0de5dd39bccb0fbc1306dd5658b28810f13e16c"
           ],
           "wait_apres": 17,
           "wait_avant": 14
@@ -54,22 +55,22 @@
       "lectures": [
         2,
         3,
-        130,
-        133,
-        135,
-        135,
-        264,
-        266,
-        268,
-        268
+        14,
+        18,
+        23,
+        24,
+        118,
+        121,
+        125,
+        125
       ],
       "profil": "multi-msi",
       "sha256": {
-        "controle.json": "4900587b48e37e2b12183016d7cf69564139b79bca62c22bf2717520285733ae",
+        "controle.json": "8f861c231105dba5cf870155d5c127b9ec1b3515fad461bb1595729a91854239",
         "entrees.json": "48701ce2f3d88071233f3e56d4c3056c77bbdc5f32978859dd69a33b94c9c90d",
-        "ethernet.pcap": "7086323dfc7bc3771ed48125f965310dc21880b84005c729fcdac138c6eccd9d",
-        "qemu.log": "536413a717cbb9d546c6d45f09723f5ddfa68fc80c681f16e60ba55d7286e6e4",
-        "serie.log": "29d68b91a1a01216a4c51ff5f64a873fc51009bd7e286679317600ac3075a352"
+        "ethernet.pcap": "a53a3c440ec743c39a832de99a10756f20f8013ef4eeb4bcc8433b5397d5b7d3",
+        "qemu.log": "d3f5e3e5d146e92d005fe06a55e45c624605bd40ed7379669a14b71d5da53f10",
+        "serie.log": "69a4f3a964a8b4fc059a4d3e2a5a76a48f392d39db15e7632ec4e472c3e288ad"
       },
       "terminal": "VTDM terminal Ok(())",
       "trames": 4
@@ -104,8 +105,8 @@
           "retour": 0,
           "suivi": null,
           "trames": [
-            "28154ad61e6430606c688462e4372c5234687fc5397945d9baec3a4d51c32865",
-            "d333ab89e5b6e3fa2b6cf3a8cc13c1590f530c412d15f95f5d8b59a68bad1d3e"
+            "8e5075d11f0513e2c2e037e05abe762d89022f46be81271b85a9f70d9737bccf",
+            "7af775f0691f5599911892ec47a1c5be326e40c97ac4ec5c2b947addd08bdee7"
           ],
           "wait_apres": 10,
           "wait_avant": 7
@@ -138,8 +139,8 @@
           "retour": 0,
           "suivi": null,
           "trames": [
-            "28154ad61e6430606c688462e4372c5234687fc5397945d9baec3a4d51c32865",
-            "d333ab89e5b6e3fa2b6cf3a8cc13c1590f530c412d15f95f5d8b59a68bad1d3e"
+            "8e5075d11f0513e2c2e037e05abe762d89022f46be81271b85a9f70d9737bccf",
+            "7af775f0691f5599911892ec47a1c5be326e40c97ac4ec5c2b947addd08bdee7"
           ],
           "wait_apres": 17,
           "wait_avant": 14
@@ -147,23 +148,23 @@
       ],
       "lectures": [
         2,
-        2,
-        132,
-        135,
-        137,
-        137,
-        257,
-        260,
-        262,
-        262
+        3,
+        133,
+        136,
+        138,
+        138,
+        265,
+        268,
+        270,
+        270
       ],
       "profil": "multi-msix",
       "sha256": {
-        "controle.json": "bf35e6c38a8a18e9b647fd2a466aa21019057111974193973921725666f4fa2b",
+        "controle.json": "d8dbef92ae02292c7e00d2b58850f8636006b53d0acb2950b9d8ebd9aee6220b",
         "entrees.json": "387e3b1551a8c940f3c85eca8a2c910832f5ad7d366e8a11511a37d254cf4a2f",
-        "ethernet.pcap": "41ee9ef932d30ff0c98bbac198713041a047c25eb74ce3f5a4cadabfe01286d8",
-        "qemu.log": "4aad460824d8a2d3d0dfb15a3a3eadb5136633d0c11acda8d63e2cf1e716ef25",
-        "serie.log": "64bde3a3999c7ec21cfb3fd7700074e2d17d4a148978cb3e9eba1aeccb82dca0"
+        "ethernet.pcap": "4c55ad81b534c78021921e6c4a5a9da7a184ec687009ae8f5a8ad366f6515d9f",
+        "qemu.log": "658954f6c9479a4368151c0fd460b6c85ed87e11e415ec027e977af425909ca7",
+        "serie.log": "5959870e5015ddda518021a8ab8559b2642bc61dbdc55ef710616cfafecbe086"
       },
       "terminal": "VTDM terminal Ok(())",
       "trames": 4
@@ -172,18 +173,18 @@
       "did": 1,
       "lectures": [
         2,
-        3,
-        6,
-        7
+        2,
+        4,
+        4
       ],
       "profil": "multi-faute",
       "retenus": 6,
       "sha256": {
-        "controle.json": "383a144b3432e3348a1137f78eefd7ec2ed6b931e1475e7a9e25068553891a75",
+        "controle.json": "2904350d4ccd2f8a8378afe1ba6bbc9025bbb13dd1d5277ef7c424e1b3e09647",
         "entrees.json": "9136ec2637db3a2cdf2fab83b8d65e97452df4329dfcc9064f5c28c536c7c1f5",
         "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
-        "qemu.log": "42b6dd8fb31eab4a9b9c5d5486f4046726bfb495c8b36fdd7301a8686825bb17",
-        "serie.log": "54b391046b97638c8a38b210b544ba7241a4ef17e701bdf39bc8a0fe6aff287f"
+        "qemu.log": "d5e2d8451210c2ea894c3340eeaf235ac3ec168a50d73337e2a5ee5e7f3665e0",
+        "serie.log": "9693cb87884d3959c1363304edc6c9d1dab6d6c06bc6e7a4b559aeb5b4e5604b"
       },
       "terminal": "VTDM terminal Ok(())",
       "trames": 0
@@ -192,19 +193,19 @@
       "did": 1,
       "lectures": [
         2,
-        4,
-        84,
-        87,
-        87
+        2,
+        127,
+        129,
+        129
       ],
       "profil": "multi-piloteperdu",
       "retenus": 8,
       "sha256": {
-        "controle.json": "1b475c096215afffd60908a8a817aea45807832edd359e62de9890eff940b31e",
+        "controle.json": "7ae1b43db63454fe36fc98ae1a04c421cb5ac04b274b22e85249a750243ea827",
         "entrees.json": "efc2a18ecb507b92a798d3f90b82c8b944f26f87223d48bb9cd0acf50abae479",
-        "ethernet.pcap": "1521520eae3140c7f04c358a794dd78be6a320aaecc9e7a0bd251754fd853540",
-        "qemu.log": "5ea9b07585fdcbd77690ada2b7f2f71719d33ab09fa532ffe9b5bd51c35c8b2b",
-        "serie.log": "96bdccea97a799488651f2fe864b08dc0ef35c509a341bd7b05f7717170ad9a0"
+        "ethernet.pcap": "c8f59979d5a5683911beabb3cb2f9e054c0655bd89dd79e9c381cbf69cd9b09d",
+        "qemu.log": "8790d3b1f5d3e51d2a8f0166329766ceb967e7602f8c0342b5ae1afed9d4de84",
+        "serie.log": "f85cb250b71b98989ff3accf0e23a1dab9fe006712bf21e6d7024a321131fa8e"
       },
       "terminal": "VTDM terminal Ok(())",
       "trames": 2
@@ -214,7 +215,7 @@
       "sha256": {
         "controle.json": "63b8843932643f361c73b921ae8708f8481401fd66c89e813f8ca0b8ec9803f3",
         "ethernet.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
-        "qemu.log": "30e1642469d1d2879d3325856a8d3c440ce449fbefc67ae2bac977013e79eb72",
+        "qemu.log": "993b9106c71a8df3cce22245c076a8be503c95b050e7e6028142f95ee3330bd9",
         "serie.log": "dd0b0fc85a38e72ab799b6fe7df01488ced9184d973365b27bc4d89c68ce45dd"
       },
       "terminal": "VTDM terminal Err(\"pilote ou retrait incomplet\")",
@@ -224,5 +225,5 @@
   "elf": "bfc8abb4cd88ab506d3c29c8fe9ab23f6f984afb20f46343719e3c81d74455af",
   "noyau": "39c57541b56cd6fdc82fc3f1f226cc268efedfaf434b0d2f21b865f0f65a5e74",
   "pilote": "723a2278c96101677c24e0d1f7c4bb7fbb79e21bd10c6ed19700b326bb3b3c51",
-  "revision": "d701c6531a770fd06748e7945de8dbda78908a02"
+  "revision": "81505647937228e7f6a5188109adc097836699e5"
 }

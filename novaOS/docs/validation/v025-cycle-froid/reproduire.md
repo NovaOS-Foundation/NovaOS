@@ -12,8 +12,8 @@ Darwin ARM64, Rosetta x86_64, Python 3.15.2, rustc 1.99.1 `58cf8f9c3`, Cargo 1.9
 set -eu
 umask 077
 : "${REPOS:?}" "${BASE:?}" "${TECH:?}" "${HISTORY:?}" "${REPORT:?}" "${BUILD:?}"
-test "$(git -C "$BASE" rev-parse HEAD)" = 941c7f1a532104a71449913b8993732c537f9555
-test "$(git -C "$TECH" rev-parse HEAD)" = 8c1633f6ed988a1efc002f7accfeed663f6fa10f
+test "$(git -C "$BASE" rev-parse HEAD)" = 07c1c156fab50c05126ad07d2217bdf6405ddae3
+test "$(git -C "$TECH" rev-parse HEAD)" = 67f29e67504c1c8a71d80d82e916a6b351421fd7
 L="$BUILD/NovaOS/natif-20261209"
 mkdir -p "$BUILD/NovaOS"
 mkdir "$L"

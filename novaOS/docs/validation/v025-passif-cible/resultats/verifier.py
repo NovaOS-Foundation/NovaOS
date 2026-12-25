@@ -38,7 +38,7 @@ def read(root):
         digest, photo = line.split()
         require(photo in ("IMG_5742.HEIC", "IMG_5743.HEIC") and
                 hashlib.sha256((root / photo).read_bytes()).hexdigest() == digest, photo)
-    rev = "b2f30dcf5c37de29fca37745488861fda865c1ee"
+    rev = "db8f42c0e27b73a8a64747faafbfde5b4c36db64"
     tech = load("tech")
     require(tech["novaOS"] == rev, "assemblage")
     require(tech["novaDrivers"]["commit"] == "627789da558e092657d367536920fa60aaa39afc", "pilotes")

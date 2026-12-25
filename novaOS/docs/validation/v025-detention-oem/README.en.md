@@ -6,7 +6,7 @@
 
 | Component | Reference | Measured candidate |
 |---|---|---|
-| NovaOS | `86c396bd8e1428cbf036cc987d8f0fcc2426102c` | `bdbe260888219a49b7abcd0253e05e34c3985df9` |
+| NovaOS | `7db9cfbb6959e04cd870572a2884589e987ffba0` | `34f4074234ef2202283ac231bfe669fde850249e` |
 | NovaKernel | `0614080cacdba128928cdac3e0678b4a7b15fc59` | `ab0d48c2ff556ef5ee64ac26bc9908c06abd9750` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` | unchanged |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | unchanged |
@@ -71,7 +71,7 @@ Darwin ARM64, macOS 27.2.1, rustc 1.99.1. A `rust-objcopy` SIGABRT warning while
 
 [Guest measurements](invites.json) · [NET4 balances](net4.json)
 
-* NET4 runs separate kernels and actors. On Arm all 78 differing .rodata bytes map to 58 locations in `ipc/mod.rs` (57 shifted by 84 lines, one by two). The x86 differences per segment are 0, 1,069,308, 4,238,095 and 672 bytes. Both actors match the earlier NET4 reference `c3adc7ca2f104fa8e3f8c357883d04838ca05a6e` and appear once in their respective kernels. The comparison initially looked up the historical folder `net4-produits` after both logs passed. Using the correct folder `produits` and verifying both sets of hashes allowed offline completion without another boot.
+* NET4 runs separate kernels and actors. On Arm all 78 differing .rodata bytes map to 58 locations in `ipc/mod.rs` (57 shifted by 84 lines, one by two). The x86 differences per segment are 0, 1,069,308, 4,238,095 and 672 bytes. Both actors match the earlier NET4 reference `f981d6c75283b33f1fdae0686b705f4e4ecc2178` and appear once in their respective kernels. The comparison initially looked up the historical folder `net4-produits` after both logs passed. Using the correct folder `produits` and verifying both sets of hashes allowed offline completion without another boot.
 * Q35 Ring 3 and ArmVirt/GICv2 EL0 NET4 exercise processes, PORTAL, notifications and the laboratory deposit. Per ISA, eight inhibited lots, ten active and 27 refusals. Of 4,104 TX and 4,044 RX commitments, 4,100 and 4,040 settled respectively. Four debts per direction remain accounted for. The ten active lots returned 1,557 pages and retained 1,038. Readers correlate Ethernet, IPv4/IPv6, DHCP, DNS, UDP and TCP and reject 793 NET4 mutations and 24 lot accounting changes. Trace mutations are offline checks.
 * Q35 emulated 82574L profiles `multi-msi`, `multi-msix`, `multi-reprise` and `multi-neuf` each completed two eight-frame retirements with no open loans. `retard` retains uncollected TX and offered RX with no readmission. In `novaOS/tests/vtd_natif/banc.py`, all five use `sata=off` and `virtio-blk-pci,addr=06.0,drive=interne,disable-modern=on,romfile=` for the `sata.raw` canary. Autonomous SATA/AHCI and NVMe reads remain scoped to historical PCIe 2 evidence.
 * Ordinary kernels run single-vCPU `smp-test`, 1,000 IPC iterations each. Nine sequential 384 MiB boots cover x86 layout changes and modified products. Inactive stores checked before and after each boot, copies removed and lock released. No load, general SMP race or memory pressure test. The 4, 16, 32, 64 and 128 GiB points are omitted because this change introduces no new guest RAM dependent translation, ring geometry or allocation policy. Physical boot menu, UTM and additional profiles were not exercised. No guest calls the new OEM ownership path.

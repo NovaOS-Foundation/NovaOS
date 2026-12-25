@@ -29,12 +29,12 @@ Les tailles 4, 16, 32, 64 et 128 Gio et les séries 257/513 sont omises pour ce 
 
 | Composant | Révision mesurée finale |
 |---|---|
-| NovaOS | `60dd4fd75d25cb9ab34c303e5957cf7c2f45b767` |
+| NovaOS | `271b0522d2089b8ed78a3dbebd3898f25b774c58` |
 | NovaKernel | `d2bed1728ac64de550e3fda9e54b7a66b78f787d` |
 | NovaDrivers | `623aa23274634f0c746f048121b37cbb0dbe33de` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
 
-La première compilation OEM (`d106f131`) a échoué sur l’import de la borne FRAME. La correction utilise la même définition dans les compositions hôte et invitée. Le candidat intermédiaire `a8c4f8ba` a passé 28 démarrages, avec le lecteur `eb0bc11c`. Sa source RAM préparait la dernière valeur BMSR avant la résolution et reprenait l’identité initiale. La correction de l’ordre et la régression `bmsr-final` ont été qualifiées sur le candidat final. Le premier modèle présentant cette limite figure dans `d106f131`. Les avertissements de l’outil rust-objcopy concernent sa recherche de libLLVM. La construction réussie puis la dérivation explicite par llvm-objcopy sont identifiées séparément.
+La première compilation OEM (`73de7d26`) a échoué sur l’import de la borne FRAME. La correction utilise la même définition dans les compositions hôte et invitée. Le candidat intermédiaire `589ba40c` a passé 28 démarrages, avec le lecteur `3ee8e964`. Sa source RAM préparait la dernière valeur BMSR avant la résolution et reprenait l’identité initiale. La correction de l’ordre et la régression `bmsr-final` ont été qualifiées sur le candidat final. Le premier modèle présentant cette limite figure dans `73de7d26`. Les avertissements de l’outil rust-objcopy concernent sa recherche de libLLVM. La construction réussie puis la dérivation explicite par llvm-objcopy sont identifiées séparément.
 
 ## Conservation et ressources
 

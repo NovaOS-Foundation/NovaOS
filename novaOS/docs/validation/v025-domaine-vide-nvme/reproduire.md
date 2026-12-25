@@ -6,23 +6,23 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `0a91492929351b636587f81efe5abbca7e9b6fec` |
+| NovaOS départ / baseline | `1c74711e693ff4d3e329f8337c241aeaf15c617d` |
 | NovaKernel départ / baseline | `c2f783ab49d9b005359a4f67db3a471085a73900` |
 | NovaKernel domaine RAM / RAM domain | `3207bef7ef5a24ae491a7eed1df4ad417244e316` |
 | NovaKernel durée et titulaires / lifetime and holders | `a3d0d568e5fa53f655b751799aa22021224b663b` |
 | NovaOS lecteur / reader | `60dd5c227999ffc24c676197aa77944029fa0f45` |
 | NovaKernel intégré / integrated | `31027e10b2a8374c79c7d0a7df2094c87c37b807` |
-| NovaOS mesuré / measured | `c332fc49dfb56b7e6a378b425236c727ecf4d0da` |
+| NovaOS mesuré / measured | `b2f24d128aa46bdc235d6ee6bd878d89e73bfae8` |
 | NovaDrivers | `af5747080584ada2f88130b2bdcec0f74b793dea` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
-Lecteur de réception / Acceptance reader · `35b6d24810c4aa91ec58ca21a1125e7d9b9a2d11`
+Lecteur de réception / Acceptance reader · `434d110b6294fc0fbc744bbea641823fea53d4d9`
 
 ## Vérifier sans démarrer · Offline replay
 
-Depuis cette remise, vérifier les deux séries de référence et le nouveau lot privé. La comparaison des cinq scénarios prend les commandes de [0a914929](../v025-coexistence-nvme/README.md). Le lecteur de son contrôle de coexistence conserve sa référence [2bd158ce](../v025-voisin-invite/README.md).
+Depuis cette remise, vérifier les deux séries de référence et le nouveau lot privé. La comparaison des cinq scénarios prend les commandes de [1c74711e](../v025-coexistence-nvme/README.md). Le lecteur de son contrôle de coexistence conserve sa référence [84140044](../v025-voisin-invite/README.md).
 
-From this delivery, verify both reference series and the new private run. Check the five command streams against 0a914929. Its existing coexistence reader keeps 2bd158ce as its own baseline.
+From this delivery, verify both reference series and the new private run. Check the five command streams against 1c74711e. Its existing coexistence reader keeps 84140044 as its own baseline.
 
 ```zsh
 set -eu
@@ -45,7 +45,7 @@ for isa in arm64 x86_64;do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$d/relire.py" "$a" | cmp - "$a/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor c2f783ab49d9b005359a4f67db3a471085a73900 31027e10b2a8374c79c7d0a7df2094c87c37b807
-git merge-base --is-ancestor 0a91492929351b636587f81efe5abbca7e9b6fec c332fc49dfb56b7e6a378b425236c727ecf4d0da
+git merge-base --is-ancestor 1c74711e693ff4d3e329f8337c241aeaf15c617d b2f24d128aa46bdc235d6ee6bd878d89e73bfae8
 ```
 
 ## Construction et essais hôtes · Build and host tests
@@ -67,14 +67,14 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble c332fc49dfb56b7e6a378b425236c727ecf4d0da "$S"
+assemble b2f24d128aa46bdc235d6ee6bd878d89e73bfae8 "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-domaine-vide-nvme-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
 D=novaOS/docs/validation/v025-domaine-vide-nvme
 prev="$t/OS-archives/v025-coexistence-nvme-1312"
 ancienne="$t/OS-archives/v025-voisin-invite-1312"
-assemble 0a91492929351b636587f81efe5abbca7e9b6fec "$b/base" >"$a/base-assemblage.log"
+assemble 1c74711e693ff4d3e329f8337c241aeaf15c617d "$b/base" >"$a/base-assemblage.log"
 "$py" -B - "$b/base" "$S" <<'PY'
 from pathlib import Path
 from hashlib import sha256
@@ -236,8 +236,8 @@ controle;espace
 [[ ! -e "$Q/inactif" && ! -e "$a/q35.log" && -e "$Q/entrees.json" && -e "$a/recu.json" ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 (cd "$S"; shasum -c "$a/verrous-final")
-git diff --exit-code 3a66b2c6942a3c2481f0750ab5495010df6219a0 HEAD -- novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
-git diff --exit-code 0a91492929351b636587f81efe5abbca7e9b6fec HEAD -- "$V/titulaire_nvme_q35.py" novaOS/user "$V/coexistence_nvme.py"
+git diff --exit-code 6b938cf6a6ec2e390bcf92b182fd14b79304c66f HEAD -- novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
+git diff --exit-code 1c74711e693ff4d3e329f8337c241aeaf15c617d HEAD -- "$V/titulaire_nvme_q35.py" novaOS/user "$V/coexistence_nvme.py"
 cmp "$V/titulaire_nvme_q35.py" "$S/$V/titulaire_nvme_q35.py"
 "$LAB" -B "$S/$V/confinement_local.py"
 "$py" -B - "$prev/q35" "$Q" <<'PY' | tee "$a/chargeurs"
@@ -246,7 +246,7 @@ import json, hashlib, sys
 assert not sys.flags.optimize
 p,q=map(Path,sys.argv[1:])
 ref,cand=(json.loads((x/'entrees.json').read_bytes()) for x in (p,q))
-assert ref['revision']=='e6fbb86f536442b915d842fc7c46e3fa4cede97b' and cand['revision']=='c332fc49dfb56b7e6a378b425236c727ecf4d0da'
+assert ref['revision']=='2a62731d9518c97cdb3a5ab73f370938aa00c9ca' and cand['revision']=='b2f24d128aa46bdc235d6ee6bd878d89e73bfae8'
 assert len(ref['acteurs']) == 5 and cand['acteurs'] == ref['acteurs']
 def h(b):return hashlib.sha256(b).hexdigest()
 raw=(q/'limine/bin/BOOTX64.EFI').read_bytes()

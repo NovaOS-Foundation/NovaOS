@@ -6,7 +6,7 @@
 
 | Item | Condition |
 |---|---|
-| Lab candidate | NovaOS `ed2436978f81c92deff28fd7dbe985f52081e23b`, one x86_64 BOOTX64.EFI, 37,888 bytes, no embedded certificate |
+| Lab candidate | NovaOS `5aeb4e8a7dc1acf50c1717c6626f4abcc27ff822`, one x86_64 BOOTX64.EFI, 37,888 bytes, no embedded certificate |
 | File SHA-256 | `6adc8ad9fd10c121cea8777977a5e41490bf75464f22e529836e33131dd97b8b` |
 | Missing fact | The TECRA’s current loading decision for this exact file on the intended path, including applicable revocations |
 | To proceed | Establish acceptance, review fallback risks and the return procedure, then obtain separate owner approval naming the machine, firmware, medium, digest and scope |

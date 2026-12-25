@@ -8,9 +8,9 @@
 |---|---|---|
 | NovaKernel | `4d2079b1fe7ec0433b429342ed7ba222a5218f02` | `e882f61cb0b0815db7788300e8e0d8f1fb47a451` |
 | NovaDrivers | `38799c105f02494b4f5020d7c0ce185ceec5ed3d` | `3b2e8cded2fea641916db6fb36408809828bceaa` |
-| NovaOS | `ed278457640099476db5c444c7a4d0afe9a98097` | `e25b5680c7e703f19f3d50e0631630a6f82ac22b` |
+| NovaOS | `bb41d03f22790bd113c34818d0ddc0f7f8edc82f` | `b6b03b4ab95e1e24880906137e027621703e6510` |
 
-Les deux chaînes de verrou ajoutent chacune deux arêtes nominatives. Les sept autres verrous restent identiques. Les premiers enfants 3d06b31a, df6e3acc et 99c3a91c ont servi à la mise au point. Tous les résultats ci-dessous portent sur les entrées finales du tableau, sauf mention historique. Le commit de rapport ajoute ce dossier. Le gel 33bfa7c6 et les travaux suspendus sont conservés.
+Les deux chaînes de verrou ajoutent chacune deux arêtes nominatives. Les sept autres verrous restent identiques. Les premiers enfants 3d06b31a, df6e3acc et 5b017fd0 ont servi à la mise au point. Tous les résultats ci-dessous portent sur les entrées finales du tableau, sauf mention historique. Le commit de rapport ajoute ce dossier. Le gel 33bfa7c6 et les travaux suspendus sont conservés.
 
 ## Décision de trajet dans NovaKernel
 

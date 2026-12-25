@@ -4,7 +4,7 @@
 
 | Dépôt / Repository | Témoin / Baseline | Mesuré / Measured |
 |---|---|---|
-| NovaOS | `65e89a1e2964c135c8567cebcc115e0951273b9c` | `2c90698f385383a210e3fade719d8cc6a8ada5aa` |
+| NovaOS | `7e58bc4aea09480a8af3d7f50a608404c9a24d0d` | `57f75a24f32bdac6fcd31c23e8873f21e70071fd` |
 | NovaKernel | `a419c3b953520d7e4a10a2dd74a0ae15193342de` | `18b002f5c47e360c0d339bd86f56fa379e785a79` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` | = |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | = |
@@ -31,7 +31,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 mkdir "$a" "$b"
 mkdir "$b/tmp" "$b/OS-build"
 espace
-assemble 65e89a1e2964c135c8567cebcc115e0951273b9c "$b/temoin" >"$a/assemblage-avant"
+assemble 7e58bc4aea09480a8af3d7f50a608404c9a24d0d "$b/temoin" >"$a/assemblage-avant"
 D5=novaOS/boot/diagnostic-5u
 cp -R "$b/temoin/$D5" "$b/sonde"
 mkdir "$b/diagnostic-5e"

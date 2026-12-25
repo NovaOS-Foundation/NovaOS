@@ -19,7 +19,7 @@ This supplements the preserved [pre-run record](../README.en.md). A8 stays close
 
 No further shutdown detail needed. Normal return does not measure storage writes or internal device state. Preparation excluded setting changes and required readback. Record the reported circumstances and traceability gap without inferring future permission. No Secure Boot qualification. The MOA alone handles physical media.
 
-Reported candidate `e7c02ef7f41b1ad971fa5228235e255ee5af8c13`, expected raw image SHA-256 `31555fe0eb83fc5b63f68a53a43f0694f91987ac4716628323a3ac81b1ce7048`. Full medium identity is unverified. Interpretation through the [probe](../lectures.md) depends on this attribution. Three context checks bracket two readings. There is no atomic snapshot, sizing probe or proof between samples.
+Reported candidate `d8485bf0489c0b7bd2fae3228bf84ae3916a7e8b`, expected raw image SHA-256 `31555fe0eb83fc5b63f68a53a43f0694f91987ac4716628323a3ac81b1ce7048`. Full medium identity is unverified. Interpretation through the [probe](../lectures.md) depends on this attribution. Three context checks bracket two readings. There is no atomic snapshot, sizing probe or proof between samples.
 
 ## D · Intel I219-V13 / TGP
 

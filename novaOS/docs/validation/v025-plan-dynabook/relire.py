@@ -15,8 +15,8 @@ ICI = Path(__file__).resolve().parent
 PRECEDENT = ICI.parent / "v025-dynabook-remise/relire.py"
 V1 = runpy.run_path(str(PRECEDENT))
 exiger, sommes = V1["exiger"], V1["sommes"]
-BASE = "ad90c1dcdb8c81fc368a80109e41404c6e735b17"
-CANDIDAT = "1fd2f7ff8947978a6f874a96f40ee31d580f7e18"
+BASE = "e0d79471018eff68f586d19c7a83e873f380343b"
+CANDIDAT = "0eb75b1a2177ab2cbcaec59e06bd60160467e435"
 HISTORIQUE = "463e6f9edd92ae71a6db4bd584f93afbcfb9c9f177b210986ab6edb209a95380"
 
 

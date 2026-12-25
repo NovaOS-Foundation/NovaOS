@@ -6,8 +6,8 @@
 
 | Reference | Value |
 |---|---|
-| NovaOS baseline | `97f3ef62391cccb4bae1ca3dedeb2ec954e7c301` |
-| Built candidate | `ed2436978f81c92deff28fd7dbe985f52081e23b` |
+| NovaOS baseline | `7acfac8885e9ad57d002aef1b2e91308fae6bcd6` |
+| Built candidate | `5aeb4e8a7dc1acf50c1717c6626f4abcc27ff822` |
 | BOOTX64.EFI | `6adc8ad9fd10c121cea8777977a5e41490bf75464f22e529836e33131dd97b8b` |
 | Size | 37,888 bytes on disk, 49,152 bytes loaded, twelve 4 KiB pages |
 | Private archive | `OS-archives/v025-unique-dynabook-1312`, 34 records, manifest SHA-256 `f25fbf33076db15c7cfcd4ec1daad8629c1d420e61388a6e83bde4eaa1af0056` |
@@ -29,7 +29,7 @@
 | Comparison | 18 paired paths with equal geometry produced the same decision text and ten shared counters. Full synthetic case with 3 PCI identity reads, 3 Command reads and 1 class. Additional wrapper checks used 2 protocol queries, 6 map calls including 2 sizing calls and 6 temporary allocations released. Maximum measured width 74 columns, 23 lines during the photo and 24 at completion. |
 | Prior editions | 53 parent, 48 diagnostic and 88 plan cases per ISA with and without UBSan. Logs and three reference PEs matched byte for byte. Intermediate COFF objects differ in timestamps, checked on in-memory copies. The earlier parent and child occupied separate spans of 12 and 11 pages. The old host fixture represented a two-page diagnostic and the current fixture represents twelve. |
 | Q35 x86_64 | One boot, 384 MiB, 1 vCPU, no NIC or SMBIOS substitution. D then V once, mismatched product and BIOS, no PCI scan. 41 identical samples from 6.970 to 21.527 s, spanning 14.557 s for a requested 15 s. OVMF reported the return, invoked the application again and reached timeout at 35.005 s without a second diagnostic. Separate QMP shutdown. 331,776 bytes read from the CD and zero writes to it. Ten offline trace mutations rejected. |
-| Limits | The guest ran the off-target path. The full matching path is synthetic. Larger memory sizes, other menus and network and storage profiles have no changed path to exercise here. No field image, PC or USB test, signing or active variable store inspection. Live, A8 and e61efb0e preserved. |
+| Limits | The guest ran the off-target path. The full matching path is synthetic. Larger memory sizes, other menus and network and storage profiles have no changed path to exercise here. No field image, PC or USB test, signing or active variable store inspection. Live, A8 and 7fde4fa2 preserved. |
 
 ## Evidence
 

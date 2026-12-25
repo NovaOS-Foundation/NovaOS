@@ -21,8 +21,8 @@ def verifier(a):
                             "cb7dbd7578c478f65627ca820983dba94822d0a7435aaa7f4ed5c1da45182017"),
     }
     entrees = []
-    for nom, revision in (("recu.json","0f17c44e123921f83ae02545ad4a2e5feca5b4cd"),
-                          ("recu-final.json","908c7d0333ba1a6437c9dd28a20a9c8e54552dcb")):
+    for nom, revision in (("recu.json","ef69423e5c12129a6bea27b36faa87b80f893e30"),
+                          ("recu-final.json","77806df9c38e8da7123489f4c8df041191646c52")):
         contenu = (a/nom).read_bytes()
         exiger(hashlib.sha256(contenu).hexdigest()==attendus[nom][0], nom)
         r = json.loads(contenu)

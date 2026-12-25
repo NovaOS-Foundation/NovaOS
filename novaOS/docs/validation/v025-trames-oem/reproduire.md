@@ -1,6 +1,6 @@
 # Recette de vérification
 
-Utiliser le dépôt Foundation NovaOS et les neuf dépôts locaux épinglés. Les sources invitées sont celles de `3afeaf64265f7a1a2004d08d5a347b1a18cde6d9`, le témoin hôte corrigé est celui de `7e61612fe6fa73e8042128ff8fe96c042a6d1ec7`. La sélection explicite du lecteur est validée à `032800d68925f9a86ac7d6747b639fd70781ef47`. [Résultats](resultats.json) · [Rapport](README.md) · [English](README.en.md)
+Utiliser le dépôt Foundation NovaOS et les neuf dépôts locaux épinglés. Les sources invitées sont celles de `377dd55673140efefb43e04ad16f7e8b65190d07`, le témoin hôte corrigé est celui de `b85c3102ca0040c5b57640c4150101de95ce0c48`. La sélection explicite du lecteur est validée à `8aac633548c6d1bc3110c8cbdb38fdf331641cea`. [Résultats](resultats.json) · [Rapport](README.md) · [English](README.en.md)
 
 ## Vérification des preuves conservées
 
@@ -37,8 +37,8 @@ espace
 mkdir "$a" "$b"
 mkdir "$b/tmp" "$b/OS-build"
 controle
-print -r -- 3afeaf64265f7a1a2004d08d5a347b1a18cde6d9 >"$a/mesure-1"
-print -r -- 7e61612fe6fa73e8042128ff8fe96c042a6d1ec7 >"$a/mesure-2"
+print -r -- 377dd55673140efefb43e04ad16f7e8b65190d07 >"$a/mesure-1"
+print -r -- b85c3102ca0040c5b57640c4150101de95ce0c48 >"$a/mesure-2"
 for id in 1 2; do
   rev=$(cat "$a/mesure-$id")
   for lock in components/*.lock.json; do

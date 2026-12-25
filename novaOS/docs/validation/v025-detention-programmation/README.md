@@ -8,12 +8,12 @@
 
 | Dépôt | Entrée | Révision mesurée |
 |---|---|---|
-| NovaOS | `7572a82a4209458522c08fb10f8748cc04c58e83` | `ddd85c890cac15b3358a59343728e9d5495f3c40` |
+| NovaOS | `4f02cbb6baaefeade9ac58d0fa679b0c20ae1f4d` | `6e6d9b69b260eab04c71496132f555fdb50fe34b` |
 | NovaKernel | `ab0d48c2ff556ef5ee64ac26bc9908c06abd9750` | `2d121dcda3b81e55fe573969e2e2aa922a904873` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` | inchangé |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | inchangé |
 
-Le témoin binaire exact est celui de NovaOS `bdbe260888219a49b7abcd0253e05e34c3985df9`, avant le commit documentaire d'entrée. Seul le verrou NovaKernel change. Les neuf verrous et les refus des chaînes de succession sont contrôlés localement.
+Le témoin binaire exact est celui de NovaOS `34f4074234ef2202283ac231bfe669fde850249e`, avant le commit documentaire d'entrée. Seul le verrou NovaKernel change. Les neuf verrous et les refus des chaînes de succession sont contrôlés localement.
 
 ```text
 Domain.oem → Depot<RecuPrive> → Recu → Box<Detention<K,A>>

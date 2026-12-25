@@ -8,7 +8,7 @@
 
 | Input | Measured revision |
 |---|---|
-| NovaOS | `c3adc7ca2f104fa8e3f8c357883d04838ca05a6e` from `f418f6fd53e4b42d0ada1b73b062abc07b47662e` |
+| NovaOS | `f981d6c75283b33f1fdae0686b705f4e4ecc2178` from `ad68d07644db96cfc8502ae7c44493c3b4ae0bd5` |
 | NovaKernel | `0614080cacdba128928cdac3e0678b4a7b15fc59` from `94768b06a992f1ad3d3f16d9659a90aa1d41c20b` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |

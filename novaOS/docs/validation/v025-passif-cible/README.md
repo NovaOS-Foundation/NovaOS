@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [Fiche opérateur](operateur.md) · [Lectures et effets](lectures.md) · [Rejeu](reproduire.md) · [Résultats et SHA](qualification.json) · [Manifeste](SHA256SUMS)
 
-10 décembre · [Récupération D et M](recuperation.md) à valider par la MOE avant démarrage. Identification seule à ce stade. Accord explicite distinct pour effacer la clé identifiée. Relecture SHA-256 du disque entier obligatoire après écriture. Image inchangée (`e7c02ef7f41b1ad971fa5228235e255ee5af8c13`).
+10 décembre · [Récupération D et M](recuperation.md) à valider par la MOE avant démarrage. Identification seule à ce stade. Accord explicite distinct pour effacer la clé identifiée. Relecture SHA-256 du disque entier obligatoire après écriture. Image inchangée (`d8485bf0489c0b7bd2fae3228bf84ae3916a7e8b`).
 
 **9 décembre 2026. Candidat local pour arbitrage. Aucun support écrit, aucun essai physique.** A8 fermé, v0.25.0 ouverte, gel `33bfa7c6` conservé. Aucune admission, publication ou fusion.
 

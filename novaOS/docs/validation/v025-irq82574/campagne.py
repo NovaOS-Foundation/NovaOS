@@ -10,7 +10,7 @@ from types import ModuleType
 
 ICI = Path(__file__).resolve().parent
 BASE = ICI.parent
-REV = "ef834e2ea041f020f3eba5ad908b073146604091"
+REV = "e5e285321c0dfda0f10842ae3a4b7f581d075b00"
 KERNEL = "a419c3b953520d7e4a10a2dd74a0ae15193342de"
 DRIVERS = "e166f119f2294446e3767ccb8ce14d7d8847be97"
 NET = "2ec802c3eac30bafda509eaa32a383b2714567de"
@@ -31,7 +31,7 @@ def unique(s, a, b):
 
 def historique():
     p = BASE / "v025-net6/campagne.py"
-    source = controle(p, "fe3adb0cde04c0d813dbfcf27b896fbb6460082bf935b15f1d9dd811487657d6")
+    source = controle(p, "c6048156f220cc7df5ac3b81a51d43c47bec7f90ef7593de6c8cd7e8c9f1b48f")
     m = ModuleType("lot6")
     m.__file__ = str(p)
     exec(compile(source, str(p), "exec"), m.__dict__)
@@ -67,7 +67,7 @@ t=$PREUVES/tardif/preuves
 
 def hotes(action):
     p = BASE / "v025-notifications/campagne.py"
-    texte = controle(p, "20b8ff4ff2519f2d9377156880abdb94570252ab9f2e21cd4fff381aaf4aabb8")
+    texte = controle(p, "c905a9fc81191b0fc3e91af8d7f2ce81f0d15d4de08679f661c412fb23dad096")
     m = ModuleType("hotes")
     m.__file__ = str(p)
     exec(compile(texte, str(p), "exec"), m.__dict__)

@@ -6,7 +6,7 @@
 
 | Dépôt / Repository | Entrée / Baseline | Produit exécuté / Exercised build |
 |---|---|---|
-| NovaOS | `948fa1a2df90a04903474d701863a5b211a805ad` | `0a43a4484d90e89b44beb8c29439725e77bd79ca` |
+| NovaOS | `bd0be8833c3767be577f8843f4db7f842e209ae0` | `459aa01fc76355b9ad5f2dd9cef24314a1ad8f12` |
 | NovaKernel | `75d5d12952c92c6310bb616e0deab56ecb2922e0` | `5bfa0331eb14a83cca7db71db37523427254724f` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` | inchangé / unchanged |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` | inchangé / unchanged |
@@ -16,7 +16,7 @@
 | projection_invitee · émission EFI / EFI producer | `7dbd3d2c8fa311f00a93c2ceeae4dd55cc9df3d8` |
 | depot_invite · contrôle PI/GCD / PI/GCD checks | `8dd9f88fc9856a648dc75dcf95e845d737ada63f` |
 | preuves_invitees · scénarios et lecteurs / scenarios and readers | `1b97f1a6aaa1af1103db0a637657811adbb3a186` |
-| NovaOS · lecteur consolidé et résultats / consolidated reader and results | `d24e0f7b9a91609c9cac5be3589ba71aaa028ebb` |
+| NovaOS · lecteur consolidé et résultats / consolidated reader and results | `ac72a236ba74cf2c4b1ba04a74ecbfb90f2a22e9` |
 
 **FR.** Branche `codex/ethernet-pcie-v025`. Reprise contrôlée des trois apports sans fusion de branches. Seul le verrou NovaKernel a changé parmi les neuf. Les ajouts après mesure sont limités à ce dossier. Obtenir la révision de remise avec `git log -1 --format=%H -- novaOS/docs/validation/v025-enfant-efi/README.md`. Les indices 2 et 3 désignent les produits amont et BSP seul issus de la même révision.
 
@@ -75,7 +75,7 @@ set -o pipefail
 umask 077
 t=$(cd ../../.. && pwd -P)
 ref=$t/OS-archives/v025-enfant-1213
-mesure=0a43a4484d90e89b44beb8c29439725e77bd79ca
+mesure=459aa01fc76355b9ad5f2dd9cef24314a1ad8f12
 [[ "$(git rev-parse HEAD)" = "$mesure" && -z "$(git status --porcelain)" ]]
 [[ "$(git -C ../NovaKernel rev-parse HEAD)" = 5bfa0331eb14a83cca7db71db37523427254724f ]]
 [[ "$(git -C ../NovaDrivers rev-parse HEAD)" = 7929b2b5ab7454f6ccdde8e34993b20811839247 ]]

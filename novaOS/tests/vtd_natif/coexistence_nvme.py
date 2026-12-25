@@ -17,7 +17,7 @@ from vtd_edu import require
 
 # Archives du lot livré en 65a388d8. Le candidat mesuré précède les lecteurs.
 MANIFESTE = "8d468f913d41f3fca6d31f28144ca8e403f9188dd567b6b550f4b7006afd352e"
-MESURE = "23a7ed91c2237de5e5f5c237d734ec9d7e0ccb2a"
+MESURE = "b94fd590a6ef83e5ffc8996cb10048c2af57602b"
 ACTEURS = {"manager", "driver", "block", "client"}
 
 

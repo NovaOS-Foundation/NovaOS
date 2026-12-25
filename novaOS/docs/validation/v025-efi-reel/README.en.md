@@ -8,11 +8,11 @@
 
 | Repository | Commit | Scope |
 |---|---|---|
-| NovaOS | `97c4006fab37ed66eff582da926129fb88190e3d` | [Harness](../../../tests/efi_cooperation), regressions and two locks |
+| NovaOS | `e72d1b50f9cfa56a23eefe7fcfbe429b40e8970e` | [Harness](../../../tests/efi_cooperation), regressions and two locks |
 | NovaKernel | `ccd2d20b7d363c9298a47f24ea80fe9200d0226b` | Single-use RAM evidence checked against ordered keys, hashes, outcomes and one final notification in this profile |
 | NovaDrivers | `37907fdeb4781d5cc3971580b7fd35d9f7acc920` | Full private TGP/ALX reply checked before IRQ acknowledgement and credit return |
 
-Bases 0b440f17, f7f3c5a3 and bc1e1d82 remain ancestors. Seven other locks, cold and dormant paths and public ABI are unchanged. The reporting tip adds review material only.
+Bases 988acbf2, f7f3c5a3 and bc1e1d82 remain ancestors. Seven other locks, cold and dormant paths and public ABI are unchanged. The reporting tip adds review material only.
 
 ## Execution
 
@@ -33,7 +33,7 @@ Freeze, bounded agents, domains, routing, storage reservation, five outstanding 
 
 ## Regressions and limits
 
-- The first run at 4dd5c152 with Drivers 7ea11fa2 hit a Python module collision and a reader expectation confusing callback and dispatcher statuses. Six retained traces were reread separately. The current reader loads by path and checks both statuses. All six boots were repeated with the page witness, callback returns and post-exit checks. Counts are separate.
+- The first run at 371230be with Drivers 7ea11fa2 hit a Python module collision and a reader expectation confusing callback and dispatcher statuses. Six retained traces were reread separately. The current reader loads by path and checks both statuses. All six boots were repeated with the page witness, callback returns and post-exit checks. Counts are separate.
 - The initial 7ea11fa2 unchanged-echo check caused a Q35 panic at TGP case 4, exit 12 instead of 0. The private peer swaps stations and transforms the last 38 bytes. Both families now require that reply, generation, sequence, descriptors and cause before acknowledgement. Regression tests cover sequences 1/255/256/257, a raw echo and each independently altered byte. This rule only applies to the private exchange.
 - Separate 384 MiB Q35 Ring 3 and ArmVirt/GICv2 EL0 runs each exercised four TGP and five ALX cycles, 18 processes, two returns and seven retentions. All 1,771 BAIL lines match the prior witness per ISA. Thirty altered traces rejected per ISA. Controller behaviour remains modelled. No integrated EFI-to-transmission run.
 - Per native Darwin ARM64 and Rosetta x86_64 run, 44 tests, eight passive replay tests, two private tests exercised separately with their inputs, five reply tests and 51 VT-d tests. Focused replay overlaps these counts. Models cover 384 MiB and 4/16/32/64/128 GiB. Larger guests were omitted because bounded handoff and message validation leave RAM-dependent allocation and translation unchanged. EFI x64 only. UTM, Live, boot menus, hardware and 82574L replay were outside scope.
@@ -44,6 +44,6 @@ No firmware, policy, remote reference or 33bfa7c6 freeze change. Await review.
 
 ## Reading the evidence
 
-At the measured revision 257 omitted lines and two status substitutions were rejected. Case 3 used keys 2232 then 2233 in this boot only. Accepted guards traversed 43 and 44 logical intervals. Each VM checked its own witness page at sampled boundaries. Two Block I/O handles need not denote two disks. The second campaign fixes two reader errors introduced in 4dd5c152. EFI and full isolated driver campaigns are separate. Multiple bindings, concurrent reconnection, hidden agents and continuous observation of all writes remain outside scope.
+At the measured revision 257 omitted lines and two status substitutions were rejected. Case 3 used keys 2232 then 2233 in this boot only. Accepted guards traversed 43 and 44 logical intervals. Each VM checked its own witness page at sampled boundaries. Two Block I/O handles need not denote two disks. The second campaign fixes two reader errors introduced in 371230be. EFI and full isolated driver campaigns are separate. Multiple bindings, concurrent reconnection, hidden agents and continuous observation of all writes remain outside scope.
 
 The two Q35 campaign types use separate locked inactive copies. Six handoff scenarios share one copy. Originals and protected databases were checked and copies removed. Private evidence retains the first run and counterexamples. No physical medium was prepared.

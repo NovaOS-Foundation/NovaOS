@@ -16,7 +16,7 @@ D=novaOS/docs/validation/v025-prise-froide
 espace
 mkdir "$b"
 mkdir "$a" "$b/tmp" "$b/OS-build"
-assemble 17f0202eda0316207c6a808acbd2a7b3cd77e5cc "$S"
+assemble 5b1f80562545b1bcc440544b4d78f51d98bd175b "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check)
 serie_hote() {
  local nom=$1

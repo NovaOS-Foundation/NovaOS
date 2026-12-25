@@ -106,7 +106,7 @@ def guest(path, elf):
     # does not replace either reader or the negative tests on modified traces.
     result = json.loads((path / "relecture-retrait").read_text())
     waits = json.loads((path / "relecture-qi").read_text())
-    rev = "e478a82b200f2bd9b75758847b57b21d50a9a6a9"
+    rev = "ca23a881095005d8e0e943df4cfaea7544b7849e"
     require(waits["revision"] == result["revision"] == rev, "guest revision")
     require(waits["elf"] == result["elf"] == elf["raw"][1], "measured kernel")
     require(result["noyau"] == elf["stripped"][1], "stripped kernel")

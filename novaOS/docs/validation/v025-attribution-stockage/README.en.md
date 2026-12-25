@@ -4,7 +4,7 @@
 
 **Dynabook TECRA A50-J I219-V13. Physical takeover untested. Software admission requirements unmet. Hardware feasibility undetermined.** The kernel now holds the full storage reservation and can check independent titles against the current domain. The only caller with that domain today is the lab NVMe supervisor. Live lacks both a custody provider and an authorized source for these titles. No active image was built.
 
-**MSI GE62 E2400. Physical takeover untested. Software admission requirements unmet. Hardware feasibility undetermined.** The GM107 veto and the requirements for AHCI, aliases, DMI/PEG and INTx still apply. The reported passive observations on `e61efb0e` retain their original scope.
+**MSI GE62 E2400. Physical takeover untested. Software admission requirements unmet. Hardware feasibility undetermined.** The GM107 veto and the requirements for AHCI, aliases, DMI/PEG and INTx still apply. The reported passive observations on `7fde4fa2` retain their original scope.
 
 ## Responsibilities
 
@@ -21,7 +21,7 @@ The manager accepts NVMe class `010802h` BAR0 without requiring a Q35 identifier
 
 ## New evidence
 
-Two `nvme-registre-lab` boots on Q35 x86_64, 256 MiB, two vCPUs and no NIC. The same ELF was used for both, with four actors identical to those in the corresponding [eea73837](../v025-alias-nvme/README.md) cases. The reservation holds 16 KiB at `0xc000000000` before the first 8 KiB CPU view. The historical registry still handles its own competing requests. Conflicts in the new manager were exercised on the host.
+Two `nvme-registre-lab` boots on Q35 x86_64, 256 MiB, two vCPUs and no NIC. The same ELF was used for both, with four actors identical to those in the corresponding [4994050f](../v025-alias-nvme/README.md) cases. The reservation holds 16 KiB at `0xc000000000` before the first 8 KiB CPU view. The historical registry still handles its own competing requests. Conflicts in the new manager were exercised on the host.
 
 | Case | Driver / block / client and epoch | Commands | End state |
 |---|---|---|---|

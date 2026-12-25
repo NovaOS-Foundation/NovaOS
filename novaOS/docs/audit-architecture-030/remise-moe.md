@@ -18,7 +18,7 @@ La [matrice](matrice.md) donne 45 lots de travail, leurs prérequis, leur cible,
 
 [Objets, arbres, empreintes et passages](sources.json). Les liens Git identifient les objets privés, y compris les commits non publiés. Utiliser localement `git -C ../NovaKernel show SHA:chemin` en remplaçant le dépôt, le SHA et le chemin. Depuis la racine NovaOS, `python3 -B novaOS/docs/audit-architecture-030/verifier.py` contrôle les objets, les ancres, la parité structurelle et le graphe. Fournir en argument le reçu de l’assemblage **mesuré** pour contrôler aussi ses neuf apports.
 
-- Base intégrateur 5b9b4f38, puis candidat mesuré 70d6012c. Seuls les verrous Kernel 84d23581 → 2c0514f9 et Drivers a2e6093b → e947bc16 changent. NovaNet 2ec802c3 et six autres fournisseurs inchangés. Les lignes hors Ethernet utilisent les mêmes entrées pertinentes. CUT est un passage séparé.
+- Base intégrateur 3803e0fa, puis candidat mesuré 52ee1d16. Seuls les verrous Kernel 84d23581 → 2c0514f9 et Drivers a2e6093b → e947bc16 changent. NovaNet 2ec802c3 et six autres fournisseurs inchangés. Les lignes hors Ethernet utilisent les mêmes entrées pertinentes. CUT est un passage séparé.
 - NovaCoreUtils 543aeb99 est verrouillé. La pointe locale 7567578b ajoute un commit documentaire, neuf chemins. NovaFS f38b6404 est verrouillé. cf61fb95 ajoute deux commits de livraison et de reprise, 21 chemins hors moteur. Ne pas substituer ces pointes. Les cinq autres fournisseurs, dont NovaNet, correspondent à leurs verrous.
 - Hors assemblage, NovaUI 303e2269, NovaWM cf27aeb4 (NovaUI.rev concorde) et NovaGPU 8b336f02 sont des prototypes hôtes locaux. Leur présence change le constat des audits de migration. Pas de dépendance graphique imposée au serveur. .github 97684125 porte le profil documentaire. Aucune branche GitHub trouvée pour les trois prototypes, NovaToolchain et les trois NovaCompat lors du relevé. Ces quatre dernières destinations n’ont pas de source locale recensée. Leur besoin fonctionnel demeure distinct.
 
@@ -130,7 +130,7 @@ MCFG/DMAR/IORT et structures SRAT/SLIT contrôlées. FDT virt limité à un hôt
 
 Cadres, reprise du chargeur, épinglage et sonde de pénurie. Qualifier pression concurrente, réserves noyau, quotas, retour des pages propres et maintien des pages incertaines. Aucun verdict global OOM.
 
-[NovaKernel/novaOS/kernel/src/memory/mod.rs L427](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/memory/mod.rs#L427) · [NovaKernel/novaOS/kernel/src/memory/mod.rs L488](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/memory/mod.rs#L488) · [NovaKernel/novaOS/kernel/src/heap/probes.rs L236](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/heap/probes.rs#L236) · [NovaOS/novaOS/docs/principes-extensibilite.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/principes-extensibilite.md#L1)
+[NovaKernel/novaOS/kernel/src/memory/mod.rs L427](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/memory/mod.rs#L427) · [NovaKernel/novaOS/kernel/src/memory/mod.rs L488](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/memory/mod.rs#L488) · [NovaKernel/novaOS/kernel/src/heap/probes.rs L236](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/heap/probes.rs#L236) · [NovaOS/novaOS/docs/principes-extensibilite.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/principes-extensibilite.md#L1)
 
 ## PCI
 
@@ -138,7 +138,7 @@ Cadres, reprise du chargeur, épinglage et sonde de pénurie. Qualifier pression
 
 Inventaire, capacités, lectures passives des sept ponts. Exiger titre BAR, fenêtres, alias et décodeurs dans chaque sens. Pas d’attribution dynamique générale démontrée. Les 70 refus demeurent.
 
-[NovaKernel/novaOS/kernel/src/hardware/pci_inventory.rs L100](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/pci_inventory.rs#L100) · [NovaOS/novaOS/docs/validation/v025-trajets/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-trajets/README.md#L1) · [NovaOS/novaOS/docs/validation/v025-bar-inactives/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-bar-inactives/README.md#L1)
+[NovaKernel/novaOS/kernel/src/hardware/pci_inventory.rs L100](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/pci_inventory.rs#L100) · [NovaOS/novaOS/docs/validation/v025-trajets/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-trajets/README.md#L1) · [NovaOS/novaOS/docs/validation/v025-bar-inactives/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-bar-inactives/README.md#L1)
 
 ## IRQ
 
@@ -146,7 +146,7 @@ Inventaire, capacités, lectures passives des sept ponts. Exiger titre BAR, fen�
 
 Q35 exerce MSI/MSI-X remappées, Arm virt a ses propres chemins GIC. Vérifier origine, masque INTx, affinité, drainage et retard par incarnation. Écart MSI 3/4 inexpliqué. Aucun transfert de preuve aux cartes.
 
-[NovaKernel/novaOS/kernel/src/arch/aarch64/gicv2.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/aarch64/gicv2.rs#L1) · [NovaKernel/novaOS/kernel/src/arch/aarch64/gicv3.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/aarch64/gicv3.rs#L1) · [NovaKernel/novaOS/kernel/src/hardware/net_q35.rs L157](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/net_q35.rs#L157) · [NovaOS/novaOS/docs/validation/v025-courtier-ethernet/qualification.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-courtier-ethernet/qualification.md#L1)
+[NovaKernel/novaOS/kernel/src/arch/aarch64/gicv2.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/aarch64/gicv2.rs#L1) · [NovaKernel/novaOS/kernel/src/arch/aarch64/gicv3.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/aarch64/gicv3.rs#L1) · [NovaKernel/novaOS/kernel/src/hardware/net_q35.rs L157](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/net_q35.rs#L157) · [NovaOS/novaOS/docs/validation/v025-courtier-ethernet/qualification.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-courtier-ethernet/qualification.md#L1)
 
 ## DMA
 
@@ -154,7 +154,7 @@ Q35 exerce MSI/MSI-X remappées, Arm virt a ses propres chemins GIC. Vérifier o
 
 Domaines, invalidations et quarantaine exercés sur profils Q35. Établir la garde dès le premier prêt, routes réelles, acquittements et rétention si doute. Vérifier séparément chaque architecture et groupe.
 
-[NovaKernel/novaOS/kernel/src/hardware/physical_dma.rs L114](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/physical_dma.rs#L114) · [NovaKernel/novaOS/kernel/src/hardware/net_q35.rs L136](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/net_q35.rs#L136) · [NovaKernel/novaOS/kernel/src/hardware/physical_dma/tables.rs L285](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/physical_dma/tables.rs#L285) · [NovaOS/novaOS/docs/validation/v025-garde-efi/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-garde-efi/README.md#L1)
+[NovaKernel/novaOS/kernel/src/hardware/physical_dma.rs L114](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/physical_dma.rs#L114) · [NovaKernel/novaOS/kernel/src/hardware/net_q35.rs L136](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/net_q35.rs#L136) · [NovaKernel/novaOS/kernel/src/hardware/physical_dma/tables.rs L285](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/physical_dma/tables.rs#L285) · [NovaOS/novaOS/docs/validation/v025-garde-efi/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-garde-efi/README.md#L1)
 
 ## EFI
 
@@ -162,7 +162,7 @@ Domaines, invalidations et quarantaine exercés sur profils Q35. Établir la gar
 
 Graphe passif sur PC, retrait coopératif en laboratoire. Résoudre images partagées, droits persistants, Stop partiel, générations et reprises de sortie EFI. Une ouverture observée ne prouve aucune exclusivité durable.
 
-[NovaOS/novaOS/docs/validation/v025-retrait-efi/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-retrait-efi/README.md#L1) · [NovaOS/novaOS/docs/validation/v025-p25-2b/resultats/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-p25-2b/resultats/README.md#L1) · [NovaOS/novaOS/docs/validation/v025-p25-2/resultats/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-p25-2/resultats/README.md#L1)
+[NovaOS/novaOS/docs/validation/v025-retrait-efi/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-retrait-efi/README.md#L1) · [NovaOS/novaOS/docs/validation/v025-p25-2b/resultats/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-p25-2b/resultats/README.md#L1) · [NovaOS/novaOS/docs/validation/v025-p25-2/resultats/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-p25-2/resultats/README.md#L1)
 
 ## DRV
 
@@ -178,7 +178,7 @@ Courtier générique à droits bornés testé sur modèle. Processus isolés et 
 
 Lot 1, lectures avant relais puis stationnement Q35. Prochain critère proposé, lecture autonome fraîche sur chaque contrôleur, IRQ et compteurs rapprochés, aucune écriture, arrêt et reprise sur défaut. Exiger ensuite persistance et reprise après coupure pour le serveur.
 
-[NovaOS/novaOS/docs/validation/v025-pcie-voisins/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-pcie-voisins/README.md#L1) · [NovaOS/novaOS/docs/validation/v025-pcie-voisins/valider.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-pcie-voisins/valider.py#L1) · [NovaKernel/novaOS/kernel/src/hardware/nvme_domain.rs L190](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/nvme_domain.rs#L190) · [NovaDrivers/novaOS/user/nvme_driver.rs L1](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/nvme_driver.rs#L1)
+[NovaOS/novaOS/docs/validation/v025-pcie-voisins/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-pcie-voisins/README.md#L1) · [NovaOS/novaOS/docs/validation/v025-pcie-voisins/valider.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-pcie-voisins/valider.py#L1) · [NovaKernel/novaOS/kernel/src/hardware/nvme_domain.rs L190](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/nvme_domain.rs#L190) · [NovaDrivers/novaOS/user/nvme_driver.rs L1](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/nvme_driver.rs#L1)
 
 ## TGP
 
@@ -186,7 +186,7 @@ Lot 1, lectures avant relais puis stationnement Q35. Prochain critère proposé,
 
 Graphe physique passif et port sur RAM. Prouver exclusivité BAR, NVMe, garde initiale, agents persistants, repos PHY/MAC et SWFLAG. Raccorder le courtier réel sans droit implicite.
 
-[NovaDrivers/novaOS/user/ethernet-pci/phy.rs L28](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/phy.rs#L28) · [NovaDrivers/novaOS/user/ethernet-pci/port.rs L237](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/port.rs#L237) · [NovaOS/novaOS/docs/validation/v025-p25-2b/resultats/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-p25-2b/resultats/README.md#L1)
+[NovaDrivers/novaOS/user/ethernet-pci/phy.rs L28](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/phy.rs#L28) · [NovaDrivers/novaOS/user/ethernet-pci/port.rs L237](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/port.rs#L237) · [NovaOS/novaOS/docs/validation/v025-p25-2b/resultats/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-p25-2b/resultats/README.md#L1)
 
 ## ALX
 
@@ -194,7 +194,7 @@ Graphe physique passif et port sur RAM. Prouver exclusivité BAR, NVMe, garde in
 
 Graphe physique passif et port sur RAM. Isolement bidirectionnel, veto GM107, SATA, livraison MSI avec INTx masqué, arrêt sur délai sans recyclage incertain. Faisabilité matérielle ouverte.
 
-[NovaDrivers/novaOS/user/ethernet-pci/silicium.rs L107](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/silicium.rs#L107) · [NovaDrivers/novaOS/user/ethernet-pci/port.rs L498](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/port.rs#L498) · [NovaOS/novaOS/docs/validation/v025-trajets/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-trajets/README.md#L1)
+[NovaDrivers/novaOS/user/ethernet-pci/silicium.rs L107](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/silicium.rs#L107) · [NovaDrivers/novaOS/user/ethernet-pci/port.rs L498](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/port.rs#L498) · [NovaOS/novaOS/docs/validation/v025-trajets/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-trajets/README.md#L1)
 
 ## NET
 
@@ -202,7 +202,7 @@ Graphe physique passif et port sur RAM. Isolement bidirectionnel, veto GM107, SA
 
 Double pile de laboratoire du lot 2. Relier les services et le courtier à la même file réelle. Exercer lien, renouvellement, perte et saturation puis confirmer sur les deux PC sous décision distincte.
 
-[NovaNet/novaOS/user/ethernet/net_stack.rs L133](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/net_stack.rs#L133) · [NovaNet/novaOS/user/ethernet/udp_session.rs L191](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/udp_session.rs#L191) · [NovaNet/novaOS/user/ethernet/tcp_stream.rs L400](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/tcp_stream.rs#L400) · [NovaOS/novaOS/tests/ethernet_pci/net2/pile.rs L217](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/tests/ethernet_pci/net2/pile.rs#L217) · [NovaOS/novaOS/docs/reconciliation-v0300/connectivite.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/connectivite.md#L1)
+[NovaNet/novaOS/user/ethernet/net_stack.rs L133](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/net_stack.rs#L133) · [NovaNet/novaOS/user/ethernet/udp_session.rs L191](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/udp_session.rs#L191) · [NovaNet/novaOS/user/ethernet/tcp_stream.rs L400](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/tcp_stream.rs#L400) · [NovaOS/novaOS/tests/ethernet_pci/net2/pile.rs L217](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/tests/ethernet_pci/net2/pile.rs#L217) · [NovaOS/novaOS/docs/reconciliation-v0300/connectivite.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/connectivite.md#L1)
 
 ## PM
 
@@ -210,7 +210,7 @@ Double pile de laboratoire du lot 2. Relier les services et le courtier à la m�
 
 Profils fermés et repos par famille. Pour .25 figer la population ou arrêter. Pour le serveur arbitrer retrait dynamique, domaines de reset partagés et réinstallation après veille. Gestion générale non retrouvée.
 
-[NovaKernel/novaOS/kernel/src/hardware/pci_inventory/lab_resources.rs L103](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/pci_inventory/lab_resources.rs#L103) · [NovaDrivers/novaOS/user/ethernet-pci/variante.rs L121](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/variante.rs#L121) · [NovaOS/novaOS/docs/validation/v025-pcie-voisins/roadmap.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/validation/v025-pcie-voisins/roadmap.md#L1)
+[NovaKernel/novaOS/kernel/src/hardware/pci_inventory/lab_resources.rs L103](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/pci_inventory/lab_resources.rs#L103) · [NovaDrivers/novaOS/user/ethernet-pci/variante.rs L121](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/ethernet-pci/variante.rs#L121) · [NovaOS/novaOS/docs/validation/v025-pcie-voisins/roadmap.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/validation/v025-pcie-voisins/roadmap.md#L1)
 
 ## CPU
 
@@ -218,7 +218,7 @@ Profils fermés et repos par famille. Pour .25 figer la population ou arrêter. 
 
 Identités discontinues, plafond logiciel 16 CPU et masque u64. SRAT/SLIT parsées. Remplacer tableaux et masques, qualifier placement SMT, classes, localité, contention, retrait et acquittements jusqu’à au moins 1 024 CPU.
 
-[NovaKernel/novaOS/kernel/src/smp.rs L5](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/smp.rs#L5) · [NovaKernel/novaOS/kernel/src/hardware/acpi/tables.rs L32](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/acpi/tables.rs#L32) · [NovaKernel/novaOS/kernel/src/sched/equite.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/equite.rs#L1) · [NovaOS/novaOS/docs/fusion-smp-v0.17.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/fusion-smp-v0.17.0.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/cpu-prestable.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/cpu-prestable.md#L1)
+[NovaKernel/novaOS/kernel/src/smp.rs L5](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/smp.rs#L5) · [NovaKernel/novaOS/kernel/src/hardware/acpi/tables.rs L32](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/hardware/acpi/tables.rs#L32) · [NovaKernel/novaOS/kernel/src/sched/equite.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/equite.rs#L1) · [NovaOS/novaOS/docs/fusion-smp-v0.17.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/fusion-smp-v0.17.0.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/cpu-prestable.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/cpu-prestable.md#L1)
 
 ## FP
 
@@ -234,7 +234,7 @@ XSAVE ou FXSAVE64 côté x86, état de base Arm de 528 octets. Vérifier conserv
 
 Ticks monotones et lectures RTC par ISA. Synchronisation réseau de confiance non retrouvée. Borner dérive, sauts, absence de date et reprise des échéances. Séparer temps de bail et date civile.
 
-[NovaKernel/novaOS/kernel/src/sched/mod.rs L22](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/mod.rs#L22) · [NovaKernel/novaOS/kernel/src/arch/x86_64/rtc.rs L32](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/x86_64/rtc.rs#L32) · [NovaKernel/novaOS/kernel/src/arch/aarch64/rtc.rs L11](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/aarch64/rtc.rs#L11) · [NovaOS/novaOS/docs/novaauth-horloge-signataire-v0.24.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/novaauth-horloge-signataire-v0.24.0.md#L1)
+[NovaKernel/novaOS/kernel/src/sched/mod.rs L22](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/mod.rs#L22) · [NovaKernel/novaOS/kernel/src/arch/x86_64/rtc.rs L32](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/x86_64/rtc.rs#L32) · [NovaKernel/novaOS/kernel/src/arch/aarch64/rtc.rs L11](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/aarch64/rtc.rs#L11) · [NovaOS/novaOS/docs/novaauth-horloge-signataire-v0.24.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/novaauth-horloge-signataire-v0.24.0.md#L1)
 
 ## RAS
 
@@ -242,7 +242,7 @@ Ticks monotones et lectures RTC par ISA. Synchronisation réseau de confiance no
 
 Décodeur AER de préparation. Traitement global MCA/APEI/ECC non établi. Arbitrer plateformes, confinement de page, événements fatals, persistance du diagnostic et arrêt sûr.
 
-[NovaOS/novaOS/boot/preparation-a8/extensions.rs L90](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/boot/preparation-a8/extensions.rs#L90) · [NovaKernel/novaOS/kernel/src/arch/aarch64/exceptions.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/aarch64/exceptions.rs#L1)
+[NovaOS/novaOS/boot/preparation-a8/extensions.rs L90](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/boot/preparation-a8/extensions.rs#L90) · [NovaKernel/novaOS/kernel/src/arch/aarch64/exceptions.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/arch/aarch64/exceptions.rs#L1)
 
 ## WD
 
@@ -250,7 +250,7 @@ Décodeur AER de préparation. Traitement global MCA/APEI/ECC non établi. Arbit
 
 Un diagnostic désarme la minuterie UEFI. Supervision matérielle durable non retrouvée. Arbitrer source indépendante, seuil, conservation des transactions et limite des redémarrages.
 
-[NovaOS/novaOS/boot/diagnostic-5w/entree.rs L81](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/boot/diagnostic-5w/entree.rs#L81) · [NovaKernel/novaOS/kernel/src/smp.rs L149](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/smp.rs#L149)
+[NovaOS/novaOS/boot/diagnostic-5w/entree.rs L81](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/boot/diagnostic-5w/entree.rs#L81) · [NovaKernel/novaOS/kernel/src/smp.rs L149](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/smp.rs#L149)
 
 ## FS
 
@@ -258,7 +258,7 @@ Un diagnostic désarme la minuterie UEFI. Supervision matérielle durable non re
 
 Moteur P9 distinct du service. Transactions T6 expérimentales. Décider VFS, identités stables, concurrence, saturation, réparation et migrations. Aucun passage implicite à P10.
 
-[NovaFS/src/engine.rs L1](https://github.com/NovaOS-Foundation/NovaFS/blob/f38b6404a2b0a7b14dabf732706744b76b408ebc/src/engine.rs#L1) · [NovaFS/src/engine/admission.rs L1](https://github.com/NovaOS-Foundation/NovaFS/blob/f38b6404a2b0a7b14dabf732706744b76b408ebc/src/engine/admission.rs#L1) · [NovaFS/docs/vfs-architecture.md L1](https://github.com/NovaOS-Foundation/NovaFS/blob/f38b6404a2b0a7b14dabf732706744b76b408ebc/docs/vfs-architecture.md#L1) · [NovaOS/novaOS/user/novafs/files/transactions.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/novafs/files/transactions.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/dependances-p9.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/dependances-p9.md#L1)
+[NovaFS/src/engine.rs L1](https://github.com/NovaOS-Foundation/NovaFS/blob/f38b6404a2b0a7b14dabf732706744b76b408ebc/src/engine.rs#L1) · [NovaFS/src/engine/admission.rs L1](https://github.com/NovaOS-Foundation/NovaFS/blob/f38b6404a2b0a7b14dabf732706744b76b408ebc/src/engine/admission.rs#L1) · [NovaFS/docs/vfs-architecture.md L1](https://github.com/NovaOS-Foundation/NovaFS/blob/f38b6404a2b0a7b14dabf732706744b76b408ebc/docs/vfs-architecture.md#L1) · [NovaOS/novaOS/user/novafs/files/transactions.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/novafs/files/transactions.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/dependances-p9.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/dependances-p9.md#L1)
 
 ## USB
 
@@ -266,7 +266,7 @@ Moteur P9 distinct du service. Transactions T6 expérimentales. Décider VFS, id
 
 Courtier de journal Live borné, entrée HID et inventaires. Qualifier gestionnaire de bus natif partagé, hubs, retraits, budget de courant et familles. Aucun support consulté.
 
-[NovaKernel/novaOS/kernel/src/live_usb.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/live_usb.rs#L1) · [NovaDrivers/novaOS/user/input/hid.rs L1](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/input/hid.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/connectivite.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/connectivite.md#L1)
+[NovaKernel/novaOS/kernel/src/live_usb.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/live_usb.rs#L1) · [NovaDrivers/novaOS/user/input/hid.rs L1](https://github.com/NovaOS-Foundation/NovaDrivers/blob/e947bc16119084809d6d51dbcbb82fbca7d7943e/novaOS/user/input/hid.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/connectivite.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/connectivite.md#L1)
 
 ## LINK
 
@@ -274,7 +274,7 @@ Courtier de journal Live borné, entrée HID et inventaires. Qualifier gestionna
 
 Socle filaire partiel. Ethernet USB-A/C, Wi-Fi PCIe et CNVi WPA2/3, partages Android et iPhone appairé, sélection et basculement multi-interface à livrer. Inventorier firmwares et droits par variante.
 
-[NovaOS/novaOS/docs/reconciliation-v0300/connectivite.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/connectivite.md#L1) · [NovaNet/novaOS/user/ethernet/config_hub.rs L1](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/config_hub.rs#L1)
+[NovaOS/novaOS/docs/reconciliation-v0300/connectivite.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/connectivite.md#L1) · [NovaNet/novaOS/user/ethernet/config_hub.rs L1](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/config_hub.rs#L1)
 
 ## FW
 
@@ -282,7 +282,7 @@ Socle filaire partiel. Ethernet USB-A/C, Wi-Fi PCIe et CNVi WPA2/3, partages And
 
 Table et filtres de laboratoire. Qualifier politique persistante à états dans les deux sens, expiration, fragments, ICMPv6 et renouvellement sous changement de lien.
 
-[NovaNet/novaOS/user/ethernet/routing.rs L1](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/routing.rs#L1) · [NovaNet/novaOS/user/ethernet/config_filter.rs L1](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/config_filter.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L32](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L32)
+[NovaNet/novaOS/user/ethernet/routing.rs L1](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/routing.rs#L1) · [NovaNet/novaOS/user/ethernet/config_filter.rs L1](https://github.com/NovaOS-Foundation/NovaNet/blob/2ec802c3eac30bafda509eaa32a383b2714567de/novaOS/user/ethernet/config_filter.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L32](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L32)
 
 ## RNG
 
@@ -290,7 +290,7 @@ Table et filtres de laboratoire. Qualifier politique persistante à états dans 
 
 Époque de démarrage par RDRAND ou source EFI selon ISA. Service aléatoire cryptographique général non établi. Qualifier santé, indisponibilité, réensemencement, clones et séparation des usages.
 
-[NovaKernel/novaOS/kernel/src/boot_id.rs L88](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/boot_id.rs#L88) · [NovaKernel/novaOS/kernel/src/boot_id/efi.rs L120](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/boot_id/efi.rs#L120) · [NovaOS/novaOS/docs/bootid-phase1-v0.21.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/bootid-phase1-v0.21.0.md#L1)
+[NovaKernel/novaOS/kernel/src/boot_id.rs L88](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/boot_id.rs#L88) · [NovaKernel/novaOS/kernel/src/boot_id/efi.rs L120](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/boot_id/efi.rs#L120) · [NovaOS/novaOS/docs/bootid-phase1-v0.21.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/bootid-phase1-v0.21.0.md#L1)
 
 ## KEY
 
@@ -306,7 +306,7 @@ Deux contrats importés. Aucune garde qualifiée. Construire isolation mémoire/
 
 Politiques et sessions NovaAuth, preuves QEMU historiques. Préserver R2/H19. Finir garde, révocation, ACL par objet, groupes, surprotection et récupération persistante. Vérifier incarnation et cache après restauration.
 
-[NovaAuth/novaOS/user/novaauth/service/src/sessions.rs L1](https://github.com/NovaOS-Foundation/NovaAuth/blob/f435bae92ba42df60faebb8021a97232b0546ce2/novaOS/user/novaauth/service/src/sessions.rs#L1) · [NovaAuth/novaOS/user/novaauth/src/policy.rs L1](https://github.com/NovaOS-Foundation/NovaAuth/blob/f435bae92ba42df60faebb8021a97232b0546ce2/novaOS/user/novaauth/src/policy.rs#L1) · [NovaOS/novaOS/user/novafs/files/policy_directory.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/novafs/files/policy_directory.rs#L1) · [NovaOS/novaOS/docs/novaauth-qualification-globale-v0.24.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/novaauth-qualification-globale-v0.24.0.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/contrat-autorisations.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/contrat-autorisations.md#L1)
+[NovaAuth/novaOS/user/novaauth/service/src/sessions.rs L1](https://github.com/NovaOS-Foundation/NovaAuth/blob/f435bae92ba42df60faebb8021a97232b0546ce2/novaOS/user/novaauth/service/src/sessions.rs#L1) · [NovaAuth/novaOS/user/novaauth/src/policy.rs L1](https://github.com/NovaOS-Foundation/NovaAuth/blob/f435bae92ba42df60faebb8021a97232b0546ce2/novaOS/user/novaauth/src/policy.rs#L1) · [NovaOS/novaOS/user/novafs/files/policy_directory.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/novafs/files/policy_directory.rs#L1) · [NovaOS/novaOS/docs/novaauth-qualification-globale-v0.24.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/novaauth-qualification-globale-v0.24.0.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/contrat-autorisations.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/contrat-autorisations.md#L1)
 
 ## CR
 
@@ -314,7 +314,7 @@ Politiques et sessions NovaAuth, preuves QEMU historiques. Préserver R2/H19. Fi
 
 Audit et mesures de primitives. Arbitrer avant refonte. Exiger agilité, ML-KEM-768 + X25519, ML-DSA-65 + Ed25519 pour binaires et mises à jour, certificats PQ, SSH et TLS 1.3 hybrides sans rétrogradation. Conserver FIDO2, PIV, YubiKey. Revalider normes et identifiants avant gel.
 
-[NovaOS/novaOS/docs/reconciliation-v0300/cryptographie/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/cryptographie/README.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/cryptographie/mesures.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/cryptographie/mesures.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L1)
+[NovaOS/novaOS/docs/reconciliation-v0300/cryptographie/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/cryptographie/README.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/cryptographie/mesures.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/cryptographie/mesures.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L1)
 
 ## IPC
 
@@ -322,7 +322,7 @@ Audit et mesures de primitives. Arbitrer avant refonte. Exiger agilité, ML-KEM-
 
 Espaces distincts et droits directionnels exercés. Inventorier limites de canaux et attentes, qualifier révocation, équité, propagation de pression et arrêt concurrent sur SMP.
 
-[NovaKernel/novaOS/kernel/src/sched/process/ipc/mod.rs L402](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/ipc/mod.rs#L402) · [NovaKernel/novaOS/kernel/src/sched/process/threads.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/threads.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/contrat-rust-threads.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/contrat-rust-threads.md#L1)
+[NovaKernel/novaOS/kernel/src/sched/process/ipc/mod.rs L402](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/ipc/mod.rs#L402) · [NovaKernel/novaOS/kernel/src/sched/process/threads.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/threads.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/contrat-rust-threads.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/contrat-rust-threads.md#L1)
 
 ## SVC
 
@@ -330,7 +330,7 @@ Espaces distincts et droits directionnels exercés. Inventorier limites de canau
 
 Instances, contrôle et réglages existants. Compléter dépendances, reprise bornée, métriques, cron authentifié par utilisateur et CLI service. Vérifier droits à chaque relance.
 
-[NovaKernel/novaOS/kernel/src/sched/process/supervision.rs L28](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/supervision.rs#L28) · [NovaOS/novaOS/user/service_manager.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/service_manager.rs#L1) · [NovaOS/novaOS/user/services/configuration.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/services/configuration.rs#L1) · [NovaOS/novaOS/docs/cloture-v0.22.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/cloture-v0.22.0.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L37](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L37)
+[NovaKernel/novaOS/kernel/src/sched/process/supervision.rs L28](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/supervision.rs#L28) · [NovaOS/novaOS/user/service_manager.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/service_manager.rs#L1) · [NovaOS/novaOS/user/services/configuration.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/services/configuration.rs#L1) · [NovaOS/novaOS/docs/cloture-v0.22.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/cloture-v0.22.0.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L37](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L37)
 
 ## LOG
 
@@ -338,7 +338,7 @@ Instances, contrôle et réglages existants. Compléter dépendances, reprise bo
 
 Service et stockage de journal existants. Relier identité, époque, temps fiable et incidents matériels. Tester saturation, rétention, confidentialité et lecture après redémarrage.
 
-[NovaOS/novaOS/user/services/journal.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/services/journal.rs#L1) · [NovaOS/novaOS/user/novafs/files/journal_store.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/novafs/files/journal_store.rs#L1) · [NovaOS/novaOS/docs/journalisation-v0.22.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/journalisation-v0.22.0.md#L1)
+[NovaOS/novaOS/user/services/journal.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/services/journal.rs#L1) · [NovaOS/novaOS/user/novafs/files/journal_store.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/novafs/files/journal_store.rs#L1) · [NovaOS/novaOS/docs/journalisation-v0.22.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/journalisation-v0.22.0.md#L1)
 
 ## SSH
 
@@ -346,7 +346,7 @@ Service et stockage de journal existants. Relier identité, époque, temps fiabl
 
 Critères serveur et client SSH, SFTP. Parcours natif complet non retrouvé. Qualifier identité du pair, révocation, droits des fichiers et reprise des sessions.
 
-[NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L55](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L55) · [NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L35](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L35)
+[NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L55](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L55) · [NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L35](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L35)
 
 ## BOOT
 
@@ -354,7 +354,7 @@ Critères serveur et client SSH, SFTP. Parcours natif complet non retrouvé. Qua
 
 Diagnostics EFI et essais de distribution bornés. Lier image, politique, clés et refus de repli sur deux ISA. Distinguer Secure Boot, authenticité de paquet et confinement initial. Secure Boot entièrement PQ après .30.
 
-[NovaOS/novaOS/docs/secure-boot-5g/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/secure-boot-5g/README.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/contrat-plateforme.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/contrat-plateforme.md#L1) · [NovaOS/novaOS/scripts/esp_installation.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/scripts/esp_installation.py#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/cryptographie/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/cryptographie/README.md#L1)
+[NovaOS/novaOS/docs/secure-boot-5g/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/secure-boot-5g/README.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/contrat-plateforme.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/contrat-plateforme.md#L1) · [NovaOS/novaOS/scripts/esp_installation.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/scripts/esp_installation.py#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/cryptographie/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/cryptographie/README.md#L1)
 
 ## BACK
 
@@ -362,7 +362,7 @@ Diagnostics EFI et essais de distribution bornés. Lier image, politique, clés 
 
 Export et récupération partiels. Rejouer hors original une restauration complète des données, droits, clés autorisées, politiques et versions. Tester aussi le refus ou réenrôlement si secret non exportable.
 
-[NovaFS/src/secure_export.rs L1](https://github.com/NovaOS-Foundation/NovaFS/blob/f38b6404a2b0a7b14dabf732706744b76b408ebc/src/secure_export.rs#L1) · [NovaAuth/novaOS/user/novaauth/src/recuperation.rs L1](https://github.com/NovaOS-Foundation/NovaAuth/blob/f435bae92ba42df60faebb8021a97232b0546ce2/novaOS/user/novaauth/src/recuperation.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L1)
+[NovaFS/src/secure_export.rs L1](https://github.com/NovaOS-Foundation/NovaFS/blob/f38b6404a2b0a7b14dabf732706744b76b408ebc/src/secure_export.rs#L1) · [NovaAuth/novaOS/user/novaauth/src/recuperation.rs L1](https://github.com/NovaOS-Foundation/NovaAuth/blob/f435bae92ba42df60faebb8021a97232b0546ce2/novaOS/user/novaauth/src/recuperation.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L1)
 
 ## INST
 
@@ -370,7 +370,7 @@ Export et récupération partiels. Rejouer hors original une restauration compl�
 
 Installation UTM historique. Exiger sélection sans ambiguïté, préservation des autres volumes, démarrage sans média, secours et retour vérifié sur matériel autorisé.
 
-[NovaOS/novaOS/docs/installer-v0.15.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/installer-v0.15.0.md#L1) · [NovaOS/novaOS/scripts/paquet_installation.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/scripts/paquet_installation.py#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L16](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L16)
+[NovaOS/novaOS/docs/installer-v0.15.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/installer-v0.15.0.md#L1) · [NovaOS/novaOS/scripts/paquet_installation.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/scripts/paquet_installation.py#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L16](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L16)
 
 ## UPD
 
@@ -378,7 +378,7 @@ Installation UTM historique. Exiger sélection sans ambiguïté, préservation d
 
 Prototype paquet et distribution proposée. Définir transaction système, compteur anti-rejeu, retour signé compatible avec schéma et droits. Couper à chaque borne et vérifier la reprise.
 
-[NovaOS/novaOS/user/novafs/files/package_lab.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/novafs/files/package_lab.rs#L1) · [NovaAuth/novaOS/user/novaauth/src/paquet_elf.rs L1](https://github.com/NovaOS-Foundation/NovaAuth/blob/f435bae92ba42df60faebb8021a97232b0546ce2/novaOS/user/novaauth/src/paquet_elf.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/proposition.md L62](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/proposition.md#L62)
+[NovaOS/novaOS/user/novafs/files/package_lab.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/novafs/files/package_lab.rs#L1) · [NovaAuth/novaOS/user/novaauth/src/paquet_elf.rs L1](https://github.com/NovaOS-Foundation/NovaAuth/blob/f435bae92ba42df60faebb8021a97232b0546ce2/novaOS/user/novaauth/src/paquet_elf.rs#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/proposition.md L62](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/proposition.md#L62)
 
 ## ABI
 
@@ -386,7 +386,7 @@ Prototype paquet et distribution proposée. Définir transaction système, compt
 
 SDK Rust historique, interfaces C et registre contrôlé. Compléter SDK Rust/C/C++, contrats IPC distincts, exemples et erreurs FR/EN. Dès .30 rejouer les anciens ELF sur deux ISA. Dépréciation au moins 24 mois calendaires avec migration.
 
-[NovaSDK/novaOS/libs/nova-system/src/lib.rs L1](https://github.com/NovaOS-Foundation/NovaSDK/blob/df8e59aafca7ca75aa57413f09644721fd7a99ec/novaOS/libs/nova-system/src/lib.rs#L1) · [NovaSDK/novaOS/abi/native.rs L1](https://github.com/NovaOS-Foundation/NovaSDK/blob/df8e59aafca7ca75aa57413f09644721fd7a99ec/novaOS/abi/native.rs#L1) · [NovaOS/novaOS/docs/cloture-rust-v0.20.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/cloture-rust-v0.20.0.md#L1) · [NovaOS/novaOS/docs/api-publiques/contrat.fr.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/api-publiques/contrat.fr.md#L1) · [NovaOS/components/check_sdk_registry.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/components/check_sdk_registry.py#L1)
+[NovaSDK/novaOS/libs/nova-system/src/lib.rs L1](https://github.com/NovaOS-Foundation/NovaSDK/blob/df8e59aafca7ca75aa57413f09644721fd7a99ec/novaOS/libs/nova-system/src/lib.rs#L1) · [NovaSDK/novaOS/abi/native.rs L1](https://github.com/NovaOS-Foundation/NovaSDK/blob/df8e59aafca7ca75aa57413f09644721fd7a99ec/novaOS/abi/native.rs#L1) · [NovaOS/novaOS/docs/cloture-rust-v0.20.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/cloture-rust-v0.20.0.md#L1) · [NovaOS/novaOS/docs/api-publiques/contrat.fr.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/api-publiques/contrat.fr.md#L1) · [NovaOS/components/check_sdk_registry.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/components/check_sdk_registry.py#L1)
 
 ## CLI
 
@@ -394,7 +394,7 @@ SDK Rust historique, interfaces C et registre contrôlé. Compléter SDK Rust/C/
 
 nsh, vi, nova-cli intégrateur et commandes importées. Vérifier flux, Unicode, NovaTUI, aide FR/EN et administration avec droits minimaux. Ne pas réactiver OD ni les suspensions.
 
-[NovaShell/components/shell/executor.rs L1](https://github.com/NovaOS-Foundation/NovaShell/blob/b9e283e801f67ebc536d7ae235f768375cd03da3/components/shell/executor.rs#L1) · [NovaCoreUtils/components/coreutils/cp.rs L1](https://github.com/NovaOS-Foundation/NovaCoreUtils/blob/543aeb997dc2edca011e4ed5123c615a3c9eeb27/components/coreutils/cp.rs#L1) · [NovaOS/components/libraries/lib.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/components/libraries/lib.rs#L1) · [NovaOS/novaOS/docs/cloture-v0.23.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/cloture-v0.23.0.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/inventaire-commandes.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/inventaire-commandes.md#L1)
+[NovaShell/components/shell/executor.rs L1](https://github.com/NovaOS-Foundation/NovaShell/blob/b9e283e801f67ebc536d7ae235f768375cd03da3/components/shell/executor.rs#L1) · [NovaCoreUtils/components/coreutils/cp.rs L1](https://github.com/NovaOS-Foundation/NovaCoreUtils/blob/543aeb997dc2edca011e4ed5123c615a3c9eeb27/components/coreutils/cp.rs#L1) · [NovaOS/components/libraries/lib.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/components/libraries/lib.rs#L1) · [NovaOS/novaOS/docs/cloture-v0.23.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/cloture-v0.23.0.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/inventaire-commandes.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/inventaire-commandes.md#L1)
 
 ## POS
 
@@ -402,7 +402,7 @@ nsh, vi, nova-cli intégrateur et commandes importées. Vérifier flux, Unicode,
 
 Correspondances de catalogue et proposition source. Dériver la liste minimale des besoins du serveur et des compilateurs, valider sémantique fichiers, processus, erreurs et temps. Extensions ultérieures hors gel.
 
-[NovaOS/novaOS/docs/api-publiques/registre.csv L209](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/api-publiques/registre.csv#L209) · [NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L67](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L67)
+[NovaOS/novaOS/docs/api-publiques/registre.csv L209](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/api-publiques/registre.csv#L209) · [NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L67](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L67)
 
 ## TOOLS
 
@@ -410,7 +410,7 @@ Correspondances de catalogue et proposition source. Dériver la liste minimale d
 
 Construction croisée et build.rs hôte. Aucun ensemble natif qualifié retrouvé. Amorcer compilateurs, bibliothèques, Cargo, assembleur, lieur, débogueur, gestion des dépendances hors ligne. Exécuter trois témoins par ISA.
 
-[NovaKernel/novaOS/kernel/build.rs L27](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/build.rs#L27) · [NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L33](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L33) · [NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L122](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L122)
+[NovaKernel/novaOS/kernel/build.rs L27](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/build.rs#L27) · [NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L33](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L33) · [NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L122](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L122)
 
 ## SELF
 
@@ -418,7 +418,7 @@ Construction croisée et build.rs hôte. Aucun ensemble natif qualifié retrouv�
 
 Éliminer les dépendances implicites à Python, générateurs, outils EFI et hôte de l’assembleur. Construire depuis une révision et neuf apports vérifiés sous NovaOS installé, démarrer le produit et recommencer hors ligne.
 
-[NovaOS/components/novacoreutils.py L54](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/components/novacoreutils.py#L54) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L18](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L18)
+[NovaOS/components/novacoreutils.py L54](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/components/novacoreutils.py#L54) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L18](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L18)
 
 ## PROTO
 
@@ -426,7 +426,7 @@ Construction croisée et build.rs hôte. Aucun ensemble natif qualifié retrouv�
 
 Matrice approuvée bien au-delà des sockets. Chiffrage très incertain par familles. Qualifier rôles, interopérabilité, erreurs, certificats, révocation et reprise pour chaque ligne. Inventaire par protocole encore incomplet.
 
-[NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L146](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L146) · [NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L5](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L5)
+[NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L146](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L146) · [NovaOS/novaOS/docs/reconciliation-v0300/exigences-serveur.md L5](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/exigences-serveur.md#L5)
 
 ## EXIT
 
@@ -434,7 +434,7 @@ Matrice approuvée bien au-delà des sockets. Chiffrage très incertain par fami
 
 Rejouer S01–S16 sur les mêmes candidats, DOC, SVC, CRON, trois langages, réseau et restauration. Mesurer capacité et épuisement. Usage quotidien et décision explicite avant toute stable.
 
-[NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L42](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L42) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L1)
+[NovaOS/novaOS/docs/reconciliation-v0300/acceptation-serveur.md L42](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/acceptation-serveur.md#L42) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L1)
 
 ## GUI
 
@@ -450,7 +450,7 @@ NovaUI, NovaWM et NovaGPU ont des sources locales hôtes. Session, widgets et ci
 
 Darwin, Win32 et extension POSIX restent des propositions. Chiffrage de cadrage seul. Aucun exécutable étranger promis.
 
-[NovaOS/novaOS/docs/api-publiques/registre.csv L210](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/api-publiques/registre.csv#L210) · [NovaOS/novaOS/docs/api-publiques/registre.csv L211](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/api-publiques/registre.csv#L211) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L1)
+[NovaOS/novaOS/docs/api-publiques/registre.csv L210](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/api-publiques/registre.csv#L210) · [NovaOS/novaOS/docs/api-publiques/registre.csv L211](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/api-publiques/registre.csv#L211) · [NovaOS/novaOS/docs/reconciliation-v0300/jalon-prestable.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/jalon-prestable.md#L1)
 
 ## VFS
 
@@ -458,7 +458,7 @@ Darwin, Win32 et extension POSIX restent des propositions. Chiffrage de cadrage 
 
 P9, espace de noms et politiques séparés. Décider identité après clone et restauration, coupler transaction de données et politique. Vérifier temporaire privé, quota et révocation après incident.
 
-[NovaOS/novaOS/docs/reconciliation-v0300/dependances-p9.md L11](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/dependances-p9.md#L11) · [NovaOS/novaOS/user/novafs/files/namespace.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/novafs/files/namespace.rs#L1) · [NovaOS/novaOS/user/novafs/files/tmp_store.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/user/novafs/files/tmp_store.rs#L1) · [NovaOS/novaOS/docs/contrat-tmp-prive-v0.21.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/contrat-tmp-prive-v0.21.0.md#L1)
+[NovaOS/novaOS/docs/reconciliation-v0300/dependances-p9.md L11](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/dependances-p9.md#L11) · [NovaOS/novaOS/user/novafs/files/namespace.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/novafs/files/namespace.rs#L1) · [NovaOS/novaOS/user/novafs/files/tmp_store.rs L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/user/novafs/files/tmp_store.rs#L1) · [NovaOS/novaOS/docs/contrat-tmp-prive-v0.21.0.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/contrat-tmp-prive-v0.21.0.md#L1)
 
 ## EXEC
 
@@ -466,7 +466,7 @@ P9, espace de noms et politiques séparés. Décider identité après clone et r
 
 Témoins de lancement, instantanés et pipes. Fermer le lien entre manifeste signé, octets mappés, version ABI, instance et droits délégués. Tester annulation et retour de pression avant le débogueur natif.
 
-[NovaKernel/novaOS/kernel/src/sched/process/ipc/exec_snapshot_lab.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/ipc/exec_snapshot_lab.rs#L1) · [NovaKernel/novaOS/kernel/src/sched/process/ipc/pipe.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/ipc/pipe.rs#L1) · [NovaOS/novaOS/docs/lancement-generique-courtier-qemu.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/lancement-generique-courtier-qemu.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/applications.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/novaOS/docs/reconciliation-v0300/applications.md#L1)
+[NovaKernel/novaOS/kernel/src/sched/process/ipc/exec_snapshot_lab.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/ipc/exec_snapshot_lab.rs#L1) · [NovaKernel/novaOS/kernel/src/sched/process/ipc/pipe.rs L1](https://github.com/NovaOS-Foundation/NovaKernel/blob/2c0514f9728c33ad496d31cd902027ce5a7c259c/novaOS/kernel/src/sched/process/ipc/pipe.rs#L1) · [NovaOS/novaOS/docs/lancement-generique-courtier-qemu.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/lancement-generique-courtier-qemu.md#L1) · [NovaOS/novaOS/docs/reconciliation-v0300/applications.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/novaOS/docs/reconciliation-v0300/applications.md#L1)
 
 ## BUILD
 
@@ -474,7 +474,7 @@ Témoins de lancement, instantanés et pipes. Fermer le lien entre manifeste sig
 
 Neuf verrous, reçus et index privé. Prévoir restauration des magasins hors ligne, objets historiques, notices et générateurs. Vérifier avec une installation vierge. Une somme locale ne signe rien.
 
-[NovaOS/components/novacoreutils.py L54](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/components/novacoreutils.py#L54) · [NovaOS/components/successor_lock.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/components/successor_lock.py#L1) · [NovaOS/components/consolidation/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/70d6012cc9c5affa91d93de408161cbc834d8d83/components/consolidation/README.md#L1)
+[NovaOS/components/novacoreutils.py L54](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/components/novacoreutils.py#L54) · [NovaOS/components/successor_lock.py L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/components/successor_lock.py#L1) · [NovaOS/components/consolidation/README.md L1](https://github.com/NovaOS-Foundation/NovaOS/blob/52ee1d16665d118038d2b009beda8d1a4f6589cf/components/consolidation/README.md#L1)
 
 
 ---

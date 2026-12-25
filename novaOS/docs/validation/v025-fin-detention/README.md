@@ -8,12 +8,12 @@
 
 | Dépôt | Entrée | Révision mesurée |
 |---|---|---|
-| NovaOS | `3d148269725a0c407801a06cce80e581d8ce1326` | `0462ab34f8d3cf3ef20a582be66231035193da31` |
+| NovaOS | `17cd1d6882a8736ecc83fdacc6b14ce35d8b4a6d` | `4d275ec87b335da1088c032bd1286ca9babc6087` |
 | NovaKernel | `2d121dcda3b81e55fe573969e2e2aa922a904873` | `533c37957637728fee44bfb08afa91b86f1e2201` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` | inchangé |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | inchangé |
 
-Le témoin binaire exact provient de NovaOS `ddd85c890cac15b3358a59343728e9d5495f3c40`, avant la documentation d'entrée. Seul le verrou NovaKernel change parmi les neuf. Les suites de succession incluent des objets Git volontairement manquants.
+Le témoin binaire exact provient de NovaOS `6e6d9b69b260eab04c71496132f555fdb50fe34b`, avant la documentation d'entrée. Seul le verrou NovaKernel change parmi les neuf. Les suites de succession incluent des objets Git volontairement manquants.
 
 ```text
 Domain.oem → Depot<RecuPrive> → Recu → Box<Detention<K,A>>

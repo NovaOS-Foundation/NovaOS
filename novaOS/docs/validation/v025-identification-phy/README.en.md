@@ -19,10 +19,10 @@ The supervisor selects `Detention::avec_identification` before publication. Afte
 
 - All 45 reservation tests passed on each host ISA. One regression runs 15 scenarios for each family, yielding 60 scenario observations across both ISAs. In the nominal case, two commands and four polls in total produce the identity. The port remains held and a second invocation is denied.
 - A missing title, wrong page, busy engine, unknown agent ownership or unknown previous completion produces zero PHY commands. A missing completion stops after one command and four polls. Stale transactions, a mismatching echo, an engine error, a continuity break and a changed prior completion prevent the next command. An empty identity or ordered closure at the return boundary prevents delivery. The terminal checks account for all 258 TGP or 259 ALX pages and five tables, with the neighbour intact.
-- In the first candidate `d22b463b`, the test provider compared IPC channel 43 to authority key 71. The first ARM64 nominal test retained the lot before issuing a command. `923d58aa` uses the existing lot validator to check both identities separately. `ba00dc03` adds two negative cases independent of the apparent engine state. The original failure and executable are archived.
+- In the first candidate `03424f84`, the test provider compared IPC channel 43 to authority key 71. The first ARM64 nominal test retained the lot before issuing a command. `a7be0dd9` uses the existing lot validator to check both identities separately. `472f8d8f` adds two negative cases independent of the apparent engine state. The original failure and executable are archived.
 - The MAC suite passed 55 tests with two ignored cases per ISA on the first candidate. The only later input change was the separate reservation test fixture. The final ABI registry check found 48 selectors, 257 functions and twelve pairs of FR/EN records.
 - Four 384 MiB Q35 boots of the final `ethernet-oem-ram` image exercised the shared kernel lot registry. Each family’s nominal case yielded four notifications, four harvests, one wake-up and a single release. Closing the channel during RECEIVE produced TX 1/1/1, RX 1/0/0, purge and retention. The process and IPC were real in the guest. The sole provider for the PHY identification dialogue resides in the host test.
-- The Ring 3 actor matches the `45244a61` baseline byte for byte. Three loadable segments differ in the raw and stripped kernels. Automatic `rust-objcopy` reported SIGABRT. The build and the explicit `llvm-objcopy` strip completed. The loaded ELF hash was checked for every boot and segment comparisons are archived. General binary equivalence remains undetermined.
+- The Ring 3 actor matches the `541c327e` baseline byte for byte. Three loadable segments differ in the raw and stripped kernels. Automatic `rust-objcopy` reported SIGABRT. The build and the explicit `llvm-objcopy` strip completed. The loaded ELF hash was checked for every boot and segment comparisons are archived. General binary equivalence remains undetermined.
 - Prior 257/513 exchanges and NET4 Q35/ArmVirt runs retain their measured revisions. No Arm caller or memory-size-dependent allocation changed. The 4/16/32/64/128 GiB points, ordinary products and passive diagnostics are outside this reception. The Ethernet canaries use VirtIO-blk. The 82574L, NVMe and AHCI evidence retains its own inputs. [Previous qualification](../v025-avis-oem-invite/README.en.md)
 
 ## Dependencies before a physical exchange
@@ -40,7 +40,7 @@ The result is a modelled identification. Negotiation, page changes, reset, ALX r
 
 | Repository | Input | Measured revision |
 |---|---|---|
-| NovaOS | `a2941e1b10346228fd52f83a1933d606d1876c29` | `ba00dc035ca21c3e37a5894351b1c150c935054f` |
+| NovaOS | `3452130911b413787b92dd112fa494905a9c6c83` | `472f8d8fdedd1d3c0f05362c6844fd3623792747` |
 | NovaKernel | `9220036063b7c05c51b8509900f963bfd0416747` | `928629e51403ef8221568f454d89c07d3b9c5ac6` |
 | NovaDrivers | `d4d1337c67f1bef9391eb79dc14abc6b75c081e5` | Same revision |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | Same revision |

@@ -17,7 +17,7 @@ exiger, sha, lire, paires = (source[k] for k in ("exiger", "sha", "lire", "paire
 from test_mixte_oem import charger, comparer, campagne
 from oem_avis_q35 import relire
 
-REVISION = "24d2d218aac8a0e9d3471670b4702a1b6c1eba36"
+REVISION = "8f9fd27a01a21556af8d66756ee94dba3a595c7d"
 VERROUS = {
     "novaKernel": "be51c64025ca9e56079e624824bd52813a0d8a81",
     "novaDrivers": "7929b2b5ab7454f6ccdde8e34993b20811839247",
@@ -144,7 +144,7 @@ def hotes(a):
 def hybride(a, mode):
     h = a / "hybride" / mode
     fige = {Path(n).name: s for s, n in source["gel"](h, [h])}
-    exiger((h.parent / "mesure-acteur").read_text().strip() == "364129b5caa23b1486e0134730fc8281530667b9", mode)
+    exiger((h.parent / "mesure-acteur").read_text().strip() == "f81e2080ec302504aa7c81ccf00f80c838494735", mode)
     acteur = a.parent / "v025-quatre-blocs-1212/elf-2/acteur.elf"
     exiger([s for s, _ in paires(h.parent / "reference-acteur")] == [sha(acteur)], acteur)
     elf = h / "kernel.elf"

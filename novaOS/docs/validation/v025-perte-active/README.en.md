@@ -6,7 +6,7 @@
 
 ## Code and evidence
 
-[Pre-arm validation](../v025-lien-oem/README.en.md) originated in NovaOS `d106f131533f2eda95c5ec7ec652b764aff1d42e`. On baseline `039d164ab764ef2adfe53f79c7e8ae592182e224`, `Regie::armer_modele` called `Dialogue::consomme`. Later calls to `verifier_activite` checked authority continuity, the resource view, programming, counters and arm state. They did not read link status again.
+[Pre-arm validation](../v025-lien-oem/README.en.md) originated in NovaOS `73de7d26ea1351b27c3e3148c1527dfa5024424a`. On baseline `480f77be51a529ca015135815d07f55f416b75b0`, `Regie::armer_modele` called `Dialogue::consomme`. Later calls to `verifier_activite` checked authority continuity, the resource view, programming, counters and arm state. They did not read link status again.
 
 - In [lien_oem.rs](../../../tests/vtd_natif/lien_oem.rs), `Detention::operation_lien` checks the published view and journal, then calls `Dialogue::suivre` before an active operation or wait check. The model samples the first, current and final BMSR words in order. The broker checks both PHY identifiers and uses `Instantane::interpreter` for the allowed resolution. Even a low first reading followed by two `0x24` readings sets the irreversible `Perdue` state. The injection counter has no role in this decision. An incomplete or contradictory observation after exposure requires retention.
 - Following an observed loss with no debt the only permitted next action is closure through the active teardown path. It still requires idle, purge, pointer neutralisation, sealing and invalidation evidence. Outstanding debt prevents release. The NovaDrivers actor in `novaOS/user/ethernet-pci/acteur.rs` issues the rejected requests and checks their results and the RECEIVE status.
@@ -34,8 +34,8 @@ Observation is tied to active operations and the supervisor's deferred delivery 
 
 | Candidat / Candidate | NovaOS | NovaKernel | NovaDrivers |
 |---|---|---|---|
-| 1 | `3932877fbeac3c41aeaaaf424c04363a27096265` | `5b30c587059b496db58bd8f453d69708d4e3f775` | `a5aef7de207ccf3a7bcd1805c27b6e4aceb0e57e` |
-| 2 | `fe8ace81777fb1837a5676cac8b30ab852fcc964` | `66c4b910e1679df8a330f41092d2c07b024ad9dd` | `4feabb25744863fe227baf87d0b1dba310f74f05` |
+| 1 | `ecc7040c3ad8521973f8e0b95732f507236fb33c` | `5b30c587059b496db58bd8f453d69708d4e3f775` | `a5aef7de207ccf3a7bcd1805c27b6e4aceb0e57e` |
+| 2 | `060cb05d2be7d3dd13b3ac04f99fe5239a183d21` | `66c4b910e1679df8a330f41092d2c07b024ad9dd` | `4feabb25744863fe227baf87d0b1dba310f74f05` |
 
 NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. Both assemblies passed the nine lock checks. The reporting commit only adds the validation directory.
 

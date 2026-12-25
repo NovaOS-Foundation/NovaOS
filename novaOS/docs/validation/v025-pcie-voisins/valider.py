@@ -14,7 +14,7 @@ import valider_garde as ancien
 from valider_garde import exiger, lire, refus, sha, obs
 import voisins
 
-REV = "5d59edbb383734e0dbf0fb5b153016843ba784a6"
+REV = "e89ef91503931986d03906e2045df8303ca08f7e"
 KERNEL = "84d2358114c27cb2eb837b38c79ab23c5e453fb8"
 
 

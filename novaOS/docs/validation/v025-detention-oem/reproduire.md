@@ -47,7 +47,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 mkdir "$a" "$b"
 mkdir "$b/tmp" "$b/OS-build"
-assemble bdbe260888219a49b7abcd0253e05e34c3985df9 "$S" >"$a/assemble"
+assemble 34f4074234ef2202283ac231bfe669fde850249e "$S" >"$a/assemble"
 (cd "$S"; "$py" -B components/novacoreutils.py check)
 run "$py" -B "$V/reservation.py" "$b/OS-build/reservations" >"$a/reservations" 2>&1
 grep 'test result:' "$a/reservations"

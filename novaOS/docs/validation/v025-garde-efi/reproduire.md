@@ -8,7 +8,7 @@
 |---|---|---|
 | NovaKernel | `5f328e364a001ea29331cfc5d058ac54bbba502b` | `4e28428996139e07cd8da9f5fc9a58bcde0bdacb` |
 | NovaDrivers | `ef90309b6b94b69d01ef506e2a084f2c1fd08acb` | `a2e6093b33826036e8c3f98362233be273d988d0` |
-| NovaOS | `cf003c0d8d9d12326a31bb3a1144828764404a3b` | `c757b9e95d428e989c7e7bedc89a1b60d43bad81` |
+| NovaOS | `c04978dd879e98e064a4f4d6ac7fc67b08b8a25b` | `afe2c49f3ddb6ae1d2c7d7f7dd351d06a6037418` |
 
 La livraison suivante ajoute uniquement ce dossier, ses lecteurs hors ligne et le rejeu. Les démarrages sont attribués à la mesure. Only the two successor locks changed. All other provider pins and the public ABI stand.
 
@@ -23,7 +23,7 @@ La livraison suivante ajoute uniquement ce dossier, ses lecteurs hors ligne et l
 |---|---|
 | [Q35 VT-d](mesures.json) | 7 × 384 Mio. 2 fermetures avec rétention et 5 quarantaines. Même PE du cas 3 à 4, 16, 32, 64 et 128 Gio. 10 observations par démarrage. 4 222 refus hors VM sur copies en mémoire, incluant omissions, désactivation transitoire, tables, droits, routes, témoins, registres et contenu. 12 actual boots, 120 snapshots. Offline mutations are separate. |
 | Q35 retrait EFI RAM | 15 nouveaux démarrages à 384 Mio, 2 fermés avec rétention et 13 quarantaines, rapprochés par le lecteur historique. Separate RAM fixture without this VT-d profile. |
-| [Q35 Ring 3, ArmVirt GICv2 EL0](isolation.json) | 384 Mio, une exécution par ISA, 9 cycles, 18 processus, 2 restitutions et 7 rétentions par ISA. 30 rejets de traces altérées par ISA. Each new 1,771-line BAIL stream matches its counterpart at NovaOS 4d965cef5b96d13dc2a78cd4ffa49e1eaf94cf72. These private IPC fixtures model device state. |
+| [Q35 Ring 3, ArmVirt GICv2 EL0](isolation.json) | 384 Mio, une exécution par ISA, 9 cycles, 18 processus, 2 restitutions et 7 rétentions par ISA. 30 rejets de traces altérées par ISA. Each new 1,771-line BAIL stream matches its counterpart at NovaOS 0366d91813ca0de08e2aa53bd6258ffa8a3f6a1e. These private IPC fixtures model device state. |
 | Darwin ARM64 natif et x86_64 Rosetta | Par ISA, 47 tests Ethernet ordinaires, 2 cas privés lancés séparément avec DMAR et rapports passifs, 8 contrôles passifs, 5 de remise, 51 de l’unité. Private inputs reproduce all 70 denied directions. |
 | Foundation | 9 contrôles communs, 2 suites de succession, 9 contrôles ABI et 5 des fiches. 257 entrées, 17 domaines, 48 sélecteurs, 12 paires FR/EN. No extension of rights. |
 
@@ -33,9 +33,9 @@ The memory sweep varies guest size with the same low pages and early request. It
 
 ## Contre-exemples conservés / Retained counterexamples
 
-- a1a62683 a mal construit le GUID CPU (E0061), corrigé dans 958a7249. Le démarrage suivant refuse BME déjà posé. fe5764e5 impose la fermeture et la vérification du repos sur les seuls EDU neufs, puis refuse ECAP.C absent. 1837c01e publie les lignes explicitement. Final builds and all twelve runs exercise these paths. No inference to arbitrary prior owners.
-- 8df7e2c5 attendait à tort un statut inchangé après injection du bit en attente. 8cd835ab exige que le bit injecté reste présent. The driver must refuse without clearing the witness.
-- La trace exploratoire à entrées mixtes (reçu 958a7249, producteur en développement), exclue du bilan, avec le format sans SHV signalait un vecteur incohérent et une classification IOAPIC. 9dd81824 a ensuite rencontré un octet inattendu sur le port partagé avant le premier relevé. Origine de cet octet inconnue. c757b9e9 sépare le port 0x5e0 et impose SHV avec sous-index nul. The final reader requires MSI classification, correct vectors, ten ordered samples and no unexpected engine events.
+- bc14d185 a mal construit le GUID CPU (E0061), corrigé dans aff304dd. Le démarrage suivant refuse BME déjà posé. a8cbfcd4 impose la fermeture et la vérification du repos sur les seuls EDU neufs, puis refuse ECAP.C absent. 865a3733 publie les lignes explicitement. Final builds and all twelve runs exercise these paths. No inference to arbitrary prior owners.
+- d1309647 attendait à tort un statut inchangé après injection du bit en attente. 9f639ff2 exige que le bit injecté reste présent. The driver must refuse without clearing the witness.
+- La trace exploratoire à entrées mixtes (reçu aff304dd, producteur en développement), exclue du bilan, avec le format sans SHV signalait un vecteur incohérent et une classification IOAPIC. bed8ba87 a ensuite rencontré un octet inattendu sur le port partagé avant le premier relevé. Origine de cet octet inconnue. afe2c49f sépare le port 0x5e0 et impose SHV avec sous-index nul. The final reader requires MSI classification, correct vectors, ten ordered samples and no unexpected engine events.
 - Une première contre-épreuve confondait lectures GSTS adjacentes. Le PE attend, vérifie et journalise avant la lecture QMP. Le lecteur exige ces trois lectures minimales avant la série complète et refuse sa troncature. This offline reader fix changes no guest result.
 - Une tentative d’assemblage pendant un changement de verrou et une invocation d’isolation sous un nom de dossier non admis ont été écartées. Fresh verified assembly and the required system layout were used. No failed attempt counts as a pass.
 

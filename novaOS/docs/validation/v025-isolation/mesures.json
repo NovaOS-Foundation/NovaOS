@@ -41,7 +41,7 @@
         "retenus": 4
       },
       "noyau": "6a5d5786577b88230ecb5bc113a2913b2553eef646d6dea20ee9df60de90d387",
-      "revision": "3bb311506733957a25ef3c3d958b15bd8b94823a",
+      "revision": "02ef07bd83e23bf3d58485a25f733238378f9cd9",
       "support": "b718e696e8432c1c41501e74ed975ebb63c8056de56bb820798853645bd2ef35"
     },
     "Ring3": {
@@ -53,7 +53,7 @@
         "retenus": 4
       },
       "noyau": "e0b0ea3fdd05f635c19d39e39b00e17b0d5d9717f82d566c495e2698c7016251",
-      "revision": "6932c56128c50a9e67e2e8b423b8eecd4ba17cd4",
+      "revision": "af5c7a4510617e96c61babad0fc097f3bffb5ad5",
       "support": "a759f5a791edbaca76660dc972cd79b2f9bfd877c59d87cd0fdb543d1e1104b2"
     },
     "irqinattendue": {

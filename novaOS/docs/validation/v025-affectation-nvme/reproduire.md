@@ -6,8 +6,8 @@
 
 | Composant / Component | Référence / Revision |
 |---|---|
-| NovaOS départ / baseline | `19e47e1e249a9d8c5f0d3dcf0cedfda8d174eb4d` |
-| NovaOS mesuré / tested | `2d041c3653b0dbe4b670671e2cdb9209b6d9e831` |
+| NovaOS départ / baseline | `d68d820633560e78968bda766204f0881efad71c` |
+| NovaOS mesuré / tested | `ff1b0506d2bdbb0db9e7694dc4d7707b84b1bf8b` |
 | NovaKernel départ / baseline | `928ee657524def2ff503b43b5205fc005991c4f9` |
 | NovaKernel agent titres_bar / coverage | `873643224c6ff24f5eeb384e7b12a6f86c61d774` |
 | NovaKernel agent relais_titres / borrow | `e6423b9a223de8aec6274912e8e254c4018d1c18` |
@@ -43,7 +43,7 @@ for isa in arm64 x86_64; do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$dossier/relire.py" "$archive" | cmp - "$archive/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 928ee657524def2ff503b43b5205fc005991c4f9 d6e0c8ec45e78f32f8a75e7744ee221a2e83a993
-git merge-base --is-ancestor 19e47e1e249a9d8c5f0d3dcf0cedfda8d174eb4d 2d041c3653b0dbe4b670671e2cdb9209b6d9e831
+git merge-base --is-ancestor d68d820633560e78968bda766204f0881efad71c ff1b0506d2bdbb0db9e7694dc4d7707b84b1bf8b
 ```
 
 ## Reconstruction ciblée · Targeted rebuild
@@ -64,7 +64,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$CARGO_TARGET_DIR"
-assemble 2d041c3653b0dbe4b670671e2cdb9209b6d9e831 "$S"
+assemble ff1b0506d2bdbb0db9e7694dc4d7707b84b1bf8b "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 export DYLD_FALLBACK_LIBRARY_PATH="$("$RUSTC" --print sysroot)/lib"
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/emprunt" --emprunt-nvme
@@ -122,7 +122,7 @@ espace
 
 ```zsh
 espace
-assemble 19e47e1e249a9d8c5f0d3dcf0cedfda8d174eb4d "$b/base"
+assemble d68d820633560e78968bda766204f0881efad71c "$b/base"
 (cd "$b/base" && "$py" -B components/novacoreutils.py check)
 precedent="$t/OS-archives/v025-titres-nvme-1312"
 (cd "$precedent"

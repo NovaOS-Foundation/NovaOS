@@ -47,10 +47,10 @@ Rechecks run in reverse order. Equal samples cannot establish continuity. See [I
 
 ## Qualification on 13 December 2026
 
-Base `a6119d4d60dee08d2e328526bb4feb5a1b609b68`, candidate `83af3a0ae5d59b2e98c3a43ff72f5b78662d5c70`. All nine locks unchanged. The two assemblies of 9,452 and 9,458 files differ only in eleven private diagnostic files.
+Base `802d2a81a593e70e3054898a6242cbf3dbbfe80e`, candidate `b8e395454fe55e5caf5f2b61e24ba9968452d173`. All nine locks unchanged. The two assemblies of 9,452 and 9,458 files differ only in eleven private diagnostic files.
 
 * Per Darwin ARM64 and Rosetta x86_64 ISA, 48 entry cases, 88 plan cases, 94 reader cases, 1,277 inert requests. Seven observations without mandate, 87 discarded including a partial result at each of 38 positions and nine field changes. Zero EBS, launch, timer or write calls. Five separate BSP cases per ISA. Identical optimized and UBSan traces. The independent reader rejected twelve mutations.
-* 93 kernel exclusions including AArch64, two PE selection exclusions and three reader build exclusions. x86_64 PE entry RVA 15F0h, call at 48FDh to 1000h. Kernel ELF identical to lot 2. The 40 + 30 refusals, GM107 veto, 48 selectors and Live results are historical replays. No new Live test. A8 remains closed and e61efb0e is preserved.
+* 93 kernel exclusions including AArch64, two PE selection exclusions and three reader build exclusions. x86_64 PE entry RVA 15F0h, call at 48FDh to 1000h. Kernel ELF identical to lot 2. The 40 + 30 refusals, GM107 veto, 48 selectors and Live results are historical replays. No new Live test. A8 remains closed and 7fde4fa2 is preserved.
 * First failure saved in `premier`. The test looked for “garde NVMe” while the screen says “Garde DMA/IRQ et NVMe”. Only the expected text changed. No protection verdict changed.
 * No EFI execution, VM, PC, USB, boot image, storage command, MAC access, transfer, DMA/IRQ publication or traffic. Neither physical takeover was tested. Software admission conditions are unmet and hardware feasibility is undetermined.
 * Private evidence in `OS-archives/v025-etat-boot-1312`, 29 records, manifest SHA-256 `7430ff806424f7aae7677e3689a1cd4a83d5e218f46fd4022b3e24f280702300`. Observed peak 1.74 GiB. Cleanup verified after checking dependencies. New evidence occupies 1,124 KiB, total archives 89.02 GiB. The overall change cannot be attributed solely to this work.

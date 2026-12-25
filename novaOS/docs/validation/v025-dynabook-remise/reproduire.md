@@ -20,7 +20,7 @@ shasum -a 256 -c "$a/lecteurs.sha256"
 for mode in arm64 x86_64;do
   /usr/bin/arch "-$mode" /usr/bin/python3 -B "$D/relire.py" "$a"|cmp - "$a/bilan-$mode"
 done
-git merge-base --is-ancestor 44ce140599501459b89404df0462291a009381e2 HEAD
+git merge-base --is-ancestor 381175b21e2fb6ddf33d55dc9f13fa4da44aa196 HEAD
 git -C ../NovaKernel merge-base --is-ancestor 1125e002c50faa0c605ce2cf6ac429963b076989 HEAD
 ```
 
@@ -43,8 +43,8 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 D=novaOS/docs/validation/v025-dynabook-remise
 ref47=$t/OS-archives/v025-garde-premier-acces-1312
 R=novaOS/boot/dynabook-remise
-base=4fa341ff927236b763a688cb271c104f2dbdfecc
-produit=44ce140599501459b89404df0462291a009381e2
+base=36a0a3e1608dc098989b0f83299a6cf7d17c6917
+produit=381175b21e2fb6ddf33d55dc9f13fa4da44aa196
 
 espace
 [[ ! -e "$b" && ! -L "$b" ]]

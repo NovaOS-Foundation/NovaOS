@@ -4,7 +4,7 @@
 
 ## Révisions et défaut / revisions and defect
 
-- NovaOS `b98a2e3f97fc2ec564d57fdadb725c4acf58b51e` → `0fc01322d6ac62b7383fa4c23615327c322cdf3a` (arbre `8cb5685b728c73accadd943491e0c8c5d26a3fef`). Seul verrou modifié, NovaDrivers. Révision exécutée sur les deux ISA. La pointe de rapport ajoute les pièces de revue. Vérifier l’identité de toutes les entrées et le nouveau reçu avant réemploi.
+- NovaOS `04fbbe8faa3a752cb97608d5298fadfc6594c868` → `ef2ae1239e97636133c47d2b243158ac9c01deca` (arbre `8cb5685b728c73accadd943491e0c8c5d26a3fef`). Seul verrou modifié, NovaDrivers. Révision exécutée sur les deux ISA. La pointe de rapport ajoute les pièces de revue. Vérifier l’identité de toutes les entrées et le nouveau reçu avant réemploi.
 - NovaDrivers `627789da558e092657d367536920fa60aaa39afc` → `cc88f55862b0c1f98bc82041ff73ed849abf39b3` (arbre `50b6de84507c1d7937b0f8f283e692d3ad6f27fc`). Deux remplacements nominatifs sous novaOS/user/ethernet-pci, acteur.rs et port.rs. NovaKernel `611a839e372d97808c9aa6c6f798a5481b02779b` inchangé.
 - Première introduction retrouvée sur cette lignée NovaDrivers, `38799c105f02494b4f5020d7c0ce185ceec5ed3d`. La méthode privée Fil::appel ne vérifiait que la réussite et la longueur. La réception ordinaire vérifiait déjà son en-tête plus loin. L’arrêt nominal pouvait donc être suivi du solde après une réponse de taille correcte mais de génération différente. [Contre-exemple](ancien.py) exécuté sur les deux ISA hôtes avec le corps exact vérifié aux deux anciennes pointes et transport local fictif. Ancien contrôle accepté pour 7 → 8. Aucun retour altéré observé en invité.
 - Nouveau contrôle commun au fil privé de 128 octets. Vérifier opération, réserves d’en-tête et génération, écho intégral pour solde, anneaux, moteurs et prêts, effacement du corps TX, champs variables précis station et PHY. Pour la réception, les contrôles du corps restent dans les décodeurs du parcours. Le gestionnaire privilégié reste l’autorité d’origine. Un écho corrélé ne prouve ni fraîcheur intra-génération de deux messages identiques, ni authenticité cryptographique, ni action matérielle.
@@ -18,7 +18,7 @@ The measured revision above pins two driver replacements. The old private return
 |---|---|
 | Darwin ARM64 natif et x86_64 Rosetta, par ISA | 40 tests hôtes réussis, deux ignorés génériques repris séparément avec DMAR et trajets privés. 8 régressions P25-1 et 5 nouvelles réussies. Les 128 positions du retour d’arrêt sont modifiées une par une sur chaque profil. Erreur, taille, mauvais titulaire, époque, soldes non nuls, IRQ et formes de sortie couverts sur hôte. |
 | Q35 x86_64 Ring 3 et ArmVirt GICv2 EL0, par invité | Exécution neuve, 384 Mio, sans NIC. 4 cycles TGP, 5 ALX, 18 processus. 4 arrêts complets du modèle, 1 incomplet ALX. Les quatre autres cycles se terminent avant arrêt normal (mort ou génération périmée). 2 restitutions, 7 rétentions. Les 3 demandes terminales refusées après arrêt concernent 2 résidus et 1 absence de MSI. |
-| Régression série / serial regression | 30 altérations refusées par lecteur et par ISA. 1 771 lignes BAIL identiques octet pour octet par invité au passage b2f30dcf (sélection du seul préfixe, ordre et fins de ligne conservés). Aucune revendication d’identité des journaux entiers ou des exécutables. |
+| Régression série / serial regression | 30 altérations refusées par lecteur et par ISA. 1 771 lignes BAIL identiques octet pour octet par invité au passage db8f42c0 (sélection du seul préfixe, ordre et fins de ligne conservés). Aucune revendication d’identité des journaux entiers ou des exécutables. |
 | Magasins inactifs / inactive stores | Copie unique de chaque profil sous verrou partagé, retrait et libération vérifiés. PK, KEK, db, dbx inchangés, absences incluses. Q35 contrôle aussi SecureBootEnable et CustomMode. Initialisations Q35 admises certdb et VendorKeysNv. Originaux préservés. |
 | Assemblage, ABI / assembly and ABI | Neuf fournisseurs verrouillés. 2 tests de filiation successeur et 9 communs réussis, dont refus attendus d’objets et Make parallèle. 9 contrôles ABI et 5 des fiches réussis. 257 fonctions, 17 domaines, 48 sélecteurs, 12 paires FR/EN. |
 
@@ -28,9 +28,9 @@ Each Darwin ISA passed 40 general tests, two separately replayed private cases, 
 
 ## Relire les preuves originales / check retained records
 
-Depuis ce dossier, Z désigne la racine des archives, OLD le passage privé b2f30dcf et E ce passage. Vérifier d’abord les manifestes privés correspondants. Les noms historiques sont ceux des dossiers de collecte. Ne publier aucun journal. Les empreintes de journaux et binaires identifient un passage précis. Un nouveau passage doit comparer séparément les verdicts et expliquer tout écart.
+Depuis ce dossier, Z désigne la racine des archives, OLD le passage privé db8f42c0 et E ce passage. Vérifier d’abord les manifestes privés correspondants. Les noms historiques sont ceux des dossiers de collecte. Ne publier aucun journal. Les empreintes de journaux et binaires identifient un passage précis. Un nouveau passage doit comparer séparément les verdicts et expliquer tout écart.
 
-From this directory use verified private archive root Z, previous b2f30dcf evidence OLD and this evidence E. Keep logs private. Fresh replay may change paths or process identities. Investigate differences before reuse.
+From this directory use verified private archive root Z, previous db8f42c0 evidence OLD and this evidence E. Keep logs private. Fresh replay may change paths or process identities. Investigate differences before reuse.
 
 ```zsh
 set -eu
@@ -55,7 +55,7 @@ umask 077
 : "${TOP:?}" "${ID:?}" "${REPORT:?}" "${LAB:?}" "${LIM:?}" "${OEM:?}" "${RAPPORTS:?}"
 [[ "$ID" = [a-zA-Z0-9]* && "$ID" != */* ]]
 export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 PYTHONDONTWRITEBYTECODE=1
-test "$(git rev-parse HEAD)" = 0fc01322d6ac62b7383fa4c23615327c322cdf3a
+test "$(git rev-parse HEAD)" = ef2ae1239e97636133c47d2b243158ac9c01deca
 test -z "$(git status --porcelain)"
 (cd "$REPORT" && shasum -a 256 -c SHA256SUMS)
 t=$TOP

@@ -42,13 +42,13 @@ Owner disappearance is injected into the host process table. A second host threa
 
 ## Provenance and regression
 
-* Measured NovaOS `c214cb984c0bcd4fb404ae962bc4a1f9e618ee8b`, NovaKernel `baefdd93792ba07eea714bb2304108d848779c3c`, NovaDrivers `08cd874e0e1d09a7bddf27edc492485c585638a8`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. Two pins reviewed and seven unchanged. Kernel and driver sources remain at their providers.
-* Generalizing the test bus in NovaDrivers `08cd874` made two calls in `partage.rs` fail to compile in assembly `42d4d6f3` (E0277). Generic inference selected `RefMut<Bus>`. Commit `c214cb98` passes the borrowed bus explicitly. The reader requires the historical short teardown and reuse tests on both ISAs. The initial failure and earlier NET4 ELF files are retained separately.
+* Measured NovaOS `3837f98f3d0a1782f5db2303b6aed276c3155270`, NovaKernel `baefdd93792ba07eea714bb2304108d848779c3c`, NovaDrivers `08cd874e0e1d09a7bddf27edc492485c585638a8`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. Two pins reviewed and seven unchanged. Kernel and driver sources remain at their providers.
+* Generalizing the test bus in NovaDrivers `08cd874` made two calls in `partage.rs` fail to compile in assembly `b36e280d` (E0277). Generic inference selected `RefMut<Bus>`. Commit `3837f98f` passes the borrowed bus explicitly. The reader requires the historical short teardown and reuse tests on both ISAs. The initial failure and earlier NET4 ELF files are retained separately.
 * Per ISA, 51 VT-d tests, 55 passing Ethernet tests and two ignored cases in the aggregate suite, a targeted protected takeover check and a separate private DMAR replay. The observed decoder test based on passive reports was not rerun. Both lock succession chains tested offline. All 48 selectors, 40 Dynabook refusals, 30 MSI refusals and the GM107 veto stand.
 
 ## Product acceptance
 
-Reference NovaOS `0462ab34f8d3cf3ef20a582be66231035193da31` and kernel `533c37957637728fee44bfb08afa91b86f1e2201` at the same build paths. [Full hashes](produits.json). Architecture, entry point, loaded segment layout and permissions are unchanged. Loaded executable bytes match exactly. All loaded differences are read-only source locations. The records refer to identical source text shifted by 12 lines in `ipc/mod.rs` and 498 in `physical_dma/natif.rs`. Diagnostic line numbers can therefore differ. No universal equivalence is claimed.
+Reference NovaOS `4d275ec87b335da1088c032bd1286ca9babc6087` and kernel `533c37957637728fee44bfb08afa91b86f1e2201` at the same build paths. [Full hashes](produits.json). Architecture, entry point, loaded segment layout and permissions are unchanged. Loaded executable bytes match exactly. All loaded differences are read-only source locations. The records refer to identical source text shifted by 12 lines in `ipc/mod.rs` and 498 in `physical_dma/natif.rs`. Diagnostic line numbers can therefore differ. No universal equivalence is claimed.
 
 | Product | Raw SHA-256 prefix | Different read-only bytes | IPC + DMA locations | Scope |
 |---|---|---:|---:|---|

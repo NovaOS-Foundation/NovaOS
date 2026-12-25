@@ -1,8 +1,8 @@
 {
   "date": "2026-12-12",
-  "revision_produits_invites": "3afeaf64265f7a1a2004d08d5a347b1a18cde6d9",
-  "revision_tests_hotes": "7e61612fe6fa73e8042128ff8fe96c042a6d1ec7",
-  "revision_lecteur": "032800d68925f9a86ac7d6747b639fd70781ef47",
+  "revision_produits_invites": "377dd55673140efefb43e04ad16f7e8b65190d07",
+  "revision_tests_hotes": "b85c3102ca0040c5b57640c4150101de95ce0c48",
+  "revision_lecteur": "8aac633548c6d1bc3110c8cbdb38fdf331641cea",
   "composants": {
     "NovaKernel": "ba45f157fb7da7302505d59d39ea0185dd992b8f",
     "NovaDrivers": "8db2c1e5fca721203515f8e5ac5c0508bd87a806",
@@ -278,7 +278,7 @@
       "acteur.elf": "ba33fb46cd64f0d4eb2b317e33076b5ca8d194e9fa8e28ab4234c12c33f785c9",
       "novaos": "62e2752e1c1445091fc8654b2eec0c559242cf28a796c46bf47eb649d0ad8a9a"
     },
-    "revision": "3afeaf64265f7a1a2004d08d5a347b1a18cde6d9",
+    "revision": "377dd55673140efefb43e04ad16f7e8b65190d07",
     "verrou_libere": true
   }
 }

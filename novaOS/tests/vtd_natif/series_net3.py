@@ -14,9 +14,9 @@ V = Path("novaOS/tests/vtd_natif")
 SYSTEM = Path.cwd().resolve()
 BASE = SYSTEM.parent
 ROOT = BASE/"OS-build/vtd-remise-materielle"
-PINS = dict(direct="3be0fee92b2f6a52209990fd5d3e8cd22782ae6c",
-            net2="70d6012cc9c5affa91d93de408161cbc834d8d83",
-            net3="7cc8486bdf154082b4d52b957ef48a25220454aa")
+PINS = dict(direct="f14662eb306bf7264faa971d9e1e5fb2e6d0b7ad",
+            net2="52ee1d16665d118038d2b009beda8d1a4f6589cf",
+            net3="285aa1729c54c296e147a5766cd868cd0b22c299")
 
 
 def require(ok, why):

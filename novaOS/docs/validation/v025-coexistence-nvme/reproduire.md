@@ -6,21 +6,21 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `2bd158ce2e9e90e67b31302b739cfbbd9d01a63f` |
+| NovaOS départ / baseline | `8414004469ceac7074a7c74c6c4ecbcd2c11c8be` |
 | NovaKernel départ / baseline | `947f7d3f115a80a62cf22c10df5022996da654b7` |
 | NovaKernel contrôles IPC / IPC checks | `b6f4ae937fcfc3169ff0742bcc5a2a4aece1f0cd` → `a11df0945b6e53b015a197f184bc9bc12f8cf3b4` |
 | NovaKernel bornes du bail / lease boundaries | `6399e2a2b188814b67cec6d42208f03371e1c1aa` |
 | NovaOS lecteur indépendant / independent reader | `e2d94764ae25d22717094788be4f64c9108322c4` |
 | NovaKernel intégré / integrated | `c2f783ab49d9b005359a4f67db3a471085a73900` |
-| NovaOS mesuré / measured | `e6fbb86f536442b915d842fc7c46e3fa4cede97b` |
+| NovaOS mesuré / measured | `2a62731d9518c97cdb3a5ab73f370938aa00c9ca` |
 | NovaDrivers | `af5747080584ada2f88130b2bdcec0f74b793dea` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
 ## Vérifier sans démarrer · Offline replay
 
-Depuis cette remise de NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes, les deux bilans hôtes et les traces invitées. La référence de comparaison est [2bd158ce](../v025-voisin-invite/README.md). Sa campagne et son lecteur historique restent intacts.
+Depuis cette remise de NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes, les deux bilans hôtes et les traces invitées. La référence de comparaison est [84140044](../v025-voisin-invite/README.md). Sa campagne et son lecteur historique restent intacts.
 
-From the Foundation NovaOS delivery on Darwin, the first block checks the recorded hashes, both host reports and guest traces. The separate 2bd158ce campaign supplies the command and actor baseline.
+From the Foundation NovaOS delivery on Darwin, the first block checks the recorded hashes, both host reports and guest traces. The separate 84140044 campaign supplies the command and actor baseline.
 
 ```zsh
 set -eu
@@ -42,7 +42,7 @@ for isa in arm64 x86_64;do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$d/relire.py" "$a" | cmp - "$a/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 947f7d3f115a80a62cf22c10df5022996da654b7 c2f783ab49d9b005359a4f67db3a471085a73900
-git merge-base --is-ancestor 2bd158ce2e9e90e67b31302b739cfbbd9d01a63f e6fbb86f536442b915d842fc7c46e3fa4cede97b
+git merge-base --is-ancestor 8414004469ceac7074a7c74c6c4ecbcd2c11c8be 2a62731d9518c97cdb3a5ab73f370938aa00c9ca
 ```
 
 ## Construction et essais hôtes · Build and host tests
@@ -64,7 +64,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble e6fbb86f536442b915d842fc7c46e3fa4cede97b "$S"
+assemble 2a62731d9518c97cdb3a5ab73f370938aa00c9ca "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-coexistence-nvme-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
@@ -176,7 +176,7 @@ controle;espace
 [[ ! -e "$Q/inactif" && ! -e "$a/q35.log" && -e "$Q/entrees.json" && -e "$a/recu.json" ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 (cd "$S"; shasum -c "$a/verrous-final")
-git diff --exit-code 3a66b2c6942a3c2481f0750ab5495010df6219a0 HEAD -- novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
+git diff --exit-code 6b938cf6a6ec2e390bcf92b182fd14b79304c66f HEAD -- novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
 cmp "$V/titulaire_nvme_q35.py" "$S/$V/titulaire_nvme_q35.py"
 "$LAB" -B "$S/$V/confinement_local.py"
 "$py" -B - "$prev/q35" "$Q" <<'PY' | tee "$a/chargeurs"
@@ -185,7 +185,7 @@ import json, hashlib, sys
 assert not sys.flags.optimize
 p,q=map(Path,sys.argv[1:])
 ref,cand=(json.loads((x/'entrees.json').read_bytes()) for x in (p,q))
-assert ref['revision']=='23a7ed91c2237de5e5f5c237d734ec9d7e0ccb2a' and cand['revision']=='e6fbb86f536442b915d842fc7c46e3fa4cede97b'
+assert ref['revision']=='b94fd590a6ef83e5ffc8996cb10048c2af57602b' and cand['revision']=='2a62731d9518c97cdb3a5ab73f370938aa00c9ca'
 assert len(ref['acteurs'])==4 and set(cand['acteurs']) == set(ref['acteurs'])|{'titulaire'} and all(cand['acteurs'][k]==v for k,v in ref['acteurs'].items())
 def h(b):return hashlib.sha256(b).hexdigest()
 raw=(q/'limine/bin/BOOTX64.EFI').read_bytes()
@@ -282,7 +282,7 @@ done
 | ELF chargé / Loaded ELF | `15b3847c0d3ed6805b5a9f5afbd4c3b0fcbe5390daea208c9208aa6773ab7278` |
 | Acteur / Actor `nvme_titulaire.bin` · 411 octets / bytes | `0f548e2a9b64d97c1a981027835ef59d6b31c503de835f60672bfe24b188dcfa` |
 | `bilan-arm64` et / and `bilan-x86_64` | `8aa5f3dcd012ed5afa0048b152ea9f0172d67c22b41bc563df6dcde73ad6ce00` |
-| `relire.py` · 6c5c9a4d9f3cc3cef6fec17b7aba3708b60acad2 | `8b0de4c0aa2cc0eb28d8c0a2dd7c2f9333e528867bd701b4c6eaaa68812a0136` |
+| `relire.py` · 55794e219e1f897736c2be6d6e11f851ca5d358a | `baeb8ce667eea2f3b3903696aeda614bde6d79e1338c8aa83cb3ce4ec0d43b6b` |
 
 La seconde projection de typage et l’assemblage candidat concordent sur neuf fichiers, dont cinq chez NovaKernel. Le lecteur de réception et les documents sont postérieurs au produit mesuré. Les quatre acteurs du stockage sont identiques à leur édition antérieure. Le contrôle des cinq images utilise leurs positions et empreintes dans l’ELF effectivement chargé.
 
@@ -312,9 +312,9 @@ Les 36 pièces compressées dans les cinq bilans concordent avec leurs sources. 
 
 All 36 compressed records in the five reports match the originals. Reader output matches byte for byte on both ISAs. Each ISA ran nine borrow-reader tests and rejected 40, 24, 33, 43 and 54 mutations for the supervisor, registry, mappings, plan and coexistence checks. The acceptance reader also verifies 11 substitutions on the four witnesses and seven on the variant with recomputed hashes. All mutations used offline copies.
 
-La pièce `mutation-initiale` montre pourquoi le lecteur de 3a66b2c6 s’arrête sur la nouvelle série. Son second PID de référence, 6, est devenu celui du titulaire à froid. Le lecteur courant sélectionne les deux pilotes de chaque passe validée et exerce les couples 3/6 et 3/7. Le lecteur d’origine est inchangé.
+La pièce `mutation-initiale` montre pourquoi le lecteur de 6b938cf6 s’arrête sur la nouvelle série. Son second PID de référence, 6, est devenu celui du titulaire à froid. Le lecteur courant sélectionne les deux pilotes de chaque passe validée et exerce les couples 3/6 et 3/7. Le lecteur d’origine est inchangé.
 
-The record `mutation-initiale` shows why the 3a66b2c6 mutation failed to find its target. The original second PID, 6, now belongs to the cold holder. The new reader uses validated driver IDs from each run and checks both 3/6 and 3/7 pairs. The historical reader is unchanged.
+The record `mutation-initiale` shows why the 6b938cf6 mutation failed to find its target. The original second PID, 6, now belongs to the cold holder. The new reader uses validated driver IDs from each run and checks both 3/6 and 3/7 pairs. The historical reader is unchanged.
 
 ## Clôture · Close-out
 

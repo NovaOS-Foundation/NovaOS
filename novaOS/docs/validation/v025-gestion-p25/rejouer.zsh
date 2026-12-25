@@ -19,7 +19,7 @@ pages="$t/OS-archives/v025-p252b-resultats/pages.txt"
 espace
 mkdir "$b"
 mkdir "$a" "$b/tmp" "$b/OS-build"
-assemble 55d74d24d0673648ee80c387a8f8e270c200853d "$b/base"
+assemble 8ec4ac8e6e1c6d4454ce4c42a866d693af963013 "$b/base"
 (cd "$b/base";"$py" -B components/novacoreutils.py check)
 serie_hote() {
  local nom=$1
@@ -32,7 +32,7 @@ zsh -n "$D/hotes.zsh"
 (S=$b/base
  serie_hote avant zsh "$O/$D/hotes.zsh" "$b/OS-build/avant" "$O/$V/p25_ecran.rs" avant)
 espace
-assemble c9217d9b8355f080f1daa2cbede3f65592206bbc "$S"
+assemble 6dc54054dcaf7fce0466a87de3b671a0a6642f72 "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check)
 cmp "$O/$V/p25_ecran.rs" "$S/$V/p25_ecran.rs"
 serie_hote integre zsh "$O/$D/hotes.zsh" "$b/OS-build/integre" "$S/$V/p25_ecran.rs" integre

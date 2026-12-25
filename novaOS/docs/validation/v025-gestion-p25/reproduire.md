@@ -4,11 +4,11 @@
 
 | Rôle / Role | Git |
 |---|---|
-| Base NovaOS | `55d74d24d0673648ee80c387a8f8e270c200853d` |
+| Base NovaOS | `8ec4ac8e6e1c6d4454ce4c42a866d693af963013` |
 | Démarrage, lecture NovaKernel / Boot review, unchanged | `04d070bd21d62717557bb223c70010a00effa83b` |
 | Gestion / Collector | `1b2403439ce8c9fced5322e7a760fbcc92240f49` |
 | Plateformes / Independent tests | `85ea742ddbd5fb1bfb9e2159e4cb44e335feff36` |
-| Candidat intégré / Integrated candidate | `c9217d9b8355f080f1daa2cbede3f65592206bbc` |
+| Candidat intégré / Integrated candidate | `6dc54054dcaf7fce0466a87de3b671a0a6642f72` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
@@ -57,7 +57,7 @@ Archive privée / Private archive · `OS-archives/v025-gestion-p25-1312`
 |---|---|
 | `MANIFESTE` | `be303bc25a55def11b7b36f33ae93860873b802b96eaa0efceeb20e1d35b9f47` |
 | `hotes.zsh` | `c6ba239298c98c356837b500747bd1e0dec44e5477bbd0a1b6fa47ef818450ca` |
-| `rejouer.zsh` | `48bdd12f2b3c6ea912eee7868547b1f375057c34f3e8a13133258b6e9c5058e4` |
+| `rejouer.zsh` | `0eb134e350f6b5b0cecbaa4c843b2017992de95c3b65b1ff85de0660c80ac448` |
 | `p25_ecran.rs` | `ceb0b602ff7c98bbe70064fc666d42d4b1ffcf03a69149f8de576e3c0563e37b` |
 | `test_p25_gestion.rs` | `fbbe42694f2c4612a220c3011ccedd53bbe26098b58c74f9566d786fa8d550ae` |
 | `main.rs` | `37d816f65c0070f1e5a603a326ac6781722df49922b61ceafae2d162cd6f7cf7` |

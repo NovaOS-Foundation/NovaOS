@@ -14,7 +14,7 @@ from test_auto_oem import campagne as mutations_oem
 from isolation_q35 import relire as isolation
 
 
-OS = "298dc25f03519ccd9299c81ea8d09445fcb0a910"
+OS = "67310f6c4afcb75981feb540aa8a76a78e99c386"
 FIXE = "trames capacite longueur mort-trames incomplet cent proposition relecture copie retour resolution coupure fermeture bmsr-final perte-active perte-due perte-breve suivi-incomplet".split()
 AUTO = "dix cent mille descente remontee breve due vide perime relecture resolution changement".split()
 IRQ = ["multi-msi", "multi-msix", "multi-reprise", "multi-neuf", "retard"]
@@ -136,7 +136,7 @@ def gel(d):
 def hybride(a, mode):
     h = a / "hybride" / mode
     fige = gel(h)
-    exiger((h.parent / "mesure-acteur").read_text().strip() == "364129b5caa23b1486e0134730fc8281530667b9", mode)
+    exiger((h.parent / "mesure-acteur").read_text().strip() == "f81e2080ec302504aa7c81ccf00f80c838494735", mode)
     acteur = h.parent / "acteur.elf"
     elf = h / "kernel.elf"
     image = lire(h / "entrees.json")

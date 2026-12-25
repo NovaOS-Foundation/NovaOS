@@ -4,13 +4,13 @@
 
 | Rôle / Role | Révision / Revision |
 |---|---|
-| NovaOS, parent des deux agents / parent of both agents | `233643b322774720af1135d87ab09196e4cf34c4` |
+| NovaOS, parent des deux agents / parent of both agents | `e4ebc3d989dfd85db207356d6f9e3e9ca7fffee1` |
 | Adaptation · depot_invite | `9ab7b87696986d03f7477d7a1012cd89198f401b` |
 | Régressions · preuves_invitees | `69871ce6bb1289469f3f714f54cf0d0a32d57d00` |
 | NovaKernel, parent | `c0b237afa22a8c311295fe951294ccedcb6e8677` |
 | Noyau · projection_invitee | `22224dea4f69a5f15e4f2c0bd0da9d2f80a6388e` |
 | NovaKernel intégré, arbre identique / integrated, identical tree | `34201aa734345ee0aa5359a5185803918fda5872` |
-| NovaOS intégré et exécuté / integrated and tested | `e61efb0e79902f397704e038972371230881951c` |
+| NovaOS intégré et exécuté / integrated and tested | `7fde4fa2b0e344681cabaf41a3947a1fabe0f5a4` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 

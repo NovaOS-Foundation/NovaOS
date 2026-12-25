@@ -22,7 +22,7 @@ CLES, FAMILLES = preuves.CLES, preuves.FAMILLES
 exiger, lire, paires, sha = preuves.exiger, preuves.lire, preuves.paires, preuves.sha
 chargeur, controle_q35, gel = preuves.chargeur, preuves.controle_q35, preuves.gel
 verifier_vm = preuves.verifier_vm
-MESURE = "36352a87a443c42ccd7ffb5b1fbd01f65f30ad07"
+MESURE = "aee58dd1ccdd18dab4a6b7ec513137511cae24a6"
 FOURNISSEURS = {
     "novaKernel": "70274da658523e82e1bc1bd2e4d3d20782985655",
     "novaDrivers": "da31bbafbe14391ada6b1535e6b58ec424b2bd8f",

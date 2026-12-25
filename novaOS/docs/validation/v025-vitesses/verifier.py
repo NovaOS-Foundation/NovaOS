@@ -12,8 +12,8 @@ from oem_avis_q35 import relire
 from isolation_q35 import relire as isolation
 
 
-OS = "0e125748ed41dea2ab3fdb944c408461e4000a2b"
-LECTURE = "c471076e36b4ccb375890ba189140386e8a3ff81"
+OS = "23bcfd45949e8f838961c32e245f7acb9f067b7d"
+LECTURE = "0eed5586def7cca97c280102f3ff041c6b83e571"
 CAS = "trames incomplet cent proposition relecture retour fermeture perte-active perte-due".split()
 IRQ = ["multi-msi", "multi-msix", "multi-reprise", "multi-neuf", "retard"]
 CLES = {"PK", "KEK", "db", "dbx"}

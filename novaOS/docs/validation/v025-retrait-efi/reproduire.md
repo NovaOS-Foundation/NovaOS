@@ -8,9 +8,9 @@
 |---|---|---|
 | NovaKernel | `ccd2d20b7d363c9298a47f24ea80fe9200d0226b` | `5f328e364a001ea29331cfc5d058ac54bbba502b` |
 | NovaDrivers | `16341b839b10859e6d8778e13ea8354c943c44a2` | `ef90309b6b94b69d01ef506e2a084f2c1fd08acb` |
-| NovaOS | `abf9d949d481ce79071f8a9870fd0fa301623efb` | `4d965cef5b96d13dc2a78cd4ffa49e1eaf94cf72` |
+| NovaOS | `f05e5e54bc984ad38991bbeb17d96bb0728cc917` | `0366d91813ca0de08e2aa53bd6258ffa8a3f6a1e` |
 
-Seul le lancement des cinq tailles supplémentaires utilise `959fd1660f55b8968d4a38bd6e3012bdfb36b6c3`. Delta limité à laboratoire.py et memoire.py. L’image du cas 3 provient de la mesure initiale. La livraison suivante ajoute ce dossier et ses lecteurs. Les neuf provenances sont contrôlées à l’assemblage. Seuls deux verrous changent. Only the extra memory runs use the later launcher and the original case 3 image. The report adds offline checks. The two updated lock hashes follow.
+Seul le lancement des cinq tailles supplémentaires utilise `b1213ff0958675efc1aab36b0fea2e15606a855c`. Delta limité à laboratoire.py et memoire.py. L’image du cas 3 provient de la mesure initiale. La livraison suivante ajoute ce dossier et ses lecteurs. Les neuf provenances sont contrôlées à l’assemblage. Seuls deux verrous changent. Only the extra memory runs use the later launcher and the original case 3 image. The report adds offline checks. The two updated lock hashes follow.
 
 ```text
 19d89b54af7ec4d007a3356cd5877698dce8e128767f99bd172b064f3292c3b5  components/novakernel.lock.json
@@ -24,11 +24,11 @@ Seul le lancement des cinq tailles supplémentaires utilise `959fd1660f55b8968d4
 | [Q35 TCG x64 autonome](mesures.json) | 15 × 384 Mio. 2 fermés sur RAM, 13 retenus / 2 model closures, 13 refusals. 1 082 omissions et 90 substitutions rejetées hors VM / offline mutations rejected. |
 | Même image / same image | Cas 3, 4/16/32/64/128 Gio. Réserve basse conservée / low reservation retained. SHA-256 `a90fd090838c9e4826d2ebf5f97035c63aa43709fbb21700808ca7c75b76d0e1`. |
 | [Ancien relais EFI](historique.json) | 6 nouveaux démarrages, dont reprise sur clé périmée / fresh boots including stale-key retry. 2 fermés, 4 refus attendus. 257 omissions et 2 substitutions hors VM. |
-| [Acteurs RAM](invites.json) | Q35 Ring 3 et ArmVirt GICv2 EL0, 384 Mio. Par ISA / per ISA 9 cycles, 18 processus, 2 restitutions, 7 rétentions, 30 mutations refusées hors VM. Les 1 771 lignes BAIL par ISA concordent avec le témoin / lease lines match witness `69fa3c357a5f4a412f1f8dc8d82f0d86245e6a2f`. |
+| [Acteurs RAM](invites.json) | Q35 Ring 3 et ArmVirt GICv2 EL0, 384 Mio. Par ISA / per ISA 9 cycles, 18 processus, 2 restitutions, 7 rétentions, 30 mutations refusées hors VM. Les 1 771 lignes BAIL par ISA concordent avec le témoin / lease lines match witness `2e5d683a747ba21e8e3e983ccec16b7c82b28f9c`. |
 | Darwin ARM64 natif et x86_64 Rosetta | Par ISA / per ISA 47 Ethernet, 2 cas privés séparés (DMAR, trajets), 8 passifs P25-1, 5 remise, 51 unité VT-d. 40 + 30 directions refusées comme avant / unchanged refusals. |
 | Foundation | 9 tests communs, 2 suites de succession, 9 ABI, 5 fiches. Index privé, 257 fonctions, 17 domaines, 48 sélecteurs, 12 paires FR/EN / private index, selectors unchanged. |
 
-Le premier producteur `50a34d1f` ne compilait pas (import c_void et largeur entière), corrigé à `47413654`. Le premier démarrage s’arrêtait avant Stop car la lecture des parents utilisait encore les GUID de l’ancien graphe. `f5347c02` sélectionne les identifiants de chaque site. Les treize essais intermédiaires restent séparés. Le parcours final exige les ouvertures des deux parents et contrôle les refus en supprimant chaque ligne à tour de rôle. Le test permanent `arret_series_conserve_les_prets_incoherents` couvre le refus de soldes incohérents. Les avertissements d’outils, notamment le dépouillement d’un auxiliaire hôte, sont conservés. L’extraction ELF demandée avec LLVM a réussi.
+Le premier producteur `d56732e5` ne compilait pas (import c_void et largeur entière), corrigé à `47413654`. Le premier démarrage s’arrêtait avant Stop car la lecture des parents utilisait encore les GUID de l’ancien graphe. `5730606e` sélectionne les identifiants de chaque site. Les treize essais intermédiaires restent séparés. Le parcours final exige les ouvertures des deux parents et contrôle les refus en supprimant chaque ligne à tour de rôle. Le test permanent `arret_series_conserve_les_prets_incoherents` couvre le refus de soldes incohérents. Les avertissements d’outils, notamment le dépouillement d’un auxiliaire hôte, sont conservés. L’extraction ELF demandée avec LLVM a réussi.
 
 The draft needed a type/import fix. Stale protocol GUIDs then stopped the first boot before Stop. Per-site lookup fixed the graph. Final replay requires both parents and rejects missing lines. Preliminary trials are excluded. The host regression checks mismatched loan accounting. Tool warnings remain in the logs. Explicit ELF extraction succeeded.
 

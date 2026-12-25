@@ -6,7 +6,7 @@
 
 **MSI GE62 E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.**
 
-Le contrôle hôte reçoit la fonction, les mots PCI et le chemin des fenêtres du NVMe. Sur le seul R05 Dynabook 5725, la géométrie locale concorde. Le rejeu complet s’arrête au premier emplacement dont la visite individuelle manque. Aucune référence actuelle de stockage ne peut être tirée de cette archive. Les essais passifs de `e61efb0e` restent distincts de toute tentative de prise.
+Le contrôle hôte reçoit la fonction, les mots PCI et le chemin des fenêtres du NVMe. Sur le seul R05 Dynabook 5725, la géométrie locale concorde. Le rejeu complet s’arrête au premier emplacement dont la visite individuelle manque. Aucune référence actuelle de stockage ne peut être tirée de cette archive. Les essais passifs de `7fde4fa2` restent distincts de toute tentative de prise.
 
 ## Données effectivement vérifiées
 
@@ -37,4 +37,4 @@ L’essai initial visait un motif trop tardif. Le déplacement de la base CPU en
 
 **Limite d’admission.** Même avec une énumération complète, il manque une détention indépendante du NVMe actuel liée à la même période. `Attribution::du_domaine` du laboratoire laisse les titres, le relevé du gestionnaire et l’origine absents. Seul le superviseur du stockage natif pourrait fournir domaine, titulaire, génération et route. Le gestionnaire de ressources devrait justifier les pages attribuées et l’exclusivité de l’enfant Ethernet. La plateforme ou son moniteur authentifié doit corroborer la garde antérieure à la première exposition, les alias et la continuité de l’unité partagée avec NVMe jusqu’au retour. Aucune telle source n’est établie sur les pièces disponibles. Le MSI garde ses inconnues de routage, d’alias, de non-interférence GM107, de masquage INTx et de continuité AHCI.
 
-Les résultats de [19e47e1e](../v025-titres-nvme/README.md) et [fe806764](../v025-affectation-nvme/README.md) gardent leur portée. Aucun démarrage, nouveau relevé, accès matériel, changement d’ABI, activation ou extension de droit.
+Les résultats de [d68d8206](../v025-titres-nvme/README.md) et [80ef5b1d](../v025-affectation-nvme/README.md) gardent leur portée. Aucun démarrage, nouveau relevé, accès matériel, changement d’ABI, activation ou extension de droit.

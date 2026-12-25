@@ -40,7 +40,7 @@
     "rustc": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1",
     "xorriso": "329c1bcdfa88d7933fe49b71d476419ded0424155aeb507b6fa328959e458fbd"
   },
-  "revision": "b2f30dcf5c37de29fca37745488861fda865c1ee",
+  "revision": "db8f42c0e27b73a8a64747faafbfde5b4c36db64",
   "temoins_compiles": {
     "arm": {
       ".novacoreutils.json": "50523ad0f0250a75eccd81a39c4bc77fd0252ad1079a99768ebe99cf5cb8480d",

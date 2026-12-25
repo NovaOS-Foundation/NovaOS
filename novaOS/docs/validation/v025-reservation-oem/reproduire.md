@@ -6,9 +6,9 @@ From the physical path of the NovaOS checkout at the documentation commit, on Da
 
 | Entrée / Input | Valeur / Value |
 |---|---|
-| NovaOS témoin / baseline | `2f832d6ac7f92b9ff063c7462b1ba3b20df1b0a3` |
+| NovaOS témoin / baseline | `017c5e21fd26ed4a7d451a260e7900ec71805bc0` |
 | NovaKernel témoin / baseline | `10ddef3f222e9a4aa59dbff2a86c4ca17123eb09` |
-| NovaOS mesuré / measured | `653ba30dd3d71415811cbe7c5ec70d9dce998197` |
+| NovaOS mesuré / measured | `a9cbdce8908c38ea248e7874cb162c9166383725` |
 | NovaKernel mesuré / measured | `4899b67aaf4d8aebdb90a8504d49dcb56fc392b1` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -34,7 +34,7 @@ espace
 mkdir "$b" "$a"
 mkdir "$b/tmp" "$b/OS-build"
 controle
-assemble 2f832d6ac7f92b9ff063c7462b1ba3b20df1b0a3 "$b/temoin" >"$a/assemblage-avant"
+assemble 017c5e21fd26ed4a7d451a260e7900ec71805bc0 "$b/temoin" >"$a/assemblage-avant"
 cp "$b/temoin/components/.novacoreutils.json" "$a/recu-avant.json"
 zsh "$D/qualifier.zsh" >"$a/qualification" 2>&1
 zsh "$D/chaine.zsh"

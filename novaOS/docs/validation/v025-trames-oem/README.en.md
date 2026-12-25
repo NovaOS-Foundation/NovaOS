@@ -43,7 +43,7 @@ Offline verification reproduced all ten recorded verdicts and matched the ELF id
 
 ## Provenance and corrections
 
-The guest kernel and actor were measured at NovaOS `3afeaf64265f7a1a2004d08d5a347b1a18cde6d9`. Host tests ran at `7e61612fe6fa73e8042128ff8fe96c042a6d1ec7`. Reader tests ran at `032800d68925f9a86ac7d6747b639fd70781ef47`. NovaKernel was `ba45f157fb7da7302505d59d39ea0185dd992b8f`, NovaDrivers `8db2c1e5fca721203515f8e5ac5c0508bd87a806`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. The two assemblies passed their nine lock checks. Only the kernel and driver locks changed.
+The guest kernel and actor were measured at NovaOS `377dd55673140efefb43e04ad16f7e8b65190d07`. Host tests ran at `b85c3102ca0040c5b57640c4150101de95ce0c48`. Reader tests ran at `8aac633548c6d1bc3110c8cbdb38fdf331641cea`. NovaKernel was `ba45f157fb7da7302505d59d39ea0185dd992b8f`, NovaDrivers `8db2c1e5fca721203515f8e5ac5c0508bd87a806`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. The two assemblies passed their nine lock checks. Only the kernel and driver locks changed.
 
 ## 11 December completion record
 

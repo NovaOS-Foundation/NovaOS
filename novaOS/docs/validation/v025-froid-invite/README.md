@@ -4,7 +4,7 @@
 
 **Dynabook TECRA A50-J prioritaire, prise et restitution sans trame toujours refusées.** Même décision sur le MSI GE62. Il manque la garde attestée avant la première exposition, puis la délégation exclusive de l’enfant. La disponibilité d’un tel service sur ces machines reste indéterminée.
 
-Le candidat NovaOS `4bca060d` avec NovaKernel `4dec9206` exerce le [précontrôle à froid](../v025-prise-froide/README.md) dans l’invité avec un vrai processus. Il vérifie une pièce antérieure au titulaire sans réserver de ressources réseau pour un processus futur. Le résultat est une décision interne consommée. Aucune autorisation n’en sort.
+Le candidat NovaOS `ed2ac7fa` avec NovaKernel `4dec9206` exerce le [précontrôle à froid](../v025-prise-froide/README.md) dans l’invité avec un vrai processus. Il vérifie une pièce antérieure au titulaire sans réserver de ressources réseau pour un processus futur. Le résultat est une décision interne consommée. Aucune autorisation n’en sort.
 
 ## Jusqu’où remonte la preuve
 
@@ -39,7 +39,7 @@ Chaque ligne à 384 Mio est exécutée une fois sur TGP puis ALX. Les deux nomin
 
 ## Première action utile par PC
 
-Les [relevés antérieurs](../v025-gestion-p25/README.md) restent séparés. Le premier instant accessible aux diagnostics est leur entrée sous Boot Services. Le point [A8 du chargeur](../../../boot/preparation-a8/limine.patch) intervient après sélection GOP. Au BSP, après `boot_id`, `admission_a8::capturer` conserve `capturer_avec_gel(None)`. Si les étapes précédentes passent, `relever_avec_titre(None)` refuse avant le premier mot MAC. Le Live n’expose aucun canal de ce fournisseur. L’image passive `e61efb0e` garde sa portée initiale.
+Les [relevés antérieurs](../v025-gestion-p25/README.md) restent séparés. Le premier instant accessible aux diagnostics est leur entrée sous Boot Services. Le point [A8 du chargeur](../../../boot/preparation-a8/limine.patch) intervient après sélection GOP. Au BSP, après `boot_id`, `admission_a8::capturer` conserve `capturer_avec_gel(None)`. Si les étapes précédentes passent, `relever_avec_titre(None)` refuse avant le premier mot MAC. Le Live n’expose aucun canal de ce fournisseur. L’image passive `7fde4fa2` garde sa portée initiale.
 
 1. **Dynabook I219-V13, 00:1f.6.** P25-1-D voit la commande `0x0006`. P25-2-D reste tronqué. P25-2B-D voit GET A117 sur H61, sans preuve de fin. Les 40 trajets restent refusés sur les alias. Demander en premier à l’intégrateur une source vérifiable couvrant l’unité partagée avec NVMe, tous les maîtres et alias, ME/SMM et les reprises, depuis avant exposition. Sous réserve d’un fournisseur identifié et d’un mandat distinct, raccorder son périmètre au contrôle de groupe et au gel PI/GCD avant capture. Refuser toute lacune d’alias, rupture ou changement de garde du NVMe sans réinitialiser l’unité.
 2. **MSI E2400, 03:00.0.** P25-1-M voit `0x0007`. P25-2-M garde A234 et A335 sur H32 distincts de H23. Les 30 trajets restent refusés sur les alias et le veto GM107 demeure. Exiger la même antériorité pour tous les trajets locaux et DMI/PEG dans les deux sens. Raccorder d’abord la vérification des décodeurs et alias aux exclusions GM107 et à la continuité du bail AHCI distinct. Un trajet inexpliqué, INTx non masqué ou une interférence possible doit bloquer la prise.

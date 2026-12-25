@@ -17,8 +17,8 @@ from nvme_emprunt_test import remplacer
 ancien = run_path(str(ICI.parent / "v025-emprunt-nvme/relire.py"))
 exiger = ancien["exiger"]
 MODES = ("lecture", "retrait", "client", "absent")
-HOTE = "5078ce2b9fcbd0ae00d305263a87970b677c3df7"
-INVITE = "1679e1cc57e8ee8afa775457ac1d91ba5c148502"
+HOTE = "0fc25f9b7b61179a66d97bc75d211b3b4266d6c3"
+INVITE = "a02fa8fdade9280b304061cf3fc8fd2bea294661"
 NOYAU = "9abc9382443319f1e8ba5dac765bf50184740447"
 
 
@@ -35,7 +35,7 @@ def hotes(d):
         exiger(len(r) == 10 and r["novaOS"] == os and r["novaKernel"]["commit"] == noyau, nom)
         return {k: v["commit"] for k, v in r.items() if k != "novaOS"}
 
-    base = recu("base-recu.json", "6f6e164099dd3b8a778d8d1f422413d6b064a8e3", "ef70e4e4ce7614cf43fd6e49e8433cf14bc1a556")
+    base = recu("base-recu.json", "4c078a875ed7a5f390310234c3dd94d50e974d1c", "ef70e4e4ce7614cf43fd6e49e8433cf14bc1a556")
     actif = recu("recu.json", HOTE, NOYAU)
     exiger(actif == recu("recu-q35.json", INVITE, NOYAU) == dict(base, novaKernel=NOYAU), "Fournisseurs")
     avant, apres = ({p: s for s, p in (l.split("  ") for l in lire(n).splitlines())}

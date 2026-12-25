@@ -49,8 +49,8 @@ Continue in the same shell with the linked local inputs and pinned tools. Use fr
 : ${TOP:?} ${ARCHIVE:?} ${LOT:?} ${LAB:?} ${LIM:?} ${OEM:?} ${RAPPORTS:?}
 export TOP ARCHIVE LOT LAB LIM OEM RAPPORTS
 source "$I/env.zsh"
-r0=8e49bed9064ca8d6e6812f11933d1d8da427ef0b
-r1=a47a420a4d7cd8193698f2c46e7ee809c5c16466
+r0=75660c0872477d5db949e64617e9b04d4b05af7f
+r1=71ef01bc2332e98efe9422043973636f9819fe10
 espace
 [[ ! -e "$b" && ! -L "$b" && ! -e "$a" && ! -L "$a" ]]
 mkdir "$b" "$a"
@@ -124,7 +124,7 @@ shasum -a 256 -c "$a/lanceurs"
 | Lanceur / runner | Entrée / input | Critère / check |
 |---|---|---|
 | rejeu.zsh | q35, 82574L, irq82574 | multi-msi, multi-msix, multi-reprise, multi-neuf, retard · 5 images, contrôles de bail et captures / lease checks and captures |
-| invite.zsh | NET4, révision / revision a47a420a | Lecteurs séparés NET4, isolation, pages, notifications / separate readers on both ISAs |
+| invite.zsh | NET4, révision / revision 71ef01bc | Lecteurs séparés NET4, isolation, pages, notifications / separate readers on both ISAs |
 | smp.zsh | arm, x86 · smp-test | 1 vCPU, 1 000 tours IPC, au moins quatre ticks, rendez-vous / 1,000 IPC round trips, at least four ticks, rendezvous |
 | stockage2.zsh | même q35 / same q35 | sata, nvme, suite · deux refus sans I/O puis échange long / two refusals without I/O then long exchange |
 

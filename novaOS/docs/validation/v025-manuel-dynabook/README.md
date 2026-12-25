@@ -14,7 +14,7 @@ La [construction](../../../boot/dynabook-remise/construire_appel.py) impose le S
 
 ## Produits et limites de chargement
 
-Candidat NovaOS `ea4bccc355047b319280b27229a15bc2c6790f0e` sur `e132f8fe532614a24d688fd2bb2b92878ef66b2c`. Contrôle de 9 470 et 9 472 fichiers dans les deux assemblages, neuf verrous inchangés.
+Candidat NovaOS `c1c2b6190b391459efe689f83aae67113b122a0b` sur `51fab581e40c6cdffcf9416198c7b333f895ad03`. Contrôle de 9 470 et 9 472 fichiers dans les deux assemblages, neuf verrous inchangés.
 
 | Produit | SHA-256 |
 |---|---|
@@ -36,7 +36,7 @@ Le [banc](../../../boot/dynabook-remise/laboratoire_appel.py) démarre le parent
 | Repli du firmware | Fin du délai et échec BdsDxe de Boot0001. Nouvelle invitation D, sans aucune entrée QMP supplémentaire. Expiration observée à 35,184 s puis invite du gestionnaire OVMF. Fin QMP à 36,335 s. Le firmware du PC peut faire un autre choix |
 | Contrôle indépendant | Dix altérations de trace rejetées sur chaque ISA. CD éphémère, 331 776 octets lus, aucune écriture. Une copie 5M inactive contrôlée avant et après sous verrou, PK, KEK, db, dbx et réglages Secure Boot identiques. Journal ordinaire et deux initialisations permises, originaux inchangés, copie retirée |
 
-Les premiers essais de construction ont révélé une liste de drapeaux écrasée par une boucle et un retour implicite invalide après renommage du point d’entrée de test. Options séparées et banc du parent intégré directement. Les échecs sont conservés. Une commande préparatoire sans import Python a été corrigée avant qualification. Le banc historique inclus a aussi exécuté son sous-test de gestion inerte pendant la mise au point. Le candidat le désélectionne des comparaisons d’affichage. Aucun nouveau modèle de garde ni lecteur VT-d. Aucun autre point mémoire ou profil invité, car le changement concerne l’entrée et la console. Live, A8 et e61efb0e intacts.
+Les premiers essais de construction ont révélé une liste de drapeaux écrasée par une boucle et un retour implicite invalide après renommage du point d’entrée de test. Options séparées et banc du parent intégré directement. Les échecs sont conservés. Une commande préparatoire sans import Python a été corrigée avant qualification. Le banc historique inclus a aussi exécuté son sous-test de gestion inerte pendant la mise au point. Le candidat le désélectionne des comparaisons d’affichage. Aucun nouveau modèle de garde ni lecteur VT-d. Aucun autre point mémoire ou profil invité, car le changement concerne l’entrée et la console. Live, A8 et 7fde4fa2 intacts.
 
 **Limite de la décision.** Une première photo sur cible pourrait situer le refus réel et les faits PCI et DMAR disponibles. Les inconnues du [lot 3](../v025-etat-boot/README.md) demeurent. Aucune remise sous mandat du détenteur Boot, preuve de protection continue DMA/IRQ, délégation ou autorisation de prise Ethernet. Aucun essai USB ou matériel.
 

@@ -14,7 +14,7 @@ shasum -a 256 "$D/invite.zsh" "$D/relire-net4.zsh" "$V/tester_net4.py" "$J/campa
 from pathlib import Path
 import runpy, subprocess, sys
 m=runpy.run_path(sys.argv[1])
-m["commande"].__globals__["REV"]="9c86a656fb4f6614a7bb217b8e67a40e40ea1201"
+m["commande"].__globals__["REV"]="59a6b165937af3fbe66654ea8c1fc71240ab8a7d"
 m["commande"]("preparer",[])
 # Même phase VM que la recette historique. La lecture hors ligne suit
 # séparément pour exécuter le test de doublon corrigé sur les séries brutes.

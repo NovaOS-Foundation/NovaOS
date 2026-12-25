@@ -6,15 +6,15 @@
 
 ## Execution and replay
 
-Base `f93e16fbbb849756287c1b2f2360387adb9b4b84`. The [previous run](../v025-ethernet-q35/README.en.md) included a bounded quiet window after the verdict. The [multi-domain harness](../vtd-multidomaines-physiques/README.md) already exercised two admissions alongside a disk. We add Ring 3 port returns, log boundaries, ring samples and IRQ tracking. Reader `4618d4f1f7ee56824e6ed049de45d83c9c1aa250` produced all three summaries. The documentation tip preserves its code.
+Base `d7ae6c2f3b638201f9615d02f9f468785dcc35f7`. The [previous run](../v025-ethernet-q35/README.en.md) included a bounded quiet window after the verdict. The [multi-domain harness](../vtd-multidomaines-physiques/README.md) already exercised two admissions alongside a disk. We add Ring 3 port returns, log boundaries, ring samples and IRQ tracking. Reader `fe289721e451f303e260d08c3f3940c86d149314` produced all three summaries. The documentation tip preserves its code.
 
 | Executed revision | Boots and summary | Outcome at collection time |
 | --- | --- | --- |
-| `d701c6531a770fd06748e7945de8dbda78908a02` | [5 profiles](d701c653.json) | Existing checks passed. Added reader failed with “Collecte d’un autre pilote”. |
-| `2dec6d854c6fa208ae1f2fef9913d12cfdf60545` | [5 profiles](2dec6d85.json) | Existing checks passed. Reader failed its MSI equality check with “IRQ non attribuée”. |
-| `71f9a66e34c74e6bdec9d06f722fd6995bd16680` | [2 nominal profiles](resultats.json) | New boundary samples. Collection and replay passed. Evidence for the three unchanged refusal profiles comes from the earlier runs. |
+| `29c05d91f642c88c6a80110e4bd963a7d734b3c7` | [5 profiles](29c05d91.json) | Existing checks passed. Added reader failed with “Collecte d’un autre pilote”. |
+| `81505647937228e7f6a5188109adc097836699e5` | [5 profiles](81505647.json) | Existing checks passed. Reader failed its MSI equality check with “IRQ non attribuée”. |
+| `ba67b8f4584fe83639968c2a873f2f2af58c2e08` | [2 nominal profiles](resultats.json) | New boundary samples. Collection and replay passed. Evidence for the three unchanged refusal profiles comes from the earlier runs. |
 
-These twelve boots include six nominal runs of two incarnations each. The archives retain both failures. In d701c653 the line anchors for operations 3 and 4 missed interior lines. The mutation test also treated domain key “56” as a list index. 2dec6d85 fixes both errors. 71f9a66e corrects the one-to-one MSI assumption also introduced in d701c653. The final reader extends route checks to refusal cases. Common fields match all five previously replayed first-run verdicts and the four independent second-run verdicts. The final checks preserve all three summaries byte for byte.
+These twelve boots include six nominal runs of two incarnations each. The archives retain both failures. In 29c05d91 the line anchors for operations 3 and 4 missed interior lines. The mutation test also treated domain key “56” as a list index. 81505647 fixes both errors. ba67b8f4 corrects the one-to-one MSI assumption also introduced in 29c05d91. The final reader extends route checks to refusal cases. Common fields match all five previously replayed first-run verdicts and the four independent second-run verdicts. The final checks preserve all three summaries byte for byte.
 
 ## Observed order in both nominal profiles
 
@@ -28,20 +28,20 @@ Only stale **close** is actually retried in Ring 3. Stale submit and receive are
 
 ## Interrupts by incarnation
 
-[Baseline qualifier.py](https://github.com/NovaOS-Foundation/NovaOS/blob/f93e16fbbb849756287c1b2f2360387adb9b4b84/novaOS/tests/vtd_natif/qualifier.py#L183-L185), object `5ed3aa9c5ca3805826f8683662fb6ef6e4395f91`. Same Q35 82574 port, MSI mode and guest DD count. The multi-domain case adds a neighbour and moves the index. Use the route from each admission table. Require MSI origin and `0 < IRQ at DD ≤ remaps`. MSI-X requires two vector 0 announcements, four remaps, four IRQs and drain counts 2 then 4 for causes 0x400000 then 0x100000, with IMS and PBA clear.
+[Baseline qualifier.py](https://github.com/NovaOS-Foundation/NovaOS/blob/d7ae6c2f3b638201f9615d02f9f468785dcc35f7/novaOS/tests/vtd_natif/qualifier.py#L183-L185), object `5ed3aa9c5ca3805826f8683662fb6ef6e4395f91`. Same Q35 82574 port, MSI mode and guest DD count. The multi-domain case adds a neighbour and moves the index. Use the route from each admission table. Require MSI origin and `0 < IRQ at DD ≤ remaps`. MSI-X requires two vector 0 announcements, four remaps, four IRQs and drain counts 2 then 4 for causes 0x400000 then 0x100000, with IMS and PBA clear.
 
 | Run and mode | Cycle 1 | Cycle 2 |
 | --- | --- | --- |
-| d701c653 MSI | 1 / 2 / 2 | 1 / 2 / 2 |
-| 2dec6d85 MSI | 2 / 4 / 3 | 1 / 2 / 2 |
-| 71f9a66e MSI | 1 / 2 / 2 | 1 / 2 / 2 |
+| 29c05d91 MSI | 1 / 2 / 2 | 1 / 2 / 2 |
+| 81505647 MSI | 2 / 4 / 3 | 1 / 2 / 2 |
+| ba67b8f4 MSI | 1 / 2 / 2 | 1 / 2 / 2 |
 | Every MSI-X run | 2 / 4 / 4 | 2 / 4 / 4 |
 
-The DD line precedes the close call. Remaps are counted from the admission milestone to that call, with a subtotal at the active milestone. The three measurements have different observation points. Each triple counts model announcements, QEMU remap lines and guest IRQs at DD. In 2dec6d85 announcements 0x1 and 0x80 and four remaps precede close 1. **The cause of 3/4 is unknown.** Neither the second cycle nor the new run recovers the first cycle’s count at freeze. Missing historical samples are `null`.
+The DD line precedes the close call. Remaps are counted from the admission milestone to that call, with a subtotal at the active milestone. The three measurements have different observation points. Each triple counts model announcements, QEMU remap lines and guest IRQs at DD. In 81505647 announcements 0x1 and 0x80 and four remaps precede close 1. **The cause of 3/4 is unknown.** Neither the second cycle nor the new run recovers the first cycle’s count at freeze. Missing historical samples are `null`.
 
 The reader checks serial, capture and trace prefixes, origins and destinations, including gaps between cycles and the tail. Multi-domain NIC SID 0038, entry 6, APIC 0 vector 0x56. Disk 0040, entry 5, vector 0x51. The initial null remap is isolated. No NIC remap outside the window appears in the retained traces. This conclusion is bounded by the observations.
 
-Only 71f9a66e samples the [tracking word](https://github.com/NovaOS-Foundation/NovaKernel/blob/f3efc891e01352b49225941d15b74cb28be73910/novaOS/kernel/src/hardware/physical_dma/suivi_irq.rs) with the kernel stopped. Cumulative counts at admission → activity → frozen after route removal → exit, incident bit clear. MSI 0 → 2 → 2 → 2 then 2 → 4 → 4 → 4. MSI-X 0 → 2 → 4 → 4 then 4 → 6 → 8 → 8. The check requires open, frozen and closed flags in order and a monotonic count. The sealed count stays unchanged at the next boundary. No late event was injected after sealing in the VM. The observed quiet intervals cannot qualify all late IRQ handling.
+Only ba67b8f4 samples the [tracking word](https://github.com/NovaOS-Foundation/NovaKernel/blob/f3efc891e01352b49225941d15b74cb28be73910/novaOS/kernel/src/hardware/physical_dma/suivi_irq.rs) with the kernel stopped. Cumulative counts at admission → activity → frozen after route removal → exit, incident bit clear. MSI 0 → 2 → 2 → 2 then 2 → 4 → 4 → 4. MSI-X 0 → 2 → 4 → 4 then 4 → 6 → 8 → 8. The check requires open, frozen and closed flags in order and a monotonic count. The sealed count stays unchanged at the next boundary. No late event was injected after sealing in the VM. The observed quiet intervals cannot qualify all late IRQ handling.
 
 ## Quarantine and neighbour
 

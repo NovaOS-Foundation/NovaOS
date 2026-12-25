@@ -4,7 +4,7 @@
 
 **Dynabook I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.**
 
-**MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Les résultats passifs de `e61efb0e` restent distincts. A8 fermé, Live inchangé, mandat physique 3 non engagé.
+**MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Les résultats passifs de `7fde4fa2` restent distincts. A8 fermé, Live inchangé, mandat physique 3 non engagé.
 
 ## Avant la première vue CPU
 
@@ -24,7 +24,7 @@ La fonction historique `memory::map_io` accepte une feuille déjà identique. Ce
 
 La preuve de l’ordre en invité repose sur les points de trace après chaque opération, le produit chargé et les sorties des gestionnaires. La comparaison de la clé et des adresses virtuelles s’exécute dans le noyau. Aucun secret ni adresse virtuelle ne sort dans les nouvelles lignes. Le lecteur ne voit pas directement les tables ni le TLB.
 
-## Réception du produit `cdc0bfe1`
+## Réception du produit `5b8d2912`
 
 Quatre démarrages Q35 x86_64 séquentiels, 2 vCPU, 256 Mio, sans NIC. Un seul ELF et quatre acteurs identiques à ceux de `78688864`. Les trois essais avec périphérique utilisent BAR0 à `0xc000000000`. Les seuls offsets de pages projetés sont 0 et 0x1000. Chaque passage pose les deux pages dans cet ordre. Quand elles sont retirées, l’ordre est inversé.
 

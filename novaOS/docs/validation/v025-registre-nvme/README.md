@@ -6,13 +6,13 @@
 
 **Dynabook I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.**
 
-**MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Les contrôles passifs rapportés sur `e61efb0e` ne constituaient pas une tentative de prise.
+**MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Les contrôles passifs rapportés sur `7fde4fa2` ne constituaient pas une tentative de prise.
 
 ## Ce qui a changé
 
 Dans NovaKernel `6100be4e`, `pci_inventory/lab_resources.rs::check_bars` vérifiait les intersections et détruisait `occupied` au retour. `physical_dma::natif::reserver` réserve un domaine et `viommu_partage::reserver` arbitre un SID. Aucun des deux ne maintient cette liste des BAR pour traiter une seconde demande. Le nouveau profil privé `nvme-registre-lab` conserve le résultat du même parcours. Les profils historiques continuent à l’abandonner.
 
-Les sources suivantes sont sous `novaOS/kernel/src` chez NovaKernel `93a05b10`. Le candidat assemblé est NovaOS `1d7cdcde`.
+Les sources suivantes sont sous `novaOS/kernel/src` chez NovaKernel `93a05b10`. Le candidat assemblé est NovaOS `f2f2a78e`.
 
 | Borne | État et décision |
 |---|---|
@@ -27,7 +27,7 @@ L’arbitrage est séquentiel sous emprunt Rust exclusif. L’exclusivité se li
 
 ## Réception
 
-Un seul ELF x86_64 Q35, deux vCPU, 256 Mio, sans NIC. Mêmes quatre scénarios et supports de lecture fictifs que [1d85bfb5](../v025-superviseur-nvme/README.md). La géométrie du banc est fixe. Le registre n’ajoute ni page de périphérique ni plage CPU. Les points 384 Mio et 4, 16, 32, 64 et 128 Gio, ArmVirt, les autres entrées de démarrage et le matériel restent hors de cette réception ciblée.
+Un seul ELF x86_64 Q35, deux vCPU, 256 Mio, sans NIC. Mêmes quatre scénarios et supports de lecture fictifs que [ece95771](../v025-superviseur-nvme/README.md). La géométrie du banc est fixe. Le registre n’ajoute ni page de périphérique ni plage CPU. Les points 384 Mio et 4, 16, 32, 64 et 128 Gio, ArmVirt, les autres entrées de démarrage et le matériel restent hors de cette réception ciblée.
 
 | Scénario | PID pilote / bloc / client, époque VT-d | Conflits | READ / CQE QEMU / lectures client | Fin |
 |---|---|---:|---|---|

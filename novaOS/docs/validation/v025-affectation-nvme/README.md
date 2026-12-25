@@ -6,11 +6,11 @@
 
 **MSI GE62 E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.**
 
-Les observations passives rapportées sur `e61efb0e` ne comportaient aucune tentative de prise. Cette tranche reste hors ligne. Aucun changement de Live, d’A8, de l’ABI ou des droits.
+Les observations passives rapportées sur `7fde4fa2` ne comportaient aucune tentative de prise. Cette tranche reste hors ligne. Aucun changement de Live, d’A8, de l’ABI ou des droits.
 
 ## Ce qui change
 
-Dans [19e47e1e](../v025-titres-nvme/README.md), les titres étaient déjà vérifiés jusqu’à la dernière page. Le banc comparait déjà la base complète du BAR0, mot haut inclus, à celle de l’admission. Cette comparaison ne liait pas l’emprunt à une affectation complète et aux fenêtres de décodage du gestionnaire. Une base seule laisse inconnues la longueur et la provenance.
+Dans [d68d8206](../v025-titres-nvme/README.md), les titres étaient déjà vérifiés jusqu’à la dernière page. Le banc comparait déjà la base complète du BAR0, mot haut inclus, à celle de l’admission. Cette comparaison ne liait pas l’emprunt à une affectation complète et aux fenêtres de décodage du gestionnaire. Une base seule laisse inconnues la longueur et la provenance.
 
 Dans NovaKernel `d6e0c8ec`, `Exclusions::confronter` et le contrôle ciblé `verifier_affectation_nvme` partagent `rapprocher_barres` dans `boot/diagnostic-5u/remise_plateforme.rs`. La voie historique conserve la confrontation de tout l’inventaire. La vue macOS cible une fonction terminale déjà identifiée et une affectation. Elle refuse une autre base mémoire sans affectation correspondante. Six mots de configuration sont requis pour une fonction terminale, deux pour un pont dans la voie historique. Un BAR 64 bits utilise deux mots physiques et un index PI. La règle compare l’emplacement physique zéro, y compris le mot haut, le segment, le RID, la base et la taille entière. L’ordre, l’alignement, le dernier octet inclusif et les bornes du décodeur sont vérifiés sans allocation dans cette règle. Les fenêtres doivent être ordonnées, disjointes, sans translation et l’une d’elles doit contenir toute la plage. Il n’y a pas de taille NVMe imposée.
 

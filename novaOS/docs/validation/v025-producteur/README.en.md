@@ -8,7 +8,7 @@
 |---|---|---|
 | NovaKernel | `38c001d2d3db05d49c94d2759288833feabf6e62` | `58f20b02ee0e550d0bab0ac6e83c16ba03c1a644` |
 | NovaDrivers | `3878789b0908c81b759bf161f6fef67705a563bc` | `f30015d9c1d58a099c3138b1e0e3168c59e61d5b` |
-| NovaOS | `7db7a7c2688fdf5c00c5fa008fbdfa283a81c075` | `e478a82b200f2bd9b75758847b57b21d50a9a6a9` |
+| NovaOS | `5f025e85a1e019279eea1696223a7dda3cc7d4b1` | `ca23a881095005d8e0e943df4cfaea7544b7849e` |
 
 Local branch `codex/ethernet-pcie-v025`. The documentation tip adds this directory. The baseline and candidate were assembled at the same path from local Git objects. Two Kernel steps and one Drivers step extend the v2 locks, replacing three files per supplier. Ownership of the 252 Kernel and 165 Drivers imports is unchanged. The other seven locks are identical. Local hashes are unsigned.
 
@@ -37,7 +37,7 @@ The first ALX iteration expects a simulated notification by a deadline. Timely d
 
 ## Provenance correction
 
-The first projection `27eab612` wrongly counted MCHBAR as a DRHD. The check at `ac9e92ae` also assumed public fixture addresses were real. The ARM64 failure was retained. Fix `ea4dcd48` filters by type and distinguishes partition equality from exact equality. Synthetic fixtures must fail the latter. The two verified OEM ZIPs read in memory match R05 assignments for all 16 MSI functions across two units and all 21 Dynabook functions across four. An inventory without owners still fails admission. The translation test uses only Ethernet and storage addresses in an artificial unit. Actual ownership remains unknown.
+The first projection `db12cf89` wrongly counted MCHBAR as a DRHD. The check at `6e2adb42` also assumed public fixture addresses were real. The ARM64 failure was retained. Fix `e9d76811` filters by type and distinguishes partition equality from exact equality. Synthetic fixtures must fail the latter. The two verified OEM ZIPs read in memory match R05 assignments for all 16 MSI functions across two units and all 21 Dynabook functions across four. An inventory without owners still fails admission. The translation test uses only Ethernet and storage addresses in an artificial unit. Actual ownership remains unknown.
 
 ## Critical path
 

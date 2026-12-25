@@ -6,7 +6,7 @@
 
 ## Ce qui a changé
 
-Le [contrôle avant armement](../v025-lien-oem/README.md), introduit dans NovaOS `d106f131533f2eda95c5ec7ec652b764aff1d42e`, s’arrêtait à `Regie::armer_modele → Dialogue::consomme`. Sur la base `039d164ab764ef2adfe53f79c7e8ae592182e224`, `verifier_activite` revalidait l’intervalle d’autorité, la vue du lot, la programmation, les compteurs et l’état d’armement. Aucun de ces contrôles ne relisait le lien après activation. Les scénarios antérieurs de coupure avant décision gardent leur portée.
+Le [contrôle avant armement](../v025-lien-oem/README.md), introduit dans NovaOS `73de7d26ea1351b27c3e3148c1527dfa5024424a`, s’arrêtait à `Regie::armer_modele → Dialogue::consomme`. Sur la base `480f77be51a529ca015135815d07f55f416b75b0`, `verifier_activite` revalidait l’intervalle d’autorité, la vue du lot, la programmation, les compteurs et l’état d’armement. Aucun de ces contrôles ne relisait le lien après activation. Les scénarios antérieurs de coupure avant décision gardent leur portée.
 
 - Dans [lien_oem.rs](../../../tests/vtd_natif/lien_oem.rs), `Detention::operation_lien` contrôle la vue publiée et le journal puis appelle `Dialogue::suivre` avant un geste actif ou une vérification d’attente. Le modèle produit le premier BMSR, le courant et le dernier dans l’ordre. Le courtier rapproche les identités PHY et utilise `Instantane::interpreter` pour la résolution favorable. La première lecture basse, même suivie de deux `0x24`, marque `Perdue`. Le compteur d’injection ne sert pas au verdict. Une observation manquante ou contradictoire après exposition impose la conservation.
 - Après perte certaine et sans dette, seule la fermeture peut poursuivre le retrait actif. Le terminateur exige encore ses preuves de repos, de purge, de neutralisation, de scellement et les retours des invalidations. Une dette interdit le rendu. Le pilote de NovaDrivers, dans `novaOS/user/ethernet-pci/acteur.rs`, fait lui-même les appels refusés, vérifie les réponses et le résultat de RECEIVE.
@@ -34,8 +34,8 @@ La surveillance intervient aux gestes et à la remise différée observée par l
 
 | Candidat / Candidate | NovaOS | NovaKernel | NovaDrivers |
 |---|---|---|---|
-| 1 | `3932877fbeac3c41aeaaaf424c04363a27096265` | `5b30c587059b496db58bd8f453d69708d4e3f775` | `a5aef7de207ccf3a7bcd1805c27b6e4aceb0e57e` |
-| 2 | `fe8ace81777fb1837a5676cac8b30ab852fcc964` | `66c4b910e1679df8a330f41092d2c07b024ad9dd` | `4feabb25744863fe227baf87d0b1dba310f74f05` |
+| 1 | `ecc7040c3ad8521973f8e0b95732f507236fb33c` | `5b30c587059b496db58bd8f453d69708d4e3f775` | `a5aef7de207ccf3a7bcd1805c27b6e4aceb0e57e` |
+| 2 | `060cb05d2be7d3dd13b3ac04f99fe5239a183d21` | `66c4b910e1679df8a330f41092d2c07b024ad9dd` | `4feabb25744863fe227baf87d0b1dba310f74f05` |
 
 NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. Les deux assemblages ont passé le contrôle des neuf verrous. Le commit de remise ne contient que ce dossier de preuves.
 

@@ -34,7 +34,7 @@ espace
 mkdir "$a" "$b"
 mkdir "$b/tmp" "$b/OS-build" "$a/elf-1" "$a/elf-2"
 controle
-assemble 9ec569f8de2ca60ee2ccec60bbbf471fa2a57c46 "$S"
+assemble 271bea11de77cfe0744dcfb844dc06766cbdeae2 "$S"
 cp "$S/components/.novacoreutils.json" "$a/provenance-2.json"
 (cd "$S"; "$py" -B components/novacoreutils.py check; shasum -a 256 components/*.lock.json)
 acteur="$t/OS-archives/v025-quatre-blocs-1212/elf-2/acteur.elf"

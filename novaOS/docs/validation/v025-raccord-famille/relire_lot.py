@@ -100,7 +100,7 @@ def lire(texte):
 
 def bilan(d):
     recu = json.loads((d/"tech.json").read_bytes())
-    egal(recu["novaOS"], "0c80b211615222116a5166f19c37e13131211db0")
+    egal(recu["novaOS"], "0ed68fc6db8c1674a595cc1d9228b7df1325379b")
     egal(recu["novaKernel"]["commit"], "c05bd53625aeaa4c105df13bcbb33488677d3a75")
     egal(recu["novaDrivers"]["commit"], "e4f86417a1c883184ce6ae2ea537f3563861a077")
     egal(recu["novaNet"]["commit"], "2ec802c3eac30bafda509eaa32a383b2714567de")

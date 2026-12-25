@@ -8,7 +8,7 @@ import subprocess
 import tarfile
 
 ICI = Path(__file__).resolve().parent
-REV = "653ba30dd3d71415811cbe7c5ec70d9dce998197"
+REV = "a9cbdce8908c38ea248e7874cb162c9166383725"
 KERNEL = "4899b67aaf4d8aebdb90a8504d49dcb56fc392b1"
 
 
@@ -57,7 +57,7 @@ def suite(a):
            and recu["novaNet"]["commit"] == "2ec802c3eac30bafda509eaa32a383b2714567de", "reçu")
     racine = ICI.parents[3]
     avant = lire(a / "recu-avant.json")
-    exiger(voisins(racine, avant, "2f832d6ac7f92b9ff063c7462b1ba3b20df1b0a3") ==
+    exiger(voisins(racine, avant, "017c5e21fd26ed4a7d451a260e7900ec71805bc0") ==
            voisins(racine, recu, REV), "huit fournisseurs voisins")
     verrou = racine / "components/novakernel.lock.json"
     exiger(somme(verrou) == recu["novaKernel"]["lock_sha256"], "verrou")

@@ -20,7 +20,7 @@ ancien = runpy.run_path(str(ICI.parent / "v025-dxe-virtio/verifier.py"))
 from test_dxe import campagne as dxe
 from test_enfant_efi import campagne as amont
 
-MESURE = "0d9a643e7c7743699f574f3dc748d893cfc775f2"
+MESURE = "8ed4b8c7629504127893d2187184d74098e99232"
 PE = "c5dab3f5b622b61d8a64f8b597ca78242e71acb15c167c12253cbe00aa67a2cd"
 REFERENCE = "v025-dxe-1213"
 REQUETE = enfant["REQUETE"]

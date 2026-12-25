@@ -19,7 +19,7 @@ from test_remise_invitee import campagne as fermes
 from test_mixte_oem import campagne as mixtes, charger
 from oem_avis_q35 import relire
 
-MESURE = "33b6b7b2a45c56d9b34e90ccf650cd8eeb445802"
+MESURE = "f2f0db178e56bd95f5a0b272e9809a81ffda0d88"
 COMPOSANTS = {
     "novaKernel": "9622ecf3dacbfde7d407eaedeae0f97c745b769e",
     "novaDrivers": "7929b2b5ab7454f6ccdde8e34993b20811839247",

@@ -19,7 +19,7 @@ Les [empreintes photographiques](photos.sha256) identifient les originaux HEIC c
 
 Aucune condition d’extinction supplémentaire demandée. Le retour normal ne mesure pas les écritures ni l’état interne des périphériques. La consigne préparatoire excluait le changement de réglage et demandait la relecture. Conserver les conditions rapportées et cet écart de traçabilité, sans extrapoler une permission future. Aucune qualification Secure Boot. Toute manipulation de support appartient exclusivement à la MOA.
 
-Candidat déclaré `e7c02ef7f41b1ad971fa5228235e255ee5af8c13`, SHA-256 attendu de l’image brute `31555fe0eb83fc5b63f68a53a43f0694f91987ac4716628323a3ac81b1ce7048`. L’identité intégrale des octets du support reste non vérifiée. Le rapprochement avec la [sonde](../lectures.md) est conditionnel à cette attribution. Les trois contrôles de contexte encadrent deux lectures, sans instantané atomique, mesure de taille ni continuité entre bornes.
+Candidat déclaré `d8485bf0489c0b7bd2fae3228bf84ae3916a7e8b`, SHA-256 attendu de l’image brute `31555fe0eb83fc5b63f68a53a43f0694f91987ac4716628323a3ac81b1ce7048`. L’identité intégrale des octets du support reste non vérifiée. Le rapprochement avec la [sonde](../lectures.md) est conditionnel à cette attribution. Les trois contrôles de contexte encadrent deux lectures, sans instantané atomique, mesure de taille ni continuité entre bornes.
 
 ## D · Intel I219-V13 / TGP
 

@@ -34,7 +34,7 @@ umask 077
 : ${LOT:?} ${PREUVES:?} ${ARCHIVE:?} ${LAB:?} ${LIM:?}
 export LOT ARCHIVE LAB LIM PREUVES
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
-mesure=da162a09dc188d649bde8a30d5bc366b88578793
+mesure=dcef912b09318ba587143018e3453a86fdc429a4
 [[ $(git rev-parse HEAD) = "$mesure" && -z $(git status --porcelain) ]]
 [[ ! -e "$a" && ! -L "$a" && ! -e "$b" && ! -L "$b" ]]
 espace
@@ -59,7 +59,7 @@ espace
 zsh "$a/prive.zsh"
 ```
 
-Pour les commandes suivantes, ouvrir un shell à la racine d’une copie locale de NovaOS à la révision du lecteur corrigé, avec les mêmes répertoires frères de fournisseurs, de construction et d’archives. Garder les mêmes variables exportées. L’assemblage de collecte reste à la révision `fdbb502f359e5e53e7add5e965b858e5c97d2c9d`. Le dernier correctif de relecture s’exécute hors assemblage. Lors de la première exécution, `lecture-v2.py` a sauvegardé les preuves avant de refuser la phase 6. Seule la relecture hors ligne a été répétée. La séquence ci-dessous emploie directement le lecteur corrigé.
+Pour les commandes suivantes, ouvrir un shell à la racine d’une copie locale de NovaOS à la révision du lecteur corrigé, avec les mêmes répertoires frères de fournisseurs, de construction et d’archives. Garder les mêmes variables exportées. L’assemblage de collecte reste à la révision `fdd2c9fcc40c6d8ce41a42a769e24c3f9e5cb4b4`. Le dernier correctif de relecture s’exécute hors assemblage. Lors de la première exécution, `lecture-v2.py` a sauvegardé les preuves avant de refuser la phase 6. Seule la relecture hors ligne a été répétée. La séquence ci-dessous emploie directement le lecteur corrigé.
 
 Run the remaining commands in a shell at a local checkout of the corrected reader with the same sibling providers, build and archive trees. Keep the environment variables. The capture assembly remains at the pinned observer revision. Only offline decoding uses the corrected source. During the original run the reader saved the traces before rejecting phase 6. The same traces were decoded offline. The following replay uses the corrected reader from the start.
 
@@ -72,9 +72,9 @@ set -eu
 set -o pipefail
 : ${PREUVES:?}
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
-mesure=da162a09dc188d649bde8a30d5bc366b88578793
-observateur=fdbb502f359e5e53e7add5e965b858e5c97d2c9d
-[[ $(git rev-parse HEAD) = c45dfd6ee976a8c7eade507332e44c632949823b && -z $(git status --porcelain) ]]
+mesure=dcef912b09318ba587143018e3453a86fdc429a4
+observateur=fdd2c9fcc40c6d8ce41a42a769e24c3f9e5cb4b4
+[[ $(git rev-parse HEAD) = 61a33b8c11ae305750113af8b5efb9428e28cbf1 && -z $(git status --porcelain) ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 git diff --name-only "$mesure" "$observateur" >"$a/modifications-lecteur"
 cmp "$a/modifications-lecteur" "$PREUVES/modifications-lecteur"
@@ -96,9 +96,9 @@ print(len(x),diff,flush=True)
 assert diff==sorted(['components/.novacoreutils.json','components/.novacoreutils.sha256',*(a/'modifications-lecteur').read_text().splitlines()])
 assert all(x[k][0]==y[k][0] for k in x)
 m,n=(json.loads((a/s).read_text()) for s in ('recu.json','recu-lecteur.json'))
-assert m.pop('novaOS')=='da162a09dc188d649bde8a30d5bc366b88578793' and n.pop('novaOS')=='fdbb502f359e5e53e7add5e965b858e5c97d2c9d'
+assert m.pop('novaOS')=='dcef912b09318ba587143018e3453a86fdc429a4' and n.pop('novaOS')=='fdd2c9fcc40c6d8ce41a42a769e24c3f9e5cb4b4'
 import subprocess as sp
-for racine,receipt,rev in ((src,m,'da162a09dc188d649bde8a30d5bc366b88578793'),(dst,n,'fdbb502f359e5e53e7add5e965b858e5c97d2c9d')):
+for racine,receipt,rev in ((src,m,'dcef912b09318ba587143018e3453a86fdc429a4'),(dst,n,'fdd2c9fcc40c6d8ce41a42a769e24c3f9e5cb4b4')):
   p=racine/'components/.novacoreutils.json'
   assert p.with_suffix('.sha256').read_text()==hashlib.sha256(p.read_bytes()).hexdigest()+'\n'
   assert len(receipt)==9

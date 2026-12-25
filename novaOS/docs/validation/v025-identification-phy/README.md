@@ -19,10 +19,10 @@ Les accès MAC existants restent chez `port_oem::Port` pour la prise et la resti
 
 - Chaque ISA a passé 45 tests de réservation. Parmi eux, une régression exerce 15 scénarios sur chacune des deux familles, soit 60 observations de scénario sur les deux ISA. Au nominal, deux dépôts et quatre relectures au total produisent l’identité. Le port reste pris. Une deuxième demande est refusée.
 - Titre ou page incorrects, moteur occupé, exclusivité ou fin initiale inconnue donnent zéro dépôt PHY. Une absence de fin donne un dépôt et quatre relectures. Une ancienne transaction, un écho discordant, une erreur du moteur, une rupture entre les mots ou une dernière fin incohérente interdisent la suite. Une identité vide ou la fermeture ordonnée au retour des deux mots interdisent la livraison de l’identité. Les ressources déjà exposées restent comptabilisées. Au contrôle terminal, les 258 pages TGP ou 259 pages ALX et les cinq tables sont retenues, avec le voisin intact.
-- Le premier candidat `d22b463b` a comparé, dans la sonde, le canal 43 à la clé 71. Le nominal ARM64 a conservé le lot avant tout dépôt. `923d58aa` appelle le vérificateur de lot qui contrôle ces identifiants séparément. `ba00dc03` ajoute deux refus indépendants de l’état apparent du moteur. La trace d’échec et son exécutable sont archivés.
+- Le premier candidat `03424f84` a comparé, dans la sonde, le canal 43 à la clé 71. Le nominal ARM64 a conservé le lot avant tout dépôt. `a7be0dd9` appelle le vérificateur de lot qui contrôle ces identifiants séparément. `472f8d8f` ajoute deux refus indépendants de l’état apparent du moteur. La trace d’échec et son exécutable sont archivés.
 - Les régressions MAC comptent 55 réussites et deux cas ignorés par ISA sur le premier candidat. La seule entrée modifiée ensuite est le nouveau test de réservation, extérieur à cette suite. Le registre final retrouve 48 sélecteurs, 257 fonctions et douze paires de fiches FR/EN.
 - Quatre démarrages Q35 de `ethernet-oem-ram` à 384 Mio ont exercé le dépôt commun sur l’ELF final. Pour chaque famille, le nominal donne quatre avis, quatre récoltes, un réveil et un rendu unique. La fermeture pendant RECEIVE donne TX 1/1/1, RX 1/0/0, purge et conservation. Le processus et l’IPC sont réels dans cet invité. L’unique fournisseur du dialogue PHY se trouve dans le test hôte.
-- L’acteur Ring 3 est identique octet pour octet au témoin `45244a61`. Le noyau brut et le chargeable diffèrent dans trois segments chargés. La passe automatique de `rust-objcopy` a signalé SIGABRT. La compilation et le retrait des symboles par `llvm-objcopy` ont réussi. L’empreinte du chargeable a été vérifiée sur chacun des quatre démarrages. La comparaison par segment est archivée. L’équivalence générale reste indéterminée.
+- L’acteur Ring 3 est identique octet pour octet au témoin `541c327e`. Le noyau brut et le chargeable diffèrent dans trois segments chargés. La passe automatique de `rust-objcopy` a signalé SIGABRT. La compilation et le retrait des symboles par `llvm-objcopy` ont réussi. L’empreinte du chargeable a été vérifiée sur chacun des quatre démarrages. La comparaison par segment est archivée. L’équivalence générale reste indéterminée.
 - Les 257 et 513 échanges et les témoins NET4 Q35/ArmVirt restent acquis aux révisions de la réception précédente. Ce changement n’introduit aucun appelant Arm ni variation d’allocation selon la RAM. Les points 4, 16, 32, 64 et 128 Gio ainsi que les produits ordinaires et diagnostics restent hors de cette réception. Les canaris de ces quatre démarrages sont VirtIO-blk. Les preuves 82574L, NVMe et AHCI gardent leurs propres entrées. [Portée de la campagne précédente](../v025-avis-oem-invite/README.md)
 
 ## Jusqu’au premier échange physique
@@ -40,7 +40,7 @@ Le dialogue délivre uniquement une identité représentée. La négociation, le
 
 | Dépôt | Entrée | Révision mesurée |
 |---|---|---|
-| NovaOS | `a2941e1b10346228fd52f83a1933d606d1876c29` | `ba00dc035ca21c3e37a5894351b1c150c935054f` |
+| NovaOS | `3452130911b413787b92dd112fa494905a9c6c83` | `472f8d8fdedd1d3c0f05362c6844fd3623792747` |
 | NovaKernel | `9220036063b7c05c51b8509900f963bfd0416747` | `928629e51403ef8221568f454d89c07d3b9c5ac6` |
 | NovaDrivers | `d4d1337c67f1bef9391eb79dc14abc6b75c081e5` | Même révision |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | Même révision |

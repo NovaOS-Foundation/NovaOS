@@ -6,13 +6,13 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `78688864493b7a8b90e559743bf9eb7f45c1620d` |
+| NovaOS départ / baseline | `1472aee63cffc56608323df45d61915047ba1d5b` |
 | NovaKernel départ / baseline | `93a05b1092f5452310b1ebdb1dc0aea1fb7fd33f` |
 | NovaKernel plages PCI / PCI ranges | `4266206b84bfb92c3c93a416c034c43378549b13` |
 | NovaKernel domaine et bail / domain and lease | `6eb600a211778e3c6648289e498875f0b3cbc2df` |
 | NovaOS tests et lecteur / tests and reader | `cb05001e8f42146b0e8f1cb272968541b3d1d4d5` |
 | NovaKernel intégré / integrated | `45604b28220d68dc242eaf71eca787180ed47b29` |
-| NovaOS mesuré / measured | `cdc0bfe1a1ede28d93fd5c5c395a49509efedee1` |
+| NovaOS mesuré / measured | `5b8d29125c1bd51ced90098466c41e4d9ec31c86` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
@@ -42,7 +42,7 @@ for isa in arm64 x86_64;do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$d/relire.py" "$a" | cmp - "$a/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 93a05b1092f5452310b1ebdb1dc0aea1fb7fd33f 45604b28220d68dc242eaf71eca787180ed47b29
-git merge-base --is-ancestor 78688864493b7a8b90e559743bf9eb7f45c1620d cdc0bfe1a1ede28d93fd5c5c395a49509efedee1
+git merge-base --is-ancestor 1472aee63cffc56608323df45d61915047ba1d5b 5b8d29125c1bd51ced90098466c41e4d9ec31c86
 ```
 
 ## Construction et essais hôtes · Build and host tests
@@ -64,7 +64,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble cdc0bfe1a1ede28d93fd5c5c395a49509efedee1 "$S"
+assemble 5b8d29125c1bd51ced90098466c41e4d9ec31c86 "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-alias-nvme-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
@@ -169,7 +169,7 @@ controle;espace
 [[ ! -e "$Q/inactif" && ! -e "$a/q35.log" && -e "$Q/entrees.json" && -e "$a/recu.json" ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 (cd "$S"; shasum -c "$a/verrous-final")
-git diff --exit-code 3a66b2c6942a3c2481f0750ab5495010df6219a0 HEAD -- "$V/titulaire_nvme_q35.py" novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
+git diff --exit-code 6b938cf6a6ec2e390bcf92b182fd14b79304c66f HEAD -- "$V/titulaire_nvme_q35.py" novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
 cmp "$V/titulaire_nvme_q35.py" "$S/$V/titulaire_nvme_q35.py"
 "$LAB" -B "$S/$V/confinement_local.py"
 point_hote

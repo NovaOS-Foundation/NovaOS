@@ -39,7 +39,7 @@ The [retirement contract](../v025-net6/contrats.md) lines 16 and 26–28 separat
 | SWFLAG lost in the idle sample alone then apparently restored | Internal idle check wrongly succeeded | Compare the whole word with the phase value. Reject the sample. |
 | Selection and power | Pass | Pass |
 
-Existing reads are reused. An event entirely between samples remains invisible. The [cross-component test](../../../tests/ethernet_pci/fin_bail.rs) expected management refusal at the second profile check. On `5e67a3d3`, source closure already detects it. The old expectation fails on ARM64. `8b77236c` requires the exact two paths with injections before and after sealing. Both isolate the domain, retain SWFLAG and prevent return.
+Existing reads are reused. An event entirely between samples remains invisible. The [cross-component test](../../../tests/ethernet_pci/fin_bail.rs) expected management refusal at the second profile check. On `feb8b838`, source closure already detects it. The old expectation fails on ARM64. `ad8e4204` requires the exact two paths with injections before and after sealing. Both isolate the domain, retain SWFLAG and prevent return.
 
 ## Qualification and decision
 
@@ -51,6 +51,6 @@ Existing reads are reused. An event entirely between samples remains invisible. 
 
 ## Lineage and evidence
 
-Branch `codex/ethernet-pcie-v025`. NovaOS `1af4f5f27eacfbbaf127d71eaafbd8220a501272`, product `5e67a3d33bd4b2cd3db11f33758270064cb2a609`, test `8b77236c591540328c1ec2d65a1a56ae9c40af5b`. Only the NovaKernel lock changed among nine, from `ae396dff56ba9bb69fea199a77187011b7dcf70e` to `077c711a174af8ef24edaa1efee7f6e1a7e712fa`. NovaDrivers `af5747080584ada2f88130b2bdcec0f74b793dea`, NovaNet `bf3f5920e43b8e17a1a4924e844ef6739a362742`.
+Branch `codex/ethernet-pcie-v025`. NovaOS `944e11814660c4e66b3e26f64cf1818fc02dc550`, product `feb8b8385ddd2d33565cb71120fefbc78a704638`, test `ad8e4204c03cee933909fc2fdfd6e4ad7293ffc8`. Only the NovaKernel lock changed among nine, from `ae396dff56ba9bb69fea199a77187011b7dcf70e` to `077c711a174af8ef24edaa1efee7f6e1a7e712fa`. NovaDrivers `af5747080584ada2f88130b2bdcec0f74b793dea`, NovaNet `bf3f5920e43b8e17a1a4924e844ef6739a362742`.
 
-Private archive `OS-archives/v025-cycle-i219-1312`, 48 records, manifest SHA-256 `f79df39f6319434b1aee037017d15b0e01e079eb16258eec9c77b226ae239b86`. The [procedure](reproduire.md) distinguishes initial failures, regressions and replay. Three verified assemblies (9,424, 9,425 and 9,425 files) removed with this campaign’s temporary directory after verification. Observed peak 3,255,192 KiB, evidence 2,460 KiB, archives 93,314,512 KiB. 30 GiB free reserve maintained. Image e61efb0e, ordinary Live policy, rights and suspended work preserved.
+Private archive `OS-archives/v025-cycle-i219-1312`, 48 records, manifest SHA-256 `f79df39f6319434b1aee037017d15b0e01e079eb16258eec9c77b226ae239b86`. The [procedure](reproduire.md) distinguishes initial failures, regressions and replay. Three verified assemblies (9,424, 9,425 and 9,425 files) removed with this campaign’s temporary directory after verification. Observed peak 3,255,192 KiB, evidence 2,460 KiB, archives 93,314,512 KiB. 30 GiB free reserve maintained. Image 7fde4fa2, ordinary Live policy, rights and suspended work preserved.

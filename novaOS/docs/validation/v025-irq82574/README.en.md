@@ -4,7 +4,7 @@
 
 ## Executed path
 
-At `470c46a8` the TGP/ALX model published from the peer in `thread_probe.rs`. The emulated 82574L already used interrupt remapping and an Ethernet vector counter. Its driver harvested through PORTAL without receiving a notification. These changes apply to the x86 Q35 bench and its native actor only. The peer, QEMU, ABI, permitted routes and LAPIC handler remain unchanged.
+At `a9b26627` the TGP/ALX model published from the peer in `thread_probe.rs`. The emulated 82574L already used interrupt remapping and an Ethernet vector counter. Its driver harvested through PORTAL without receiving a notification. These changes apply to the x86 Q35 bench and its native actor only. The peer, QEMU, ABI, permitted routes and LAPIC handler remain unchanged.
 
 1. From the admitted port, NovaKernel binds the process and PORTAL key, incarnation, SID 56, remapping index and MSI or MSI-X mode. It installs a private receive-only root in configuration slot 11. The driver has no send right on this endpoint.
 2. The port samples the counter immediately before the TDT doorbell. QEMU processes descriptors and raises interrupts. On the BSP, the existing handler checks vector 0x56 and ISR state, updates the atomic count and issues EOI. It takes no additional port or IPC lock. EOI before deferred processing follows from code order on this BSP. The reader does not independently probe the EOI write.
@@ -20,7 +20,7 @@ For both generations of the two-cycle profiles, TCG stops observe registers, the
 
 | Dépôt / Repository | Révision mesurée / Measured commit |
 |---|---|
-| NovaOS | `ef834e2ea041f020f3eba5ad908b073146604091` |
+| NovaOS | `e5e285321c0dfda0f10842ae3a4b7f581d075b00` |
 | NovaKernel | `a419c3b953520d7e4a10a2dd74a0ae15193342de` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -53,7 +53,7 @@ On Darwin ARM64 and x86_64 Rosetta, per architecture, 54 tests passed. Two priva
 
 ### Corrections and provenance
 
-The five preliminary boots at `3299a95ce37000a2f02e168774d526c1e59d6dc0` and 25 boots of the first candidate `ec2fe27240cbc01970922a5ea8d408b5acbeeb90` are separate from the final results. The first Kernel change `4e6a4fa6e64fb1a0bfe990cc03ab31ff59396992` shifted two generated links to `syscall.rs` (0x10043, 0x10045). The regeneration failure is retained. Moving the private command into `avis` restored the links without SDK changes. The recipe checks the registry before each group. The import collision between the host reader and lot 6's `campagne.py` was reproduced and fixed offline. The reader now checks the loaded path. A host build script stripping warning (`rust-objcopy`, missing libLLVM) did not prevent generation of the verified ELF files. No toolchain change.
+The five preliminary boots at `3299a95ce37000a2f02e168774d526c1e59d6dc0` and 25 boots of the first candidate `cfd78bb68102bb596ce44b026bd49eee98cf7870` are separate from the final results. The first Kernel change `4e6a4fa6e64fb1a0bfe990cc03ab31ff59396992` shifted two generated links to `syscall.rs` (0x10043, 0x10045). The regeneration failure is retained. Moving the private command into `avis` restored the links without SDK changes. The recipe checks the registry before each group. The import collision between the host reader and lot 6's `campagne.py` was reproduced and fixed offline. The reader now checks the loaded path. A host build script stripping warning (`rust-objcopy`, missing libLLVM) did not prevent generation of the verified ELF files. No toolchain change.
 
 ## Closure scope
 

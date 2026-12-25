@@ -6,7 +6,7 @@
 
 | Dépôt / Repository | Entrée / Baseline | Produit exécuté / Exercised build |
 |---|---|---|
-| NovaOS | `a44cfb72f15ffa4a1fc27c5ba88088a4fa9bffd3` | `9dcbb9efed762aa19e86d3febef0936987731a8c` |
+| NovaOS | `cb9d51b49be3fa07e684867d027b7af08553815d` | `37985aa68d0add70d5b0ce263f86b4f5664ed91e` |
 | NovaKernel | `9622ecf3dacbfde7d407eaedeae0f97c745b769e` | `9bbee6fc05cde665cb81b31f49d293b807cad5b6` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` | inchangé / unchanged |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` | inchangé / unchanged |
@@ -16,8 +16,8 @@
 | projection_invitee · émission EFI / EFI producer | `aa79bc578d2a7d9286adad718404c4aca1856eb0` |
 | depot_invite · import NovaKernel | `6102c8fb6668c1bd32233c0a162c1f9489293506` |
 | preuves_invitees · scénarios et lecteurs / scenarios and readers | `47019729eb925b7b56d50eace68c2f04216f6551` |
-| NovaOS · assemblage initial sans VM / first candidate, no VM | `ec878b03b8422fbf02c47547588a60bd230e0ae1` |
-| NovaOS · lecteur consolidé et sonde / consolidated reader and probe | `394b2b869dde7ccdb6291b923cc5dac9751cee1b` |
+| NovaOS · assemblage initial sans VM / first candidate, no VM | `674435e9ccbdfbcb7b3fe58b02146c4a91b011f8` |
+| NovaOS · lecteur consolidé et sonde / consolidated reader and probe | `0168eda2dc7a5da028b1f3d5f9e285f285a4c699` |
 
 **FR.** Branche `codex/ethernet-pcie-v025`. Reprise contrôlée des changements des trois branches, sans fusion. Seul le verrou NovaKernel a changé parmi les neuf. Le dernier commit de documentation s’obtient par `git log -1 --format=%H -- novaOS/docs/validation/v025-amont-efi/README.md`. Aucun changement depuis la mesure hors de ce dossier. Le noyau, l’acteur et le PE amont des deux candidats comparés sont identiques octet pour octet. La seconde révision a corrigé deux lanceurs et ajouté leur test. Les VM ont utilisé cette seule révision. Les contrôles hôtes initiaux restent attribués à la première.
 
@@ -31,7 +31,7 @@
 | `ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3` | acteur Ring 3 unique incorporé / sole embedded Ring 3 actor |
 | `5697dda40108265c4e91c3c85c8f75a7b818e4dcef3a9bfe16b3b85df635fbdd` | NOVAOS.ELF fermé antérieur reconstruit / rebuilt BSP-only control |
 | `177a6d17ba937d9c74fa6cabf699c1938941aed4b5eb8b6c73e6b4a8b81075e7` | noyau des trois témoins EDU / EDU kernel |
-| `d505d90c210be53e29df68669d73c9313377d3d52ec4eaac51b3e94b1fb17bf3` | resultats.json |
+| `72f3b043d199e99228aeab8d6092452838eec6cd8c8cc5ab6a243154707a02cf` | resultats.json |
 
 ## Relecture hors ligne / Offline verification
 
@@ -70,7 +70,7 @@ set -o pipefail
 umask 077
 t=$(cd ../../.. && pwd -P)
 ref=$t/OS-archives/v025-amont-efi-1213
-mesure=9dcbb9efed762aa19e86d3febef0936987731a8c
+mesure=37985aa68d0add70d5b0ce263f86b4f5664ed91e
 [[ "$(git rev-parse HEAD)" = "$mesure" && -z "$(git status --porcelain)" ]]
 [[ "$(git -C ../NovaKernel rev-parse HEAD)" = 9bbee6fc05cde665cb81b31f49d293b807cad5b6 ]]
 [[ "$(git -C ../NovaDrivers rev-parse HEAD)" = 7929b2b5ab7454f6ccdde8e34993b20811839247 ]]
@@ -157,9 +157,9 @@ espace
 | Le premier brouillon d’import acceptait une plage dépassant la géométrie physique sans débordement arithmétique. / The draft importer accepted an out-of-range end without integer overflow. | Vérifier aussi la borne `PHYS_MASK + PAGE`. / Check the physical limit too. `agents/import/avant.log`, `apres.log`, régression dans / regression in `firmware.rs`. Avant commit / pre-commit. |
 | Le brouillon de mutations indexait une chaîne comme un dictionnaire. / A draft mutation indexed a string as a dictionary. | Corriger les types dans la sonde puis rejouer les mutations. / Fix the probe inputs and replay. `agents/lecteur/initial-lecteur.log`, `test_amont_efi.py`. |
 | Homebrew E0463 sur x86_64, avertissement libLLVM et chemin privé de sha2 dans un premier PE. / Missing x86_64 core, libLLVM warning and local path in an early PE. | Chaîne rustup stable installée, sondes sans suppression des symboles, chemins remappés et `verifier_pe`. / Existing rustup stable, unstripped probes, remapped paths and PE checks. `agents/emission/validation-v2`, `validation-v4`, `agents/import/candidat1.log`. Aucun de ces PE lancé / none booted. |
-| Le lanceur du candidat `ec878b03` ne captait que la série. L’application écrit sur 0xe9. / The first candidate missed the EFI debug port. | Échec avant VM dans `initial-console`, flux commun uniquement sur demande du profil amont, test permanent [test_relais_amont.py](../../../tests/vtd_natif/test_relais_amont.py) dans `9dcbb9ef`. / Preflight failure, explicit upstream-only multiplexing and permanent test. |
+| Le lanceur du candidat `674435e9` ne captait que la série. L’application écrit sur 0xe9. / The first candidate missed the EFI debug port. | Échec avant VM dans `initial-console`, flux commun uniquement sur demande du profil amont, test permanent [test_relais_amont.py](../../../tests/vtd_natif/test_relais_amont.py) dans `37985aa6`. / Preflight failure, explicit upstream-only multiplexing and permanent test. |
 | Comparaison initiale des reçus trop stricte après changement de révision. / First receipt comparison overlooked embedded history. | Vérifier le commit et les 22 arbres incorporés par révision, puis comparer les autres données. / Check each commit and 22 embedded trees before comparing the remaining fields. `initial-recus.txt`, `revoir-recus.py`, `recus-1-2`. |
-| L’ancien ELF fermé reconstruit diffère de `33b6b7b2`. / The rebuilt closed control differs from its earlier build. | `ecarts-elf.json` relève 837 132 octets différents dans le segment de code, dont 48 supplémentaires, 2 870 080 en données constantes et 80 en données modifiables. Les 26 cas ont été rejoués sur ce produit. / The code segment differs at 837,132 bytes including 48 added bytes, read-only data at 2,870,080 bytes and writable data at 80. All 26 controls ran on this product. Aucune équivalence globale supposée / no blanket equivalence claim. |
+| L’ancien ELF fermé reconstruit diffère de `f2f0db17`. / The rebuilt closed control differs from its earlier build. | `ecarts-elf.json` relève 837 132 octets différents dans le segment de code, dont 48 supplémentaires, 2 870 080 en données constantes et 80 en données modifiables. Les 26 cas ont été rejoués sur ce produit. / The code segment differs at 837,132 bytes including 48 added bytes, read-only data at 2,870,080 bytes and writable data at 80. All 26 controls ran on this product. Aucune équivalence globale supposée / no blanket equivalence claim. |
 
 **FR.** Les avertissements de dépréciation de l’outil de lecture EFI ont été conservés. Le formatage de la sonde et la ligne vide finale du lecteur ont été corrigés avant le commit des résultats et les contrôles rejoués. Aucun rejet de démarrage imprévu. Le point 4 Gio vérifie un placement réel au-dessus de 32 bits pour les cadres alloués, la plage NVS demeurant basse. Les autres tailles de la matrice (16, 32, 64, 128 Gio) et ArmVirt ne sont pas exercées dans ce profil x86_64 privé. Aucun chemin d’activation ou de trafic n’a été ajouté. Ni les entrées physiques, ni le menu complet, ni les séries actives NET4, OEM ou hybrides ne sont requalifiés. Les résultats antérieurs conservent leurs révisions et leur portée.
 

@@ -16,7 +16,7 @@ from vtd_edu import require
 # Candidat mesuré puis livré en 6439a1ef. L'édition « pertes » est sa
 # propre référence, même si les commandes sont celles du profil lecture.
 MANIFESTE = "ff40ea359d855e5a0780797b91d2b0c878405568e90b24a739638673e2addad1"
-MESURE = "e6fbb86f536442b915d842fc7c46e3fa4cede97b"
+MESURE = "2a62731d9518c97cdb3a5ab73f370938aa00c9ca"
 CAS = (*MODES, "pertes")
 VIDE = ("pages=0 arbre=0 feuilles=0 traductions=0 emprunt=false moteurs=false "
         "did_present=false route=false irq=false destination=false")

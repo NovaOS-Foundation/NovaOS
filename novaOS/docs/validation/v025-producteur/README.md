@@ -8,7 +8,7 @@
 |---|---|---|
 | NovaKernel | `38c001d2d3db05d49c94d2759288833feabf6e62` | `58f20b02ee0e550d0bab0ac6e83c16ba03c1a644` |
 | NovaDrivers | `3878789b0908c81b759bf161f6fef67705a563bc` | `f30015d9c1d58a099c3138b1e0e3168c59e61d5b` |
-| NovaOS | `7db7a7c2688fdf5c00c5fa008fbdfa283a81c075` | `e478a82b200f2bd9b75758847b57b21d50a9a6a9` |
+| NovaOS | `5f025e85a1e019279eea1696223a7dda3cc7d4b1` | `ca23a881095005d8e0e943df4cfaea7544b7849e` |
 
 Branche locale `codex/ethernet-pcie-v025`. La pointe documentaire ajoute ce dossier. Le témoin et le candidat sont assemblés à chemin constant depuis les objets locaux. Deux pas Kernel et un pas Drivers prolongent les verrous v2, avec trois fichiers remplacés par fournisseur. Les 252 imports Kernel et les 165 imports Drivers restent attribués à leurs propriétaires. Les sept autres verrous restent identiques. Les sommes locales ne sont pas signées.
 
@@ -37,7 +37,7 @@ Le premier tour ALX attend une notification simulée avec échéance. Une livrai
 
 ## Correction de provenance
 
-La projection initiale `27eab612` classait à tort MCHBAR comme DRHD. Le contrôle `ac9e92ae` supposait aussi que les adresses des fixtures publiques étaient réelles. L’échec ARM64 est conservé. Le correctif `ea4dcd48` filtre le type et distingue égalité de partition et égalité exacte. Les fixtures synthétiques doivent échouer sur cette dernière. Les deux ZIP OEM vérifiés, lus en mémoire, concordent avec les affectations R05 pour les 16 fonctions MSI sur deux unités et les 21 fonctions Dynabook sur quatre unités. L’inventaire sans titulaire reste refusé. Le test de traduction ne reprend que les adresses Ethernet et stockage dans une unité artificielle. Il ne reconstitue pas les propriétaires réels.
+La projection initiale `db12cf89` classait à tort MCHBAR comme DRHD. Le contrôle `6e2adb42` supposait aussi que les adresses des fixtures publiques étaient réelles. L’échec ARM64 est conservé. Le correctif `e9d76811` filtre le type et distingue égalité de partition et égalité exacte. Les fixtures synthétiques doivent échouer sur cette dernière. Les deux ZIP OEM vérifiés, lus en mémoire, concordent avec les affectations R05 pour les 16 fonctions MSI sur deux unités et les 21 fonctions Dynabook sur quatre unités. L’inventaire sans titulaire reste refusé. Le test de traduction ne reprend que les adresses Ethernet et stockage dans une unité artificielle. Il ne reconstitue pas les propriétaires réels.
 
 ## Chemin critique
 

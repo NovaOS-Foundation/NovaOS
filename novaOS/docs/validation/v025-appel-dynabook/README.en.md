@@ -46,7 +46,7 @@ Before proposing separate media, arrange explicit invocation by a parent in cont
 
 ## Verification and retention
 
-- Candidate `9aa52bc9d3018c53724081ffd735de915e238d82` over `7a98e1c528482b85aedc69110759c7822f8b6ce5`. Both assemblies checked, all nine locks unchanged. Live, A8, e61efb0e and suppliers untouched.
+- Candidate `bd283073945812c6855ef64894605235484b580c` over `f4bcfa3e85e70312e068c354952db1f8f7e91870`. Both assemblies checked, all nine locks unchanged. Live, A8, 7fde4fa2 and suppliers untouched.
 - Darwin ARM64 and Rosetta x86_64 ran [21 cases](../../../boot/dynabook-remise/essai_appel.c) per ISA with optimization and UBSan builds. Selection checks and last-byte corruption rejection passed. The independent reader rejected eight altered records on each ISA.
 - The first intermediate COFF mismatch was retained. The timestamp alone explains the different hash. Only bytes 4–7 were reconstructed in memory for comparison. No file was changed and the exact PE hash remains mandatory. A first dependency check stopped due to the working directory and was repeated at the project root before removal.
 - Private archive `OS-archives/v025-appel-dynabook-1312`, 34 records, 900 KiB including the manifest. Manifest SHA-256 `bb64fa49fdff06a3f7a1d02bd925beba7c708068b6f05cea76656a3abcf319f7`. See `serie.log`, `controle.json`, `vue-3.png`, `vue-4.png`, `comparaison-coff`, `retrait`. Hashes and replay verified. Measured temporary directory peak 1,733,388 KiB. Removed after dependency checks including images and assemblies. No external transmission.

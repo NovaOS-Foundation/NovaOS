@@ -8,7 +8,7 @@ Accept the guest loss and recovery sequence within the private RAM profile. Afte
 
 | Repository | Clean lot 3 baseline | Measured lot 4 revision |
 |---|---|---|
-| NovaOS | `adaae155428ee1b10d8063ec59e4f10c619dc347` | `199cbd43cd7ff8dd911dd3fbd2a86d2a7c7fda44` |
+| NovaOS | `b30c100afd74de042741721f0e67645f7c25471c` | `94e14e64bf0b62ec223fc1f756bf7f4612f4725a` |
 | NovaKernel | `b2b88476202394d3aa68d557769b13e780cac146` | `9cc9c69281eee7779f35d799af0bd381fbe0d322` |
 | NovaDrivers | `bfc5a2f283fdcf57455829609d51ed569566cefb` | `b45d81074acc65425c54c52d57370d24b0d0ab0e` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | unchanged |
@@ -74,7 +74,7 @@ Six missing replies correspond to UDP losses, SYNs and final ACKs. Lab protocol 
 - Offline assembly, nine common checks and two successor lock suites including expected refusals. Nine ABI checks, five sheet checks, 899 private index paths, 257 rows, 17 domains, 48 selectors and 12 FR/EN pairs.
 - No translation or general allocation change. Two sizes exercise the same local quota. No replay or claim for 16, 32, 64 or 128 GiB. No boot menu changed. No release campaign, full menu run, SMP, random process crash, hardware or new performance study. Termination occurs at a controlled boundary after a measurement barrier. The driver remains alive and blocked until forced termination.
 
-Reuse the [full French report](../../audit-architecture-030/remise-moe.md), [matrix](../../audit-architecture-030/matrice.en.md) and [follow-ups](../../audit-architecture-030/complements.en.md) at `9a7622cc1a2aae53a5e429de3da34282912d2d0a`. Fourteen targeted and 31 partial reviews retain their original revisions. Update the interpretation of DRV, IPC, TGP, ALX and NET for guest lifecycle and MEM for the local reserve only. No promotion of DMA, IRQ, PCI, physical LINK or general OOM recovery. Official roadmap unchanged.
+Reuse the [full French report](../../audit-architecture-030/remise-moe.md), [matrix](../../audit-architecture-030/matrice.en.md) and [follow-ups](../../audit-architecture-030/complements.en.md) at `445f600111e25259b3a60f9b39532bef26f9372a`. Fourteen targeted and 31 partial reviews retain their original revisions. Update the interpretation of DRV, IPC, TGP, ALX and NET for guest lifecycle and MEM for the local reserve only. No promotion of DMA, IRQ, PCI, physical LINK or general OOM recovery. Official roadmap unchanged.
 
 ## Requested decision
 

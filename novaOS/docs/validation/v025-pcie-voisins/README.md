@@ -12,7 +12,7 @@ Portée stricte VT-d classique, vecteurs non partagés en xAPIC, pages de 4 Kio,
 
 ## Expérience réellement exécutée
 
-NovaOS mesuré à `5d59edbb383734e0dbf0fb5b153016843ba784a6`. OVMF, services de retrait, rappels de deux bindings de test partageant une image, Limine et noyau autonome s’exécutent sous Q35 TCG x86_64. Le [banc de stockage](../../../tests/efi_cooperation/src/stockage.rs) reste dans l’intégrateur. Les cibles et le stockage sont émulés. Aucun pilote Ethernet physique ne participe.
+NovaOS mesuré à `e89ef91503931986d03906e2045df8303ca08f7e`. OVMF, services de retrait, rappels de deux bindings de test partageant une image, Limine et noyau autonome s’exécutent sous Q35 TCG x86_64. Le [banc de stockage](../../../tests/efi_cooperation/src/stockage.rs) reste dans l’intégrateur. Les cibles et le stockage sont émulés. Aucun pilote Ethernet physique ne participe.
 
 - L’unité appartient au banc fermé. La commande PCI initiale du stockage permet déjà la maîtrise du bus. Le banc coupe celle-ci, masque INTx, vérifie le repos et exige de simples consultations PCI_IO. L’intervalle qualifié commence avec la traduction restrictive installée avant allocation du prêt. Le passé OVMF, les autres allocateurs et la prise d’un disque système déjà géré restent hors preuve.
 - EDU cible 00:04.0, domaine 1, vecteur 225. EDU voisin 00:05.0, domaine 2, vecteur 226. Stockage 00:06.0, domaine 3, entrée 3, vecteur 227. Les mêmes adresses virtuelles DMA aboutissent à des cadres distincts. Trois supports Block I/O en RAM demeurent suivis séparément. La génération 17 est unique.

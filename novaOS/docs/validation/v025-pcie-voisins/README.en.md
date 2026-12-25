@@ -12,7 +12,7 @@ The strict profile covers legacy VT-d, unshared xAPIC vectors, 4 KiB pages, no a
 
 ## Execution
 
-NovaOS measured at `5d59edbb383734e0dbf0fb5b153016843ba784a6`. OVMF, withdrawal services, callbacks of two test bindings sharing an image, Limine and the standalone kernel run on x86_64 Q35 TCG. The [storage fixture](../../../tests/efi_cooperation/src/stockage.rs) belongs to the integrator. Targets and storage are emulated. Neither physical Ethernet driver participates.
+NovaOS measured at `e89ef91503931986d03906e2045df8303ca08f7e`. OVMF, withdrawal services, callbacks of two test bindings sharing an image, Limine and the standalone kernel run on x86_64 Q35 TCG. The [storage fixture](../../../tests/efi_cooperation/src/stockage.rs) belongs to the integrator. Targets and storage are emulated. Neither physical Ethernet driver participates.
 
 - The closed fixture owns the unit. The storage PCI command initially permits bus mastering. The fixture clears it, masks INTx, checks idle state and requires only PCI_IO lookup opens. Coverage starts with restrictive translation installed before loan allocation. Earlier OVMF activity, other allocators and takeover of an already managed system disk remain outside scope.
 - Target EDU 00:04.0 uses domain 1 and vector 225. Neighbour EDU 00:05.0 uses domain 2 and vector 226. Storage 00:06.0 uses domain 3, entry 3 and vector 227. Equal DMA virtual addresses resolve to distinct frames. Three RAM Block I/O handles are tracked separately. Only generation 17 runs.

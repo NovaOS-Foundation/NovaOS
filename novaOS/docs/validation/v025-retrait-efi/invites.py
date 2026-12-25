@@ -22,14 +22,14 @@ def charger(p):
 
 
 def bilan(ancien, courant):
-    rev = "4d965cef5b96d13dc2a78cd4ffa49e1eaf94cf72"
+    rev = "0366d91813ca0de08e2aa53bd6258ffa8a3f6a1e"
     recu = courant / "tech.json"
     tech = charger(recu)
     exiger(tech["novaOS"] == rev and
            tech["novaDrivers"]["commit"] == "ef90309b6b94b69d01ef506e2a084f2c1fd08acb" and
            tech["novaKernel"]["commit"] == "5f328e364a001ea29331cfc5d058ac54bbba502b", "Sources")
     exiger(charger(ancien / "tech.json")["novaOS"] ==
-           "69fa3c357a5f4a412f1f8dc8d82f0d86245e6a2f", "Témoin")
+           "2e5d683a747ba21e8e3e983ccec16b7c82b28f9c", "Témoin")
     builds = [json.loads(s, object_pairs_hook=uniques)
               for s in (courant / "tech-build").read_text().splitlines()
               if s.startswith('{"acteur.elf":')]

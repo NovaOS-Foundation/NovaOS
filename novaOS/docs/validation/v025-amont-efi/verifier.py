@@ -20,7 +20,7 @@ from test_amont_efi import campagne as amont
 from lire_remise_invitee import CAS as ANCIENS
 from test_remise_invitee import campagne as fermes
 
-MESURE = "9dcbb9efed762aa19e86d3febef0936987731a8c"
+MESURE = "37985aa68d0add70d5b0ce263f86b4f5664ed91e"
 COMPOSANTS = {
     "novaKernel": "9bbee6fc05cde665cb81b31f49d293b807cad5b6",
     "novaDrivers": "7929b2b5ab7454f6ccdde8e34993b20811839247",

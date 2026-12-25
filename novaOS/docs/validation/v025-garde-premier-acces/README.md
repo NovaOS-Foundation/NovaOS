@@ -31,7 +31,7 @@ Les contrôles de bail de `NovaDrivers/novaOS/user/ethernet-pci/producteur.rs:11
 
 ## Exécution et preuves
 
-Base NovaOS `db322cba556cd9bfe0e114b08cda67ab9a73fcc2` avec NovaKernel `077c711a174af8ef24edaa1efee7f6e1a7e712fa`. Candidat `67ac2ecc39b002f083aeded5746f92db9db05ede`. Seul le verrou NovaKernel change parmi neuf. NovaDrivers `af574708`, NovaNet `bf3f5920`. Le [banc existant](../../../tests/vtd_natif/reservation.py) appelle la fonction native dans son module privé avec [ces six tests](../../../tests/vtd_natif/garde_premier_acces.rs). Les registres, le voisin AHCI et le contrôle de correspondance des feuilles sont en RAM. La vérification des tables CPU matérielles et la provenance physique n’y sont pas exécutées.
+Base NovaOS `d10f2a41134b078aa8c2df389f2a49ffc4d500a6` avec NovaKernel `077c711a174af8ef24edaa1efee7f6e1a7e712fa`. Candidat `4e826df3b022d14bf9703e21ee7079db1dc1f6cf`. Seul le verrou NovaKernel change parmi neuf. NovaDrivers `af574708`, NovaNet `bf3f5920`. Le [banc existant](../../../tests/vtd_natif/reservation.py) appelle la fonction native dans son module privé avec [ces six tests](../../../tests/vtd_natif/garde_premier_acces.rs). Les registres, le voisin AHCI et le contrôle de correspondance des feuilles sont en RAM. La vérification des tables CPU matérielles et la provenance physique n’y sont pas exécutées.
 
 | Interruption | Lectures PCI du Port | Lectures MAC | Écritures | Contrôles de feuille | Sort |
 |---|---:|---:|---:|---:|---|
@@ -46,7 +46,7 @@ Les compteurs excluent les lectures propres à `u.verifier`. Les cinq ordres son
 
 Sur **chaque ISA** Darwin ARM64 et x86_64 sous Rosetta, 73 tests de réservation, 75 Ethernet dont TGP, ALX et 82574L, 20 de prise froide et 2 témoins amont réussissent. Les suites se recoupent. Les erreurs de compilation attendues E0616 et E0599 protègent la veille. Deux entrées Ethernet privées sont ignorées par la suite générale, dont le contrôle des décodeurs rejoué par `trajets.py`. Les déclarations privées et l’épreuve froide à table Dynabook privée ne sont pas rejouées. **40 + 30 refus sur dossiers**, veto GM107, 48 sélecteurs et 13 exclusions maintenus.
 
-Le MIR x86_64 présente les cinq appels ciblés dans les corps du courtier, sans appelant Live. Les ELF `live-admission-a8` et `photo-decodeurs` restent passifs à la relecture. Leurs empreintes et celle de l’acteur d’inventaire changent par rapport au lot précédent. Les paquets e1000e et ALX restent identiques. Typage seul des profils OEM froid RAM, OEM RAM et VT-d natif Q35. Aucun démarrage ni point mémoire invité, aucune image ni opération PC, USB ou EFI. A8 fermé et e61efb0e intact.
+Le MIR x86_64 présente les cinq appels ciblés dans les corps du courtier, sans appelant Live. Les ELF `live-admission-a8` et `photo-decodeurs` restent passifs à la relecture. Leurs empreintes et celle de l’acteur d’inventaire changent par rapport au lot précédent. Les paquets e1000e et ALX restent identiques. Typage seul des profils OEM froid RAM, OEM RAM et VT-d natif Q35. Aucun démarrage ni point mémoire invité, aucune image ni opération PC, USB ou EFI. A8 fermé et 7fde4fa2 intact.
 
 Preuves privées `OS-archives/v025-garde-premier-acces-1312`, 39 pièces. SHA-256 du manifeste `fb166191b5a5cc1093a521d4a4df5fb9aee36bf6f81a80c61a44b0b5e784133c`. Les journaux `sonde*` sont préparatoires. Les deux relectures du candidat concordent. Les deux assemblages ont été confrontés à 9 429 et 9 430 fichiers attendus puis retirés après contrôle des dépendances.
 

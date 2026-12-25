@@ -6,7 +6,7 @@ import json
 import re
 import sys
 
-OS = "bdbe260888219a49b7abcd0253e05e34c3985df9"
+OS = "34f4074234ef2202283ac231bfe669fde850249e"
 KERNEL = "ab0d48c2ff556ef5ee64ac26bc9908c06abd9750"
 
 
@@ -22,7 +22,7 @@ def exiger(test, nom):
 def lire(a):
     texte = (a / "reservations").read_text()
     avant, apres = (json.loads((a / f).read_bytes()) for f in ("tech-avant.json", "recu.json"))
-    exiger(avant["novaOS"] == "86c396bd8e1428cbf036cc987d8f0fcc2426102c"
+    exiger(avant["novaOS"] == "7db9cfbb6959e04cd870572a2884589e987ffba0"
            and avant["novaKernel"]["commit"] == "0614080cacdba128928cdac3e0678b4a7b15fc59", "base")
     exiger(apres["novaOS"] == OS and apres["novaKernel"]["commit"] == KERNEL, "assemblage")
     exiger(avant.keys() == apres.keys() and len(avant) == 10, "fournisseurs")

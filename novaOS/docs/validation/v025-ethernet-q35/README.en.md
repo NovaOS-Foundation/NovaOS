@@ -25,13 +25,13 @@ All four normal withdrawals completed eight WAITs, left no Ethernet context or r
 
 ## Provenance and fixes
 
-Base `22f0da147b16d42d6440089daaf8cfad025fda77`. Comparison build at `0faad4a45f20faabd2da3ab6f3eba025c1c2a503`, final campaign at `68ab2631c3437c3228d15f214c6423e516a1426c`, tree `cde1bf29735ad2db3f62a776be5f47f65a08be23`. Review additions are documentation only. Nine unchanged locks. Receipts reflect integrator revisions and their ancestry evidence.
+Base `b0b55e77cd762314ba88593024e122a0b1dc2b24`. Comparison build at `2df7485050eb2764cc2e6cd8579c74143adbd273`, final campaign at `d8dd8527817e483c73e5bbc111ea35d3e4744b3b`, tree `cde1bf29735ad2db3f62a776be5f47f65a08be23`. Review additions are documentation only. Nine unchanged locks. Receipts reflect integrator revisions and their ancestry evidence.
 
 Two builds at the same path with fresh Cargo targets, bare-metal x86_64 profile `vtd-natif-q35`. Matching 187 distinct system paths in `novaos.d` (directories compared recursively) and 45 output entries including embedded ELF files. Same working ELF `5fd73605b274f220c508107173b1b098a2e4d70b49d520fdce2ace98b67c500e`. Same stripped ELF in each staging area `2d116b0cb5f011607f5b0df0887e72a9720cbc49fd35327819c59e80b5a48e7a`. Warnings retained, including rust-objcopy SIGABRT on the host build script (missing libLLVM.dylib). Cargo completes and explicit stripping with llvm-objcopy succeeds.
 
-Two defects originated in the first adapter at `0faad4a4`.
+Two defects originated in the first adapter at `2df74850`.
 
-1. The PID reader still looked for the lock under the historical relative root. Refused before VM start, unchanged copy removed. `a2fa09c3200ab5df9dfaf8d7ee40750372fe07ec` points the reader to the shared lock and adds a regression.
+1. The PID reader still looked for the lock under the historical relative root. Refused before VM start, unchanged copy removed. `c5664e0ce9e8b054690b259d7b862187d12c18e6` points the reader to the shared lock and adds a regression.
 2. The twelve runs at that revision are retained separately. Creation, VM openings, trust checks and removal held the lock, but the parent also read the copy hash outside the lock. No content discrepancy or concurrent access observed. The candidate removes that read. The parent supplies the initial hash and subsequently the previous journal hash. Under lock the child checks the approval bound to the observed hash, image and scenario and checks the copy around every use. All twelve openings were repeated on this revised chain.
 
 The first suite had 934 frames, 615 TX and 612 deliveries. The count difference is four fewer outbound TCP ACKs without payload on the candidate, two per IP family. The exact timing cause remains unknown. Both runs retain three sets of 96 rounds and the same loss positions. Neighbour read counts also vary, with two more reads after the fault in each run.

@@ -8,8 +8,8 @@
 |---|---|---|
 | NovaKernel | `fd043c839b93e6e72fb49a10debaedeb1570f267` | `38c001d2d3db05d49c94d2759288833feabf6e62` |
 | NovaDrivers | `9f176eb7f2eeb5cd2a23f44b211a7cbfd9980934` | `3878789b0908c81b759bf161f6fef67705a563bc` |
-| NovaOS, hôtes / hosts | `6cda3bc2772daa295dd3c20ea44956afb6bc5a21` | `b0080c1f146d59e39e6b71f25dd52f8ae3bf1db1` |
-| NovaOS, invité / guest | `b0080c1f146d59e39e6b71f25dd52f8ae3bf1db1` | `5fcbe637374a6b8bffc4d00e7d46bbe4f5ec6b6d` |
+| NovaOS, hôtes / hosts | `47b6b618226c323e9fa791b1b779bc259837be99` | `d86d567b10bf6e5f904673f5697a56d3cb4aa5bf` |
+| NovaOS, invité / guest | `d86d567b10bf6e5f904673f5697a56d3cb4aa5bf` | `49bf888266293bcc20b324ab0121b15b22da0ae4` |
 
 | Verrou / Lock | SHA-256 | Imports | Notices |
 |---|---|---:|---:|
@@ -49,9 +49,9 @@ The privileged broker in `physical_dma/port_oem.rs` connects the simulated cycle
 
 ## Corrections and limits
 
-1. Bench `88899c7a` incorrectly expected sharing alone to fail cold admission. `3d605018` distinguishes the accepted independent neighbour from its identity reservation rejected on the cold path. Historical contract unchanged.
+1. Bench `e616e8e9` incorrectly expected sharing alone to fail cold admission. `226eba3d` distinguishes the accepted independent neighbour from its identity reservation rejected on the cold path. Historical contract unchanged.
 2. The first guard in `945ace1` could reread the same boundary. `38c001d` requires progress, checks destination through drain and exercises replay before and after handover.
-3. Bus `6587e1f` conflated recoverable pending drainage and permanent loss of custody. Historical test failure reproduced on intermediate candidate `b3443641`, 33/34 on ARM64. `3878789` and `b0080c1f` separate terminal isolation, preserve the recoverable case and reject late release after custody loss.
+3. Bus `6587e1f` conflated recoverable pending drainage and permanent loss of custody. Historical test failure reproduced on intermediate candidate `9a735f44`, 33/34 on ARM64. `3878789` and `d86d567b` separate terminal isolation, preserve the recoverable case and reject late release after custody loss.
 
 The measured revisions differ only in the Q35 Python reader and its test. This directory adds the report, measurements and replay. Reuse is limited to identical inputs. Local checksums are unsigned.
 

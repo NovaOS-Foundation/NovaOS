@@ -45,7 +45,7 @@ espace
 mkdir "$a" "$b"
 mkdir "$b/tmp" "$b/OS-build"
 controle
-print -r -- 57ad0e6eca9bd0fb18dbbf95b9eff5a6badb1bef >"$a/mesure-2"
+print -r -- a0d3554e35d7995c84c6ed17936173e3511da1c2 >"$a/mesure-2"
 shasum -a 256 components/*.lock.json >"$a/locks-2"
 [[ $(wc -l <"$a/locks-2") -eq 9 ]]
 /bin/zsh "$D/construire.zsh" 2

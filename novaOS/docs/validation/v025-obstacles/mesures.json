@@ -1,5 +1,5 @@
 {
-  "construction": "de70a3a0b3c5af877a997c4b8ea8dbe2752efe4c",
+  "construction": "4d6bffc16dc4b697c01e8a1fbe3cec79ddfdac02",
   "elf": {
     "OS-build/passif/live-admission-a8": {
       "apres": "fc10ad9a974c3807d33f86f4fefcf85ebd9083939b4f16dcec43162f8aecbfdd",
@@ -42,7 +42,7 @@
         "retenus": 7
       },
       "noyau": "1650a995ecf0e3c37ce8529a2dcb678ecd17aea6cd09eec59485b695eb14fcc5",
-      "revision": "de70a3a0b3c5af877a997c4b8ea8dbe2752efe4c",
+      "revision": "4d6bffc16dc4b697c01e8a1fbe3cec79ddfdac02",
       "support": "681da9d845773844facfcc698bd3da87f1a76576e52e7682bde1dec23e351c73"
     },
     "Ring3": {
@@ -54,7 +54,7 @@
         "retenus": 7
       },
       "noyau": "5d1103dd1e9cfdf32b1c775d596bde263c0c0d90603890dffdf48e85524656d1",
-      "revision": "de70a3a0b3c5af877a997c4b8ea8dbe2752efe4c",
+      "revision": "4d6bffc16dc4b697c01e8a1fbe3cec79ddfdac02",
       "support": "3dbdfa7e85cc8d1ede689b9accec3024264b1a5a7853ae6d4cf0af993130b465"
     },
     "irqinattendue": {
@@ -114,5 +114,5 @@
       "trames": 2
     }
   },
-  "lecteur": "b16b5f9b1d4c948751715556883bda1170ca8fbc"
+  "lecteur": "283316536e65125a78cdf60413ab4d1d736eaeca"
 }

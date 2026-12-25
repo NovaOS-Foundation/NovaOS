@@ -18,7 +18,7 @@ from lire_dxe import CAS, MODES
 from test_dxe import campagne as dxe
 from test_enfant_efi import campagne as amont
 
-MESURE = "ad2e6777541869c47534cb17b6e22fc3cf66d459"
+MESURE = "9dff5053abc3d9a7fcece8a135f25e8c9cd7bb27"
 PE = "f0c9f6fffc1b78e70bdf5ea3d33d51cc9cedb5800be3e7e747b41d3cc242f5ba"
 REFERENCE = "v025-enfant-1213"
 REQUETE = enfant["REQUETE"]

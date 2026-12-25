@@ -16,7 +16,7 @@ ancien = historique["ancien"]
 inv = run_path(str(ICI.parents[2] / "tests/vtd_natif/superviseur_nvme.py"))
 registre = run_path(str(ICI.parents[2] / "tests/vtd_natif/registre_nvme.py"))
 exiger = ancien["exiger"]
-OS = "1d7cdcde8fb1464b75fb9c54f7e59fc390599c62"
+OS = "f2f2a78e6f9a6f14b980aacfeaea0ed1d63042ae"
 NOYAU = "93a05b1092f5452310b1ebdb1dc0aea1fb7fd33f"
 
 
@@ -30,7 +30,7 @@ def hotes(rep):
                and recu["novaKernel"]["commit"] == noyau, nom)
         return {k: v["commit"] for k, v in recu.items() if k != "novaOS"}
 
-    base = composants("base-recu.json", "1d85bfb5a705dc1672c6894861ebc82791d560a7", "6100be4ea2f4ca708a97bd2d76df752effedfefb")
+    base = composants("base-recu.json", "ece95771c6b43d77fa3bfd83b6f11f58d4ca5eec", "6100be4ea2f4ca708a97bd2d76df752effedfefb")
     exiger(composants("recu.json", OS, NOYAU) == dict(base, novaKernel=NOYAU), "composition")
     avant, apres = ({p: s for s, p in (l.split("  ") for l in lire(n).splitlines())}
                     for n in ("verrous", "verrous-final"))

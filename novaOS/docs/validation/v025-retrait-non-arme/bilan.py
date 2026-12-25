@@ -9,9 +9,9 @@ import subprocess
 import sys
 
 ICI = Path(__file__).resolve().parent
-REV = "4c040d120710fff9a0dc04d2aa9a077cc9e3e7cd"
+REV = "2ffa3c7c259c56e002196318246a1faad2431cd3"
 KERNEL = "ecffd2ac6f36e5bd0c86c276f683efe614f26202"
-BASE = "44ffe6dcd4f0de629f6fa2e35c8fe46acce67a4e"
+BASE = "439764ca11c9a99b2c9cca3aee4e3515b5cef7df"
 ANCIEN = ICI.parent / "v025-publication-oem" / "bilan.py"
 spec = importlib.util.spec_from_file_location("publication", ANCIEN)
 publication = importlib.util.module_from_spec(spec)

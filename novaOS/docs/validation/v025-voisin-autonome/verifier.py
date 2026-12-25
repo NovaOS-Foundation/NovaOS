@@ -7,7 +7,7 @@ import struct
 import sys
 from pathlib import Path
 
-CANDIDAT = "9ec569f8de2ca60ee2ccec60bbbf471fa2a57c46"
+CANDIDAT = "271bea11de77cfe0744dcfb844dc06766cbdeae2"
 ACTEUR = "61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497"
 INIT = {"certdb": "04000000", "VendorKeysNv": "01"}
 

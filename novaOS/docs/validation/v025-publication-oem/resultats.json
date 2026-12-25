@@ -4,7 +4,7 @@
     "rapport": "a93546903a962399cdd4875216b755fe2ff86cf33786eedec784588c5f370c8d"
   },
   "NovaKernel": "0ba3c14ae30ef643833912215eaeffddab92cc09",
-  "NovaOS": "9c86a656fb4f6614a7bb217b8e67a40e40ea1201",
+  "NovaOS": "59a6b165937af3fbe66654ea8c1fc71240ab8a7d",
   "controles": {
     "abi": "28f131ce6f270d24339299a48a40f60d0fd44b1c7eb5cd2c673cdc0ca156ab9a",
     "chaine": "e9448d06e41426c941e7434f82c8afcbd9d49de0d4b5f2aaa55dd9eaa494a477",
@@ -303,7 +303,7 @@
       ]
     }
   },
-  "lecteur": "9c86a656fb4f6614a7bb217b8e67a40e40ea1201",
+  "lecteur": "59a6b165937af3fbe66654ea8c1fc71240ab8a7d",
   "natif": "83efb1ee4464d55c591fc8de8e998ef31f8f2f27c05b95a5b62daac6769be119",
   "produits": {
     "OS-build/passif/live-admission-a8": {

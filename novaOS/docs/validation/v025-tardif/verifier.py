@@ -13,8 +13,8 @@ sys.path.insert(0, str(NOVA / "tests/vtd_natif"))
 from oem_avis_q35 import relire
 
 
-OS = "e7285990afe580c44cae6eeaec37d066d45df431"
-LECTEURS = "74a9c07fe5acbb70e684feb220ef2e0697669bd1"
+OS = "23c82150309614760671b023f932e6b7d4e52f2e"
+LECTEURS = "a4a33f2855d652f7a79a5abc0ebd2df1d8805088"
 MSI = "b1e206901336e0cdbb91f24ef1f7f636bbe079cb"
 FIXE = "tx-avant tx-sans-fin tx-tardif tx-apres mort-trames perte-active perte-due wait-avis".split()
 AUTO = ["auto-descente", "auto-due"]
@@ -78,7 +78,7 @@ def gel(d):
 def hybride(a, mode):
     h = a / "hybride" / mode
     fige = gel(h)
-    exiger((h.parent / "mesure-acteur").read_text().strip() == "364129b5caa23b1486e0134730fc8281530667b9", mode)
+    exiger((h.parent / "mesure-acteur").read_text().strip() == "f81e2080ec302504aa7c81ccf00f80c838494735", mode)
     acteur = h.parent / "acteur.elf"
     elf = h / "kernel.elf"
     image = lire(h / "entrees.json")
@@ -328,7 +328,7 @@ def verifier_archive(a):
     exiger([ancien[k] for k in ("annonces", "remappages", "dd")] == [2, 4, 3]
            and ancien["ecart_a_la_sortie"] is None and second["ecart_au_dd"] == 0, "borne historique")
     fen = lire(a / "historiques/fenetres.json")
-    exiger(fen["provenance"]["revision"] == "ef834e2ea041f020f3eba5ad908b073146604091"
+    exiger(fen["provenance"]["revision"] == "e5e285321c0dfda0f10842ae3a4b7f581d075b00"
            and [c["trames"] for c in fen["cas"]] == [0, 3, 2]
            and not any(c["rendus"] for c in fen["cas"]), "historiques 82574L")
     resumes = {}

@@ -6,8 +6,8 @@
 
 | Référence | Valeur |
 |---|---|
-| Départ NovaOS | `97f3ef62391cccb4bae1ca3dedeb2ec954e7c301` |
-| Candidat compilé | `ed2436978f81c92deff28fd7dbe985f52081e23b` |
+| Départ NovaOS | `7acfac8885e9ad57d002aef1b2e91308fae6bcd6` |
+| Candidat compilé | `5aeb4e8a7dc1acf50c1717c6626f4abcc27ff822` |
 | BOOTX64.EFI | `6adc8ad9fd10c121cea8777977a5e41490bf75464f22e529836e33131dd97b8b` |
 | Fichier et empreinte en mémoire | 37 888 octets sur disque, 49 152 octets chargés, 12 pages de 4 Kio |
 | Archive privée | `OS-archives/v025-unique-dynabook-1312`, 34 pièces, manifeste SHA-256 `f25fbf33076db15c7cfcd4ec1daad8629c1d420e61388a6e83bde4eaa1af0056` |
@@ -29,7 +29,7 @@
 | Comparaison | Sur 18 parcours appariés à géométrie égale, même texte de décision et mêmes dix compteurs du corps partagé. Au nominal synthétique, 3 lectures d’identité PCI, 3 Command et 1 classe. En plus dans l’enveloppe autonome, 2 consultations du protocole, 6 appels de carte dont 2 dimensionnements, 6 allocations temporaires libérées. Affichage maximal mesuré 74 colonnes, 23 lignes pendant la photo, 24 avec la fin. |
 | Historique | 53 cas du parent, 48 du diagnostic et 88 du plan par ISA, avec et sans UBSan. Les traces et les trois PE des éditions de référence concordent octet par octet. Les objets COFF intermédiaires diffèrent par la date, vérifiée sur copie en mémoire. Les anciens SizeOfImage de 12 et 11 pages n’étaient pas une plage unique. Le témoin hôte historique représentait 2 pages de diagnostic. Ici le témoin en représente 12. |
 | Q35 x86_64 | Un démarrage, 384 Mio, 1 vCPU, sans NIC, sans usurpation SMBIOS. D puis V une fois, produit et BIOS discordants, PCI non lancé. 41 échantillons identiques entre 6,970 et 21,527 s, soit 14,557 s observées pour 15 s demandées. Retour signalé par OVMF, seconde entrée à son initiative, expiration à 35,005 s sans second diagnostic. Arrêt QMP distinct. 331 776 octets lus sur le CD, aucune écriture sur ce support. Dix altérations de la trace rejetées hors ligne. |
-| Périmètre | La VM exerce l’entrée hors cible, le nominal complet reste synthétique. Les grandes RAM, les autres menus et les profils réseau et stockage n’empruntent aucune nouvelle voie à qualifier ici. Aucune image de terrain, aucun test PC ou USB, aucune signature ou consultation de magasin actif. Live, A8 et e61efb0e intacts. |
+| Périmètre | La VM exerce l’entrée hors cible, le nominal complet reste synthétique. Les grandes RAM, les autres menus et les profils réseau et stockage n’empruntent aucune nouvelle voie à qualifier ici. Aucune image de terrain, aucun test PC ou USB, aucune signature ou consultation de magasin actif. Live, A8 et 7fde4fa2 intacts. |
 
 ## Traçabilité
 

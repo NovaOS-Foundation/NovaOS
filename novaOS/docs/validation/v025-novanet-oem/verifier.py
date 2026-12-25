@@ -12,8 +12,8 @@ import isolation_q35
 import oem_avis_q35
 from test_novanet_oem import campagne as contre_epreuves
 
-INITIAL = "7f489631038c7d8ffaa294267a8e16f1623f281e"
-MESURE = "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+INITIAL = "230acd56b245a1e0aad9da6a26b41b2f8dabab18"
+MESURE = "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
 FOURNISSEURS = {
     "novaKernel": "e102bfa0831d94ccbe1266e60394ac49b32ebff0",
     "novaDrivers": "284fee3846a2845de65911256a4d9ba4e844a11f",

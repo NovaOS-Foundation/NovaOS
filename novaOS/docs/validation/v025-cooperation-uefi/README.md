@@ -10,9 +10,9 @@
 |---|---|---|
 | NovaKernel | `611a839e372d97808c9aa6c6f798a5481b02779b` | `f7f3c5a3d8025416e81a2cddb5d52ab0431217c2` |
 | NovaDrivers | `cc88f55862b0c1f98bc82041ff73ed849abf39b3` | `bc1e1d82a47221cfe134094d78761163c03bab31` |
-| NovaOS | `ea9ce0173d18f87b6642431e9f186a9208cac3ee` | `32afda90648d404a49f391f907aedb5053078fe0` |
+| NovaOS | `19ade09a79ae347c4ce36757dc15912f3f37c37f` | `8f2437efc8c5ea0e993eca38c942ec3bb2662f4f` |
 
-Les deux fournisseurs sont des enfants directs. NovaOS avance par ce43b5d6, fe4837ae puis 32afda90. Le commit de rapport ajoute seulement ce dossier. Le reçu de construction appartient à la pointe technique. Les deux verrous successeurs remplacent un fichier Kernel et deux fichiers Drivers. Les sept autres verrous restent identiques. Les sommes locales ne signent aucune délégation.
+Les deux fournisseurs sont des enfants directs. NovaOS avance par 2fda6481, 863710e0 puis 8f2437ef. Le commit de rapport ajoute seulement ce dossier. Le reçu de construction appartient à la pointe technique. Les deux verrous successeurs remplacent un fichier Kernel et deux fichiers Drivers. Les sept autres verrous restent identiques. Les sommes locales ne signent aucune délégation.
 
 ## Transfert modélisé
 
@@ -41,7 +41,7 @@ Les processus invités sont isolés. Le matériel Ethernet, les interruptions et
 
 ## Contre-exemples conservés
 
-Le premier banc ce43b5d6 ne compilait pas à cause des imports globaux concurrents de Cas, Gestion et Solde. fe4837ae nomme les imports. Deux attentes introduites à ce43b5d6 ont ensuite échoué. Le stimulus de perte de lien ne touchait que le statut MAC Intel, alors qu’ALX lit le registre PHY 17. Le test exigeait aussi un moniteur encore utilisable après une clé répétée. 32afda90 cible la bonne lecture et exige l’arrêt du journal tout en comparant indépendamment la mémoire du voisin. Aucun refus de production relâché. Les régressions restent dans [partage](../../../tests/ethernet_pci/partage.rs) et le banc coopératif. Les journaux d’échec restent privés.
+Le premier banc 2fda6481 ne compilait pas à cause des imports globaux concurrents de Cas, Gestion et Solde. 863710e0 nomme les imports. Deux attentes introduites à 2fda6481 ont ensuite échoué. Le stimulus de perte de lien ne touchait que le statut MAC Intel, alors qu’ALX lit le registre PHY 17. Le test exigeait aussi un moniteur encore utilisable après une clé répétée. 8f2437ef cible la bonne lecture et exige l’arrêt du journal tout en comparant indépendamment la mémoire du voisin. Aucun refus de production relâché. Les régressions restent dans [partage](../../../tests/ethernet_pci/partage.rs) et le banc coopératif. Les journaux d’échec restent privés.
 
 Avertissement de construction historique reproduit lors du retrait des informations de débogage par rust-objcopy, libLLVM.dylib indisponible. Les constructions ont abouti et les invités ont démarré. Aucun résultat revendiqué sur ce retrait. Aucun résultat binaire antérieur réattribué.
 

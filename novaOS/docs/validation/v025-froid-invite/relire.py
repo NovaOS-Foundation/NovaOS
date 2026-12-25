@@ -26,7 +26,7 @@ def verifier_series(archive, systeme):
     reference = archive.parent / "v025-agents-1213"
     acteur = reference / "elf-2/acteur.elf"
     pe = reference / "relais-2.efi"
-    candidat = "4bca060d1bb9021ada0004534c8f9f6fceae9e5f"
+    candidat = "ed2ac7faaea1ff74aba845ecde5f93c8d4e5a425"
     recu = archive / "recu.json"
     verifier(lire(recu)["novaOS"] == candidat, "révision de l'assemblage")
     verifier(sha(systeme / "components/.novacoreutils.json") == sha(recu), "assemblage")

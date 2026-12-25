@@ -23,9 +23,9 @@ umask 077
 export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_TERMINAL_PROMPT=0
 export CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0 PYTHONDONTWRITEBYTECODE=1
 unset CARGO_TARGET_DIR
-test "$(git -C "$BASE" rev-parse HEAD)" = ec9a0af9a8bf6279f7e7bdbb0a8d7c7e6c629140
-test "$(git -C "$TECH" rev-parse HEAD)" = 84dbfe8e01d2b97d0dc24b96ab8adfc062c3fd75
-test "$(git -C "$OBS" rev-parse HEAD)" = 242874fb8594bab51118a8a7699bd7c9a9d37acb
+test "$(git -C "$BASE" rev-parse HEAD)" = ec48388c58761b564a114810b02cf021bd3a531b
+test "$(git -C "$TECH" rev-parse HEAD)" = 477ef0c19ec473304f665b492170afcbff841424
+test "$(git -C "$OBS" rev-parse HEAD)" = 899bbe459812f7efdcca013a2e3cb0d257849a45
 git -C "$OBS" diff --name-status HEAD^ HEAD
 B="$TOP/OS-build/NovaOS/acq-20261209"
 df -k "$TOP/OS-build"

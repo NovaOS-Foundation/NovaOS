@@ -6,8 +6,8 @@
 
 | Composant / Component | Référence / Revision |
 |---|---|
-| NovaOS départ / baseline | `597140a3be3e0a951fcd6351bc9febca4872c904` |
-| NovaOS mesuré / tested | `cee1643f668ffc11ab0541c51016a69fb5a3259e` |
+| NovaOS départ / baseline | `88b85e481612dbfa1a51fcccc06cfe0019c0eae4` |
+| NovaOS mesuré / tested | `d7c4906696b72900cb7dca11f6df4078fb39fd57` |
 | NovaKernel départ / baseline | `d4efd1dc4a90b3fe6a98ae231a30e9e24cde44c3` |
 | NovaKernel agent source NVMe / source agent | `f7e28a56ad4e0199277272803e5fb41401bbb97d` |
 | NovaKernel agent bail / lease agent | `7293983ca7c7add27bf69511837d6a9bef0c8ad8` |
@@ -42,7 +42,7 @@ for isa in arm64 x86_64; do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$dossier/relire.py" "$archive" | cmp - "$archive/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor d4efd1dc4a90b3fe6a98ae231a30e9e24cde44c3 ef70e4e4ce7614cf43fd6e49e8433cf14bc1a556
-git merge-base --is-ancestor 597140a3be3e0a951fcd6351bc9febca4872c904 cee1643f668ffc11ab0541c51016a69fb5a3259e
+git merge-base --is-ancestor 88b85e481612dbfa1a51fcccc06cfe0019c0eae4 d7c4906696b72900cb7dca11f6df4078fb39fd57
 ```
 
 ## Reconstruction ciblée · Targeted rebuild
@@ -63,7 +63,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$CARGO_TARGET_DIR"
-assemble cee1643f668ffc11ab0541c51016a69fb5a3259e "$S"
+assemble d7c4906696b72900cb7dca11f6df4078fb39fd57 "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/emprunt" --emprunt-nvme
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/froid" --prise-froide
@@ -112,9 +112,9 @@ espace
 
 **EN** — The 29 tests include the 20 historical checks, three borrow tests including one with 19 cases, two existing PCI and mock DMAR checks and four VT-d format checks. Two additional compile failures E0506 prevent domain state and lease replacement while the view is still in use. Preflight results were 23, 29 and 29 passes per ISA. All ten sources in the third run match the candidate. Both earlier diffs can be reapplied. The [reader](relire.py) reuses the historical readers unchanged, checks fields, refusal reason and counters and rejects eleven offline mutations.
 
-**FR** — `cargo check` sur x86_64 nu pour `ethernet-oem-froid-ram`, `nvme-lab`, `vtd-lab` et `net-q35-lab`, respectivement 19, 5, 5 et 6 avertissements. Treize compositions froides rejetées. ABI inchangée, 48 sélecteurs et 9 + 5 contrôles réussis. Les deux sélections froides laissent de côté la relecture privée des acquisitions Dynabook. Le test de coopération omet deux entrées privées par défaut. Seule celle des trajets est réexécutée via `trajets.py`. Les contrôles privés antérieurs de périmètre et DMAR restent à [leur révision](../v025-voisin-froid/reproduire.md). Aucun nouvel inventaire P25. Le mandat hôte exclut toute VM, matrice mémoire invitée, exécution EFI, image et commande physique. Les résultats passifs de e61efb0e conservent leur portée initiale.
+**FR** — `cargo check` sur x86_64 nu pour `ethernet-oem-froid-ram`, `nvme-lab`, `vtd-lab` et `net-q35-lab`, respectivement 19, 5, 5 et 6 avertissements. Treize compositions froides rejetées. ABI inchangée, 48 sélecteurs et 9 + 5 contrôles réussis. Les deux sélections froides laissent de côté la relecture privée des acquisitions Dynabook. Le test de coopération omet deux entrées privées par défaut. Seule celle des trajets est réexécutée via `trajets.py`. Les contrôles privés antérieurs de périmètre et DMAR restent à [leur révision](../v025-voisin-froid/reproduire.md). Aucun nouvel inventaire P25. Le mandat hôte exclut toute VM, matrice mémoire invitée, exécution EFI, image et commande physique. Les résultats passifs de 7fde4fa2 conservent leur portée initiale.
 
-**EN** — Bare x86_64 type checks covered the four profiles above with 19, 5, 5 and 6 warnings respectively. Thirteen incompatible cold combinations rejected. ABI unchanged with 48 selectors and 9 + 5 successful checks. Both cold selections skip the private Dynabook acquisitions. Cooperation skips two private inputs by default. Only the path check was run separately with `trajets.py`. Earlier private scope and DMAR checks remain tied to [their original revision](../v025-voisin-froid/reproduire.md). No new P25 inventory. The host-only scope excludes VMs, guest RAM configurations, EFI execution, images and physical commands. The passive e61efb0e results retain their original scope.
+**EN** — Bare x86_64 type checks covered the four profiles above with 19, 5, 5 and 6 warnings respectively. Thirteen incompatible cold combinations rejected. ABI unchanged with 48 selectors and 9 + 5 successful checks. Both cold selections skip the private Dynabook acquisitions. Cooperation skips two private inputs by default. Only the path check was run separately with `trajets.py`. Earlier private scope and DMAR checks remain tied to [their original revision](../v025-voisin-froid/reproduire.md). No new P25 inventory. The host-only scope excludes VMs, guest RAM configurations, EFI execution, images and physical commands. The passive 7fde4fa2 results retain their original scope.
 
 ## Empreintes et clôture · Hashes and closure
 

@@ -30,7 +30,7 @@ QMP `query-pci` confirme la fonction **0000:00:05.0**, 1af4:1001, et les ressour
 
 ## Exécutions et limites
 
-Un produit intégré `0d9a643e7c7743699f574f3dc748d893cfc775f2`, quatre séries Q35 x86_64 TCG, un vCPU, sans NIC. Chaque ligne couvre les deux familles TGP et ALX. Les totaux portent sur les deux familles ensemble.
+Un produit intégré `8ed4b8c7629504127893d2187184d74098e99232`, quatre séries Q35 x86_64 TCG, un vCPU, sans NIC. Chaque ligne couvre les deux familles TGP et ALX. Les totaux portent sur les deux familles ensemble.
 
 | Édition et taille | Démarrages | Verdicts finaux du contrôle fermé | Mutations refusées par ISA hôte |
 |---|---:|---|---:|

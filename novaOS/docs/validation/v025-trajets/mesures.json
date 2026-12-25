@@ -41,7 +41,7 @@
         "retenus": 7
       },
       "noyau": "62106d3afb9484ce980802176dca08c3de47558fd999541ecba52f75a2da41a8",
-      "revision": "e25b5680c7e703f19f3d50e0631630a6f82ac22b",
+      "revision": "b6b03b4ab95e1e24880906137e027621703e6510",
       "support": "5e0ae1d9e10ade6cd69afaad162acae2b0d035d07371eca4651b6b603300d4dc"
     },
     "Ring3": {
@@ -53,7 +53,7 @@
         "retenus": 7
       },
       "noyau": "2d5374f304873729a91601adcd525edab102b70f524c95c99fd1d511a18b7892",
-      "revision": "e25b5680c7e703f19f3d50e0631630a6f82ac22b",
+      "revision": "b6b03b4ab95e1e24880906137e027621703e6510",
       "support": "17c7915f09c77ba4286b355654ad7f20f2050e49dc5a5bd2bc920da389641929"
     },
     "irqinattendue": {
@@ -142,7 +142,7 @@
       ]
     }
   },
-  "revision": "e25b5680c7e703f19f3d50e0631630a6f82ac22b",
+  "revision": "b6b03b4ab95e1e24880906137e027621703e6510",
   "trajets": {
     "ALX": {
       "depuis_carte": {

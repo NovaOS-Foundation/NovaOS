@@ -25,7 +25,7 @@ CLES, FAMILLES = preuves.CLES, preuves.FAMILLES
 exiger, lire, paires, sha = preuves.exiger, preuves.lire, preuves.paires, preuves.sha
 chargeur, controle_q35, gel = preuves.chargeur, preuves.controle_q35, preuves.gel
 verifier_vm = preuves.verifier_vm
-MESURE = "90b8f80d58a33a2002a2bd8284529ade61f3e712"
+MESURE = "21443698556778b8805226a1acd4763e6f636de7"
 FOURNISSEURS = {
     "novaKernel": "4efb8463ea67d2aa363840ee2202a8664c144d96",
     "novaDrivers": "3ccb5f0c3de6202dc599861cb7264b2215062b93",
@@ -164,7 +164,7 @@ def hotes(a):
 def hybride(a, mode):
     h = a / "hybride" / mode
     fige = {Path(n).name: s for s, n in gel(h, [h])}
-    exiger((h.parent / "mesure-acteur").read_text().strip() == "364129b5caa23b1486e0134730fc8281530667b9", mode)
+    exiger((h.parent / "mesure-acteur").read_text().strip() == "f81e2080ec302504aa7c81ccf00f80c838494735", mode)
     acteur = h.parent / "acteur.elf"
     elf = h / "kernel.elf"
     image = lire(h / "entrees.json")
@@ -242,7 +242,7 @@ def premier(a, initial):
     # l'additionner aux douze témoins, ni les mêler au produit corrigé.
     d = initial / "observe-1"
     elfs = produits(initial, 1)
-    revision = "8524d9add5c95269c8771d5b5143b00689d4dc2a"
+    revision = "f759df8596a7ce7df3003ecf2eb555dd021314cc"
     p = lire(initial / "provenance-1.json")
     exiger(p["novaOS"] == revision and p["novaDrivers"]["commit"] ==
            "fe33e1967ed57e481573dd837e19ccf969d67f86", "Premier pilote")
@@ -317,7 +317,7 @@ def irq82574(a):
     noms = ["multi-msi", "multi-msix", "multi-reprise", "multi-neuf", "retard"]
     controle_q35(preuves_irq, noms)
     fige = gel(d, [d])
-    exiger((a / "revision-lecteurs").read_text().strip() == "4d82684b895bec63b0a6954f18f4a0b3d98c3a51", "Lecteurs")
+    exiger((a / "revision-lecteurs").read_text().strip() == "d67180806d4a87f6b340142b158d153e073e5ff0", "Lecteurs")
     for f in ("observer_retrait.py", "relire_retrait.py"):
         b = a / "mesure-irq" / f
         exiger(sha(b) == sha(OUTILS / f) and any(n.endswith("/mesure-irq/"+f) and h == sha(b)

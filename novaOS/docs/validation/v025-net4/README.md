@@ -8,7 +8,7 @@ Accepter le cycle de perte et de reprise en invité, dans le profil privé RAM. 
 
 | Dépôt | Entrée propre du lot 3 | Révision mesurée du lot 4 |
 |---|---|---|
-| NovaOS | `adaae155428ee1b10d8063ec59e4f10c619dc347` | `199cbd43cd7ff8dd911dd3fbd2a86d2a7c7fda44` |
+| NovaOS | `b30c100afd74de042741721f0e67645f7c25471c` | `94e14e64bf0b62ec223fc1f756bf7f4612f4725a` |
 | NovaKernel | `b2b88476202394d3aa68d557769b13e780cac146` | `9cc9c69281eee7779f35d799af0bd381fbe0d322` |
 | NovaDrivers | `bfc5a2f283fdcf57455829609d51ed569566cefb` | `b45d81074acc65425c54c52d57370d24b0d0ab0e` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | identique |
@@ -74,7 +74,7 @@ Les six absences de réponse correspondent aux pertes UDP, aux SYN et aux ACK fi
 - Assemblage hors ligne, neuf contrôles communs et deux suites de verrous successeurs, y compris les refus attendus. Neuf contrôles ABI, cinq des fiches, index privé 899 chemins, 257 lignes, 17 domaines, 48 sélecteurs et 12 paires FR/EN.
 - Aucun changement de traduction ou d'allocateur général. Deux tailles exercent le même quota local. Les points 16, 32, 64 et 128 Gio ne sont ni rejoués ni revendiqués. Aucun menu de démarrage modifié. Pas de campagne de livraison, de menu complet, de SMP, de panne aléatoire du processus, de matériel ou de nouvelle étude des performances. L'arrêt survient à une borne contrôlée après une barrière de mesure. Le pilote reste vivant et bloqué jusqu'à l'arrêt imposé.
 
-Réutiliser le [rapport français intégral](../../audit-architecture-030/remise-moe.md), sa [matrice](../../audit-architecture-030/matrice.md) et les [examens restants](../../audit-architecture-030/complements.md) à `9a7622cc1a2aae53a5e429de3da34282912d2d0a`. Quatorze examens ciblés et 31 partiels. Cet inventaire garde ses révisions. Complément limité à DRV, IPC, TGP, ALX et NET pour le cycle invité, MEM pour la réserve locale. Aucune promotion de DMA, IRQ, PCI, LINK physique ou récupération OOM générale. Feuille officielle inchangée.
+Réutiliser le [rapport français intégral](../../audit-architecture-030/remise-moe.md), sa [matrice](../../audit-architecture-030/matrice.md) et les [examens restants](../../audit-architecture-030/complements.md) à `445f600111e25259b3a60f9b39532bef26f9372a`. Quatorze examens ciblés et 31 partiels. Cet inventaire garde ses révisions. Complément limité à DRV, IPC, TGP, ALX et NET pour le cycle invité, MEM pour la réserve locale. Aucune promotion de DMA, IRQ, PCI, LINK physique ou récupération OOM générale. Feuille officielle inchangée.
 
 ## Arbitrage demandé
 

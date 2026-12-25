@@ -6,7 +6,7 @@ import json
 import re
 import sys
 
-OS = "ddd85c890cac15b3358a59343728e9d5495f3c40"
+OS = "6e6d9b69b260eab04c71496132f555fdb50fe34b"
 KERNEL = "2d121dcda3b81e55fe573969e2e2aa922a904873"
 
 
@@ -50,7 +50,7 @@ def plans(bloc, alx, n):
 def lire(a):
     texte = (a / "reservations").read_text()
     avant, apres = (json.loads((a / f).read_bytes()) for f in ("tech-avant.json", "recu.json"))
-    exiger(avant["novaOS"] == "bdbe260888219a49b7abcd0253e05e34c3985df9"
+    exiger(avant["novaOS"] == "34f4074234ef2202283ac231bfe669fde850249e"
            and avant["novaKernel"]["commit"] == "ab0d48c2ff556ef5ee64ac26bc9908c06abd9750", "base")
     exiger(apres["novaOS"] == OS and apres["novaKernel"]["commit"] == KERNEL, "assemblage")
     exiger(avant.keys() == apres.keys() and len(avant) == 10, "fournisseurs")

@@ -4,11 +4,11 @@
 
 **Q35 provided four storage leases and no reference suitable for Ethernet.** Across four boots the kernel queried each current lease three times. The first refusal was always `TitresAbsents` (missing page titles). The storage driver and clients continued reading. Three confirmed retirements and one quarantine made all four views unavailable.
 
-**Dynabook I219-V13 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.** The same applies to the MSI E2400. The passive observations reported for `e61efb0e` concern a separate product. They did not attempt takeover.
+**Dynabook I219-V13 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.** The same applies to the MSI E2400. The passive observations reported for `7fde4fa2` concern a separate product. They did not attempt takeover.
 
 ## Executed path
 
-NovaOS `1c47985d`, NovaKernel `6100be4e`. Q35 x86_64 TCG, two vCPUs, 256 MiB, no NIC. The same ELF was loaded on all four boots. The test namespace uses a disposable, read-only 1 MiB RAW file with 512-byte sectors. The `absent` case boots without an NVMe device. Identifiers are local to one boot.
+NovaOS `15077010`, NovaKernel `6100be4e`. Q35 x86_64 TCG, two vCPUs, 256 MiB, no NIC. The same ELF was loaded on all four boots. The test namespace uses a disposable, read-only 1 MiB RAW file with 512-byte sectors. The `absent` case boots without an NVMe device. Identifiers are local to one boot.
 
 | Case | Driver / block / client PIDs and VT-d epoch | Reference refusals | READ / QEMU completions / client reads | Outcome |
 |---|---|---:|---|---|

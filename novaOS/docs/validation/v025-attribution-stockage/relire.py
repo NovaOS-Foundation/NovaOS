@@ -13,7 +13,7 @@ historique = run_path(str(ICI.parent / "v025-alias-nvme/relire.py"))
 inv, registre, alias = (historique[k] for k in ("inv", "registre", "alias"))
 exiger, h, commandes = (historique[k] for k in ("exiger", "h", "commandes"))
 MODES = ("lecture", "retrait")
-OS = "a48ee8e18b6da4a8e8704543d673fb1dd5d2aaca"
+OS = "dde856c720adddd1d6bc9f1f9b6bdc711902ea36"
 KERNEL = "e603fad22d7bec854332311ec36810d490051a0b"
 
 
@@ -181,7 +181,7 @@ def hotes(a):
            "fd46cc64885dd9ce3671aa29010c8c5c0c6cda65f516bb9a7e9f725da7c91474"
            and h((a / "recu.json").read_bytes()) ==
            "3a6a6da2cd8f306ce25d5a56390b38c7c77942a091ee538433de98b78592695d", "Reçus")
-    exiger(len(base) == len(recu) == 10 and base["novaOS"] == "f5d3f9c82f9c98b05d5ddd2cba625b341daa3d80"
+    exiger(len(base) == len(recu) == 10 and base["novaOS"] == "934be85f4eaa738bd3150cd89536c34b0306562d"
            and base["novaKernel"]["commit"] == "31027e10b2a8374c79c7d0a7df2094c87c37b807"
            and recu["novaOS"] == OS and recu["novaKernel"]["commit"] == KERNEL
            and all(recu[k]["commit"] == base[k]["commit"] for k in base if k not in ("novaOS", "novaKernel")), "Filiation")

@@ -6,8 +6,8 @@
 
 | Composant / Component | Référence / Revision |
 |---|---|
-| NovaOS départ / baseline | `fab3f42da583c0a664b2cf02cfd54fe81a64f55d` |
-| NovaOS mesuré / tested | `1a999eeb3f3a59524fd7f4518cfa9d3e3883e70a` |
+| NovaOS départ / baseline | `5e2dd1527c606ce4efca72c601deebbd3e63f5f6` |
+| NovaOS mesuré / tested | `fa239c96c0861d05b6402a5fcb83fbb7499d432b` |
 | NovaKernel départ / baseline | `4dec9206961e1ce57b4f006e70539a66006f75be` |
 | NovaKernel agent périmètre / scope agent | `37c32c4db089d05a38f07ffccf5fa19a6c22a83f` |
 | NovaKernel intégré / integrated | `90435b0556ae388681c90ea957f8511f334472bc` |
@@ -59,7 +59,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$CARGO_TARGET_DIR"
-assemble 1a999eeb3f3a59524fd7f4518cfa9d3e3883e70a "$S"
+assemble fa239c96c0861d05b6402a5fcb83fbb7499d432b "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/froid" --prise-froide
 run "$py" -B "$V/perimetre_dynabook.py" "$t/OS-archives" "$b/OS-build/froid" >"$a/perimetre.log"

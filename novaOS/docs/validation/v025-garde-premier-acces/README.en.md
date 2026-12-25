@@ -31,7 +31,7 @@ The lease checks in `NovaDrivers/novaOS/user/ethernet-pci/producteur.rs:110–14
 
 ## Execution and evidence
 
-Base NovaOS `db322cba556cd9bfe0e114b08cda67ab9a73fcc2` with NovaKernel `077c711a174af8ef24edaa1efee7f6e1a7e712fa`. Candidate `67ac2ecc39b002f083aeded5746f92db9db05ede`. Only the NovaKernel lock changed among nine. NovaDrivers `af574708`, NovaNet `bf3f5920`. The [existing harness](../../../tests/vtd_natif/reservation.py) calls the native function inside its private module in [six tests](../../../tests/vtd_natif/garde_premier_acces.rs). Registers, the AHCI neighbor and leaf correspondence use RAM. The tests do not exercise physical page tables or establish hardware provenance.
+Base NovaOS `d10f2a41134b078aa8c2df389f2a49ffc4d500a6` with NovaKernel `077c711a174af8ef24edaa1efee7f6e1a7e712fa`. Candidate `4e826df3b022d14bf9703e21ee7079db1dc1f6cf`. Only the NovaKernel lock changed among nine. NovaDrivers `af574708`, NovaNet `bf3f5920`. The [existing harness](../../../tests/vtd_natif/reservation.py) calls the native function inside its private module in [six tests](../../../tests/vtd_natif/garde_premier_acces.rs). Registers, the AHCI neighbor and leaf correspondence use RAM. The tests do not exercise physical page tables or establish hardware provenance.
 
 | Interruption | Port PCI reads | MAC reads | Writes | Leaf checks | Outcome |
 |---|---:|---:|---:|---:|---|
@@ -46,7 +46,7 @@ Counts exclude reads by `u.verifier`. The five writes target SWFLAG, IMC, RCTL, 
 
 **Per architecture**, Darwin ARM64 and x86_64 under Rosetta passed 73 reservation tests, 75 Ethernet tests covering TGP, ALX and 82574L, 20 cold checks and two targeted upstream tests. Suites overlap. Expected compiler errors E0616 and E0599 protect the private evidence. The general Ethernet suite skipped two private cases, with decoder checks separately rerun by `trajets.py`. Private declarations and the cold test requiring the private Dynabook table were not rerun. **40 + 30 file-based refusals**, GM107 veto, 48 selectors and 13 exclusions remain.
 
-The x86_64 MIR contains five targeted calls inside the broker bodies without a Live caller. Inspection of the `live-admission-a8` and `photo-decodeurs` ELF files confirms the passive path. Both hashes and the inventory actor hash changed from the previous campaign. The e1000e and ALX packages are identical. Cold OEM RAM, OEM RAM and native VT-d Q35 profiles were type-checked only. No guest boot or memory matrix, image, PC, USB or EFI operation. A8 stays closed and e61efb0e intact.
+The x86_64 MIR contains five targeted calls inside the broker bodies without a Live caller. Inspection of the `live-admission-a8` and `photo-decodeurs` ELF files confirms the passive path. Both hashes and the inventory actor hash changed from the previous campaign. The e1000e and ALX packages are identical. Cold OEM RAM, OEM RAM and native VT-d Q35 profiles were type-checked only. No guest boot or memory matrix, image, PC, USB or EFI operation. A8 stays closed and 7fde4fa2 intact.
 
 Private evidence `OS-archives/v025-garde-premier-acces-1312`, 39 records. Manifest SHA-256 `fb166191b5a5cc1093a521d4a4df5fb9aee36bf6f81a80c61a44b0b5e784133c`. The `sonde*` logs are preliminary. Both candidate reviews agree. The two assemblies were verified against 9,429 and 9,430 expected files and removed after checking dependencies.
 

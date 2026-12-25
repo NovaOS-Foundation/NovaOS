@@ -4,7 +4,7 @@
 
 **For review only. No physical boot authorized.** The common x64 image is unsigned. Both systems reportedly returned to Secure Boot after P25-1. Defer unless the exact binary already has an approved boot path. Leave all settings unchanged. A8 remains closed and v0.25.0 remains open.
 
-Measured NovaOS `f21839d5db7aeabb408db93c433eec0e4dd889a7` pins NovaDrivers `57cb9e550a2b9efadfbc969928fd54fc7d04700a`. Only the passive copper identification helper and its lock changed on the provider side. NovaKernel remains `ccd2d20b7d363c9298a47f24ea80fe9200d0226b`. Nine providers are assembled offline. Two separate builds reproduced the executable and disk bytes. The entire gzip stream was read back. The only deliverable is P25-2.img.gz. All fixture images are disposable laboratory inputs.
+Measured NovaOS `05add62c85ce9c92c7fdd2463c1269454343d4d3` pins NovaDrivers `57cb9e550a2b9efadfbc969928fd54fc7d04700a`. Only the passive copper identification helper and its lock changed on the provider side. NovaKernel remains `ccd2d20b7d363c9298a47f24ea80fe9200d0226b`. Nine providers are assembled offline. Two separate builds reproduced the executable and disk bytes. The entire gzip stream was read back. The only deliverable is P25-2.img.gz. All fixture images are disposable laboratory inputs.
 
 ### Decisions and limits
 

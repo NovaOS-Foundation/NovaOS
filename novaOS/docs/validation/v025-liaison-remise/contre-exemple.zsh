@@ -6,8 +6,8 @@ umask 077
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 D=novaOS/docs/validation/v025-liaison-remise
 case ${1:?} in
-  drainage) ref=380514563cdd4ca7921855906063337333214465; motif='AVANT I219Tgp DrainageIrq controles=4 swflag=32'; detail='drainage IRQ en cours' ;;
-  retrait) ref=def2331e2951f5c17a84ecab81cc0b7f9a819237; motif='RETRAIT I219Tgp vues=11 journal='; detail='destination discordante au retrait' ;;
+  drainage) ref=8e3e68077de3fdf9148062ab2b97613cd33781e0; motif='AVANT I219Tgp DrainageIrq controles=4 swflag=32'; detail='drainage IRQ en cours' ;;
+  retrait) ref=7d78a9107718cfdfea18eb4331b6975024f6a605; motif='RETRAIT I219Tgp vues=11 journal='; detail='destination discordante au retrait' ;;
   *) exit 2 ;;
 esac
 [[ ! -e "$b" && ! -L "$b" && ! -e "$a" && ! -L "$a" ]]

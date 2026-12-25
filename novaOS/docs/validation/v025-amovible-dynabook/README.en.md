@@ -8,9 +8,9 @@
 
 | Item | Value |
 |---|---|
-| NovaOS rebuild | `56bc4da0e767c72466aa12105a99e5734f3dfcdc` |
-| Generator and harness | `d58d602e52cab390c6eb82b5799984960c6bd758` |
-| Reader fix and run | `0a919569829032648b663b958249d9a57526f84d` |
+| NovaOS rebuild | `66e4e69a53bcce70437810c34970455e04bb7b3e` |
+| Generator and harness | `057410c7a4d745eaa2833ae609fb823a863dec7c` |
+| Reader fix and run | `35d326b5ca259282ccd1448fbe71ad4437fe5bff` |
 | EFI/BOOT/BOOTX64.EFI | 37,888 bytes, SHA-256 `6adc8ad9fd10c121cea8777977a5e41490bf75464f22e529836e33131dd97b8b` |
 | LICENCES.TXT | 278,433 bytes, SHA-256 `cb3cccc75709db3704a1e401a96c4243d142d3afb77b220f4faad2703df156a3` |
 | Raw disk | 71,303,168 bytes, SHA-256 `67150890450aeee2f323102f11b120b69d5ae8ff042437eb98d912bfccc7253f` |

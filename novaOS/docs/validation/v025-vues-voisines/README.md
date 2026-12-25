@@ -2,14 +2,14 @@
 
 13 décembre 2026 · [English](README.en.md) · [Recette et révisions](reproduire.md) · [Lecteur hors ligne](relire.py)
 
-**Le relais froid TGP contrôle maintenant les deux réservations PCI entières et les quatre feuilles avant de poursuivre, puis à chaque borne jusqu’au retour.** Résultat du modèle Darwin sur `c25b3f9a`. Tout écart constaté bloque la suite du contrôle. Elle ne donne aucun titre I219. Le cas ALX conserve son voisinage distinct.
+**Le relais froid TGP contrôle maintenant les deux réservations PCI entières et les quatre feuilles avant de poursuivre, puis à chaque borne jusqu’au retour.** Résultat du modèle Darwin sur `c2b0f747`. Tout écart constaté bloque la suite du contrôle. Elle ne donne aucun titre I219. Le cas ALX conserve son voisinage distinct.
 
 | Plateforme | État au 13 décembre 2026 |
 |---|---|
 | Dynabook TECRA A50-J, I219-V13 | Prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée. |
 | MSI GE62, E2400 | Prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée. Le veto GM107 demeure. |
 
-Les essais passifs de `e61efb0e` restent attachés à leur produit. Live inchangé, A8 fermé, mandat physique 3 non engagé.
+Les essais passifs de `7fde4fa2` restent attachés à leur produit. Live inchangé, A8 fermé, mandat physique 3 non engagé.
 
 ## Chemin exécuté
 
@@ -46,7 +46,7 @@ Les 34 parcours par ISA totalisent 63 relevés, 162 appels à la sonde, 157 cons
 - Darwin ARM64 et x86_64 sous Rosetta, par ISA, 78 tests réussis dans la sélection étendue dont 8 nouveaux, 16 refus de compilation attendus. Cette sélection exclut les deux cas privés exécutables seulement par `perimetre_dynabook.py` et `projection_r05.py`. Pas de nouvelle collecte. Les suites qui se recouvrent ne sont pas additionnées.
 - Par ISA, 70 tests des alias, 53 du registre, 44 de l’emprunt, 20 à froid, 1 de continuité, 62 de réservation, 70 de coopération, 25 de 5U, 18 d’inventaire par sélection avec et sans registre. Les dossiers ont conservé 40 et 30 refus logiciels. ABI à 48 sélecteurs, 13 exclusions de la voie froide et 10 du registre. Cinq consommateurs x86_64 contrôlés en types. Les avertissements des cinq contrôles de types et de la construction NVMe sont identiques à ceux des journaux précédents, dont des éléments inutilisés et la dépréciation de `fetch_update`.
 - Incident du lecteur en développement. La première mutation du champ `bornes` atteignait la série d’affectation NVMe, qui emploie la même chaîne. Le lecteur isole maintenant les lignes des vues avant modification. Le contre-exemple est conservé dans `contre-exemple-lecteur`. Huit mutations ciblées refusées par ISA. Aucun commit antérieur du produit en cause.
-- [La comparaison des ELF](comparer.py) confirme que la section `.text` de 1 298 212 octets et les quatre acteurs READ (gestionnaire, pilote, bloc, client) sont identiques. Les ELF complets diffèrent. Les 713 548 octets différents de `.rodata` appartiennent à quatre exemplaires de `storage-media.bin`, au shell et à sept utilitaires. `sched/process/ipc/nvme_port.rs::nvme_group` ne sélectionne `storage-media.bin` qu’à partir de `profile::INIT`. La comparaison circonscrit les écarts sans en attribuer la cause ni qualifier les autres sélections. Aucun nouveau démarrage, aucune copie OVMF, aucun verrou pris. Les points 384 Mio, 4, 16, 32, 64 et 128 Gio ne sont pas rejoués. La règle invitée et la géométrie du profil NVMe restent inchangées. Les quatre séries de [eea73837](../v025-alias-nvme/README.md), produit `cdc0bfe1`, sont relues à leur révision. Elles seules attestent les 30 commandes administratives et 7 READ, sans WRITE ni FLUSH. Les 12 refus de référence Ethernet sur les 4 baux sont historiques.
+- [La comparaison des ELF](comparer.py) confirme que la section `.text` de 1 298 212 octets et les quatre acteurs READ (gestionnaire, pilote, bloc, client) sont identiques. Les ELF complets diffèrent. Les 713 548 octets différents de `.rodata` appartiennent à quatre exemplaires de `storage-media.bin`, au shell et à sept utilitaires. `sched/process/ipc/nvme_port.rs::nvme_group` ne sélectionne `storage-media.bin` qu’à partir de `profile::INIT`. La comparaison circonscrit les écarts sans en attribuer la cause ni qualifier les autres sélections. Aucun nouveau démarrage, aucune copie OVMF, aucun verrou pris. Les points 384 Mio, 4, 16, 32, 64 et 128 Gio ne sont pas rejoués. La règle invitée et la géométrie du profil NVMe restent inchangées. Les quatre séries de [4994050f](../v025-alias-nvme/README.md), produit `5b8d2912`, sont relues à leur révision. Elles seules attestent les 30 commandes administratives et 7 READ, sans WRITE ni FLUSH. Les 12 refus de référence Ethernet sur les 4 baux sont historiques.
 
 ## Premier raccord possible
 

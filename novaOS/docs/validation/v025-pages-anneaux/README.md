@@ -4,11 +4,11 @@
 
 ## Portée du 11 décembre 2026
 
-À partir de NovaOS `e462eea848bc944e9da60ccfdc5be7f2a38b086c`, le courtier est passé de la seule case courante à des pages complètes. Sur les deux ISA, le pilote isolé propose son plan par PORTAL, le noyau valide les ressources, programme et relit le modèle puis copie la réponse avant armement. La station, le pilote et le pair logiciel ont des espaces distincts. Les appels, pages, échanges et sorties sont exécutés dans l’invité. Les registres, traductions de carte, causes et acquittements de ces profils restent simulés. Les deux profils utilisent `-nic none`.
+À partir de NovaOS `904642adccf18a82eba0938f4101dee6ff4c7a65`, le courtier est passé de la seule case courante à des pages complètes. Sur les deux ISA, le pilote isolé propose son plan par PORTAL, le noyau valide les ressources, programme et relit le modèle puis copie la réponse avant armement. La station, le pilote et le pair logiciel ont des espaces distincts. Les appels, pages, échanges et sorties sont exécutés dans l’invité. Les registres, traductions de carte, causes et acquittements de ces profils restent simulés. Les deux profils utilisent `-nic none`.
 
 | Révision exécutée | Identité |
 |---|---|
-| NovaOS | `1f4961b3ebfb762e209aab41d3193f0fd9019887` |
+| NovaOS | `977c8c8bbdd65d0ab706d3fa3932a08a3f6259f3` |
 | NovaKernel | `fe9c48d1a1f8d05d3f32aa0ac161600309d32844` |
 | NovaDrivers | `a06e57caa4de18776c406208b76339e7399a2721` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -31,7 +31,7 @@ Le solde vérifie le retour avant crédit et efface les zones soldées. Après s
 
 ## Correction de géométrie
 
-Dans `d029d9da121fd9a48b459d91e6b0f387e899865c` (Kernel) et `cac662c34a73ac439cf387af4ed9ce9aa67074cd` (lecteur NovaOS), le pas de 16 du fil était appliqué au RFD ALX. Les adresses divergeaient dès l’indice 1 et sortaient de la zone utile dès l’indice 128. L’ancien modèle gardait une case. Aucun débordement physique observé. Les conclusions historiques d’adressage RFD sont remplacées ici. Les identités, contrôles IPC et comptes indépendants restent attribués à leur révision.
+Dans `d029d9da121fd9a48b459d91e6b0f387e899865c` (Kernel) et `1bd33d4189aa1f8608e046cd0ec7b4b6a614a380` (lecteur NovaOS), le pas de 16 du fil était appliqué au RFD ALX. Les adresses divergeaient dès l’indice 1 et sortaient de la zone utile dès l’indice 128. L’ancien modèle gardait une case. Aucun débordement physique observé. Les conclusions historiques d’adressage RFD sont remplacées ici. Les identités, contrôles IPC et comptes indépendants restent attribués à leur révision.
 
 Référence indépendante du calcul noyau, `novaOS/user/killer-e2400/profil-cpu.toml` lignes 10–15 de NovaDrivers. [Le lecteur](../../../tests/vtd_natif/lire_pages.py) recalcule les mots, rangs et adresses. Aux rangs 255, 256, 257, les deux invités produisent en hexadécimal TPD `1fe0/1ff0/1000`, RFD `27f0/27f8/2000`, RRD `3fe0/3ff0/3000`. La dernière RFD occupe [0x27f8, 0x2800). Le noyau refuse 16 octets à cet endroit et tout départ à 0x2800. Le rang 1 est refusé quand 257 réoccupe l’indice zéro.
 

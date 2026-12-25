@@ -9,9 +9,9 @@ import subprocess
 import sys
 
 ICI = Path(__file__).resolve().parent
-REV = "a47a420a4d7cd8193698f2c46e7ee809c5c16466"
+REV = "71ef01bc2332e98efe9422043973636f9819fe10"
 KERNEL = "a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3"
-BASE = "8e49bed9064ca8d6e6812f11933d1d8da427ef0b"
+BASE = "75660c0872477d5db949e64617e9b04d4b05af7f"
 ANCIEN = ICI.parent / "v025-retrait-non-arme" / "bilan.py"
 spec = importlib.util.spec_from_file_location("retrait", ANCIEN)
 retrait = importlib.util.module_from_spec(spec)

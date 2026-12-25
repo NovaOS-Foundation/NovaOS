@@ -53,7 +53,7 @@ Set `PREUVE` to the private directory containing the three subdirectories below.
 : "${PREUVE:?}"
 L=novaOS/docs/validation/v025-retrait-q35
 (cd "$L" && shasum -a 256 -c SHA256SUMS)
-for id in d701c653 2dec6d85 bornes
+for id in 29c05d91 81505647 bornes
 do
   p="$PREUVE/observations-$id"
   attendu="$id.json"

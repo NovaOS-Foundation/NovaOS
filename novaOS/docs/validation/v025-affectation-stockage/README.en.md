@@ -34,11 +34,11 @@ Journal storage scales with actual visits and bridge depth. The large view stays
 
 ## Qualification and regression
 
-At `a4c325e3`, each ISA passed 551 test executions covering 275 distinct names with 92 expected compile rejections. Eleven ignored occurrences belong to four tests requiring separate private fixtures. Independent checks of existing records reproduced 40 Dynabook and 30 MSI rejections, including the GM107 veto. All 48 selectors remain intact.
+At `53c0cdac`, each ISA passed 551 test executions covering 275 distinct names with 92 expected compile rejections. Eleven ignored occurrences belong to four tests requiring separate private fixtures. Independent checks of existing records reproduced 40 Dynabook and 30 MSI rejections, including the GM107 veto. All 48 selectors remain intact.
 
-At that revision, strict checking of `ethernet-oem-froid-ram` caught the host-only selector `emprunt_nvme` in a shared expression in `ressources_natives.rs`. Fix `6f730baa` selects the declared `nvme-lab` feature for Darwin tests. The affected profile retains `-Dunexpected_cfgs`. [The reader](relire.py) requires evidence of the original error and subsequent success. The fix passed 61 tests and two targeted checks per ISA, with 16 expected compile rejections per ISA, eight profile type checks and 68 exclusions. Both revisions produced passive `photo-decodeurs` and `live-admission-a8` ELF files. Corrected stripped Live SHA-256 `eda86603d0466723bbb9055657bf049f5717aded207f6be1da4a2b4b8e3654b9`.
+At that revision, strict checking of `ethernet-oem-froid-ram` caught the host-only selector `emprunt_nvme` in a shared expression in `ressources_natives.rs`. Fix `8d797c65` selects the declared `nvme-lab` feature for Darwin tests. The affected profile retains `-Dunexpected_cfgs`. [The reader](relire.py) requires evidence of the original error and subsequent success. The fix passed 61 tests and two targeted checks per ISA, with 16 expected compile rejections per ISA, eight profile type checks and 68 exclusions. Both revisions produced passive `photo-decodeurs` and `live-admission-a8` ELF files. Corrected stripped Live SHA-256 `eda86603d0466723bbb9055657bf049f5717aded207f6be1da4a2b4b8e3654b9`.
 
-| Q35 at `a4c325e3`, 256 MiB, two vCPUs, no NIC | Admin commands | READ | Bytes read | Client deliveries | End |
+| Q35 at `53c0cdac`, 256 MiB, two vCPUs, no NIC | Admin commands | READ | Bytes read | Client deliveries | End |
 |---|---:|---:|---:|---:|---|
 | Read | 16 | 6 | 10,240 | 6 | Epochs 1 and 2 retired |
 | Retirement | 6 | 1 | 512 | 0 | One completion, quarantined without reuse |

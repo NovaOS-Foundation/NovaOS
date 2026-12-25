@@ -4,11 +4,11 @@
 
 | Nom / name | NovaOS | Mesure / measurement |
 | --- | --- | --- |
-| BASE | ee595bf8e8bb9383eaffbe0aaa1c41d30d6d99e4 | témoin / baseline |
-| READER | 2bfc4d53cb33750a9719e4f211c5c2d464c96a91 | anciens verrous / old locks |
-| TECH | 2215f268a097c8c4f09f11559e0f2b996f817b0a | assemblage, constructions, tests / assembly, builds, tests |
-| VM | e3195314470e12c09272c5e6c9d70e8c097c291f | lecteur et cinq invités / reader and five boots |
-| HOST | dc9d2d8617fc7f9780335711cdf44aea7cf8cd1b | prêts réels du port logiciel sur modèle / software port loans on model |
+| BASE | 8142897948814628855b9e3059dec7cd17f74287 | témoin / baseline |
+| READER | 972aa26af090a256dfcc0984f256b651e523f953 | anciens verrous / old locks |
+| TECH | 8e528e567f44f256682a081754a52138ab34a07d | assemblage, constructions, tests / assembly, builds, tests |
+| VM | 9cf1d5576c88752e41f4cd7c3d258a33387cf2dd | lecteur et cinq invités / reader and five boots |
+| HOST | 557e5d3a78a9a1114f1966847ae9a9155ad541df | prêts réels du port logiciel sur modèle / software port loans on model |
 
 | Fournisseur / owner | Parent | Enfant / child | SHA-256 du verrou / lock |
 | --- | --- | --- | --- |
@@ -55,11 +55,11 @@ assemble() {
     --novaauth-repo "$REPOS/NovaAuth" --novakeystore-repo "$REPOS/NovaKeyStore"
 }
 run() { (cd "$S" && "$py" -B components/novacoreutils.py run -- "$@"); }
-test "$(git -C "$BASE" rev-parse HEAD)" = ee595bf8e8bb9383eaffbe0aaa1c41d30d6d99e4
-test "$(git -C "$READER" rev-parse HEAD)" = 2bfc4d53cb33750a9719e4f211c5c2d464c96a91
-test "$(git -C "$TECH" rev-parse HEAD)" = 2215f268a097c8c4f09f11559e0f2b996f817b0a
-test "$(git -C "$VM" rev-parse HEAD)" = e3195314470e12c09272c5e6c9d70e8c097c291f
-test "$(git -C "$HOST" rev-parse HEAD)" = dc9d2d8617fc7f9780335711cdf44aea7cf8cd1b
+test "$(git -C "$BASE" rev-parse HEAD)" = 8142897948814628855b9e3059dec7cd17f74287
+test "$(git -C "$READER" rev-parse HEAD)" = 972aa26af090a256dfcc0984f256b651e523f953
+test "$(git -C "$TECH" rev-parse HEAD)" = 8e528e567f44f256682a081754a52138ab34a07d
+test "$(git -C "$VM" rev-parse HEAD)" = 9cf1d5576c88752e41f4cd7c3d258a33387cf2dd
+test "$(git -C "$HOST" rev-parse HEAD)" = 557e5d3a78a9a1114f1966847ae9a9155ad541df
 "$py" -B "$READER/components/successor_lock.py" kernel "$REPOS/NovaKernel" \
   e4c8cb630538721f04a826566b61831f91e026ed 3a0cffd1e073dbeed7f86dd9f245c3fa5ce51503 \
   novaOS/kernel/src/hardware/physical_dma.rs novaOS/kernel/src/hardware/physical_dma/port_oem.rs > "$B/kernel.json"

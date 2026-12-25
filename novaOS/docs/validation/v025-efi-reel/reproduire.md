@@ -1,6 +1,6 @@
 # Qualification v0.25.0 · Replay
 
-Depuis ce dossier, vérifier les pièces versionnées puis les archives privées originales. OLD est la preuve du lot coopération mesuré à 32afda90. E désigne le sous-dossier final de cette campagne. Z contient les archives passives. Vérifier leurs manifestes privés avant lecture. Ne pas publier les journaux. Le lecteur compare les lignes BAIL et les résultats des deux invités à leur portée. Les chemins de construction et les identifiants locaux peuvent changer lors d’un nouveau passage. Examiner chaque différence avant réemploi.
+Depuis ce dossier, vérifier les pièces versionnées puis les archives privées originales. OLD est la preuve du lot coopération mesuré à 8f2437ef. E désigne le sous-dossier final de cette campagne. Z contient les archives passives. Vérifier leurs manifestes privés avant lecture. Ne pas publier les journaux. Le lecteur compare les lignes BAIL et les résultats des deux invités à leur portée. Les chemins de construction et les identifiants locaux peuvent changer lors d’un nouveau passage. Examiner chaque différence avant réemploi.
 
 Use verified private evidence roots OLD (previous cooperation), E (this run) and Z (passive archives). The exact comparison below applies to retained evidence. Explain any differences on a fresh replay. The model tests and guest runs exercise distinct paths.
 
@@ -31,7 +31,7 @@ umask 077
 : "${Z:?}" "${OLD:?}" "${TOP:?}" "${ID:?}" "${REPORT:?}" "${LAB:?}" "${LIM:?}" "${OEM:?}" "${RAPPORTS:?}"
 [[ "$ID" = [a-zA-Z0-9]* && "$ID" != */* ]] || exit 1
 export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 PYTHONDONTWRITEBYTECODE=1
-test "$(git rev-parse HEAD)" = 97c4006fab37ed66eff582da926129fb88190e3d
+test "$(git rev-parse HEAD)" = e72d1b50f9cfa56a23eefe7fcfbe429b40e8970e
 test -z "$(git status --porcelain)"
 (cd "$REPORT" && shasum -a 256 -c SHA256SUMS)
 t=$TOP

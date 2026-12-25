@@ -1399,7 +1399,7 @@
     "novaDrivers": "7929b2b5ab7454f6ccdde8e34993b20811839247",
     "novaKernel": "c0b237afa22a8c311295fe951294ccedcb6e8677",
     "novaNet": "bf3f5920e43b8e17a1a4924e844ef6739a362742",
-    "novaOS": "a16fae5324738bc42b8ac06dc8c6abd03dd0f11e",
+    "novaOS": "34887337a51266067538e032be8c8716174cb231",
     "produits": {
       "OS-build/continuite/aarch64": {
         "sha256": "9b37eb3a6616b531e7bb9cd5c9a10b53ba441381cfef2566048bdfd770a9458c",
@@ -3231,7 +3231,7 @@
       "novaos": "d7f870a4c81bd28387b830879f07f9bf5f8b19d9c072c071cc258c914c4ed88a"
     },
     "rejets_v6": 2584,
-    "revision": "a408c0698c615b50945208afb0aeac08d49fc5c3"
+    "revision": "5ef6b1c1f5808f241b16688041fde97d55f5b972"
   },
   "ouverts": {
     "cas": {
@@ -6790,7 +6790,7 @@
     "rejets": 5468
   },
   "pe": "75d299600d991153fff2e7a414984755b30fb25c7e9667be33689f489ee77a06",
-  "revision_hotes_communs": "a408c0698c615b50945208afb0aeac08d49fc5c3",
+  "revision_hotes_communs": "5ef6b1c1f5808f241b16688041fde97d55f5b972",
   "v3": {
     "cas": {
       "amont-autre-alx": {

@@ -4,11 +4,11 @@
 
 | Périmètre / Scope | Départ / Base | Mesure / Measured |
 |---|---|---|
-| NovaOS | `d1e43bfe49c4fbf6a63970b1f1a69130dbd587e2` | `0e125748ed41dea2ab3fdb944c408461e4000a2b` |
+| NovaOS | `613155b61d033aba1f57fd5ae3df1743f9dd037e` | `23bcfd45949e8f838961c32e245f7acb9f067b7d` |
 | NovaKernel | `75946b6702743d6f2804eb9428b7336be63591d0` | `664fb8ee108b780905a99d8bcbb3c2f364945758` |
 | NovaDrivers | `4feabb25744863fe227baf87d0b1dba310f74f05` | `e032981af92942db9e5025da02def6293ef44282` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | `2ec802c3eac30bafda509eaa32a383b2714567de` |
-| NovaOS · lecteurs / readers | `0e125748ed41dea2ab3fdb944c408461e4000a2b` | `c471076e36b4ccb375890ba189140386e8a3ff81` |
+| NovaOS · lecteurs / readers | `23bcfd45949e8f838961c32e245f7acb9f067b7d` | `0eed5586def7cca97c280102f3ff041c6b83e571` |
 
 | Agent | Dépôt / Repository | Commit |
 |---|---|---|
@@ -23,9 +23,9 @@ Integration used reviewed patches on `codex/ethernet-pcie-v025` in the three cha
 
 | Étape / Stage | NovaOS | NovaKernel | NovaDrivers |
 |---|---|---|---|
-| BAIL, arrêt / stop | `fe92b4e23fc53a8841dff8049897796503962c80` | `997a041c83ffd5201418be23099918b42ec2eeb3` | `d3addfcd2abfdb1e48971620ac479407a029e628` |
-| Rang / rank 4, sortie / exit 255 | `4ac49e736d4c6365b89a424ba98936fec74dd980` | `664fb8ee108b780905a99d8bcbb3c2f364945758` | `e032981af92942db9e5025da02def6293ef44282` |
-| Candidat / Candidate | `0e125748ed41dea2ab3fdb944c408461e4000a2b` | `664fb8ee108b780905a99d8bcbb3c2f364945758` | `e032981af92942db9e5025da02def6293ef44282` |
+| BAIL, arrêt / stop | `2c940c9d30c55f80e74cfddea0687fe8bc96f504` | `997a041c83ffd5201418be23099918b42ec2eeb3` | `d3addfcd2abfdb1e48971620ac479407a029e628` |
+| Rang / rank 4, sortie / exit 255 | `dc88b4a2dfbf54b998c7fbd8e36715689b7902bc` | `664fb8ee108b780905a99d8bcbb3c2f364945758` | `e032981af92942db9e5025da02def6293ef44282` |
+| Candidat / Candidate | `23bcfd45949e8f838961c32e245f7acb9f067b7d` | `664fb8ee108b780905a99d8bcbb3c2f364945758` | `e032981af92942db9e5025da02def6293ef44282` |
 
 | ELF | SHA-256 |
 |---|---|
@@ -85,8 +85,8 @@ umask 077
 : ${LOT:?} ${PREUVES:?} ${ARCHIVE:?} ${LAB:?} ${LIM:?}
 export LOT PREUVES ARCHIVE LAB LIM
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
-mesure=0e125748ed41dea2ab3fdb944c408461e4000a2b
-lecture=c471076e36b4ccb375890ba189140386e8a3ff81
+mesure=23bcfd45949e8f838961c32e245f7acb9f067b7d
+lecture=0eed5586def7cca97c280102f3ff041c6b83e571
 [[ $(git rev-parse HEAD) = "$mesure" && -z $(git status --porcelain) ]]
 [[ ! -e "$a" && ! -L "$a" && ! -e "$b" && ! -L "$b" ]]
 espace
@@ -104,9 +104,9 @@ zsh "$a/invites.zsh" 3 vitesses
 controle
 ```
 
-Les lecteurs de `0e125748` précèdent la correction de ciblage du champ port. Pour lire les nouvelles séries, utiliser ceux de `c471076e` avec le même nom de profil, en écrivant dans une sortie neuve. Pour les deux témoins fixes, répéter dans deux couples `LOT` et `ARCHIVE` distincts la préparation jusqu’à la copie et au contrôle des scripts inclus. Conserver le même commit mesuré. Les lanceurs archivés `temoins.zsh` et `prevol-lecture.zsh` vérifient l’état précis des entrées au moment de la campagne initiale. La recette neuve évite de récréer les modifications locales transitoires.
+Les lecteurs de `23bcfd45` précèdent la correction de ciblage du champ port. Pour lire les nouvelles séries, utiliser ceux de `0eed5586` avec le même nom de profil, en écrivant dans une sortie neuve. Pour les deux témoins fixes, répéter dans deux couples `LOT` et `ARCHIVE` distincts la préparation jusqu’à la copie et au contrôle des scripts inclus. Conserver le même commit mesuré. Les lanceurs archivés `temoins.zsh` et `prevol-lecture.zsh` vérifient l’état précis des entrées au moment de la campagne initiale. La recette neuve évite de récréer les modifications locales transitoires.
 
-Use the corrected readers from `c471076e` in a fresh output directory for new series. In two separate fresh build and evidence directories, repeat the preamble through copying and verifying the scripts for the two fixed controls. Use the same measured revision. The original follow-up scripts check the initial campaign’s exact local state. A clean rebuild needs no transient local changes.
+Use the corrected readers from `0eed5586` in a fresh output directory for new series. In two separate fresh build and evidence directories, repeat the preamble through copying and verifying the scripts for the two fixed controls. Use the same measured revision. The original follow-up scripts check the initial campaign’s exact local state. A clean rebuild needs no transient local changes.
 
 ```zsh
 # Espace fixe / fixed workspace

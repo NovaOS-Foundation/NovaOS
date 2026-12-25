@@ -6,8 +6,8 @@
 
 | Composant / Component | Référence / Revision |
 |---|---|
-| NovaOS départ / baseline | `6fa71f6a5c3eaca579144365e969e273b4bb9528` |
-| NovaOS mesuré / tested | `0f22ec779cd371ac3f8e479524227aa17774285c` |
+| NovaOS départ / baseline | `c7997cca212fdef84dda4dbac0cb4d63bd6bc529` |
+| NovaOS mesuré / tested | `b31e64acb270492fddccf075e98f186596743c6a` |
 | NovaKernel départ / baseline | `4589d816df5a367c1bf0b11b37342c5058dc6261` |
 | NovaKernel agent contrat / contract agent | `3a318c57ca2ecc54f5e78950b67238a812cb0851` |
 | NovaKernel agent raccord / integration agent | `da79fb698af68795f752c03db9a5fb0ba92a11af` |
@@ -42,7 +42,7 @@ for isa in arm64 x86_64; do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$dossier/relire.py" "$archive" | cmp - "$archive/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 4589d816df5a367c1bf0b11b37342c5058dc6261 d4efd1dc4a90b3fe6a98ae231a30e9e24cde44c3
-git merge-base --is-ancestor 6fa71f6a5c3eaca579144365e969e273b4bb9528 0f22ec779cd371ac3f8e479524227aa17774285c
+git merge-base --is-ancestor c7997cca212fdef84dda4dbac0cb4d63bd6bc529 b31e64acb270492fddccf075e98f186596743c6a
 ```
 
 ## Reconstruction ciblée · Targeted rebuild
@@ -63,7 +63,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$CARGO_TARGET_DIR"
-assemble 0f22ec779cd371ac3f8e479524227aa17774285c "$S"
+assemble b31e64acb270492fddccf075e98f186596743c6a "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/froid" --prise-froide
 run "$py" -B "$V/perimetre_dynabook.py" "$t/OS-archives" "$b/OS-build/froid" >"$a/perimetre.log"
@@ -141,9 +141,9 @@ espace
 
 **EN.** Two of the 20 cold tests include the 22 historical and 26 NVMe cases. Private checks skipped by default ran separately. The reader rejects nine mutations of cases, boundaries or reasons. The second preflight exposed E0659 in the new `hors_bar` test. Two wildcard imports brought both the `Unite` struct and a variant with the same name into scope. A qualified reference to `natif::Unite` fixed it before commit. The first failure and source delta are retained in `pre2.log` and `pre2.diff`. The third preflight and integrated candidate passed, including both direct boundary and translation tests. All six preflight sources match the candidate. The two earlier deltas can be applied to that baseline.
 
-**FR.** Contrôle de types seulement pour `ethernet-oem-froid-ram` et `nvme-lab` sur x86_64 nu, respectivement 19 et 5 avertissements. Treize compositions froides rejetées. Registre ABI de 48 sélecteurs, 9 + 5 tests réussis. Aucun invité, aucune matrice mémoire ni essai EFI, conformément au périmètre hôte. Les résultats de l'image passive e61efb0e restent attachés à sa révision. Aucune modification du Live, de NovaFS, des pilotes ou de l'installateur.
+**FR.** Contrôle de types seulement pour `ethernet-oem-froid-ram` et `nvme-lab` sur x86_64 nu, respectivement 19 et 5 avertissements. Treize compositions froides rejetées. Registre ABI de 48 sélecteurs, 9 + 5 tests réussis. Aucun invité, aucune matrice mémoire ni essai EFI, conformément au périmètre hôte. Les résultats de l'image passive 7fde4fa2 restent attachés à sa révision. Aucune modification du Live, de NovaFS, des pilotes ou de l'installateur.
 
-**EN.** Bare x86_64 type checks only for `ethernet-oem-froid-ram` and `nvme-lab`, with 19 and 5 warnings respectively. Thirteen incompatible cold combinations rejected. ABI registry unchanged at 48 selectors, 9 + 5 checks passed. The host-only scope excludes guest runs, guest memory sizes and EFI execution. Passive image e61efb0e retains its original results. Live, NovaFS, drivers and installer unchanged.
+**EN.** Bare x86_64 type checks only for `ethernet-oem-froid-ram` and `nvme-lab`, with 19 and 5 warnings respectively. Thirteen incompatible cold combinations rejected. ABI registry unchanged at 48 selectors, 9 + 5 checks passed. The host-only scope excludes guest runs, guest memory sizes and EFI execution. Passive image 7fde4fa2 retains its original results. Live, NovaFS, drivers and installer unchanged.
 
 ## Empreintes et clôture · Hashes and closure
 

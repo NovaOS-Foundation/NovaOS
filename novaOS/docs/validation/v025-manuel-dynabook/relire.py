@@ -12,8 +12,8 @@ import subprocess
 ICI = Path(__file__).resolve().parent
 V4 = runpy.run_path(str(ICI.parent/"v025-appel-dynabook/relire.py"))
 exiger, sommes, h = V4["exiger"], V4["sommes"], V4["h"]
-BASE = "e132f8fe532614a24d688fd2bb2b92878ef66b2c"
-CANDIDAT = "ea4bccc355047b319280b27229a15bc2c6790f0e"
+BASE = "51fab581e40c6cdffcf9416198c7b333f895ad03"
+CANDIDAT = "c1c2b6190b391459efe689f83aae67113b122a0b"
 HISTORIQUE = "bb64fa49fdff06a3f7a1d02bd925beba7c708068b6f05cea76656a3abcf319f7"
 PE = "379658b9f3717a77affe74ce3ca8b612e333c9f296e33345373c0e02932a1b6f"
 APPEL = "95b6c68db4ad4abba6423e61c84dd83e3a94bcb1091399d3193c2fc32a9bc3cf"

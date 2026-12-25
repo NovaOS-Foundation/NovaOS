@@ -4,7 +4,7 @@
 
 **Décision proposée.** Faire passer la longueur et les octets des trames de la pile existante à travers le bail OEM. Garder la prise physique fermée sur les deux PC. Aujourd’hui, donner un titre BAR valide ne suffirait ni à transporter un paquet DHCP sur ce parcours, ni à établir la liaison cuivre, ni à garantir le retrait.
 
-Revue de code du 11 décembre 2026. NovaOS `b899f6db017628b10fb7586d34dc690f7b970935`, NovaKernel `928629e51403ef8221568f454d89c07d3b9c5ac6`, NovaDrivers `d4d1337c67f1bef9391eb79dc14abc6b75c081e5`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. Les neuf verrous concordent avec la réception PHY. Les preuves d’exécution ci-dessous viennent de campagnes antérieures.
+Revue de code du 11 décembre 2026. NovaOS `648e767297ec923ec2bc56c7fdd7bdf6a5405b92`, NovaKernel `928629e51403ef8221568f454d89c07d3b9c5ac6`, NovaDrivers `d4d1337c67f1bef9391eb79dc14abc6b75c081e5`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. Les neuf verrous concordent avec la réception PHY. Les preuves d’exécution ci-dessous viennent de campagnes antérieures.
 
 ## Où finit le fournisseur de laboratoire
 

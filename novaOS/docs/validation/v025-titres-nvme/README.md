@@ -6,7 +6,7 @@
 
 **MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.**
 
-Les essais passifs rapportés sur `e61efb0e` ne comportaient aucune tentative de prise. Leur image et leur recette sont inchangées.
+Les essais passifs rapportés sur `7fde4fa2` ne comportaient aucune tentative de prise. Leur image et leur recette sont inchangées.
 
 ## Résultat logiciel
 

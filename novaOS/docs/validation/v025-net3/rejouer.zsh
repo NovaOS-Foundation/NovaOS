@@ -24,7 +24,7 @@ n=$m/resultats
 g=novaOS/boot/passif-cible
 E=novaOS/tests/efi_cooperation
 V=novaOS/tests/vtd_natif
-rev=7cc8486bdf154082b4d52b957ef48a25220454aa
+rev=285aa1729c54c296e147a5766cd868cd0b22c299
 b=$(cd "$b" && pwd -P);a=$(cd "$a" && pwd -P);P=$(cd .. && pwd -P);S=$b/system;export TMPDIR="$b/tmp" NOVAOS_TMPDIR="$b/tmp" CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0 GIT_TERMINAL_PROMPT=0;unset CARGO_TARGET_DIR;export RUSTC="$(rustup which --toolchain stable rustc)" RUSTDOC="$(rustup which --toolchain stable rustdoc)";export PATH="$(dirname "$RUSTC"):/opt/homebrew/opt/llvm/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.cargo/bin";py=$(command -v python3);F=novaOS/tests/ethernet_pci
 assemble(){ "$py" -B components/novacoreutils.py assemble --revision "$1" "$P/NovaCoreUtils" "$S" --novafs-repo "$P/NovaFS" --novasdk-repo "$P/NovaSDK" --novakernel-repo "$P/NovaKernel" --novadrivers-repo "$P/NovaDrivers" --novashell-repo "$P/NovaShell" --novanet-repo "$P/NovaNet" --novaauth-repo "$P/NovaAuth" --novakeystore-repo "$P/NovaKeyStore"; }
 run(){ (cd "$S" && "$py" -B components/novacoreutils.py run -- "$@"); }
@@ -59,7 +59,7 @@ cp "$b/OS-build/iso-arm"/{controle.json,serie.log,qemu.log} "$a/arm/"
 )
 for mode in direct net2;do
 (
- if [[ $mode == direct ]];then rev=3be0fee92b2f6a52209990fd5d3e8cd22782ae6c;else rev=70d6012cc9c5affa91d93de408161cbc834d8d83;fi
+ if [[ $mode == direct ]];then rev=f14662eb306bf7264faa971d9e1e5fb2e6d0b7ad;else rev=52ee1d16665d118038d2b009beda8d1a4f6589cf;fi
  b=$b-$mode;a=$a/$mode;S=$b/system
  mkdir "$b" "$a";mkdir "$b/tmp" "$b/OS-build";export TMPDIR="$b/tmp" NOVAOS_TMPDIR="$b/tmp"
  Q=$b/OS-build/vtd-remise-materielle;mkdir "$Q"
@@ -137,7 +137,7 @@ export TMPDIR="$b/tmp" NOVAOS_TMPDIR="$b/tmp"
 unset CARGO_TARGET_DIR
 S=$b/system
 Q=$b/OS-build/vtd-remise-materielle
-assemble 7cc8486bdf154082b4d52b957ef48a25220454aa >"$a/assemble"
+assemble 285aa1729c54c296e147a5766cd868cd0b22c299 >"$a/assemble"
 mkdir "$Q"
 export CARGO_TARGET_DIR="$b/OS-build/cargo"
 run sh "$V/chargeur.sh" "$LIM" "$Q/limine" >"$a/limine" 2>&1

@@ -6,21 +6,21 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `d3be8c7c95e0ffe2544cd4b26a914a3d02a8e670` |
+| NovaOS départ / baseline | `b333685e45be0058cc174023d22e1c4938589c47` |
 | NovaKernel départ / baseline | `81ffb2e6434619c1eddfd73a777432503f3676af` |
 | NovaKernel plages PCI / PCI ranges | `1d95873b9ca8b6efb5fc03f18132dd1988556cbe` |
 | NovaKernel domaine et bail / domain and lease | `eb66932f78eea7c41e51907540a75116781e1b5b` |
 | NovaOS tests et lecteur / tests and reader | `ec9a331db8254aec23c86d9daa4e23bcddd8a899` |
 | NovaKernel intégré / integrated | `947f7d3f115a80a62cf22c10df5022996da654b7` |
-| NovaOS mesuré / measured | `23a7ed91c2237de5e5f5c237d734ec9d7e0ccb2a` |
+| NovaOS mesuré / measured | `b94fd590a6ef83e5ffc8996cb10048c2af57602b` |
 | NovaDrivers | `af5747080584ada2f88130b2bdcec0f74b793dea` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
 ## Vérifier sans démarrer · Offline replay
 
-Depuis cette remise de NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes, les deux bilans hôtes et les traces invitées. La référence de comparaison est [eea73837](../v025-alias-nvme/README.md). Sa campagne et son lecteur historique restent intacts.
+Depuis cette remise de NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes, les deux bilans hôtes et les traces invitées. La référence de comparaison est [4994050f](../v025-alias-nvme/README.md). Sa campagne et son lecteur historique restent intacts.
 
-From the Foundation NovaOS delivery on Darwin, the first block checks the recorded hashes, both host reports and guest traces. The separate eea73837 campaign supplies the command and actor baseline.
+From the Foundation NovaOS delivery on Darwin, the first block checks the recorded hashes, both host reports and guest traces. The separate 4994050f campaign supplies the command and actor baseline.
 
 ```zsh
 set -eu
@@ -42,7 +42,7 @@ for isa in arm64 x86_64;do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$d/relire.py" "$a" | cmp - "$a/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 81ffb2e6434619c1eddfd73a777432503f3676af 947f7d3f115a80a62cf22c10df5022996da654b7
-git merge-base --is-ancestor d3be8c7c95e0ffe2544cd4b26a914a3d02a8e670 23a7ed91c2237de5e5f5c237d734ec9d7e0ccb2a
+git merge-base --is-ancestor b333685e45be0058cc174023d22e1c4938589c47 b94fd590a6ef83e5ffc8996cb10048c2af57602b
 ```
 
 ## Construction et essais hôtes · Build and host tests
@@ -64,7 +64,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble 23a7ed91c2237de5e5f5c237d734ec9d7e0ccb2a "$S"
+assemble b94fd590a6ef83e5ffc8996cb10048c2af57602b "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-voisin-invite-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
@@ -175,7 +175,7 @@ controle;espace
 [[ ! -e "$Q/inactif" && ! -e "$a/q35.log" && -e "$Q/entrees.json" && -e "$a/recu.json" ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 (cd "$S"; shasum -c "$a/verrous-final")
-git diff --exit-code 3a66b2c6942a3c2481f0750ab5495010df6219a0 HEAD -- "$V/titulaire_nvme_q35.py" novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
+git diff --exit-code 6b938cf6a6ec2e390bcf92b182fd14b79304c66f HEAD -- "$V/titulaire_nvme_q35.py" novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
 cmp "$V/titulaire_nvme_q35.py" "$S/$V/titulaire_nvme_q35.py"
 "$LAB" -B "$S/$V/confinement_local.py"
 "$py" -B - "$prev/q35" "$Q" <<'PY' | tee "$a/chargeurs"
@@ -184,7 +184,7 @@ import json, hashlib, sys
 assert not sys.flags.optimize
 p,q=map(Path,sys.argv[1:])
 ref,cand=(json.loads((x/'entrees.json').read_bytes()) for x in (p,q))
-assert ref['revision']=='cdc0bfe1a1ede28d93fd5c5c395a49509efedee1' and cand['revision']=='23a7ed91c2237de5e5f5c237d734ec9d7e0ccb2a'
+assert ref['revision']=='5b8d29125c1bd51ced90098466c41e4d9ec31c86' and cand['revision']=='b94fd590a6ef83e5ffc8996cb10048c2af57602b'
 assert len(ref['acteurs'])==4 and cand['acteurs']==ref['acteurs']
 def h(b):return hashlib.sha256(b).hexdigest()
 raw=(q/'limine/bin/BOOTX64.EFI').read_bytes()
@@ -277,7 +277,7 @@ done
 | Noyau lié / Linked kernel | `720066db9d4f0affb23b6e1b5c35aaa3ec8b571a196f9d72f4336b96a98224b7` |
 | ELF chargé / Loaded ELF | `19b956dc170ed166ecc59d8b4317f624ca8802b9da011d01a84d54c02e343daa` |
 | `bilan-arm64` et / and `bilan-x86_64` | `2c9ad8106ca56011ac999fd000da9c7ca2251997e5e08ba79a80f43f97b76baa` |
-| `relire.py` · b203e05a00dc8aa1513a029c8fb6fde76c6ff624 | `01a0f427c72f27772951f098efa13cd92004fc6a4690b71ff3f18e77a03729f5` |
+| `relire.py` · 1e9a4cf8246cf137700a5abb5153d61e9ae48119 | `2d8061a203b0a6482d9de9f0fe2f6c9d639d9bc960430134dd65c60fa4ebc8a5` |
 
 La présérie et l’assemblage candidat concordent sur les quatre sources de tests NovaOS et les six fichiers modifiés parmi les 252 de NovaKernel. Seul le verrou NovaKernel change. Le raccord final journalise les décalages et les motifs fournis par le contrôle. Les archives conservent les 20 empreintes des produits de test hôtes, les deux reçus, les neuf verrous et les journaux.
 

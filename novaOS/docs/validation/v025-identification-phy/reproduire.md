@@ -2,7 +2,7 @@
 
 [Rapport français](README.md) · [English report](README.en.md)
 
-Utiliser NovaOS `ba00dc035ca21c3e37a5894351b1c150c935054f` et ses neuf dépôts verrouillés. La [recette des notifications](../v025-avis-oem-invite/reproduire.md) identifie le Python EFI et l’archive Limine préexistants. Utiliser un nom de lot et une archive privée neufs. Avant la campagne, contrôler les processus, le verrou commun, les outils et le pic prévu. Cette recette exige le banc Darwin qualifié, sa chaîne hors ligne et 30 Gio disponibles pendant toute l’exécution.
+Utiliser NovaOS `472f8d8fdedd1d3c0f05362c6844fd3623792747` et ses neuf dépôts verrouillés. La [recette des notifications](../v025-avis-oem-invite/reproduire.md) identifie le Python EFI et l’archive Limine préexistants. Utiliser un nom de lot et une archive privée neufs. Avant la campagne, contrôler les processus, le verrou commun, les outils et le pic prévu. Cette recette exige le banc Darwin qualifié, sa chaîne hors ligne et 30 Gio disponibles pendant toute l’exécution.
 
 ```zsh
 set -eu
@@ -17,7 +17,7 @@ mkdir "$a" "$b"
 mkdir "$b/tmp" "$b/OS-build"
 controle
 git rev-parse HEAD >"$a/mesure-3"
-[[ "$(cat "$a/mesure-3")" == ba00dc035ca21c3e37a5894351b1c150c935054f ]]
+[[ "$(cat "$a/mesure-3")" == 472f8d8fdedd1d3c0f05362c6844fd3623792747 ]]
 shasum -a 256 components/*.lock.json >"$a/locks-3"
 assemble "$(cat "$a/mesure-3")" "$S" >"$a/assemble-3"
 cp "$S/components/.novacoreutils.json" "$a/provenance-3.json"
@@ -44,6 +44,6 @@ Le banc utilise des allocations RAM alignées et le registre de domaines du noya
 
 L’archive privée `OS-archives/v025-identification-phy-1211` conserve le lecteur hors ligne `relire.py`, les ELF et exécutables qualifiés, les entrées, les reçus de firmware et les traces. Vérifier `FIN.sha256`, puis `MANIFESTE` avec `shasum -a 256 -c`. Depuis le dépôt, lancer `python3 -B "$ARCHIVE/relire.py" "$ARCHIVE"` et comparer la sortie à `resultats.json`. Le catalogue de la révision mesurée et les chemins de construction font partie de la provenance. Les adresses hôtes et les identifiants fictifs des observations ne constituent aucune référence matérielle.
 
-Pour identifier le contre-exemple initial, lire `reservation-1.log` et la révision `d22b463b327c36c5e99bf520c18a7e88d6b6cf70`. Le premier nominal a reçu `Conserve(Reprise)` avant le premier dépôt. Le candidat courant exige une fin certaine et l’exclusivité même si le registre du modèle indique un moteur libre.
+Pour identifier le contre-exemple initial, lire `reservation-1.log` et la révision `03424f840a072f507f34221bc9c7c1043c8a552d`. Le premier nominal a reçu `Conserve(Reprise)` avant le premier dépôt. Le candidat courant exige une fin certaine et l’exclusivité même si le registre du modèle indique un moteur libre.
 
 En fin de reproduction, vérifier les magasins inactifs et le verrou, les empreintes des preuves, les lecteurs, les liens des images et les consommateurs des répertoires avant de retirer les intermédiaires propres à cette reproduction. Les scripts et bilans privés `dependances-fin` et `nettoyage-controle` identifient le périmètre exact de la campagne reçue.

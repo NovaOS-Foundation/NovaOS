@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [Révisions et recette FR/EN](reproduire.md) · [Mesures, identités et SHA-256](resultats.json)
 
-**Réception acquise dans le profil privé `ethernet-oem-novanet-ram` sur Q35.** Dix démarrages du candidat `6a279ac0`, un seul ELF x86_64 pour les deux familles, 384 Mio, un vCPU et `-nic none`. Le pilote isolé héberge le service NovaNet. Un second processus Ring 3 exécute la station et utilise le service par IPC. Les pages, les descripteurs, les titres des processus, PORTAL, RECEIVE et les soldes du noyau sont réels dans l’invité. Annonces, lien, carte, garde et acquittements d’invalidation sont représentés en RAM. Le pair est interne. Aucun accès extérieur ni débit utile mesuré.
+**Réception acquise dans le profil privé `ethernet-oem-novanet-ram` sur Q35.** Dix démarrages du candidat `abe19e27`, un seul ELF x86_64 pour les deux familles, 384 Mio, un vCPU et `-nic none`. Le pilote isolé héberge le service NovaNet. Un second processus Ring 3 exécute la station et utilise le service par IPC. Les pages, les descripteurs, les titres des processus, PORTAL, RECEIVE et les soldes du noyau sont réels dans l’invité. Annonces, lien, carte, garde et acquittements d’invalidation sont représentés en RAM. Le pair est interne. Aucun accès extérieur ni débit utile mesuré.
 
 ## Matrice du candidat
 
@@ -37,7 +37,7 @@ La [station](../../../tests/ethernet_pci/net2/pile.rs) utilise les adresses et D
 
 ## Défauts et limites
 
-Le premier candidat `7f489631` a échoué au premier démarrage, `nova-mille-tgp`. Les sentinelles héritées des trames de 60 et 157 octets ne couvraient pas la queue de la première trame DHCP de 342 octets. L’opération 3 a conservé le lot à `[1,1,0,0,0,0]`, puis le contrôle de sortie a déclenché une panique après les sorties 255 et 12. Les neuf autres préparations n’ont pas démarré. `6a279ac0` initialise les deux cases de 2 048 octets de chacune des 128 pages de données par sens avant exposition et vérifie tout le suffixe inutilisé, sans remplir les anneaux. [Régression](../../../tests/vtd_natif/bords_novanet.rs) sur les bornes, mutations et pages exclues. Même acteur dans les deux candidats.
+Le premier candidat `230acd56` a échoué au premier démarrage, `nova-mille-tgp`. Les sentinelles héritées des trames de 60 et 157 octets ne couvraient pas la queue de la première trame DHCP de 342 octets. L’opération 3 a conservé le lot à `[1,1,0,0,0,0]`, puis le contrôle de sortie a déclenché une panique après les sorties 255 et 12. Les neuf autres préparations n’ont pas démarré. `abe19e27` initialise les deux cases de 2 048 octets de chacune des 128 pages de données par sens avant exposition et vérifie tout le suffixe inutilisé, sans remplir les anneaux. [Régression](../../../tests/vtd_natif/bords_novanet.rs) sur les bornes, mutations et pages exclues. Même acteur dans les deux candidats.
 
 Le premier lecteur de clôture comparait directement le chargeur source et la copie après `enroll-config`. La [régression](test_verifier.py) vérifie séparément le modèle et la copie avec le BLAKE2b de la configuration. Les 19 copies Q35, échec compris, ont été comparées intégralement avant retrait. Une faute de chemin de manifeste hôte a également été corrigée dans la recette privée. Le détail des contrôles et les autres incidents figurent dans la [recette](reproduire.md).
 

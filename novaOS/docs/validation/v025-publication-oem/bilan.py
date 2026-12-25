@@ -8,7 +8,7 @@ import subprocess
 import re
 
 ICI = Path(__file__).resolve().parent
-REV = "9c86a656fb4f6614a7bb217b8e67a40e40ea1201"
+REV = "59a6b165937af3fbe66654ea8c1fc71240ab8a7d"
 KERNEL = "0ba3c14ae30ef643833912215eaeffddab92cc09"
 
 
@@ -57,7 +57,7 @@ def suite(a):
            and recu["novaNet"]["commit"] == "2ec802c3eac30bafda509eaa32a383b2714567de", "reçu")
     racine = ICI.parents[3]
     avant = lire(a / "recu-avant.json")
-    exiger(voisins(racine, avant, "9b1eeb490f1fd2c1a1ace488e8e58b5efeab3bc8") ==
+    exiger(voisins(racine, avant, "1ebf865143f28fcb5220ac5c9b9c66aec8b54f9d") ==
            voisins(racine, recu, REV), "huit fournisseurs voisins")
     verrou = racine / "components/novakernel.lock.json"
     exiger(somme(verrou) == recu["novaKernel"]["lock_sha256"], "verrou")
@@ -112,7 +112,7 @@ def suite(a):
                  "vtd-aarch64.log", "vtd-x86_64.log")})
 
 
-LECTEUR = "9c86a656fb4f6614a7bb217b8e67a40e40ea1201"
+LECTEUR = "59a6b165937af3fbe66654ea8c1fc71240ab8a7d"
 
 
 def invite(a, k, recu):

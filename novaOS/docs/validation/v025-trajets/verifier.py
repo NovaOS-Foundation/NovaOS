@@ -8,7 +8,7 @@ import sys
 ICI = Path(__file__).resolve().parent
 commun = runpy.run_path(str(ICI.parent / "v025-isolation/verifier.py"))
 read, require, sha = (commun[k] for k in ("read", "require", "sha"))
-TECH = "e25b5680c7e703f19f3d50e0631630a6f82ac22b"
+TECH = "b6b03b4ab95e1e24880906137e027621703e6510"
 
 
 def disjoint(a, b):

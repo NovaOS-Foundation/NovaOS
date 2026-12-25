@@ -4,7 +4,7 @@
 
 **Dynabook TECRA A50-J comes first. Taking and returning the device without traffic remains blocked.** The same decision applies to the MSI GE62. Neither record establishes custody before first exposure or exclusive delegation of the child. Whether either platform can supply that service remains unknown.
 
-NovaOS `4bca060d` and NovaKernel `4dec9206` run the [cold check](../v025-prise-froide/README.en.md) in the guest with a real process. The origin record precedes that process. The check reserves no network resources for a future owner and issues no capability.
+NovaOS `ed2ac7fa` and NovaKernel `4dec9206` run the [cold check](../v025-prise-froide/README.en.md) in the guest with a real process. The origin record precedes that process. The check reserves no network resources for a future owner and issues no capability.
 
 ## What each stage establishes
 
@@ -39,7 +39,7 @@ Each 384 MiB case ran on TGP and ALX. Both nominal 4 GiB boots used the same col
 
 ## First useful action for each PC
 
-Keep the [historical records](../v025-gestion-p25/README.en.md) separate. Diagnostics can first observe their own entry under Boot Services. The [A8 loader hook](../../../boot/preparation-a8/limine.patch) follows GOP selection. After `boot_id`, the BSP still runs `admission_a8::capturer` with `capturer_avec_gel(None)`. If earlier checks succeed, `relever_avec_titre(None)` blocks the first MAC read. Live exposes no channel for this provider. The passive image `e61efb0e` retains its original scope.
+Keep the [historical records](../v025-gestion-p25/README.en.md) separate. Diagnostics can first observe their own entry under Boot Services. The [A8 loader hook](../../../boot/preparation-a8/limine.patch) follows GOP selection. After `boot_id`, the BSP still runs `admission_a8::capturer` with `capturer_avec_gel(None)`. If earlier checks succeed, `relever_avec_titre(None)` blocks the first MAC read. Live exposes no channel for this provider. The passive image `7fde4fa2` retains its original scope.
 
 1. **Dynabook I219-V13, 00:1f.6.** P25-1-D recorded command `0x0006`. P25-2-D is truncated. P25-2B-D records GET A117 on H61 without proof of termination. All 40 paths remain denied on unresolved aliases. First seek verifiable coverage from the platform integrator for the unit shared with NVMe, all initiators and aliases, ME/SMM and resume, from before exposure. Once a provider is identified and separately approved, connect that scope to group checks and PI/GCD freeze before capture. Reject any alias gap, break or NVMe custody change without resetting the unit.
 2. **MSI E2400, 03:00.0.** P25-1-M recorded `0x0007`. P25-2-M keeps A234 and A335 on H32 distinct from H23. All 30 paths remain denied on aliases and the GM107 veto stands. Require equally early custody on local and bidirectional DMI/PEG paths. Connect decoder and alias checks to the GM107 exclusions and continuity of the separate AHCI lease. Unexplained routing, unmasked INTx or possible interference must block takeover.

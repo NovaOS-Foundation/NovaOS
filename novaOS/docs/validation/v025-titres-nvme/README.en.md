@@ -6,7 +6,7 @@
 
 **MSI E2400 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.**
 
-The reported passive checks on `e61efb0e` did not attempt takeover. Their image and procedure are unchanged.
+The reported passive checks on `7fde4fa2` did not attempt takeover. Their image and procedure are unchanged.
 
 ## Software result
 

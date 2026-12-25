@@ -9,9 +9,9 @@ import sys
 
 ICI = Path(__file__).resolve().parent
 BASE = ICI.parent / "v025-pcie-autonome"
-REV = "b39113fa1681856cbb2a96434941ac2aa20699eb"
+REV = "34275a0c8acf09265246a26d157ada38e5a36a81"
 KERNEL = "4a5d294a654b3bebbdd731ca517b6f25d7015f4f"
-RECETTE = "d059fee81dafaafb8aad1d0a372f1de6825a4f29fd7dff21ae071a41f98eafa3"
+RECETTE = "289dd769994170b4ee473d06992990b14a3e71e4d6cf644df923af20d721b555"
 
 
 def executer():

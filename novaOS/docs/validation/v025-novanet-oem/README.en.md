@@ -2,7 +2,7 @@
 
 [Français](README.md) · [Revisions and reproduction FR/EN](reproduire.md) · [Measurements, identities and SHA-256](resultats.json)
 
-**Accepted in the private Q35 lab profile `ethernet-oem-novanet-ram`.** Ten boots of candidate `6a279ac0`, one x86_64 ELF across both families, 384 MiB, one vCPU and `-nic none`. The isolated driver hosts the NovaNet service. A separate Ring 3 process runs the station and calls the service through IPC. Guest pages, descriptors, process capabilities, PORTAL, RECEIVE and kernel accounting are real. Partner advertisements, link, controller, guard and invalidation completions are represented in RAM. The peer is internal. No external traffic or throughput measurement.
+**Accepted in the private Q35 lab profile `ethernet-oem-novanet-ram`.** Ten boots of candidate `abe19e27`, one x86_64 ELF across both families, 384 MiB, one vCPU and `-nic none`. The isolated driver hosts the NovaNet service. A separate Ring 3 process runs the station and calls the service through IPC. Guest pages, descriptors, process capabilities, PORTAL, RECEIVE and kernel accounting are real. Partner advertisements, link, controller, guard and invalidation completions are represented in RAM. The peer is internal. No external traffic or throughput measurement.
 
 ## Acceptance matrix
 
@@ -37,7 +37,7 @@ The [station](../../../tests/ethernet_pci/net2/pile.rs) uses the assigned DHCP a
 
 ## Failures and limits
 
-Candidate `7f489631` failed at the first boot, `nova-mille-tgp`. Sentinels from the earlier 60 and 157 byte frames did not protect the unused suffix of the 342 byte initial DHCP frame. Operation 3 retained the lot at `[1,1,0,0,0,0]`. The exit assertion panicked after exits 255 and 12. The nine other prepared images never booted. `6a279ac0` initializes both 2,048 byte slots in each of 128 data pages per direction before exposure and checks the whole unused suffix, leaving the rings untouched. [Regression](../../../tests/vtd_natif/bords_novanet.rs) covers boundaries, mutations and excluded pages. The actor is identical in both candidates.
+Candidate `230acd56` failed at the first boot, `nova-mille-tgp`. Sentinels from the earlier 60 and 157 byte frames did not protect the unused suffix of the 342 byte initial DHCP frame. Operation 3 retained the lot at `[1,1,0,0,0,0]`. The exit assertion panicked after exits 255 and 12. The nine other prepared images never booted. `abe19e27` initializes both 2,048 byte slots in each of 128 data pages per direction before exposure and checks the whole unused suffix, leaving the rings untouched. [Regression](../../../tests/vtd_natif/bords_novanet.rs) covers boundaries, mutations and excluded pages. The actor is identical in both candidates.
 
 The first aggregate verifier compared the source loader directly with the enrolled copy. Its [regression](test_verifier.py) checks the source separately and verifies each copy with the configuration BLAKE2b. All 19 Q35 copies, including the failed boot, were compared byte for byte before removal. A host manifest path typo was also corrected in the private recipe. The [reproduction notes](reproduire.md) cover other incidents.
 

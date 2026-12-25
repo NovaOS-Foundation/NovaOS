@@ -6,24 +6,24 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `f5d3f9c82f9c98b05d5ddd2cba625b341daa3d80` |
+| NovaOS départ / baseline | `934be85f4eaa738bd3150cd89536c34b0306562d` |
 | NovaKernel départ / baseline | `31027e10b2a8374c79c7d0a7df2094c87c37b807` |
 | NovaKernel gestionnaire PCI / PCI manager | `6d5c1ba50e2e883f7935e55fb01594d952891d9f` |
 | NovaKernel superviseur / supervisor | `fc76e5d003fe91e1ffc039a5a5a3e9a21d887861` |
 | NovaKernel correction / fix | `3adffbc63b95cb8add55b0ec5e3e4d65e5f7498f` |
 | NovaOS lecteur / reader | `c1acb40fb73471c1382dcfe8857910bfcfb74968` |
 | NovaKernel intégré / integrated | `e603fad22d7bec854332311ec36810d490051a0b` |
-| NovaOS mesuré / measured | `a48ee8e18b6da4a8e8704543d673fb1dd5d2aaca` |
+| NovaOS mesuré / measured | `dde856c720adddd1d6bc9f1f9b6bdc711902ea36` |
 | NovaDrivers | `af5747080584ada2f88130b2bdcec0f74b793dea` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
-Lecteur de réception / Acceptance reader · `eba61adcafb9212f16cc6542e83aa7f36f5c3764`
+Lecteur de réception / Acceptance reader · `9e5be68829904bf9b151df1263ccb70b3e6853ce`
 
 ## Vérifier sans démarrer · Offline replay
 
-Depuis cette remise, vérifier les deux références historiques lues et le nouveau lot privé. La comparaison des séquences porte sur les deux scénarios de [eea73837](../v025-alias-nvme/README.md) qui ont été rejoués. Les suites hôtes sont confrontées à [f5d3f9c8](../v025-domaine-vide-nvme/README.md).
+Depuis cette remise, vérifier les deux références historiques lues et le nouveau lot privé. La comparaison des séquences porte sur les deux scénarios de [4994050f](../v025-alias-nvme/README.md) qui ont été rejoués. Les suites hôtes sont confrontées à [934be85f](../v025-domaine-vide-nvme/README.md).
 
-From this delivery, verify the two references and the new private run. Compare only the two replayed cases from eea73837. Compare host tests against f5d3f9c8.
+From this delivery, verify the two references and the new private run. Compare only the two replayed cases from 4994050f. Compare host tests against 934be85f.
 
 ```zsh
 set -eu
@@ -46,7 +46,7 @@ for isa in arm64 x86_64;do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$d/relire.py" "$a" | cmp - "$a/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 31027e10b2a8374c79c7d0a7df2094c87c37b807 e603fad22d7bec854332311ec36810d490051a0b
-git merge-base --is-ancestor f5d3f9c82f9c98b05d5ddd2cba625b341daa3d80 a48ee8e18b6da4a8e8704543d673fb1dd5d2aaca
+git merge-base --is-ancestor 934be85f4eaa738bd3150cd89536c34b0306562d dde856c720adddd1d6bc9f1f9b6bdc711902ea36
 ```
 
 ## Construction et essais hôtes · Build and host tests
@@ -68,7 +68,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble a48ee8e18b6da4a8e8704543d673fb1dd5d2aaca "$S"
+assemble dde856c720adddd1d6bc9f1f9b6bdc711902ea36 "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-attribution-stockage-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
@@ -245,8 +245,8 @@ controle;espace
 [[ ! -e "$Q/inactif" && ! -e "$a/q35.log" && -e "$Q/entrees.json" && -e "$a/recu.json" ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 (cd "$S"; shasum -c "$a/verrous-final")
-git diff --exit-code 3a66b2c6942a3c2481f0750ab5495010df6219a0 HEAD -- novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
-git diff --exit-code f5d3f9c82f9c98b05d5ddd2cba625b341daa3d80 HEAD -- novaOS/user "$V/alias_nvme.py" "$V/registre_nvme.py" "$V/superviseur_nvme.py"
+git diff --exit-code 6b938cf6a6ec2e390bcf92b182fd14b79304c66f HEAD -- novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
+git diff --exit-code 934be85f4eaa738bd3150cd89536c34b0306562d HEAD -- novaOS/user "$V/alias_nvme.py" "$V/registre_nvme.py" "$V/superviseur_nvme.py"
 cmp "$V/titulaire_nvme_q35.py" "$S/$V/titulaire_nvme_q35.py"
 "$LAB" -B "$S/$V/confinement_local.py"
 "$py" -B - "$ref42/q35" "$Q" <<'PY' | tee "$a/chargeurs"
@@ -255,7 +255,7 @@ import json, hashlib, sys
 assert not sys.flags.optimize
 p,q=map(Path,sys.argv[1:])
 ref,cand=(json.loads((x/'entrees.json').read_bytes()) for x in (p,q))
-assert ref['revision']=='cdc0bfe1a1ede28d93fd5c5c395a49509efedee1' and cand['revision']=='a48ee8e18b6da4a8e8704543d673fb1dd5d2aaca'
+assert ref['revision']=='5b8d29125c1bd51ced90098466c41e4d9ec31c86' and cand['revision']=='dde856c720adddd1d6bc9f1f9b6bdc711902ea36'
 assert len(ref['acteurs']) == 4 and cand['acteurs'] == ref['acteurs']
 def h(b):return hashlib.sha256(b).hexdigest()
 raw=(q/'limine/bin/BOOTX64.EFI').read_bytes()

@@ -4,7 +4,7 @@
 
 **Dynabook I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.**
 
-**MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Les essais passifs rapportés sur `e61efb0e` restent distincts.
+**MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Les essais passifs rapportés sur `7fde4fa2` restent distincts.
 
 ## Décision pour l’I219
 
@@ -42,4 +42,4 @@
 
 **Incident de présérie.** Après le nominal, le nouveau cas sans référence sautait l’initialisation de son contexte et retrouvait `UNITES` occupé. L’assertion du relais a arrêté le test ARM64. La correction prépare un contexte indépendant avant chaque cas de relais, puis omet uniquement la référence présentée. Le détenteur reste vérifié sur refus. Premier échec conservé dans `pre1.log`, correction avant le premier commit du banc. Le [lecteur indépendant](../../../tests/vtd_natif/passe_nvme.py) contrôle la succession et rejette 34 altérations, y compris des changements identiques sur les deux ISA. Les contrôles R05 restent [séparés](../../../tests/vtd_natif/projection_r05.py).
 
-**Sélection des tests.** Le premier assemblage `e8231e13` avec NovaKernel `157b7bc1` passe les tests. Le typage de `ethernet-oem-froid-ram` émet toutefois huit avertissements supplémentaires. Rust examine le nom privé `emprunt_nvme` dans le même attribut que la condition de cible, même quand celle-ci est fausse. Sept sites viennent de `mmio_passif.rs`, un de `ressources_natives.rs`. Le candidat corrigé filtre d’abord les tests Darwin, puis la condition privée. La recette rend ces avertissements bloquants pour le typage du profil fermé. Le lecteur impose aussi leur absence dans les quatre journaux finaux.
+**Sélection des tests.** Le premier assemblage `4244bc8b` avec NovaKernel `157b7bc1` passe les tests. Le typage de `ethernet-oem-froid-ram` émet toutefois huit avertissements supplémentaires. Rust examine le nom privé `emprunt_nvme` dans le même attribut que la condition de cible, même quand celle-ci est fausse. Sept sites viennent de `mmio_passif.rs`, un de `ressources_natives.rs`. Le candidat corrigé filtre d’abord les tests Darwin, puis la condition privée. La recette rend ces avertissements bloquants pour le typage du profil fermé. Le lecteur impose aussi leur absence dans les quatre journaux finaux.

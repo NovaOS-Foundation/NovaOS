@@ -8,12 +8,12 @@
 
 | Input | Measured revision |
 |---|---|
-| NovaOS | `215f91dd7862122675aaa1164b06d0cef9f9fcb1` |
+| NovaOS | `91f8a2671c09c396500deb93cbfc90648d08ad20` |
 | NovaKernel | `62e8dc4c498f5fa09706b10ba62edcb6f3523b57` |
 | NovaDrivers | `08cd874e0e1d09a7bddf27edc492485c585638a8` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
 
-The [previous report](../v025-activite-oem/README.en.md) at NovaOS `c6b633cd70f859bcfef8273b40b4601cc7302a70` covers the measured baseline `c214cb984c0bcd4fb404ae962bc4a1f9e618ee8b` with kernel `baefdd93792ba07eea714bb2304108d848779c3c`. Only the NovaKernel lock changed among nine pins, for `novaOS/kernel/src/hardware/physical_dma/natif.rs`. The remaining candidate changes concern NovaOS integration tests.
+The [previous report](../v025-activite-oem/README.en.md) at NovaOS `3c83a6f4fecb1f32020a90653453d053d659565c` covers the measured baseline `3837f98f3d0a1782f5db2303b6aed276c3155270` with kernel `baefdd93792ba07eea714bb2304108d848779c3c`. Only the NovaKernel lock changed among nine pins, for `novaOS/kernel/src/hardware/physical_dma/natif.rs`. The remaining candidate changes concern NovaOS integration tests.
 
 ## How completions are attributed
 

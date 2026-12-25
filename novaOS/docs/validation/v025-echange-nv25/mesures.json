@@ -43,7 +43,7 @@
     "sha256_rustc": "1ba7bb8e273bd64125f4048d2ecce530e0a6470e565ab1b3aecf0b82b532f7b1"
   },
   "qualification_physique": false,
-  "revision": "edc544f2dfb0c02550cb736e8e869f702312ef0f",
+  "revision": "3bd6b049f6196d531ac49dc5ea9ea3282758b9c5",
   "sources": {
     "novaOS/tests/ethernet_pci/echange_nv25.py": "549e0fececc48eefe9439bcb46580282d54dbdfb1a99a70e36f08bcb8602fc65",
     "novaOS/tests/ethernet_pci/nv25/bout.rs": "72ea47e9d4f3f8989df7309cf5d143c6b154ad0b772513aa4e13460e509043ea",

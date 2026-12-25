@@ -12,7 +12,7 @@ Measured Foundation revisions on `codex/ethernet-pcie-v025`. Kernel paths start 
 
 | Repository | Revision |
 |---|---|
-| NovaOS | `00700964660cbb9390528881a559f902acab65e3` |
+| NovaOS | `bdfeb865fc8a99a65846bf6450360a090c8e26f6` |
 | NovaKernel | `ae396dff56ba9bb69fea199a77187011b7dcf70e` |
 | NovaDrivers | `af5747080584ada2f88130b2bdcec0f74b793dea` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
@@ -54,8 +54,8 @@ A future implementation must verify evidence from the actual owner at both ends 
 
 ## Qualification
 
-* Controlled assembly of 9,419 files with nine matching locks. NovaOS readers `b7a4fa07070a5202a97a4db02244461f7f08f840`. Cross-check of sources, compiler dependencies, Live Rust intermediate representation (MIR) and both unstripped x86_64 ELF disassemblies. A separate compilation emits MIR. Both ELFs show `main_thread` reaching `capturer`, then `recenser_sans_stockage`. All five annotated references to `UNITES` in each ELF are in `annuler_pour`. These are static references. Direct-call checks alone cannot rule out all indirect calls. Optimisation and symbol names limit the reader to this edition.
+* Controlled assembly of 9,419 files with nine matching locks. NovaOS readers `a37f422a4307fa80a2655adc8a837ceba2a1bcaf`. Cross-check of sources, compiler dependencies, Live Rust intermediate representation (MIR) and both unstripped x86_64 ELF disassemblies. A separate compilation emits MIR. Both ELFs show `main_thread` reaching `capturer`, then `recenser_sans_stockage`. All five annotated references to `UNITES` in each ELF are in `annuler_pour`. These are static references. Direct-call checks alone cannot rule out all indirect calls. Optimisation and symbol names limit the reader to this edition.
 * ELF `live-admission-a8` SHA-256 `75b9bdffaa661e3df47688710423862aa40c20cc6f140e5d5af04c481f3772ec`, `photo-decodeurs` `80106dfe5a664479aafdbd66752bd1723502f62ab68a7c89175d4b73e4ae7c47`. The `collecte-pci` feature graph was inspected without an extra build.
 * Per Darwin ISA, ARM64 and x86_64 under Rosetta, 61 borrow tests, 70 cooperation tests and 14 5U tests passed. Four private-input cases were skipped per ISA in the selected suites. Sixteen expected compiler rejections including a borrow escape and 19 in-memory negative mutations per ISA. Offline recheck of 40 Dynabook and 30 MSI rejections for unresolved aliases matched the preceding results. GM107 veto and all 48 selectors retained.
-* No boot, RAM sweep, storage command, active image, new collection, DMA/IRQ publication, takeover or transmission. Checks concern software and records. Live, closed A8 and product `e61efb0e` unchanged. **MSI GE62 E2400 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.** Its AHCI neighbour remains separate.
+* No boot, RAM sweep, storage command, active image, new collection, DMA/IRQ publication, takeover or transmission. Checks concern software and records. Live, closed A8 and product `7fde4fa2` unchanged. **MSI GE62 E2400 — physical takeover untested. Software admission conditions unmet. Hardware feasibility undetermined.** Its AHCI neighbour remains separate.
 * Private manifest `v025-detenteur-protege-1312/MANIFESTE` SHA-256 `b16e7426870dd53374dc049c1b116e76e4205348952195cec598cbacdbe5b2d9`. The 28 records occupy 732 KiB including the manifest. The two extractions agree. Removed 1,218,684 KiB of temporary files after dependency and hash checks. No change to source locks or kernel code.

@@ -6,8 +6,8 @@
 
 | Composant / Component | Référence / Revision |
 |---|---|
-| NovaOS départ / baseline | `3a66b2c6942a3c2481f0750ab5495010df6219a0` |
-| NovaOS mesuré / tested | `653c95b208caaf97a3dcca102725cef233ef38a1` |
+| NovaOS départ / baseline | `6b938cf6a6ec2e390bcf92b182fd14b79304c66f` |
+| NovaOS mesuré / tested | `167197f5939bb5747178172b6b13dc9d818074f4` |
 | NovaKernel départ / baseline | `9abc9382443319f1e8ba5dac765bf50184740447` |
 | NovaKernel agent titres_bar / coverage | `4671c9f8c2843849ca98a7eb867524c737bec8e8` |
 | NovaKernel agent relais_titres / borrow | `eea0a95afddea9f6530959de20b0a93e9eaec4a0` |
@@ -43,7 +43,7 @@ for isa in arm64 x86_64; do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$dossier/relire.py" "$archive" | cmp - "$archive/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 9abc9382443319f1e8ba5dac765bf50184740447 928ee657524def2ff503b43b5205fc005991c4f9
-git merge-base --is-ancestor 3a66b2c6942a3c2481f0750ab5495010df6219a0 653c95b208caaf97a3dcca102725cef233ef38a1
+git merge-base --is-ancestor 6b938cf6a6ec2e390bcf92b182fd14b79304c66f 167197f5939bb5747178172b6b13dc9d818074f4
 ```
 
 ## Reconstruction ciblée · Targeted rebuild
@@ -64,7 +64,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$CARGO_TARGET_DIR"
-assemble 653c95b208caaf97a3dcca102725cef233ef38a1 "$S"
+assemble 167197f5939bb5747178172b6b13dc9d818074f4 "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 export DYLD_FALLBACK_LIBRARY_PATH="$("$RUSTC" --print sysroot)/lib"
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/emprunt" --emprunt-nvme
@@ -108,13 +108,13 @@ espace
 
 ## Contre-exemple et historique · Counterexample and historical replay
 
-**FR** — Dans le même environnement neuf, assembler la base puis ajouter uniquement la sonde sur une copie de travail. L’échec attendu du test ARM64 arrête ce premier script avant Rosetta. Le candidat est vérifié sur les deux ISA. Le lecteur de la base doit relire les quatre traces de l’ancien invité `1679e1cc57e8ee8afa775457ac1d91ba5c148502` sans exécuter QEMU. La préparation intermédiaire `pre1` remplace dans une autre copie de la base les six sources désignées par `raccords.sha256` et `noyau.sha256` puis lance le même test. La réception utilise l’assemblage verrouillé du candidat.
+**FR** — Dans le même environnement neuf, assembler la base puis ajouter uniquement la sonde sur une copie de travail. L’échec attendu du test ARM64 arrête ce premier script avant Rosetta. Le candidat est vérifié sur les deux ISA. Le lecteur de la base doit relire les quatre traces de l’ancien invité `a02fa8fdade9280b304061cf3fc8fd2bea294661` sans exécuter QEMU. La préparation intermédiaire `pre1` remplace dans une autre copie de la base les six sources désignées par `raccords.sha256` et `noyau.sha256` puis lance le même test. La réception utilise l’assemblage verrouillé du candidat.
 
-**EN** — In the same fresh environment, assemble the baseline and add only the probe to a working copy. The expected ARM64 failure stops that first script before Rosetta. The candidate runs on both architectures. The baseline reader must replay the four traces from the earlier guest `1679e1cc` without executing QEMU. The preliminary run `pre1` overlays the six sources listed in `raccords.sha256` and `noyau.sha256` on a separate baseline copy and runs the same test. Acceptance uses the locked candidate assembly.
+**EN** — In the same fresh environment, assemble the baseline and add only the probe to a working copy. The expected ARM64 failure stops that first script before Rosetta. The candidate runs on both architectures. The baseline reader must replay the four traces from the earlier guest `a02fa8fd` without executing QEMU. The preliminary run `pre1` overlays the six sources listed in `raccords.sha256` and `noyau.sha256` on a separate baseline copy and runs the same test. Acceptance uses the locked candidate assembly.
 
 ```zsh
 espace
-assemble 3a66b2c6942a3c2481f0750ab5495010df6219a0 "$b/base"
+assemble 6b938cf6a6ec2e390bcf92b182fd14b79304c66f "$b/base"
 (cd "$b/base" && "$py" -B components/novacoreutils.py check)
 precedent="$t/OS-archives/v025-titulaire-nvme-1312"
 (cd "$precedent"

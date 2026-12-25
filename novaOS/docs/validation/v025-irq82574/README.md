@@ -4,7 +4,7 @@
 
 ## Raccord effectivement exécuté
 
-À `470c46a8`, le modèle TGP/ALX publiait à partir du pair dans `thread_probe.rs`. Le 82574L émulé disposait déjà du remappage et du compteur du vecteur Ethernet. Le pilote récoltait via PORTAL sans recevoir d’avis. Ce changement est limité au banc x86 Q35 et à son acteur natif. Aucune modification du pair, de QEMU, de l’ABI, des routes autorisées ou du gestionnaire LAPIC.
+À `a9b26627`, le modèle TGP/ALX publiait à partir du pair dans `thread_probe.rs`. Le 82574L émulé disposait déjà du remappage et du compteur du vecteur Ethernet. Le pilote récoltait via PORTAL sans recevoir d’avis. Ce changement est limité au banc x86 Q35 et à son acteur natif. Aucune modification du pair, de QEMU, de l’ABI, des routes autorisées ou du gestionnaire LAPIC.
 
 1. Depuis le port admis, NovaKernel associe processus et titre PORTAL, incarnation, SID 56, index de remappage et mode MSI ou MSI-X. Il installe une racine privée de réception seule dans la case de configuration 11. Le pilote n’a aucun droit d’émission sur ce point de réception.
 2. Le port relève le compteur juste avant la sonnette TDT. QEMU traite les descripteurs et produit les interruptions. Sur le BSP, le gestionnaire existant contrôle le vecteur 0x56 et l’état ISR, actualise le suivi atomique puis effectue l’EOI. Il ne prend aucun verrou de port ou d’IPC supplémentaire. L’ordre EOI puis traitement différé découle du code sur ce BSP. Le lecteur ne sonde pas l’écriture EOI séparément.
@@ -20,7 +20,7 @@ Les deux générations des profils doubles sont observées par arrêts TCG et le
 
 | Dépôt / Repository | Révision mesurée / Measured commit |
 |---|---|
-| NovaOS | `ef834e2ea041f020f3eba5ad908b073146604091` |
+| NovaOS | `e5e285321c0dfda0f10842ae3a4b7f581d075b00` |
 | NovaKernel | `a419c3b953520d7e4a10a2dd74a0ae15193342de` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` |
@@ -53,7 +53,7 @@ Sur Darwin ARM64 et x86_64 Rosetta, par architecture, 54 tests réussis, deux t�
 
 ### Provenance des corrections
 
-Les cinq amorçages préparatoires à `3299a95ce37000a2f02e168774d526c1e59d6dc0` et les 25 du premier candidat `ec2fe27240cbc01970922a5ea8d408b5acbeeb90` sont séparés du bilan final. Le premier changement Kernel `4e6a4fa6e64fb1a0bfe990cc03ab31ff59396992` a décalé deux liens générés de `syscall.rs` (0x10043, 0x10045). Échec de régénération conservé. La commande privée déplacée dans `avis` rétablit les liens sans changement de SDK. La recette vérifie le registre avant chaque groupe. La collision d’import entre le lecteur hôte et `campagne.py` du lot 6 est reproduite puis corrigée hors ligne. Le lecteur vérifie maintenant le chemin chargé. L’avertissement de suppression des symboles du script de construction hôte (`rust-objcopy`, libLLVM introuvable) n’a pas empêché la construction des ELF contrôlés. Aucune modification de la chaîne d’outils.
+Les cinq amorçages préparatoires à `3299a95ce37000a2f02e168774d526c1e59d6dc0` et les 25 du premier candidat `cfd78bb68102bb596ce44b026bd49eee98cf7870` sont séparés du bilan final. Le premier changement Kernel `4e6a4fa6e64fb1a0bfe990cc03ab31ff59396992` a décalé deux liens générés de `syscall.rs` (0x10043, 0x10045). Échec de régénération conservé. La commande privée déplacée dans `avis` rétablit les liens sans changement de SDK. La recette vérifie le registre avant chaque groupe. La collision d’import entre le lecteur hôte et `campagne.py` du lot 6 est reproduite puis corrigée hors ligne. Le lecteur vérifie maintenant le chemin chargé. L’avertissement de suppression des symboles du script de construction hôte (`rust-objcopy`, libLLVM introuvable) n’a pas empêché la construction des ELF contrôlés. Aucune modification de la chaîne d’outils.
 
 ## Portée de clôture
 

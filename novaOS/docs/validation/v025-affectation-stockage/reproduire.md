@@ -6,25 +6,25 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `12c088d853aa921179c6a94ac486ffbbbec9a198` |
+| NovaOS départ / baseline | `9e3bc8695c474df388bef3552cc296dd67dde8fb` |
 | NovaKernel départ / baseline | `e603fad22d7bec854332311ec36810d490051a0b` |
 | NovaKernel passe / pass | `8dd270e8924e353356e6a667ce7a6f804575531f` |
 | NovaKernel superviseur / supervisor | `3dbf804e30b35f2234d4ce536a8919ec2c876594` |
 | NovaOS parcours / independent review | `b8fb30284e19b08d4c97119f3d73b11ff897efdb` |
 | NovaKernel intégré / integrated | `ae396dff56ba9bb69fea199a77187011b7dcf70e` |
-| NovaOS mesuré / measured | `a4c325e3abc64890da8dd44079df7d1de76af302` |
+| NovaOS mesuré / measured | `53c0cdac1d7083a6554c3e9766db2670a183196b` |
 | NovaDrivers | `af5747080584ada2f88130b2bdcec0f74b793dea` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
-Correctif du sélecteur / Selector fix · `6f730baae70bf01778bfeb98513fffff93d9cbbf`
+Correctif du sélecteur / Selector fix · `8d797c65e2fedea68729d17c9ced2a6211b24705`
 
-Lecteur de réception / Acceptance reader · `120bbb5355235272e1b5ebfe4fb7e0bdd305ecf9`
+Lecteur de réception / Acceptance reader · `788a2dcba6dd8c72399ef0131e580e47605bcac9`
 
 ## Vérifier sans démarrer · Offline replay
 
-Le lecteur conserve séparément la référence 12c088d8, les démarrages à a4c325e3 et la compilation corrigée à 6f730baa. Exécuter depuis NovaOS Foundation, sur la remise locale. Les archives privées sont nécessaires.
+Le lecteur conserve séparément la référence 9e3bc869, les démarrages à 53c0cdac et la compilation corrigée à 8d797c65. Exécuter depuis NovaOS Foundation, sur la remise locale. Les archives privées sont nécessaires.
 
-The reader distinguishes baseline 12c088d8, the two boots at a4c325e3 and the corrected build at 6f730baa. Run from this local delivery in the Foundation NovaOS repository with the private archives available.
+The reader distinguishes baseline 9e3bc869, the two boots at 53c0cdac and the corrected build at 8d797c65. Run from this local delivery in the Foundation NovaOS repository with the private archives available.
 
 ```zsh
 set -eu
@@ -46,7 +46,7 @@ for isa in arm64 x86_64;do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$d/relire.py" "$a" | cmp - "$a/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor e603fad22d7bec854332311ec36810d490051a0b ae396dff56ba9bb69fea199a77187011b7dcf70e
-git merge-base --is-ancestor 12c088d853aa921179c6a94ac486ffbbbec9a198 6f730baae70bf01778bfeb98513fffff93d9cbbf
+git merge-base --is-ancestor 9e3bc8695c474df388bef3552cc296dd67dde8fb 8d797c65e2fedea68729d17c9ced2a6211b24705
 ```
 
 ## Construction et essais hôtes · Build and host tests
@@ -68,7 +68,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble a4c325e3abc64890da8dd44079df7d1de76af302 "$S"
+assemble 53c0cdac1d7083a6554c3e9766db2670a183196b "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-affectation-stockage-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
@@ -138,7 +138,7 @@ point_hote;espace
 
 (
 S=$b/corrige
-assemble 6f730baae70bf01778bfeb98513fffff93d9cbbf "$S"
+assemble 8d797c65e2fedea68729d17c9ced2a6211b24705 "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -c "$a/verrous-final")
 cp "$S/components/.novacoreutils.json" "$a/recu-final.json"
 S=$b/corrige
@@ -217,9 +217,9 @@ if grep -E 'unexpected .cfg|^error' "$a"/{types-verif,passif-final}.log;then exi
 )
 ```
 
-Le refus initial de sélection figure dans `types-refus-a4c325e3.log`. Le vérifier hors ligne avec le premier bloc. La reproduction applique le contrôle strict uniquement au correctif. Le test `affectation_echappee` doit être rejeté par Rust avec E0521. Les profils de tests hôtes emploient des fixtures indépendantes. Les constructions passives s’arrêtent aux ELF.
+Le refus initial de sélection figure dans `types-refus-53c0cdac.log`. Le vérifier hors ligne avec le premier bloc. La reproduction applique le contrôle strict uniquement au correctif. Le test `affectation_echappee` doit être rejeté par Rust avec E0521. Les profils de tests hôtes emploient des fixtures indépendantes. Les constructions passives s’arrêtent aux ELF.
 
-The initial selector rejection is in `types-refus-a4c325e3.log`. Check it offline with the first block. Reproduction applies the strict check to the fix. Rust must reject `affectation_echappee` with E0521. Host profiles use independent fixtures. The passive builds stop at ELF files.
+The initial selector rejection is in `types-refus-53c0cdac.log`. Check it offline with the first block. Reproduction applies the strict check to the fix. Rust must reject `affectation_echappee` with E0521. Host profiles use independent fixtures. The passive builds stop at ELF files.
 
 ## Réception Q35 · Q35 acceptance
 
@@ -261,8 +261,8 @@ controle;espace
 [[ ! -e "$Q/inactif" && ! -e "$a/q35.log" && -e "$Q/entrees.json" && -e "$a/recu.json" ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 (cd "$S"; shasum -c "$a/verrous-final")
-git diff --exit-code 3a66b2c6942a3c2481f0750ab5495010df6219a0 HEAD -- novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
-git diff --exit-code 12c088d853aa921179c6a94ac486ffbbbec9a198 HEAD -- novaOS/user "$V/alias_nvme.py" "$V/registre_nvme.py" "$V/superviseur_nvme.py"
+git diff --exit-code 6b938cf6a6ec2e390bcf92b182fd14b79304c66f HEAD -- novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
+git diff --exit-code 9e3bc8695c474df388bef3552cc296dd67dde8fb HEAD -- novaOS/user "$V/alias_nvme.py" "$V/registre_nvme.py" "$V/superviseur_nvme.py"
 cmp "$V/titulaire_nvme_q35.py" "$S/$V/titulaire_nvme_q35.py"
 "$LAB" -B "$S/$V/confinement_local.py"
 "$py" -B - "$ref43/q35" "$Q" <<'PY' | tee "$a/chargeurs"
@@ -271,7 +271,7 @@ import json, hashlib, sys
 assert not sys.flags.optimize
 p,q=map(Path,sys.argv[1:])
 ref,cand=(json.loads((x/'entrees.json').read_bytes()) for x in (p,q))
-assert ref['revision']=='a48ee8e18b6da4a8e8704543d673fb1dd5d2aaca' and cand['revision']=='a4c325e3abc64890da8dd44079df7d1de76af302'
+assert ref['revision']=='dde856c720adddd1d6bc9f1f9b6bdc711902ea36' and cand['revision']=='53c0cdac1d7083a6554c3e9766db2670a183196b'
 assert len(ref['acteurs']) == 4 and cand['acteurs'] == ref['acteurs']
 def h(b):return hashlib.sha256(b).hexdigest()
 raw=(q/'limine/bin/BOOTX64.EFI').read_bytes()
@@ -353,6 +353,6 @@ The first block replays the original evidence. The next two reproduce this selec
 
 ## Comparaison des produits · Comparing products
 
-Pour le contrôle de reproductibilité, reconstruire la cible `nvme-registre-lab` à 6f730baa dans les mêmes chemins absolus que le premier produit, après préservation de ses empreintes et de ses deux ELF et retrait contrôlé de ses intermédiaires. Repartir d’une cible Cargo vide. Utiliser `llvm-objcopy --strip-all` comme dans `titulaire_nvme_q35.py`. Comparer les originaux et les ELF dépouillés avec `cmp`. La comparaison décisive figure dans `chemins-constants`. Le calcul exploratoire `ecarts-nvme` avait lu des octets à l’offset de .bss. Seul `sections` traite correctement cette section sans contenu dans le fichier.
+Pour le contrôle de reproductibilité, reconstruire la cible `nvme-registre-lab` à 8d797c65 dans les mêmes chemins absolus que le premier produit, après préservation de ses empreintes et de ses deux ELF et retrait contrôlé de ses intermédiaires. Repartir d’une cible Cargo vide. Utiliser `llvm-objcopy --strip-all` comme dans `titulaire_nvme_q35.py`. Comparer les originaux et les ELF dépouillés avec `cmp`. La comparaison décisive figure dans `chemins-constants`. Le calcul exploratoire `ecarts-nvme` avait lu des octets à l’offset de .bss. Seul `sections` traite correctement cette section sans contenu dans le fichier.
 
-For the reproducibility check, rebuild the 6f730baa `nvme-registre-lab` target at the original absolute paths after preserving the hashes and both ELF files and safely retiring intermediate outputs. Start with an empty Cargo target. Run `llvm-objcopy --strip-all` as in `titulaire_nvme_q35.py`. Compare each pair with `cmp`. See `chemins-constants`. The exploratory `ecarts-nvme` read bytes at the .bss offset. Only `sections` handles this section correctly as NOBITS.
+For the reproducibility check, rebuild the 8d797c65 `nvme-registre-lab` target at the original absolute paths after preserving the hashes and both ELF files and safely retiring intermediate outputs. Start with an empty Cargo target. Run `llvm-objcopy --strip-all` as in `titulaire_nvme_q35.py`. Compare each pair with `cmp`. See `chemins-constants`. The exploratory `ecarts-nvme` read bytes at the .bss offset. Only `sections` handles this section correctly as NOBITS.

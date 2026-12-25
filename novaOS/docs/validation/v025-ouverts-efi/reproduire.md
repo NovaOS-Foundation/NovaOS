@@ -6,13 +6,13 @@ Q35 x86_64 • 13 décembre 2026 • `codex/ethernet-pcie-v025` • `ethernet-oe
 
 | Dépôt ou étape / Repository or stage | Révision / Commit |
 |---|---|
-| NovaOS départ / baseline | `707df31506e84aea6b122888982ebd830e18cd6e` |
+| NovaOS départ / baseline | `1c6604c6d5893ce011d622fa54fb1762fe5b95f6` |
 | projection_invitee • PE | `e8c86aa186593a010cf9d510b29a223dc798c663` |
 | depot_invite • BSP | `d0e6a2b030f103645d11478af8e2ad40f6f12822` |
 | preuves_invitees • lecteurs / readers | `ec510d8779274cc84ae6abb586d35f254150b78d` |
-| NovaOS mesuré / executed | `0d9a643e7c7743699f574f3dc748d893cfc775f2` |
-| Consolidation / consolidated results | `e1132e5549f0cfd9ab7ead9de2bf3d3519231f62` |
-| Contrôle d’archive / archive completeness | `136eef83eeaf0e4fc999f9a3f14519acc6955417` |
+| NovaOS mesuré / executed | `8ed4b8c7629504127893d2187184d74098e99232` |
+| Consolidation / consolidated results | `54579fb7c9bcd5ae5da76366bb3e276e7f9af4ca` |
+| Contrôle d’archive / archive completeness | `c33083a7108ecb039d1536f145a05c2e2f81fcbb` |
 | NovaKernel | `5bfa0331eb14a83cca7db71db37523427254724f` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
@@ -27,7 +27,7 @@ EN. Three branches started from the same commit. The coordinator applied checked
 | ELF complet / full kernel | `6b8e6b92ac21efb8ebc2087cea3f5ff63516dbc564f55484f48a68c22f7525f5` |
 | NOVAOS.ELF chargé / loaded | `cc178ba65f43d70b492f094b2a3f45ec277c4487856cd12885f832b40f91acf1` |
 | acteur.elf • Ring 3 | `ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3` |
-| resultats.json | `3b78892838c664e3c70cc1029a432d3e1950f00611a3c4cf5dd14a2e24cd6cb4` |
+| resultats.json | `013c0134d00349be9e4aa36d2b7289aab6380f5e9fbdeba78aa7fe9defababde` |
 | MANIFESTE • 428 fichiers / files | `380a8c7d422db5578c65f79f4b216d9cd6f1d979430934cf14ed80fb4fe30d73` |
 
 FR. Conserver les références privées au lieu de dupliquer les images. Pour chaque série, `empreintes`, `retrait.json`, les entrées, la configuration, les journaux du même démarrage et, en v4/v5, la réponse QMP suffisent à la relecture. Les sorties de `mutations.zsh` sont séparées par série et ISA. Les contrôles d’inventaire et de conservation laissent les empreintes des quatorze images retirées dans `inventaire-final`. Les scripts privés des agents et les premières observations sont dans `agents/`, `lecteurs-hotes.log`, `incident-sondes` et `sondes-initial.json`. Les empreintes des contenus uniques servent de noms dans `sondes.zip`.
@@ -67,7 +67,7 @@ set -o pipefail
 umask 077
 t=$(cd ../../.. && pwd -P)
 ref=$t/OS-archives/v025-ouverts-1213
-mesure=0d9a643e7c7743699f574f3dc748d893cfc775f2
+mesure=8ed4b8c7629504127893d2187184d74098e99232
 [[ "$(git rev-parse HEAD)" = "$mesure" && -z "$(git status --porcelain)" ]]
 [[ "$(git -C ../NovaKernel rev-parse HEAD)" = 5bfa0331eb14a83cca7db71db37523427254724f ]]
 [[ "$(git -C ../NovaDrivers rev-parse HEAD)" = 7929b2b5ab7454f6ccdde8e34993b20811839247 ]]

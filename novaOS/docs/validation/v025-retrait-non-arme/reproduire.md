@@ -4,7 +4,7 @@
 
 | Dépôt / Repository | Témoin / Baseline | Mesuré / Measured |
 |---|---|---|
-| NovaOS | `44ffe6dcd4f0de629f6fa2e35c8fe46acce67a4e` | `4c040d120710fff9a0dc04d2aa9a077cc9e3e7cd` |
+| NovaOS | `439764ca11c9a99b2c9cca3aee4e3515b5cef7df` | `2ffa3c7c259c56e002196318246a1faad2431cd3` |
 | NovaKernel | `0ba3c14ae30ef643833912215eaeffddab92cc09` | `ecffd2ac6f36e5bd0c86c276f683efe614f26202` |
 | NovaDrivers | `e166f119f2294446e3767ccb8ce14d7d8847be97` | Identique / unchanged |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | Identique / unchanged |
@@ -31,7 +31,7 @@ espace
 mkdir "$b" "$a"
 mkdir "$b/tmp" "$b/OS-build"
 controle
-assemble 44ffe6dcd4f0de629f6fa2e35c8fe46acce67a4e "$b/temoin" >"$a/assemblage-avant"
+assemble 439764ca11c9a99b2c9cca3aee4e3515b5cef7df "$b/temoin" >"$a/assemblage-avant"
 cp "$b/temoin/components/.novacoreutils.json" "$a/recu-avant.json"
 (cd "$b/temoin"; "$py" -B components/novacoreutils.py check) >"$a/check-avant" 2>&1
 shasum -a 256 "$D/"*.zsh "$J/"{construire,passif}.zsh "$C" "$I/env.zsh" "$V"/reservation{.py,_cas.rs,_hote.rs,_ipc.rs} >"$a/fige"

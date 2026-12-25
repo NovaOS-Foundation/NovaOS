@@ -7,11 +7,11 @@
 - Dynabook I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.
 - MSI E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.
 
-Les observations passives sur `e61efb0e` gardent leur portée initiale.
+Les observations passives sur `7fde4fa2` gardent leur portée initiale.
 
 ## Ce que le noyau a vérifié
 
-Le profil privé `nvme-titulaire-lab` prolonge le profil de lecture `nvme-vues-lab`. Il exclut les profils OEM, les entrées physiques et les autres compositions. Le candidat NovaOS `e6fbb86f` emploie NovaKernel `c2f783ab`. Les cinq démarrages ont chargé le même ELF sur Q35 x86_64, deux vCPU, 256 Mio, sans NIC et avec un disque synthétique en lecture seule quand le contrôleur est présent.
+Le profil privé `nvme-titulaire-lab` prolonge le profil de lecture `nvme-vues-lab`. Il exclut les profils OEM, les entrées physiques et les autres compositions. Le candidat NovaOS `2a62731d` emploie NovaKernel `c2f783ab`. Les cinq démarrages ont chargé le même ELF sur Q35 x86_64, deux vCPU, 256 Mio, sans NIC et avec un disque synthétique en lecture seule quand le contrôleur est présent.
 
 1. `sched/process/nvme.rs::session` crée le [Child de contrôle](../../../user/nvme_titulaire.rs) après le groupe de stockage. Le noyau lui donne une racine SEND seule, désignée par le canal d’amorçage. Le processus vérifie son niveau de privilège, constate le refus de RECEIVE et envoie son PID et son niveau. Le noyau contrôle l’origine, la taille et la valeur du message. La génération vient du nœud de la table IPC. Aucune clé de canal ne sort dans les traces.
 2. Dans `exercise`, les contrôles du [plan I219](../v025-voisin-invite/README.md) et du domaine NVMe précèdent le rapprochement. Le BAR de stockage couvre 16 Kio. Les deux feuilles CPU couvrent 8 Kio. La proposition TGP décrit les seuls décalages `0` et `0x5000`. La vérification des tables du nouveau processus ne trouve aucun alias des cadres privés du stockage. Aucune page Ethernet n’est installée.

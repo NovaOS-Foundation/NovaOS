@@ -6,9 +6,9 @@
 
 | Composant / Component | Référence / Revision |
 |---|---|
-| NovaOS départ / baseline | `6f6e164099dd3b8a778d8d1f422413d6b064a8e3` |
-| NovaOS hôtes / host | `5078ce2b9fcbd0ae00d305263a87970b677c3df7` |
-| NovaOS Q35 / guest | `1679e1cc57e8ee8afa775457ac1d91ba5c148502` |
+| NovaOS départ / baseline | `4c078a875ed7a5f390310234c3dd94d50e974d1c` |
+| NovaOS hôtes / host | `0fc25f9b7b61179a66d97bc75d211b3b4266d6c3` |
+| NovaOS Q35 / guest | `a02fa8fdade9280b304061cf3fc8fd2bea294661` |
 | NovaKernel départ / baseline | `ef70e4e4ce7614cf43fd6e49e8433cf14bc1a556` |
 | NovaKernel agent provenance / origin agent | `09887e7237fe83880339aad1e4fb507461b4e3ac` |
 | NovaKernel agent durée / lifetime agent | `90dd4731b2b7b249adb3685f11862e8f063ddd5f` |
@@ -43,14 +43,14 @@ for isa in arm64 x86_64; do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$dossier/relire.py" "$archive" | cmp - "$archive/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor ef70e4e4ce7614cf43fd6e49e8433cf14bc1a556 9abc9382443319f1e8ba5dac765bf50184740447
-git merge-base --is-ancestor 6f6e164099dd3b8a778d8d1f422413d6b064a8e3 1679e1cc57e8ee8afa775457ac1d91ba5c148502
+git merge-base --is-ancestor 4c078a875ed7a5f390310234c3dd94d50e974d1c a02fa8fdade9280b304061cf3fc8fd2bea294661
 ```
 
 ## Contrôles sur hôte · Host checks
 
-**FR** — La réception hôte utilise `5078ce2b`. Les scripts Python appellent les exécutables Rust ARM64 natifs puis x86_64 sous Rosetta. Le contrôle des types cible x86_64-unknown-none. Les rapports optiques sont seulement relus. Maintenir 30 Gio libres et conserver les preuves utiles avant de nettoyer les répertoires propres à cette reproduction.
+**FR** — La réception hôte utilise `0fc25f9b`. Les scripts Python appellent les exécutables Rust ARM64 natifs puis x86_64 sous Rosetta. Le contrôle des types cible x86_64-unknown-none. Les rapports optiques sont seulement relus. Maintenir 30 Gio libres et conserver les preuves utiles avant de nettoyer les répertoires propres à cette reproduction.
 
-**EN** — Host acceptance uses `5078ce2b`. The Python harnesses run native ARM64 and Rosetta x86_64 Rust executables. Type checks target x86_64-unknown-none. Existing optical reports are read offline. Reserve 30 GiB free and preserve useful evidence before cleaning only this reproduction’s temporary directories.
+**EN** — Host acceptance uses `0fc25f9b`. The Python harnesses run native ARM64 and Rosetta x86_64 Rust executables. Type checks target x86_64-unknown-none. Existing optical reports are read offline. Reserve 30 GiB free and preserve useful evidence before cleaning only this reproduction’s temporary directories.
 
 ```zsh
 set -eu
@@ -64,7 +64,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$CARGO_TARGET_DIR"
-assemble 5078ce2b9fcbd0ae00d305263a87970b677c3df7 "$S"
+assemble 0fc25f9b7b61179a66d97bc75d211b3b4266d6c3 "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 for isa in arm64 x86_64; do
   run /usr/bin/arch "-$isa" /usr/bin/python3 -B novaOS/tests/nvme_emprunt_test.py -v
@@ -116,7 +116,7 @@ espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$b/OS-build"
 controle
-assemble 1679e1cc57e8ee8afa775457ac1d91ba5c148502 "$S"
+assemble a02fa8fdade9280b304061cf3fc8fd2bea294661 "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 run sh -ec 'cd novaOS
 export DYLD_FALLBACK_LIBRARY_PATH="$("$RUSTC" --print sysroot)/lib"
@@ -178,9 +178,9 @@ controle
 
 ## Incidents et clôture · Incidents and closeout
 
-**FR** — La première liaison depuis la racine avec `--manifest-path` ignorait les options statiques locales et a échoué sur R_X86_64_64. Construire depuis `novaOS`. À `5078ce2b` le CD client écrasait la clé du binaire client dans le reçu. `entrees-pre1.json` et `refus-pre1` conservent le contre-exemple. À `1679e1cc`, les quatre empreintes ont leur propre section relue après sérialisation et avant démarrage. Le répertoire du chargeur manquait au début de la deuxième préparation, désormais créé explicitement. Les deux assemblages contenaient les mêmes quatre acteurs, mais 466 660 octets de `.rodata` différaient. La cause complète de ces écarts n’est pas attribuée. Seul le second produit a démarré. Un avertissement de `rust-objcopy` sur le script de construction hôte a été résolu en donnant à la commande interne le répertoire de libLLVM du sysroot. La reconstruction au même chemin, sans cet avertissement, a reproduit les deux ELF à l’octet près (`reconstruction`, `verification-q35.log`). Aucun réglage persistant.
+**FR** — La première liaison depuis la racine avec `--manifest-path` ignorait les options statiques locales et a échoué sur R_X86_64_64. Construire depuis `novaOS`. À `0fc25f9b` le CD client écrasait la clé du binaire client dans le reçu. `entrees-pre1.json` et `refus-pre1` conservent le contre-exemple. À `a02fa8fd`, les quatre empreintes ont leur propre section relue après sérialisation et avant démarrage. Le répertoire du chargeur manquait au début de la deuxième préparation, désormais créé explicitement. Les deux assemblages contenaient les mêmes quatre acteurs, mais 466 660 octets de `.rodata` différaient. La cause complète de ces écarts n’est pas attribuée. Seul le second produit a démarré. Un avertissement de `rust-objcopy` sur le script de construction hôte a été résolu en donnant à la commande interne le répertoire de libLLVM du sysroot. La reconstruction au même chemin, sans cet avertissement, a reproduit les deux ELF à l’octet près (`reconstruction`, `verification-q35.log`). Aucun réglage persistant.
 
-**EN** — The initial root build with `--manifest-path` missed local static flags and failed with R_X86_64_64. Build from `novaOS`. At `5078ce2b` the client CD replaced the binary’s key in the receipt. The counterexample remains in `entrees-pre1.json` and `refus-pre1`. At `1679e1cc` all four hashes are stored separately and verified after serialization and before boot. The second preparation initially lacked the loader directory, now created explicitly. The four actors matched between builds while 466,660 bytes in `.rodata` differed. The full cause of this difference is undetermined. Only the second product booted. Setting the sysroot libLLVM path inside the build command fixed a host build script `rust-objcopy` warning. A clean rebuild at the same path reproduced both ELF files byte for byte (`reconstruction`, `verification-q35.log`). No persistent settings changed.
+**EN** — The initial root build with `--manifest-path` missed local static flags and failed with R_X86_64_64. Build from `novaOS`. At `0fc25f9b` the client CD replaced the binary’s key in the receipt. The counterexample remains in `entrees-pre1.json` and `refus-pre1`. At `a02fa8fd` all four hashes are stored separately and verified after serialization and before boot. The second preparation initially lacked the loader directory, now created explicitly. The four actors matched between builds while 466,660 bytes in `.rodata` differed. The full cause of this difference is undetermined. Only the second product booted. Setting the sysroot libLLVM path inside the build command fixed a host build script `rust-objcopy` warning. A clean rebuild at the same path reproduced both ELF files byte for byte (`reconstruction`, `verification-q35.log`). No persistent settings changed.
 
 | NovaOS / NovaKernel / NovaDrivers / NovaNet | Totaux / Counts |
 |---|---|

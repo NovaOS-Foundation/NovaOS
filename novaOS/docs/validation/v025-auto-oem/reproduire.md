@@ -4,12 +4,12 @@
 
 | Dépôt / Repository | Base | Agents | Mesuré / Measured |
 |---|---|---|---|
-| NovaOS | `aee472e11825ac5c9628be6b1597f6fc0086ff6b` | `ed5d29aa194dcd375008e189d09806d9aad190b9` · `74384b95ecb7a3783eae5aba7525ff424a9bf2f2` | `298dc25f03519ccd9299c81ea8d09445fcb0a910` |
+| NovaOS | `78076c9aa35f43e13ba48e76d125de8aa93d8422` | `ed5d29aa194dcd375008e189d09806d9aad190b9` · `74384b95ecb7a3783eae5aba7525ff424a9bf2f2` | `67310f6c4afcb75981feb540aa8a76a78e99c386` |
 | NovaKernel | `85489a8933ca5cfac275fbc17e5eaae7636bb584` | `85e459730b6a60b38ec069856dcf801708bf4062` | `8260ac4b55288cfa0de4c58c8ec0702fb7eb1cba` |
 | NovaDrivers | `502eb355bd705beff6cd2f15ecfe7626af1fe7e9` | `bfc27af4bd2927f940995835d8aed029dcbfdd55` | `21f8e9b4b9308dd9784a4d3df9f22a5fac7ddcc2` |
 | NovaNet | `49ce100194e023f55b8c1f25c69ec48801125ae6` | — | `49ce100194e023f55b8c1f25c69ec48801125ae6` |
 
-Branche locale `codex/ethernet-pcie-v025`. Pilote, courtier (Kernel et NovaOS) et preuves ont travaillé en parallèle. Quatre diffs de parents directs, reprise sans fusion, identité par fichier vérifiée. Le coordinateur détient `acteur.rs`, `Cargo.toml`, `build.rs`, les deux sélections de profil et les verrous Drivers et Kernel. Les sept autres verrous restent identiques. La pointe de remise ajoute uniquement le présent dossier. La référence précédente des ELF est `66edfe225d2b05294b5235dbeb3757ff465814f9`, avec lecteurs `b3784878a1fffa0475b4be38b158b46b0e8371a7` et remise `aee472e11825ac5c9628be6b1597f6fc0086ff6b`.
+Branche locale `codex/ethernet-pcie-v025`. Pilote, courtier (Kernel et NovaOS) et preuves ont travaillé en parallèle. Quatre diffs de parents directs, reprise sans fusion, identité par fichier vérifiée. Le coordinateur détient `acteur.rs`, `Cargo.toml`, `build.rs`, les deux sélections de profil et les verrous Drivers et Kernel. Les sept autres verrous restent identiques. La pointe de remise ajoute uniquement le présent dossier. La référence précédente des ELF est `20e9675d8c7a280d316ea837eddb4e9ab3c8d9c3`, avec lecteurs `ff95e5f2f2b1fa46836076da7ed8f8c9c50a0d72` et remise `78076c9aa35f43e13ba48e76d125de8aa93d8422`.
 
 The four agent commits have direct parents at the stated bases. File equality was checked after local integration without branch merges. The coordinator owns the guest actor, build and profile switches, and the two changed provider pins. Seven other locks are unchanged. The delivery commit adds only this directory. The previous measured, reader and documentation revisions are listed above.
 
@@ -42,7 +42,7 @@ V=novaOS/tests/vtd_natif
 
 ## Reproduction contrôlée · Controlled replay
 
-Utiliser des dépôts Foundation propres aux quatre révisions mesurées, un nom de lot neuf sous OS-build/NovaOS et une archive neuve. Conserver séparément les preuves d'origine. Le chemin de construction change avec le nom du lot. Mesurer les nouveaux ELF et comparer les PT_LOAD sans transposer leurs résultats. `LIM` désigne Limine 10.8.5, `PRECEDENT` l'archive vérifiée `v025-renego-1212` et `VITESSES` l'archive `v025-vitesses-1212` pour l'implantation 82574L. Pour les deux témoins hybrides uniquement, l'acteur épinglé par `retrait.py` provient de `v025-quatre-blocs-1212/elf-2/acteur.elf` (mesuré à `364129b5caa23b1486e0134730fc8281530667b9`). Seul `hybride-fixe.zsh` est retenu. Le brouillon `hybride.zsh` n'a pas été exécuté. Ne pas exécuter les scripts de retrait propres à la cible d'origine sur un autre chemin.
+Utiliser des dépôts Foundation propres aux quatre révisions mesurées, un nom de lot neuf sous OS-build/NovaOS et une archive neuve. Conserver séparément les preuves d'origine. Le chemin de construction change avec le nom du lot. Mesurer les nouveaux ELF et comparer les PT_LOAD sans transposer leurs résultats. `LIM` désigne Limine 10.8.5, `PRECEDENT` l'archive vérifiée `v025-renego-1212` et `VITESSES` l'archive `v025-vitesses-1212` pour l'implantation 82574L. Pour les deux témoins hybrides uniquement, l'acteur épinglé par `retrait.py` provient de `v025-quatre-blocs-1212/elf-2/acteur.elf` (mesuré à `f81e2080ec302504aa7c81ccf00f80c838494735`). Seul `hybride-fixe.zsh` est retenu. Le brouillon `hybride.zsh` n'a pas été exécuté. Ne pas exécuter les scripts de retrait propres à la cible d'origine sur un autre chemin.
 
 Use clean Foundation checkouts at the measured revisions, fresh output and archive directories, the pinned Limine input and the two verified prior archives. The new build path can affect product identity. Compare the newly measured executables before transferring any result. The hybrid recipe requires the historical actor pinned by `retrait.py` from the directory above. Only `hybride-fixe.zsh` ran. Never reuse the original cleanup script on a different target.
 
@@ -53,7 +53,7 @@ umask 077
 : ${LOT:?} ${PREUVES:?} ${ARCHIVE:?} ${LAB:?} ${LIM:?} ${PRECEDENT:?} ${VITESSES:?}
 export LOT PREUVES ARCHIVE LAB LIM PRECEDENT VITESSES
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
-mesure=298dc25f03519ccd9299c81ea8d09445fcb0a910
+mesure=67310f6c4afcb75981feb540aa8a76a78e99c386
 [[ $(git rev-parse HEAD) = "$mesure" && -z $(git status --porcelain) ]]
 [[ ! -e "$a" && ! -L "$a" && ! -e "$b" && ! -L "$b" ]]
 espace

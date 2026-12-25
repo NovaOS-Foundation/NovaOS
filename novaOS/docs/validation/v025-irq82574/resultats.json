@@ -2,7 +2,7 @@
   "NovaDrivers": "e166f119f2294446e3767ccb8ce14d7d8847be97",
   "NovaKernel": "a419c3b953520d7e4a10a2dd74a0ae15193342de",
   "NovaNet": "2ec802c3eac30bafda509eaa32a383b2714567de",
-  "NovaOS": "ef834e2ea041f020f3eba5ad908b073146604091",
+  "NovaOS": "e5e285321c0dfda0f10842ae3a4b7f581d075b00",
   "avis.json": "1fbfd508f5dce8158b3180faf93b4cb27889c14b0eef9500f516e86fdce6f757",
   "complet": {
     "cas": {
@@ -888,7 +888,7 @@
         "delai"
       ],
       "recu": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
-      "revision": "ef834e2ea041f020f3eba5ad908b073146604091"
+      "revision": "e5e285321c0dfda0f10842ae3a4b7f581d075b00"
     },
     "retrait": "c0b1857792dd5baf8e749e3749f24c5c8a4e8f55e8515fe0586090cb9c1e4bc9"
   },
@@ -1255,7 +1255,7 @@
       }
     },
     "recu": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
-    "revision": "ef834e2ea041f020f3eba5ad908b073146604091"
+    "revision": "e5e285321c0dfda0f10842ae3a4b7f581d075b00"
   },
   "matrice": {
     "cas": {
@@ -2669,7 +2669,7 @@
         "multi-neuf-131072"
       ],
       "recu": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
-      "revision": "ef834e2ea041f020f3eba5ad908b073146604091"
+      "revision": "e5e285321c0dfda0f10842ae3a4b7f581d075b00"
     },
     "retrait": "539bdbd9ee96666a20921ab7cf9a596705345d39d65ff2e415bb2bc2c66759c6"
   },
@@ -2892,7 +2892,7 @@
         "multi-pendant-msix"
       ],
       "recu": "60577e6a1149f54508a8e643af315d6dce610f1c48ae023e9599286c45faf8d4",
-      "revision": "ef834e2ea041f020f3eba5ad908b073146604091"
+      "revision": "e5e285321c0dfda0f10842ae3a4b7f581d075b00"
     },
     "retrait": "4bbf59d68a1e8136cdf2369aa0254bcf1bcba538783b817662c50f52a328e0a4"
   }

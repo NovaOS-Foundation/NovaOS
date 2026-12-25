@@ -70,7 +70,7 @@ Le nom peut changer. Le port ne distingue pas deux clés identiques. Au moindre 
 
 Names may change and a port cannot distinguish identical sticks. Start identification and consent over after any doubt, change or reconnection. Never reuse a remembered number. The Mac check now accepts either whole-disk boolean and requires agreement when both exist. The old check rejected a valid WholeDisk-only report. The EFI image is unchanged.
 
-Le premier lecteur de `e7fd1dfc68e6682445c74ae1fd11f57efc95c441` refusait cet inventaire. Rejouer les deux tests d’identité depuis la racine sur données fictives. / The original reader rejected this inventory. Replay both identity tests from the root with synthetic inputs only.
+Le premier lecteur de `9ec99c4d6c39d2a7ab3a5357287c667ef34499bc` refusait cet inventaire. Rejouer les deux tests d’identité depuis la racine sur données fictives. / The original reader rejected this inventory. Replay both identity tests from the root with synthetic inputs only.
 
 ```sh
 (cd novaOS/boot/passif-cible && python3 -B -m unittest -v tests_image.Essais.test_support tests_image.Essais.test_disque_entier_macos)

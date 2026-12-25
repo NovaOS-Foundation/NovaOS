@@ -7,7 +7,7 @@ import re
 import sys
 import runpy
 
-OS = "215f91dd7862122675aaa1164b06d0cef9f9fcb1"
+OS = "91f8a2671c09c396500deb93cbfc90648d08ad20"
 NOYAU = "62e8dc4c498f5fa09706b10ba62edcb6f3523b57"
 DOSSIER = Path(__file__).resolve().parent
 
@@ -108,7 +108,7 @@ def serie(texte):
 
 
 def versions(avant, apres):
-    exiger(avant["novaOS"] == "c214cb984c0bcd4fb404ae962bc4a1f9e618ee8b"
+    exiger(avant["novaOS"] == "3837f98f3d0a1782f5db2303b6aed276c3155270"
            and avant["novaKernel"]["commit"] == "baefdd93792ba07eea714bb2304108d848779c3c", "base")
     exiger(apres["novaOS"] == OS and apres["novaKernel"]["commit"] == NOYAU, "révisions")
     exiger(avant.keys() == apres.keys() and len(avant) == 10, "assemblage")

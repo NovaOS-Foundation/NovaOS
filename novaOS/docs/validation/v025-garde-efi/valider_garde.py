@@ -254,7 +254,7 @@ def evenements(cas):
     return e
 
 
-REV = "c757b9e95d428e989c7e7bedc89a1b60d43bad81"
+REV = "afe2c49f3ddb6ae1d2c7d7f7dd351d06a6037418"
 
 
 def moteur(lignes, cas):

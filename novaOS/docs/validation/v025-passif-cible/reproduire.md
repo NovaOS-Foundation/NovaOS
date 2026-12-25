@@ -4,13 +4,13 @@
 
 ## Entrées / Inputs
 
-* Base NovaOS `e7d90056a01498eb9e8dc2a12077b844c1cd8817`. Sources de l’image, compilation, tests hôtes et premier précontrôle à `e7fd1dfc68e6682445c74ae1fd11f57efc95c441`. Les révisions suivantes du banc ne changent aucun octet d’entrée de l’EFI.
-* Série à `f42867f9a680d11ce51aaf6c2f86b3254e21a76b`. Le premier précontrôle à e7fd1dfc refusait le répertoire partagé Homebrew lié, avant toute copie ou VM. La correction résout exclusivement le code OVMF, vérifie son SHA épinglé, transmet ce chemin à QEMU et maintient le refus des liens d’image. Régression sur arborescence fictive avec altération. Aucun changement de la politique des magasins.
-* Profil VGA et registre à `4b9f1c283713ed206f64e6f97da5c45f630ba96f`. La capture graphique complète la série pour vérifier la lisibilité de la photo. Les deux profils ont utilisé les mêmes images. Le dossier de rapport suivant est documentaire.
+* Base NovaOS `62f2a276ddb590423bc98450569253da5017adce`. Sources de l’image, compilation, tests hôtes et premier précontrôle à `9ec99c4d6c39d2a7ab3a5357287c667ef34499bc`. Les révisions suivantes du banc ne changent aucun octet d’entrée de l’EFI.
+* Série à `6bf9d5bc56c37243f9f615bfb815e2f89abdec0e`. Le premier précontrôle à 9ec99c4d refusait le répertoire partagé Homebrew lié, avant toute copie ou VM. La correction résout exclusivement le code OVMF, vérifie son SHA épinglé, transmet ce chemin à QEMU et maintient le refus des liens d’image. Régression sur arborescence fictive avec altération. Aucun changement de la politique des magasins.
+* Profil VGA et registre à `3949711a432eaf444bfcca1b3bdf3fa1a295c2ff`. La capture graphique complète la série pour vérifier la lisibilité de la photo. Les deux profils ont utilisé les mêmes images. Le dossier de rapport suivant est documentaire.
 * Neuf verrous identiques à la base, dont NovaKernel `611a839e372d97808c9aa6c6f798a5481b02779b` et NovaDrivers `47431f0f910694e1ab6a755df5bb16928d593032`. Aucun lien de l’EFI avec ces pilotes ou ce noyau. Aucun remplacement par une pointe mobile. Les seules sources applicatives sont dans [passif-cible](../../../boot/passif-cible).
 * Mac ARM64, Rust/Cargo 1.99.1, rustc 58cf8f9c35b355199727627d07ae34a4e2846d67, r-efi 6.0.0 verrouillé, Python 3.15.2, Python du banc 3.12.16 avec virt-firmware, QEMU 11.1.4. EFI PE32+ x64 sans signature, import ou débogage, horodatage nul. Conserver les notices MIT NovaOS et r-efi dans l’ESP et les notices de la bibliothèque Rust de cette chaîne avec la livraison privée.
 
-Build and host tests ran at e7fd1dfc. The first preflight incorrectly rejected the Homebrew directory link before any copy or boot. Regression at f42867f9 permits resolution only for the pinned OVMF code, checks its digest and still rejects linked images. Serial tests ran there. VGA capture and registry checks ran at 4b9f1c28. Later documentation leaves EFI inputs unchanged. Keep bundled MIT notices and accompanying Rust library notices. No kernel or NIC driver is linked into this x64 application.
+Build and host tests ran at 9ec99c4d. The first preflight incorrectly rejected the Homebrew directory link before any copy or boot. Regression at 6bf9d5bc permits resolution only for the pinned OVMF code, checks its digest and still rejects linked images. Serial tests ran there. VGA capture and registry checks ran at 3949711a. Later documentation leaves EFI inputs unchanged. Keep bundled MIT notices and accompanying Rust library notices. No kernel or NIC driver is linked into this x64 application.
 
 ## Construction / Build
 

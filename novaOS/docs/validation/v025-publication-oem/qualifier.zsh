@@ -4,7 +4,7 @@ umask 077
 : ${OEM:?} ${RAPPORTS:?}
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 D5=novaOS/boot/diagnostic-5u
-rev=9c86a656fb4f6614a7bb217b8e67a40e40ea1201
+rev=59a6b165937af3fbe66654ea8c1fc71240ab8a7d
 [[ ! -e "$S" ]]
 espace >>"$a/espace"
 assemble "$rev" "$S" >"$a/assemble"

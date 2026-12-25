@@ -10,7 +10,7 @@
 
 | Repository | Input | Measured revision |
 |---|---|---|
-| NovaOS | `4bfc690aa33b86c895271137e64657f04b949c1d` | `c35e55964afb4134a7911ac7976cf64718d09d21` |
+| NovaOS | `cbac2d3da94683979d83eb0f5b7497ae2df34302` | `b20858a0a8deb0161288deecc7cae19ae0a8ea8a` |
 | NovaKernel | `9cc9c69281eee7779f35d799af0bd381fbe0d322` | `8f20c7d3343b677b14e77ed3fcb4fbda40269d5c` |
 | NovaDrivers | `b45d81074acc65425c54c52d57370d24b0d0ab0e` | unchanged |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | unchanged |
@@ -50,6 +50,6 @@ Only the first read is accepted in the five incidents. The kernel stops new subm
 - 598 altered trace copies rejected on the new profile. Four reader regression tests. During development the oracle calculated 4 instead of 1 for SQ creation, conflated the expiry buffer with the final snapshot and expected zero invalid reads even in the out-of-range case. Corrections require the distinct observations. These reader mistakes predate its first commit. A nested build location was refused and corrected without changing the rule.
 - Six additional historical PCIe boots at 384 MiB retain decisions 3, 11 and 15. Two further boots exercise Ethernet lot 4 at 384 MiB in Q35 Ring 3 and ArmVirt/GICv2 EL0. Ten generations, 1,771 matching BAIL lines and 783 + 30 rejected alterations per ISA. TGP/ALX queues remain modelled. Previous performance results retain their original scope.
 - Native Darwin ARM64 and x86_64 under Rosetta. Eleven resource tests including three series tests, one table test and Ethernet and handover checks per ISA. Nine locked providers, two chain tests, nine common tests, registry and FR/EN sheets, 257 functions and 48 selectors retained. All 70 PCIe refusals match. No NovaSDK or public ABI change.
-- Preparatory runs at `7c09083e` and `918f3d96` are kept separately. The latter compares expiry and post-observation state. Counts above refer only to the final technical candidate. No full boot menu, UTM, earlier Ethernet profile, large Ethernet RAM or Arm guest storage sweep. The new path is x86 Q35 only. Menus, Live profiles and Ethernet transport are unchanged. Physical boot validation remains required before any affected integration.
+- Preparatory runs at `88c95521` and `697584f1` are kept separately. The latter compares expiry and post-observation state. Counts above refer only to the final technical candidate. No full boot menu, UTM, earlier Ethernet profile, large Ethernet RAM or Arm guest storage sweep. The new path is x86 Q35 only. Menus, Live profiles and Ethernet transport are unchanged. Physical boot validation remains required before any affected integration.
 
 One BSP, one storage function, eight NVMe entries without wrap or one AHCI slot, one operation at a time and 512-byte sectors bound this reproducible experiment. No production capacity or other geometry is admitted. Server service requires discovery, bounded quotas, concurrency and recovery qualification. No physical test, USB media, firmware change, publication or merge. Freeze `33bfa7c6` retained.

@@ -409,7 +409,7 @@
     "tree": "b50fde6dbc3b2ba56b02c0bf73bcccf9ba1f10e1"
   },
   "NovaOS": {
-    "commit": "70d6012cc9c5affa91d93de408161cbc834d8d83",
+    "commit": "52ee1d16665d118038d2b009beda8d1a4f6589cf",
     "paths": {
       "components/check_sdk_registry.py": {
         "lines": {
@@ -663,7 +663,7 @@
         "lines": {
           "1": "# P25-2 · Observations physiques du 10 décembre 2026"
         },
-        "sha256": "c716fb66fe76ba46b20dbe66b035c251a19811707b991bf8faceeaa9834d7f9d"
+        "sha256": "1529c011a2211d4534be8299890215dcb00e1437cf22c5f493db2df0b9438f4f"
       },
       "novaOS/docs/validation/v025-p25-2b/resultats/README.md": {
         "lines": {
@@ -675,7 +675,7 @@
         "lines": {
           "1": "# PCIe v0.25.0 · maintien du stockage pendant un retrait ciblé"
         },
-        "sha256": "3d414143e2f3d0fe042c4280b193932cbe530a73edfa83f2e4e9f2413aa79efe"
+        "sha256": "c65a911fe472049c44f0c658207682e6d3688ca121b326a65c48c5ebb1fbb799"
       },
       "novaOS/docs/validation/v025-pcie-voisins/roadmap.md": {
         "lines": {
@@ -687,7 +687,7 @@
         "lines": {
           "1": "# SPDX-License-Identifier: MIT"
         },
-        "sha256": "4b9a5be237e665c1ff885a6c46ec2a5583fdcba54a3bd55ebf75547051dda9dd"
+        "sha256": "70c470b3bde51fb1ea0958d40637a097331e3a681cba07278b0e5d203351d18c"
       },
       "novaOS/docs/validation/v025-retrait-efi/README.md": {
         "lines": {
@@ -699,7 +699,7 @@
         "lines": {
           "1": "# Ethernet v0.25.0 · Ce que les trajets PCIe permettent de prouver"
         },
-        "sha256": "c53128a8e997152ae2a37aca3a0c461f11756e0cb0960f9d213d52901b6b3b35"
+        "sha256": "377849ce92639a2f1836cc9c2c102ecad17189663147cf346003f5fcc286faf7"
       },
       "novaOS/scripts/esp_installation.py": {
         "lines": {

@@ -1,7 +1,7 @@
 {
   "msi": "9612fa27b078a8433d34acb0b5c0e7ea4a2e88eec7faabd409b1f4a088c17acb",
   "memoire": {
-    "lanceur": "959fd1660f55b8968d4a38bd6e3012bdfb36b6c3",
+    "lanceur": "b1213ff0958675efc1aab36b0fea2e15606a855c",
     "image": "a90fd090838c9e4826d2ebf5f97035c63aa43709fbb21700808ca7c75b76d0e1",
     "passages": [
       {
@@ -36,7 +36,7 @@
       }
     ]
   },
-  "revision": "4d965cef5b96d13dc2a78cd4ffa49e1eaf94cf72",
+  "revision": "0366d91813ca0de08e2aa53bd6258ffa8a3f6a1e",
   "noyau": "5c0442fac7b6393672a5ae4b66725bbb85b2327e11cada61e34586e003fd67c4",
   "pilote": "4ffd40aadc97596e728c943437d6189daa559792e821d10028b5606046fac467",
   "ovmf": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",

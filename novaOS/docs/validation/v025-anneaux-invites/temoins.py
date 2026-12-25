@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from types import ModuleType
 
-REV = "cac662c34a73ac439cf387af4ed9ce9aa67074cd"
+REV = "1bd33d4189aa1f8608e046cd0ec7b4b6a614a380"
 KERNEL = "d029d9da121fd9a48b459d91e6b0f387e899865c"
 DRIVERS = "a06e57caa4de18776c406208b76339e7399a2721"
 NET = "2ec802c3eac30bafda509eaa32a383b2714567de"
@@ -35,7 +35,7 @@ def reçu(a):
 def stockage(a):
     reçu(a)
     p = V/"v025-pcie-autonome/relire.py"
-    exige(sha(p)=="6f06017ae7aff28a8f48676a844d271a984414a2d60ae41bf9ba595af6a523ba", "lecteur PCIe")
+    exige(sha(p)=="4cbd8263a762287ba0f093be7a235f11f19ffa61977066541d12fa24d1592e65", "lecteur PCIe")
     # Comme au lot 7, spécialiser uniquement les identités. Le fichier
     # historique reste à sa révision. Drivers y est une constante littérale.
     s = p.read_text()

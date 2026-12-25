@@ -14,7 +14,7 @@
 
 ## From boot to refusal
 
-The starting revisions are NovaOS `12c088d8` and NovaKernel `e603fad2`. Kernel paths start at `novaOS/kernel/src`.
+The starting revisions are NovaOS `9e3bc869` and NovaKernel `e603fad2`. Kernel paths start at `novaOS/kernel/src`.
 
 1. **Before NovaOS.** The I219 `00:1f.6` shares `0xfed91000` with the NVMe controller. Authenticated protection from before first exposure through EFI exit attempts and resumes remains unproven, including bus masters, aliases and persistent ME/SMM agents. Only the platform or its already responsible monitor can corroborate it. Missing evidence does not establish hardware impossibility.
 2. **x86_64 Live.** The [original path](../v025-attribution-stockage/parcours.en.md) leads from Limine’s PCI inventory to the BSP. Under `smp-test`, `main_thread` calls `admission_a8::capturer`, which still passes `None` to `capturer_avec_gel`. On bare metal, with the bridge verified and origin data available, the candidate calls `recenser_sans_stockage`. `Observation::recenser_stockage` reuses PCI traversal. The borrowed view and key last only for the callback. The geometry of a single terminal `010802h` function and its bridge windows can be checked without issuing SSD commands. `PasseNvme::projeter` requires the current traversal key. Restoring the same values cannot clear an observed revocation or a failed callback. The ordinary report may still be available after corroboration fails. In `hardware/pci_inventory.rs`, `constater_passe` receives `None` for the reservation. After checking BAR0, the six words and bus/CPU address equality, matching geometry returns `Ok(())` without creating a `PreuveBar` or invoking a storage consumer. The physical index establishes no PI index.

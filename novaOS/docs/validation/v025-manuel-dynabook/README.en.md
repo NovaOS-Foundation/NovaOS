@@ -14,7 +14,7 @@ The [builder](../../../boot/dynabook-remise/construire_appel.py) pins the child 
 
 ## Products and loading limits
 
-NovaOS candidate `ea4bccc355047b319280b27229a15bc2c6790f0e` over `e132f8fe532614a24d688fd2bb2b92878ef66b2c`. The two assemblies passed checks for 9,470 and 9,472 files with all nine locks unchanged.
+NovaOS candidate `c1c2b6190b391459efe689f83aae67113b122a0b` over `51fab581e40c6cdffcf9416198c7b333f895ad03`. The two assemblies passed checks for 9,470 and 9,472 files with all nine locks unchanged.
 
 | Product | SHA-256 |
 |---|---|
@@ -36,7 +36,7 @@ The [runner](../../../boot/dynabook-remise/laboratoire_appel.py) boots the paren
 | Firmware fallback | End of delay and BdsDxe failure for Boot0001. A fresh D prompt with no further QMP input. Timeout observed at 35.184 s followed by the OVMF manager prompt. QMP stop at 36.335 s. Physical firmware may make another choice |
 | Independent checks | Ten trace changes rejected per ISA. Temporary CD, 331,776 bytes read, no writes. One inactive 5M copy checked before and after the boot under the shared lock. PK, KEK, db, dbx and Secure Boot settings unchanged. Normal journal entries and two allowed initializations, unchanged originals, copy removed |
 
-Early builds exposed a compiler flag list overwritten by a loop and an invalid implicit return from a renamed test entry point. The final build separates flags and integrates the parent test directly. First failures retained. A preliminary command missing a Python import was corrected before qualification. The included historical suite also ran its inert management subtest during development. The candidate skips that subtest for display comparisons. No new continuity model or VT-d reader. No additional memory sizes or guest profiles because the change concerns input and display. Live, A8 and e61efb0e remain unchanged.
+Early builds exposed a compiler flag list overwritten by a loop and an invalid implicit return from a renamed test entry point. The final build separates flags and integrates the parent test directly. First failures retained. A preliminary command missing a Python import was corrected before qualification. The included historical suite also ran its inert management subtest during development. The candidate skips that subtest for display comparisons. No new continuity model or VT-d reader. No additional memory sizes or guest profiles because the change concerns input and display. Live, A8 and 7fde4fa2 remain unchanged.
 
 **Decision limit.** A first on-target photo might locate the actual refusal and available PCI and DMAR observations. The [stage 3](../v025-etat-boot/README.en.md) unknowns remain. No authorized state handoff from the Boot owner, continuous DMA/IRQ protection, delegation or Ethernet takeover authorization. No USB or physical test.
 

@@ -47,10 +47,10 @@ Les lectures de vérification se font en sens inverse. Deux observations égales
 
 ## Réception du 13 décembre 2026
 
-Base `a6119d4d60dee08d2e328526bb4feb5a1b609b68`, candidat `83af3a0ae5d59b2e98c3a43ff72f5b78662d5c70`. Neuf verrous identiques. Les assemblages de 9 452 et 9 458 fichiers ne diffèrent que sur onze fichiers du diagnostic privé.
+Base `802d2a81a593e70e3054898a6242cbf3dbbfe80e`, candidat `b8e395454fe55e5caf5f2b61e24ba9968452d173`. Neuf verrous identiques. Les assemblages de 9 452 et 9 458 fichiers ne diffèrent que sur onze fichiers du diagnostic privé.
 
 * Par ISA Darwin ARM64 et Rosetta x86_64, 48 cas d’entrée, 88 du plan, 94 du lecteur, 1 277 consultations inertes. Sept observations sans mandat, 87 écartées dont 38 interruptions à chacun des appels et neuf variations de champ. Zéro EBS, lancement, minuterie ou écriture. Cinq cas BSP séparés par ISA. Traces optimisées et UBSan identiques. Douze mutations refusées par le lecteur indépendant.
-* 93 exclusions noyau dont AArch64, deux exclusions de sélection PE et trois exclusions de liaison ou compilation du lecteur. PE x86_64, entrée RVA 15F0h, appel 48FDh vers 1000h. Noyau ELF identique au lot 2. Les 40 + 30 refus, GM107, les 48 sélecteurs et le Live sont des résultats antérieurs relus. Aucun nouvel essai du Live. A8 fermé et e61efb0e préservé.
+* 93 exclusions noyau dont AArch64, deux exclusions de sélection PE et trois exclusions de liaison ou compilation du lecteur. PE x86_64, entrée RVA 15F0h, appel 48FDh vers 1000h. Noyau ELF identique au lot 2. Les 40 + 30 refus, GM107, les 48 sélecteurs et le Live sont des résultats antérieurs relus. Aucun nouvel essai du Live. A8 fermé et 7fde4fa2 préservé.
 * Premier échec conservé dans `premier`. Le test cherchait « garde NVMe » sur un écran qui affiche « Garde DMA/IRQ et NVMe ». Correction du seul attendu. Aucun résultat de protection modifié.
 * Ni EFI, VM, PC, USB, image amorçable, commande stockage, MAC, transfert, publication DMA/IRQ ou trafic. Les deux prises physiques sont non testées, conditions logicielles non satisfaites et faisabilité matérielle indéterminée.
 * Preuves privées `OS-archives/v025-etat-boot-1312`, 29 pièces, SHA-256 du manifeste `7430ff806424f7aae7677e3689a1cd4a83d5e218f46fd4022b3e24f280702300`. Pic mesuré du lot 1,74 Gio, retrait vérifié après examen des dépendances. Ajout du lot 1 124 Kio, archives globales 89,02 Gio. L’écart global ne mesure pas l’ajout de ce seul lot.

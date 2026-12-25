@@ -6,7 +6,7 @@ import json
 import re
 import sys
 
-OS = "0462ab34f8d3cf3ef20a582be66231035193da31"
+OS = "4d275ec87b335da1088c032bd1286ca9babc6087"
 NOYAU = "533c37957637728fee44bfb08afa91b86f1e2201"
 DOSSIER = Path(__file__).resolve().parent
 
@@ -84,7 +84,7 @@ def lire(a):
     texte = (a / "reservations").read_text()
     cas = serie(texte)
     avant, apres = (json.loads((a / n).read_bytes()) for n in ("tech-avant.json", "recu.json"))
-    exiger(avant["novaOS"] == "ddd85c890cac15b3358a59343728e9d5495f3c40"
+    exiger(avant["novaOS"] == "6e6d9b69b260eab04c71496132f555fdb50fe34b"
            and avant["novaKernel"]["commit"] == "2d121dcda3b81e55fe573969e2e2aa922a904873", "base")
     exiger(apres["novaOS"] == OS and apres["novaKernel"]["commit"] == NOYAU, "révisions")
     exiger(avant.keys() == apres.keys() and len(avant) == 10, "assemblage")

@@ -1492,7 +1492,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-2/acteur.elf",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-2/novaos": {
       "apres": "341fc0515735f839b84e53fbb82c5d2e8d1c3225c151d6b5c3285d7b1bf59ba0",
@@ -1500,7 +1500,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-2/novaos",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-3-arm/acteur.elf": {
       "apres": "0b0a849a5b44a79047c502ed8d46075900e746a64dbeb29a5e194ff40ff9b7cf",
@@ -1508,7 +1508,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-5-arm/acteur.elf",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-3-arm/novaos": {
       "apres": "7d1d0d5acbc457ed65df6f0fcd1ef20f3c3d39c4c2617f0ad6fa030a7009a5e6",
@@ -1516,7 +1516,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-5-arm/novaos",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-3/acteur.elf": {
       "apres": "054527fd6b6f7b5e5b73685d7045dc772a1aea422c283a1947f9e9a477ef2713",
@@ -1524,7 +1524,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-5/acteur.elf",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-3/novaos": {
       "apres": "755217b9d6dc4cc2572eabc002410da72476f5bc4db03aaada641ab06da437dc",
@@ -1532,7 +1532,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-5/novaos",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-4-arm/acteur.elf": {
       "apres": "41276479e52a575013369526447f1917fd67f7a75964abdc2495bf62fccdfb98",
@@ -1540,7 +1540,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-6-arm/acteur.elf",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-4-arm/novaos": {
       "apres": "c7fe9be303186f69a38a7ae27d6a4e8f1f7aa7e13000ab4e4023da933e8f3c54",
@@ -1548,7 +1548,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-6-arm/novaos",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-4/acteur.elf": {
       "apres": "852ae08f7ffe06569c040cf9933a645f7f880e113b114fea38efeb6409e7088f",
@@ -1556,7 +1556,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-6/acteur.elf",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     },
     "elf-4/novaos": {
       "apres": "0b40fd172b0a9439dad5aaf0de163adab1412a2e7fcd8f1bbf531d7927f82fed",
@@ -1564,7 +1564,7 @@
       "charges_identiques": false,
       "entree_identique": true,
       "reference": "v025-novanet-oem-1212/elf-6/novaos",
-      "revision": "6a279ac0de6f534c7087308cf06e9f4fba3b643b"
+      "revision": "abe19e27367dc6db1b13cd9d0e1224dd4478ff94"
     }
   },
   "fournisseurs": {
@@ -1634,7 +1634,7 @@
       "vitesse_service": 3
     }
   },
-  "mesure": "36352a87a443c42ccd7ffb5b1fbd01f65f30ad07",
+  "mesure": "aee58dd1ccdd18dab4a6b7ec513137511cae24a6",
   "mutations": {
     "champs": 412,
     "fragments": 264,

@@ -21,7 +21,7 @@ shasum -a 256 -c "$a/sources.sha256"
 for mode in arm64 x86_64;do
   /usr/bin/arch "-$mode" /usr/bin/python3 -B "$D/relire.py" "$a"|cmp - "$a/bilan-$mode"
 done
-git merge-base --is-ancestor 0a919569829032648b663b958249d9a57526f84d HEAD
+git merge-base --is-ancestor 35d326b5ca259282ccd1448fbe71ad4437fe5bff HEAD
 git -C ../NovaKernel merge-base --is-ancestor 1125e002c50faa0c605ce2cf6ac429963b076989 HEAD
 ```
 
@@ -46,7 +46,7 @@ ref53=$t/OS-archives/v025-unique-dynabook-1312
 R=novaOS/boot/dynabook-remise
 espace
 [[ ! -e "$b" && ! -L "$b" && ! -e "$a" && ! -L "$a" ]]
-git merge-base --is-ancestor 0a919569829032648b663b958249d9a57526f84d HEAD
+git merge-base --is-ancestor 35d326b5ca259282ccd1448fbe71ad4437fe5bff HEAD
 [[ $(git -C ../NovaKernel rev-parse HEAD) = 1125e002c50faa0c605ce2cf6ac429963b076989 ]]
 for r in . ../NovaKernel ../NovaDrivers ../NovaNet;do [[ "$(git -C "$r" branch --show-current)" = codex/ethernet-pcie-v025 && -z "$(git -C "$r" status --porcelain)" ]];done
 (cd "$ref53";echo 'f25fbf33076db15c7cfcd4ec1daad8629c1d420e61388a6e83bde4eaa1af0056  MANIFESTE'|shasum -c -;shasum -a 256 -c MANIFESTE >/dev/null)
@@ -55,7 +55,7 @@ mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
 shasum -a 256 components/*.lock.json >"$a/verrous"
 cmp "$a/verrous" "$ref53/verrous-final"
 { date -u;df -k .; "$RUSTC" -vV; cargo -V; "$py" -V; for r in . ../NovaKernel ../NovaDrivers ../NovaNet;do git -C "$r" status --short --branch;git -C "$r" rev-parse HEAD;done; } >"$a/bases"
-assemble 56bc4da0e767c72466aa12105a99e5734f3dfcdc "$S"
+assemble 66e4e69a53bcce70437810c34970455e04bb7b3e "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -c "$a/verrous")
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
 du -sk "$S"; espace
@@ -97,7 +97,7 @@ point_hote
 shasum -a 256 components/*.lock.json >"$a/verrous-final"
 cmp "$a/verrous" "$a/verrous-final"
 S="$b/candidat"
-assemble 0a919569829032648b663b958249d9a57526f84d "$S"
+assemble 35d326b5ca259282ccd1448fbe71ad4437fe5bff "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -c "$a/verrous-final")
 cp "$S/components/.novacoreutils.json" "$a/recu-final.json"
 (cd ../NovaKernel;shasum -a 256 novaOS/kernel/Cargo.toml novaOS/kernel/build.rs novaOS/kernel/src/boot.rs novaOS/kernel/src/live_video.rs novaOS/kernel/src/main.rs) >"$a/noyau.sha256"

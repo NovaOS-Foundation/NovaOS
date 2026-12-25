@@ -13,10 +13,10 @@ Accepter le raccordement **en invité sur le profil RAM**. Sur x86_64 Ring 3 et 
 | NovaKernel | `b2b88476202394d3aa68d557769b13e780cac146` | Extension privée de Bail et du départ IPC dans thread_probe.rs, activée uniquement par le banc |
 | NovaDrivers | `bfc5a2f283fdcf57455829609d51ed569566cefb` | Relais de l'acteur, contrôle des appels et fragments PORTAL de 128 octets |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | Modules verrouillés existants exécutés dans la station |
-| NovaOS | `7cc8486bdf154082b4d52b957ef48a25220454aa` | Sources mesurées, deux verrous successeurs, dialogue et lecteur |
-| NovaOS | `cc27f877f2225554071d83df7829aab853067a22` | Orchestration hôte Q35, horloge optionnelle et relecture des séries |
+| NovaOS | `285aa1729c54c296e147a5766cd868cd0b22c299` | Sources mesurées, deux verrous successeurs, dialogue et lecteur |
+| NovaOS | `3db629784b2cd60ebebbeeee29769b6b3491365d` | Orchestration hôte Q35, horloge optionnelle et relecture des séries |
 
-Les sept autres verrous restent identiques à 1ada9240. Aucun changement de sélecteur. Les rapports et recalculs ultérieurs gardent les exécutions à leurs révisions. Les [résultats](resultats.json) donnent les empreintes des reçus, binaires, images, journaux série et lecteurs selon le profil.
+Les sept autres verrous restent identiques à d3884225. Aucun changement de sélecteur. Les rapports et recalculs ultérieurs gardent les exécutions à leurs révisions. Les [résultats](resultats.json) donnent les empreintes des reçus, binaires, images, journaux série et lecteurs selon le profil.
 
 ## Ce qui a traversé le courtier
 

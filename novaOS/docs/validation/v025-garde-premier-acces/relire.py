@@ -9,8 +9,8 @@ import runpy
 
 LIVE = runpy.run_path(str(Path(__file__).resolve().parents[1] / "v025-detenteur-protege/controle.py"))
 exiger = LIVE["exiger"]
-ORIGINE = "db322cba556cd9bfe0e114b08cda67ab9a73fcc2"
-PRODUIT = "67ac2ecc39b002f083aeded5746f92db9db05ede"
+ORIGINE = "d10f2a41134b078aa8c2df389f2a49ffc4d500a6"
+PRODUIT = "4e826df3b022d14bf9703e21ee7079db1dc1f6cf"
 AVANT = "077c711a174af8ef24edaa1efee7f6e1a7e712fa"
 APRES = "f9591d7c5e3cbd6f89192380a088a116da606844"
 SONDES = ("fwsm_change_sous_garde", "manc_change_sous_garde", "irq_pci_sous_masque_avant_liaison",

@@ -35,7 +35,7 @@ ID="$LOT-i" PREUVES="$ARCHIVE/i" "$LAB" -B "$R/campagne.py" trace
 ID="$LOT-g" PREUVES="$ARCHIVE/g" "$LAB" -B "$R/campagne.py" temoins
 ```
 
-La recette dérive les commandes des recettes épinglées des lots 5 et PCIe 2. Le premier assemblage mesure `bbbac7f02d47738dac532e555632b2ad81035af2`. Il construit une fois, contrôle le pilote embarqué et exerce 12 profils, 3 refus puis 10 variations mémoire. La deuxième révision `f1db5cb7443b8a71768d373b53edff1da4c8a6ed` ajoute uniquement les traces QMP. Réutiliser les deux ELF avant nettoyage. La recette de reprise revérifie aussi leurs empreintes avant copie. Lors de la mesure initiale, comparaison des copies puis contrôle intégral des identités à la relecture. Les témoins utilisent la deuxième révision. Aucun cumul des reprises d'un même cas comme couverture distincte.
+La recette dérive les commandes des recettes épinglées des lots 5 et PCIe 2. Le premier assemblage mesure `e49b790f1acbcb32090bef2a4f6c855e54461862`. Il construit une fois, contrôle le pilote embarqué et exerce 12 profils, 3 refus puis 10 variations mémoire. La deuxième révision `b56644d38cc707d9d7d73529ad58109700b2b620` ajoute uniquement les traces QMP. Réutiliser les deux ELF avant nettoyage. La recette de reprise revérifie aussi leurs empreintes avant copie. Lors de la mesure initiale, comparaison des copies puis contrôle intégral des identités à la relecture. Les témoins utilisent la deuxième révision. Aucun cumul des reprises d'un même cas comme couverture distincte.
 
 The wrapper derives commands from pinned lot 5 and PCIe 2 recipes. The first assembly builds once, checks the embedded driver and exercises 12 profiles, 3 denials and 10 memory variants. The second revision adds QMP tracing only. Keep both ELF files until this step finishes. The replay wrapper also checks their hashes before copying. The measured run compared copies and checked full identities on readback. Witnesses use the second revision. Repeated cases do not increase distinct coverage.
 
@@ -87,7 +87,7 @@ mkdir "$W"
 mkdir "$W/tmp"
 export TMPDIR="$W/tmp"
 S="$W/system"
-python3 -B components/novacoreutils.py assemble --revision bbbac7f02d47738dac532e555632b2ad81035af2 \
+python3 -B components/novacoreutils.py assemble --revision e49b790f1acbcb32090bef2a4f6c855e54461862 \
   "$P/NovaCoreUtils" "$S" --novafs-repo "$P/NovaFS" --novasdk-repo "$P/NovaSDK" \
   --novakernel-repo "$P/NovaKernel" --novadrivers-repo "$P/NovaDrivers" \
   --novashell-repo "$P/NovaShell" --novanet-repo "$P/NovaNet" \

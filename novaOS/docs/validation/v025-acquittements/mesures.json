@@ -62,7 +62,7 @@
       "trames": 933
     }
   ],
-  "construction": "84dbfe8e01d2b97d0dc24b96ab8adfc062c3fd75",
+  "construction": "477ef0c19ec473304f665b492170afcbff841424",
   "drivers": "9f176eb7f2eeb5cd2a23f44b211a7cbfd9980934",
   "elf": "cc73f42ed8b452cd94ee7487885ec879feebdaa2bb94b635d0f65b5bc2963e96",
   "kernel": "fd043c839b93e6e72fb49a10debaedeb1570f267",
@@ -167,5 +167,5 @@
   ],
   "recu": "437d38088fd438ced7e3ee472492cda40b43ed84669e48d4ef180bd17af3b5c0",
   "recu_construction": "25ad28dcc26103bd6ed7b7a72a0be45457d60f0a31ae3170c2f16a9953692fc8",
-  "revision": "242874fb8594bab51118a8a7699bd7c9a9d37acb"
+  "revision": "899bbe459812f7efdcca013a2e3cb0d257849a45"
 }

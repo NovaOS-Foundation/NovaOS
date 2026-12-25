@@ -4,8 +4,8 @@
 
 ## Révisions / revisions
 
-- NovaOS témoin / baseline `4e57431d890a75e91b6e2ca2d736c05ecbdc739e`. NovaDrivers `47431f0f910694e1ab6a755df5bb16928d593032`. Assemblage et construction des deux ISA. Baseline compiled only.
-- NovaOS mesuré / executed `b2f30dcf5c37de29fca37745488861fda865c1ee`. Verrou successeur NovaDrivers → `627789da558e092657d367536920fa60aaa39afc`, enfant direct. Exactement acteur.rs, port.rs et registres.rs remplacés. NovaKernel `611a839e372d97808c9aa6c6f798a5481b02779b` unchanged. Huit autres verrous identiques. La pointe de rapport ajoute uniquement les pièces de revue de ce dossier. Contrôler le nouveau reçu et l'identité des entrées avant réemploi. No guest execution attributed to the reporting tip.
+- NovaOS témoin / baseline `a18e31e4929ff25b1fd0d206f75ce3743be9a337`. NovaDrivers `47431f0f910694e1ab6a755df5bb16928d593032`. Assemblage et construction des deux ISA. Baseline compiled only.
+- NovaOS mesuré / executed `db8f42c0e27b73a8a64747faafbfde5b4c36db64`. Verrou successeur NovaDrivers → `627789da558e092657d367536920fa60aaa39afc`, enfant direct. Exactement acteur.rs, port.rs et registres.rs remplacés. NovaKernel `611a839e372d97808c9aa6c6f798a5481b02779b` unchanged. Huit autres verrous identiques. La pointe de rapport ajoute uniquement les pièces de revue de ce dossier. Contrôler le nouveau reçu et l'identité des entrées avant réemploi. No guest execution attributed to the reporting tip.
 - Les empreintes des acteurs, noyaux, reçus et journaux identifient le passage. Chemins et identités de processus peuvent varier. Hashes identify this run. Compare semantics separately on replay.
 
 ## Contrôles distincts / separate results
@@ -49,7 +49,7 @@ umask 077
 : "${TOP:?}" "${ID:?}" "${LAB:?}" "${LIM:?}" "${OEM:?}" "${RAPPORTS:?}"
 [[ "$ID" = [a-zA-Z0-9]* && "$ID" != */* ]]
 export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 PYTHONDONTWRITEBYTECODE=1
-test "$(git rev-parse HEAD)" = b2f30dcf5c37de29fca37745488861fda865c1ee
+test "$(git rev-parse HEAD)" = db8f42c0e27b73a8a64747faafbfde5b4c36db64
 test -z "$(git status --porcelain)"
 t=$TOP
 b=$t/OS-build/NovaOS/$ID

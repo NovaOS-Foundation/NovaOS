@@ -12,7 +12,7 @@ Révisions mesurées sur `codex/ethernet-pcie-v025` dans les dépôts Foundation
 
 | Dépôt | Révision |
 |---|---|
-| NovaOS | `00700964660cbb9390528881a559f902acab65e3` |
+| NovaOS | `bdfeb865fc8a99a65846bf6450360a090c8e26f6` |
 | NovaKernel | `ae396dff56ba9bb69fea199a77187011b7dcf70e` |
 | NovaDrivers | `af5747080584ada2f88130b2bdcec0f74b793dea` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
@@ -54,8 +54,8 @@ Le critère de sortie d’un futur raccord est une preuve fournie par le respons
 
 ## Réception
 
-* Assemblage contrôlé de 9 419 fichiers et neuf verrous concordants. Lecteurs NovaOS `b7a4fa07070a5202a97a4db02244461f7f08f840`. Contrôle croisé des sources, dépendances de compilation, représentation intermédiaire Rust (MIR) du Live et désassemblage des deux ELF x86_64 non dépouillés. Un appel de compilation séparé produit le MIR. Les deux ELF montrent le passage de `main_thread` à `capturer` puis à `recenser_sans_stockage`. Chacun comporte cinq références annotées de `UNITES`, toutes dans `annuler_pour`. Ce sont des références statiques. Le contrôle des appels directs ne démontre pas à lui seul l’absence de tout appel indirect. Les optimisations et noms de symboles limitent le lecteur à cette édition.
+* Assemblage contrôlé de 9 419 fichiers et neuf verrous concordants. Lecteurs NovaOS `a37f422a4307fa80a2655adc8a837ceba2a1bcaf`. Contrôle croisé des sources, dépendances de compilation, représentation intermédiaire Rust (MIR) du Live et désassemblage des deux ELF x86_64 non dépouillés. Un appel de compilation séparé produit le MIR. Les deux ELF montrent le passage de `main_thread` à `capturer` puis à `recenser_sans_stockage`. Chacun comporte cinq références annotées de `UNITES`, toutes dans `annuler_pour`. Ce sont des références statiques. Le contrôle des appels directs ne démontre pas à lui seul l’absence de tout appel indirect. Les optimisations et noms de symboles limitent le lecteur à cette édition.
 * ELF `live-admission-a8` SHA-256 `75b9bdffaa661e3df47688710423862aa40c20cc6f140e5d5af04c481f3772ec`, `photo-decodeurs` `80106dfe5a664479aafdbd66752bd1723502f62ab68a7c89175d4b73e4ae7c47`. Graphe de fonctionnalités de `collecte-pci` examiné, sans construction supplémentaire.
 * Par ISA Darwin ARM64 et x86_64 sous Rosetta, 61 essais d’emprunt, 70 de coopération et 14 de 5U réussis. Quatre essais à entrées privées ignorés par ISA dans ces suites ciblées. Seize refus de compilation attendus, dont la fuite de l’emprunt, et 19 mutations rejetées par ISA sur des copies en mémoire. Relecture des 40 refus Dynabook et 30 MSI pour alias non établis, résultat identique au précédent, veto GM107 et 48 sélecteurs préservés.
-* Aucun démarrage, aucune matrice RAM, aucune commande de stockage, image active, nouvelle collecte, publication DMA/IRQ, prise ou émission. Les contrôles portent sur le code et les dossiers. Live, A8 fermé et produit `e61efb0e` inchangés. **MSI GE62 E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Son voisin AHCI reste distinct.
+* Aucun démarrage, aucune matrice RAM, aucune commande de stockage, image active, nouvelle collecte, publication DMA/IRQ, prise ou émission. Les contrôles portent sur le code et les dossiers. Live, A8 fermé et produit `7fde4fa2` inchangés. **MSI GE62 E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Son voisin AHCI reste distinct.
 * Manifeste privé `v025-detenteur-protege-1312/MANIFESTE` SHA-256 `b16e7426870dd53374dc049c1b116e76e4205348952195cec598cbacdbe5b2d9`. 28 pièces, 732 Kio alloués au lot. Les deux extractions du constat concordent. Les 1 218 684 Kio de temporaires ont été retirés après contrôle des dépendances et des empreintes. Aucun changement de verrou ni de source du noyau.

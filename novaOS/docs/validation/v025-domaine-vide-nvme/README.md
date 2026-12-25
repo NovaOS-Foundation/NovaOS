@@ -21,9 +21,9 @@ Dans NovaKernel, `sched/process/nvme.rs::coexistence` retire temporairement la p
 
 La distinction reste observable dans les traces. `COEX ... vide=true` garde son sens historique de registre natif vide. Les lignes `DOMAINE RAM` établissent séparément la présence, l’état et la fin du domaine privé. Le prédicat vérifie l’absence d’emprunt, de moteur, de contexte publié, de page, de table, de feuille, de traduction, de route, d’IRQ et de destination réservée. Aucune pose de page Ethernet, lecture MAC, commande au périphérique réseau, publication DMA/IRQ, prise ou restitution Ethernet.
 
-## Mesures du candidat `c332fc49`
+## Mesures du candidat `b2f24d12`
 
-Un seul ELF x86_64 et cinq démarrages Q35 sans NIC, deux vCPU et 256 Mio. Les cinq acteurs embarqués sont identiques à ceux mesurés dans `e6fbb86f` et livrés en `0a914929`. Les identifiants sont locaux à chaque démarrage.
+Un seul ELF x86_64 et cinq démarrages Q35 sans NIC, deux vCPU et 256 Mio. Les cinq acteurs embarqués sont identiques à ceux mesurés dans `2a62731d` et livrés en `1c74711e`. Les identifiants sont locaux à chaque démarrage.
 
 | Scénario | Baux NVMe | Contrôles | Décisions favorables | Confirmations au retour | Admin | READ terminés / livrés | Fin du stockage |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -47,7 +47,7 @@ Les LBA 0, 2047 et 1024 livrent respectivement 512, 512 et 4 096 octets par bail
 
 ## Défaut de relecture corrigé
 
-La substitution globale introduite en `3a66b2c6` et reprise en `6c5c9a4d` visait le premier `disponible=false`. Sur la nouvelle série de retrait, la ligne 56 concerne le retour du domaine RAM et la ligne 60 la fin de l’emprunt NVMe. Le lecteur de stockage a accepté la première altération, qui ne touchait aucun de ses champs. L’échec est conservé dans `mutation-initiale`. Le [lecteur de réception](relire.py) cible désormais l’événement avec son producteur. Sur une copie réempreintée, altérer la seule ligne RAM doit préserver la lecture NVMe et provoquer le refus RAM. L’autre copie doit échouer à la fin de l’emprunt. Les lecteurs historiques, le noyau et les données de campagne restent inchangés.
+La substitution globale introduite en `6b938cf6` et reprise en `55794e21` visait le premier `disponible=false`. Sur la nouvelle série de retrait, la ligne 56 concerne le retour du domaine RAM et la ligne 60 la fin de l’emprunt NVMe. Le lecteur de stockage a accepté la première altération, qui ne touchait aucun de ses champs. L’échec est conservé dans `mutation-initiale`. Le [lecteur de réception](relire.py) cible désormais l’événement avec son producteur. Sur une copie réempreintée, altérer la seule ligne RAM doit préserver la lecture NVMe et provoquer le refus RAM. L’autre copie doit échouer à la fin de l’emprunt. Les lecteurs historiques, le noyau et les données de campagne restent inchangés.
 
 Les 35 altérations appliquées à deux bornes sont des tests sur hôte. Les 62 mutations du [lecteur indépendant](../../../tests/vtd_natif/domaine_nvme.py) portent sur des copies des traces invitées. Les pertes de SEND et les rejets des anciennes identités ont été réellement exercés dans Q35.
 
@@ -59,4 +59,4 @@ Le premier producteur manquant est celui de la détention du stockage, à la fro
 
 L’intégration utile serait un emprunt révocable, fourni par le gestionnaire qui détient réellement l’affectation du stockage et le titre exclusif de toutes les pages. Le superviseur doit confronter séparément fonction, étendue complète, propriétaire, génération, DID et époque du même démarrage. Il doit invalider l’emprunt dès une perte ou une modification, y compris au retour. Le critère de sortie est la couverture vérifiable depuis cette source indépendante, avec rejet d’une dernière page étrangère malgré deux vues CPU correctes. La décision sur la preuve d’affectation, l’origine et la route doit ensuite rester indépendante. Copier les occupations de `pci_inventory/lab_resources.rs::Registre` ne satisferait pas ce critère.
 
-Seul le gestionnaire de plateforme ou son moniteur authentifié peut établir la garde dès avant la première exposition, sa continuité, l’exclusivité PI/GCD de l’enfant, la maîtrise des agents persistants dont ME/SMM et la continuité NVMe sur l’unité partagée. Aucune source de ce type n’a été établie sur les PC. Pour le MSI restent notamment les alias, les trajets DMI/PEG, INTx, la non-interférence GM107 et la continuité AHCI. Le témoin passif `e61efb0e` garde sa portée initiale.
+Seul le gestionnaire de plateforme ou son moniteur authentifié peut établir la garde dès avant la première exposition, sa continuité, l’exclusivité PI/GCD de l’enfant, la maîtrise des agents persistants dont ME/SMM et la continuité NVMe sur l’unité partagée. Aucune source de ce type n’a été établie sur les PC. Pour le MSI restent notamment les alias, les trajets DMI/PEG, INTx, la non-interférence GM107 et la continuité AHCI. Le témoin passif `7fde4fa2` garde sa portée initiale.

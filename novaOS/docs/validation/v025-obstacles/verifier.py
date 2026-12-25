@@ -21,8 +21,8 @@ def main(build, evidence):
     from tester_isolation import verifier
 
     previous = runpy.run_path(str(Path(__file__).resolve().parents[1] / "v025-isolation/verifier.py"))
-    tech = "de70a3a0b3c5af877a997c4b8ea8dbe2752efe4c"
-    reader = "b16b5f9b1d4c948751715556883bda1170ca8fbc"
+    tech = "4d6bffc16dc4b697c01e8a1fbe3cec79ddfdac02"
+    reader = "283316536e65125a78cdf60413ab4d1d736eaeca"
     for record, key, revision, receipt in [
             ("guest-banc/entrees", ".novacoreutils.json", tech, "tech"),
             ("guest-arm/controle", "recu", tech, "tech"),

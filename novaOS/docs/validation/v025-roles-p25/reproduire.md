@@ -4,13 +4,13 @@
 
 | Rôle / Role | Git |
 |---|---|
-| NovaOS départ / baseline | `d6fee1bc910bbe9c98c996e0d65bb6a2ab6e7f0e` |
+| NovaOS départ / baseline | `10ac0584a2f7e3e018caccc7fd6e30deff39df55` |
 | Transport, projection_invitee | `b0be7967f5658efa6e28d986742cd0ebad39afcd` |
 | Lecteur / reader, preuves_invitees | `9ba2c522f9d32d1957fcdae93b4830c71483d9a4` |
 | NovaKernel départ / baseline | `34201aa734345ee0aa5359a5185803918fda5872` |
 | Contrôle / check, depot_invite | `094888303d6d2ab651c9ca78d863e8d4b04a6c68` |
 | NovaKernel intégré, arbre identique / integrated, identical tree | `04d070bd21d62717557bb223c70010a00effa83b` |
-| NovaOS mesuré / tested | `cf283000e99aafcc4d1908423c8f1c0b93c9a921` |
+| NovaOS mesuré / tested | `8535927acbccb8ac6fe0fb373f316536721968bc` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
@@ -49,13 +49,13 @@ zsh "$d/rejouer.zsh"
 
 ## Limites et incidents · Limits and incidents
 
-**FR.** Vérifications de types x86_64 uniquement pour `passif`, `temoin`, agents NIC et bus, relevé de coopération et noyau ordinaire, fermé et amont. Pour le relevé, le texte de l’agent suffit à typer les deux inclusions d’octets. Pour les deux profils fermés, l’ELF historique a été vérifié et n’a pas été exécuté. Treize exclusions par profil, contrôle de séparation OEM et registre ABI de 48 sélecteurs. Aucun démarrage ni production d’image. Les tailles mémoire invitées ne sont pas applicables au mandat hors ligne. Les sources affectent une reconstruction des consommateurs, sans intervention sur le produit figé `e61efb0e` ni sur sa recette.
+**FR.** Vérifications de types x86_64 uniquement pour `passif`, `temoin`, agents NIC et bus, relevé de coopération et noyau ordinaire, fermé et amont. Pour le relevé, le texte de l’agent suffit à typer les deux inclusions d’octets. Pour les deux profils fermés, l’ELF historique a été vérifié et n’a pas été exécuté. Treize exclusions par profil, contrôle de séparation OEM et registre ABI de 48 sélecteurs. Aucun démarrage ni production d’image. Les tailles mémoire invitées ne sont pas applicables au mandat hors ligne. Les sources affectent une reconstruction des consommateurs, sans intervention sur le produit figé `7fde4fa2` ni sur sa recette.
 
-Deux échecs initiaux sur les deux ISA avec données fictives. Depuis `e7fd1dfc68e6682445c74ae1fd11f57efc95c441`, la dérivation de Debug pouvait imprimer le couple privé racine/agent et Photo le conservait après comparaison. Le formateur masque les valeurs et le couple est retiré après les contrôles. Aucun affichage de ces valeurs établi dans les relevés. Les traces initiales sont dans `rouge-*` et `photo-*`. Le premier lanceur utilisait une option `-v` inconnue, corrigée dans la recette. Une erreur de citation dans une commande ponctuelle a été corrigée avant les contrôles des consommateurs. L’avertissement antérieur de `rust-objcopy` sur `libLLVM.dylib` subsiste pour le script de construction. Aucune validation de dépouillement ou de liaison EFI.
+Deux échecs initiaux sur les deux ISA avec données fictives. Depuis `9ec99c4d6c39d2a7ab3a5357287c667ef34499bc`, la dérivation de Debug pouvait imprimer le couple privé racine/agent et Photo le conservait après comparaison. Le formateur masque les valeurs et le couple est retiré après les contrôles. Aucun affichage de ces valeurs établi dans les relevés. Les traces initiales sont dans `rouge-*` et `photo-*`. Le premier lanceur utilisait une option `-v` inconnue, corrigée dans la recette. Une erreur de citation dans une commande ponctuelle a été corrigée avant les contrôles des consommateurs. L’avertissement antérieur de `rust-objcopy` sur `libLLVM.dylib` subsiste pour le script de construction. Aucune validation de dépouillement ou de liaison EFI.
 
-**EN.** x86_64 type checks only for `passif`, `temoin`, NIC and bus agents, the cooperation collector, and default, closed and upstream kernels. The collector used the agent source as type-only byte inputs. The archived actor ELF was checked without execution. Thirteen exclusions per closed profile, OEM separation and 48 ABI selectors checked. No boot or image build. Guest memory sizes are outside this offline scope. Future rebuilds of consumers use changed sources. The frozen `e61efb0e` product and its recipe were left intact.
+**EN.** x86_64 type checks only for `passif`, `temoin`, NIC and bus agents, the cooperation collector, and default, closed and upstream kernels. The collector used the agent source as type-only byte inputs. The archived actor ELF was checked without execution. Thirteen exclusions per closed profile, OEM separation and 48 ABI selectors checked. No boot or image build. Guest memory sizes are outside this offline scope. Future rebuilds of consumers use changed sources. The frozen `7fde4fa2` product and its recipe were left intact.
 
-Two initial failures on each ISA with fictional data. Since `e7fd1dfc` the derived Debug formatter could print the private root/agent pair and Photo retained it after comparison. The formatter now masks the values and the pair is dropped after validation. No such output was established in the original records. Initial traces are in `rouge-*` and `photo-*`. An unsupported `-v` flag was removed from the first launcher. Shell quoting in a transient command was corrected before the consumer checks. The existing `rust-objcopy` warning about `libLLVM.dylib` remains in the build script. Neither stripping nor EFI linking was qualified.
+Two initial failures on each ISA with fictional data. Since `9ec99c4d` the derived Debug formatter could print the private root/agent pair and Photo retained it after comparison. The formatter now masks the values and the pair is dropped after validation. No such output was established in the original records. Initial traces are in `rouge-*` and `photo-*`. An unsupported `-v` flag was removed from the first launcher. Shell quoting in a transient command was corrected before the consumer checks. The existing `rust-objcopy` warning about `libLLVM.dylib` remains in the build script. Neither stripping nor EFI linking was qualified.
 
 ## SHA-256
 
@@ -71,7 +71,7 @@ Two initial failures on each ISA with fictional data. Since `e7fd1dfc` the deriv
 | `sonde` ARM64 | `a86d0c4336ae1f262624cce040e4980a049f4dfd16849fe37d00d4126e2612b5` |
 | `sonde` x86_64 | `332a52959e8e54b2b45daf507888bfbc6eb9c0f3596864e2c23ffeb43a95b437` |
 | `hotes.zsh` | `5d4720d8a7488238c2c428c9e485c394eb4dd5055117b5e10ef4ce74e680405c` |
-| `rejouer.zsh` | `ce6d9b39d77c750fe421dd956f6cdc3de20491040c8855417816b2aa88c5ebf3` |
+| `rejouer.zsh` | `48e0610d751fa323ef2c38c93f2fdce29ab0672ebf49606c47d723d361cf9a12` |
 | `resultats.json` | `443c4fad0861d493ca509bd4af8f26f9f992b7b9f2fb0530bef86785626195b2` |
 
 **FR.** 115 pièces relues, 1 864 Kio dans le lot privé. Les 9 270 puis 9 274 fichiers des projections ont été vérifiés. Après vérification des dépendances, retrait des 2 232 136 Kio temporaires du seul lot. Espace disponible relevé de 232,47 Gio à l’entrée, 229,13 Gio au minimum et 231,36 Gio à la fermeture du manifeste. Les archives totalisent 135,80 Gio, au-delà de l’objectif de 100 Gio. Conserver les preuves et les assemblages protégés jusqu’à revue des dépendances par la MOE.

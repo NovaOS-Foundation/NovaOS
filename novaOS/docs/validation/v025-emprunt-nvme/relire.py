@@ -50,8 +50,8 @@ def relire(rep):
     ancien = json.loads(lire("base-recu.json"))
     candidat = json.loads(lire("recu.json"))
     for recu, os, noyau in (
-        (ancien, "597140a3be3e0a951fcd6351bc9febca4872c904", "d4efd1dc4a90b3fe6a98ae231a30e9e24cde44c3"),
-        (candidat, "cee1643f668ffc11ab0541c51016a69fb5a3259e", "ef70e4e4ce7614cf43fd6e49e8433cf14bc1a556"),
+        (ancien, "88b85e481612dbfa1a51fcccc06cfe0019c0eae4", "d4efd1dc4a90b3fe6a98ae231a30e9e24cde44c3"),
+        (candidat, "d7c4906696b72900cb7dca11f6df4078fb39fd57", "ef70e4e4ce7614cf43fd6e49e8433cf14bc1a556"),
     ):
         exiger(len(recu) == 10 and recu["novaOS"] == os
                and recu["novaKernel"]["commit"] == noyau, "filiation")

@@ -4,8 +4,8 @@
 
 | Entrée / Input | Révision / Revision |
 |---|---|
-| NovaOS témoin / baseline | `4b307a6948dae42571501a4c2dffb51823e51c05` |
-| NovaOS mesuré / executed | `090d901398551bf3b6d3c37ad272154c11c22d5b`, arbre / tree `3fc460523079f8e9377b76a5d6a644df8cad364b` |
+| NovaOS témoin / baseline | `5d6146e548ca5f0bd710904f36308415e86c9fb5` |
+| NovaOS mesuré / executed | `1c2ae7d8f25ab38068b7c4c63851a461a96117d1`, arbre / tree `3fc460523079f8e9377b76a5d6a644df8cad364b` |
 | NovaDrivers témoin / baseline | `66ba20d51eabd7b7817a426c7fa557863551609b` |
 | NovaDrivers mesuré / executed | `1f06b218a384a04feb01ea3ddfb92acab393b17d` |
 | NovaKernel | `22104022e1666f8262b17a5d2ddda0817c0caaf4` |

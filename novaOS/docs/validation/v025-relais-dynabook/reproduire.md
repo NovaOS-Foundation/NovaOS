@@ -6,8 +6,8 @@
 
 | Composant / Component | Référence / Revision |
 |---|---|
-| NovaOS départ / baseline | `98a863c62a6e7872dcfc2cbea0105f0fc8ad6ed8` |
-| NovaOS mesuré / tested | `c246c400979d5708d3c3f881592f56a04e370678` |
+| NovaOS départ / baseline | `693c8e089a930a59eb09f3f2426a7953c90e2cbe` |
+| NovaOS mesuré / tested | `757746937980616e709e1c93f32b44f936f42a47` |
 | NovaKernel départ / baseline | `90435b0556ae388681c90ea957f8511f334472bc` |
 | NovaKernel agent périmètre / scope agent | `1a19a95920b702274dd4b2b62cb64d1c14ab7f5b` |
 | NovaKernel agent continuité / continuity agent | `2ebbac84a6cc6d20241c44a0583044fb7664ab57` |
@@ -41,7 +41,7 @@ for isa in arm64 x86_64; do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$dossier/relire.py" "$archive" | cmp - "$archive/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 90435b0556ae388681c90ea957f8511f334472bc 4589d816df5a367c1bf0b11b37342c5058dc6261
-git merge-base --is-ancestor 98a863c62a6e7872dcfc2cbea0105f0fc8ad6ed8 c246c400979d5708d3c3f881592f56a04e370678
+git merge-base --is-ancestor 693c8e089a930a59eb09f3f2426a7953c90e2cbe 757746937980616e709e1c93f32b44f936f42a47
 ```
 
 ## Reconstruction ciblée · Targeted rebuild
@@ -62,7 +62,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$a" "$b/tmp" "$CARGO_TARGET_DIR"
-assemble c246c400979d5708d3c3f881592f56a04e370678 "$S"
+assemble 757746937980616e709e1c93f32b44f936f42a47 "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/froid" --prise-froide
 run "$py" -B "$V/perimetre_dynabook.py" "$t/OS-archives" "$b/OS-build/froid" >"$a/perimetre.log"
@@ -116,9 +116,9 @@ espace
 | Tests du lecteur des plateformes / platform reader tests | 9 | 9 |
 | Refus TGP, ALX et veto GM107 / TGP, ALX refusals and GM107 veto | 40 + 30, oui | 40 + 30, yes |
 
-**FR.** Les tests privés ignorés par les filtres ordinaires passent séparément sur les deux ISA. La décision sur archives repose sur les relevés déjà vérifiés, sans nouvel inventaire. Le lecteur rejette les mutations d'identité de cas, de borne de dette, de motif et d'extrémité manquante. Les deux erreurs de compilation initiales sont propres aux nouveaux tests de ce lot. E0506 dans la première projection du périmètre venait d'une mutation pendant l'emprunt de la liste de fonctions. Correction sur copie. E0659 dans la première jonction venait de noms `Cas` et `Fonction` ambigus importés par glob. Correction par imports explicites. Les journaux, différences et régressions permanentes sont conservés. Les premiers échecs précèdent les commits locaux. Le profil froid x86_64 nu a passé le typage avec les mêmes 19 avertissements qu'à la base et 13 exclusions attendues. Registre ABI de 48 sélecteurs, 9 + 5 tests réussis. Aucun démarrage ni mesure mémoire en invité, le mandat ne permet que l'hôte et le contrôle de types. L'image passive e61efb0e et ses résultats restent à leur révision.
+**FR.** Les tests privés ignorés par les filtres ordinaires passent séparément sur les deux ISA. La décision sur archives repose sur les relevés déjà vérifiés, sans nouvel inventaire. Le lecteur rejette les mutations d'identité de cas, de borne de dette, de motif et d'extrémité manquante. Les deux erreurs de compilation initiales sont propres aux nouveaux tests de ce lot. E0506 dans la première projection du périmètre venait d'une mutation pendant l'emprunt de la liste de fonctions. Correction sur copie. E0659 dans la première jonction venait de noms `Cas` et `Fonction` ambigus importés par glob. Correction par imports explicites. Les journaux, différences et régressions permanentes sont conservés. Les premiers échecs précèdent les commits locaux. Le profil froid x86_64 nu a passé le typage avec les mêmes 19 avertissements qu'à la base et 13 exclusions attendues. Registre ABI de 48 sélecteurs, 9 + 5 tests réussis. Aucun démarrage ni mesure mémoire en invité, le mandat ne permet que l'hôte et le contrôle de types. L'image passive 7fde4fa2 et ses résultats restent à leur révision.
 
-**EN.** Private tests skipped by default filters passed separately on both ISAs. Archive decisions reuse verified inputs without new collection. The reader rejects mutations of case identity, debt boundary, reason and missing endpoint. Both initial build failures occurred in new tests before the local commits. E0506 came from mutating a borrowed function list in the first scope projection. A separate copy fixed it. E0659 in the first integration came from ambiguous glob imports of `Cas` and `Fonction`. Explicit imports fixed it. Logs, source differences and permanent regression tests were retained. Bare x86_64 cold profile type checking succeeded with the same 19 warnings as the baseline and 13 expected exclusion checks. The ABI registry retains 48 selectors, with 9 + 5 passing checks. Guest execution and memory sizes were outside this host and type-check mandate. The e61efb0e passive image and its results stay at their original revision.
+**EN.** Private tests skipped by default filters passed separately on both ISAs. Archive decisions reuse verified inputs without new collection. The reader rejects mutations of case identity, debt boundary, reason and missing endpoint. Both initial build failures occurred in new tests before the local commits. E0506 came from mutating a borrowed function list in the first scope projection. A separate copy fixed it. E0659 in the first integration came from ambiguous glob imports of `Cas` and `Fonction`. Explicit imports fixed it. Logs, source differences and permanent regression tests were retained. Bare x86_64 cold profile type checking succeeded with the same 19 warnings as the baseline and 13 expected exclusion checks. The ABI registry retains 48 selectors, with 9 + 5 passing checks. Guest execution and memory sizes were outside this host and type-check mandate. The 7fde4fa2 passive image and its results stay at their original revision.
 
 ## Empreintes et clôture · Hashes and closure
 

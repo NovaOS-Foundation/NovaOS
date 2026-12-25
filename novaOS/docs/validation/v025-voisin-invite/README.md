@@ -9,7 +9,7 @@
 
 ## Résultats du même produit
 
-Candidat NovaOS `23a7ed91`, NovaKernel `947f7d3f`. Quatre démarrages Q35 x86_64 séquentiels, deux vCPU, 256 Mio, sans NIC. Support RAW fictif en lecture seule. La dernière ligne contrôle l’absence du NVMe. Les colonnes de pages comptent les deux phases de projection CPU du stockage.
+Candidat NovaOS `b94fd590`, NovaKernel `947f7d3f`. Quatre démarrages Q35 x86_64 séquentiels, deux vCPU, 256 Mio, sans NIC. Support RAW fictif en lecture seule. La dernière ligne contrôle l’absence du NVMe. Les colonnes de pages comptent les deux phases de projection CPU du stockage.
 
 | Scénario | PID pilote/bloc/client, époque | Admin | READ / fins QEMU / livrées | Plans testés | Pages posées / retirées / conservées | Sort du bail |
 |---|---|---:|---:|---:|---:|---|
@@ -18,7 +18,7 @@ Candidat NovaOS `23a7ed91`, NovaKernel `947f7d3f`. Quatre démarrages Q35 x86_64
 | Sortie client | 3/4/5 à 1 | 8 | 0 / 0 / 0 | 3 | 4 / 4 / 0 | Retrait confirmé |
 | Sans contrôleur | Aucun | 0 | 0 / 0 / 0 | 0 | 0 / 0 / 0 | Aucune vue |
 
-Le contrôleur lit 10 752 octets. Le client vérifie 10 240 octets sur les six livraisons des deux baux de lecture, aux LBA 0, 2047 et 1024, par blocs de 512, 512 et 4 096 octets. La fin de 512 octets observée en quarantaine ne crédite aucune livraison. Les 30 commandes administratives et sept READ sont identiques à [eea73837](../v025-alias-nvme/README.md). Zéro WRITE, FLUSH ou commande ajoutée.
+Le contrôleur lit 10 752 octets. Le client vérifie 10 240 octets sur les six livraisons des deux baux de lecture, aux LBA 0, 2047 et 1024, par blocs de 512, 512 et 4 096 octets. La fin de 512 octets observée en quarantaine ne crédite aucune livraison. Les 30 commandes administratives et sept READ sont identiques à [4994050f](../v025-alias-nvme/README.md). Zéro WRITE, FLUSH ou commande ajoutée.
 
 La fonction NVMe 00:06.0, SID 48, réserve les 16 Kio de BAR0 à `0xc000000000` dans le registre du banc. Le préfixe CPU fait 8 Kio. Les 24 contrôles de feuilles NVMe portent sur les deux mêmes pages à chaque borne. Le contrôle historique du registre refuse aussi les douze demandes concurrentes pendant le bail et les quatre demandes aux bornes de fin. Les conclusions portent sur les vérifications exécutées à ces instants.
 
@@ -40,4 +40,4 @@ Le [témoin hybride](../v025-voisin-autonome/README.md) détenait un lot réseau
 
 Le prochain raccord utile, soumis à décision MOE, consiste à extraire la revalidation du [titulaire à froid](../v025-froid-invite/README.md) dans `sched/process/ipc/mod.rs` (`titre_froid`, `controler_froid`) et à la lier, sous emprunt, au domaine NVMe vivant. Un véritable second `Child` et son titre SEND doivent rester distincts du pilote de stockage. Contrôler le domaine réseau vide, libérer UNITES avant la décision sous Core et réexaminer les deux titulaires au retour. Aucune composition directe des profils aujourd’hui exclus. Le test décisif doit rendre le constat inutilisable à la perte de SEND, au changement de génération NVMe ou à la quarantaine et préserver les lectures. Aucun droit de publication n’en découle.
 
-Q35 ne possède ici ni I219, ni E2400, ni la topologie partagée du Dynabook. Il faudrait encore une garde de plateforme authentifiée depuis avant la première exposition, la délégation exclusive de l’enfant et des pages, la maîtrise des agents persistants ainsi que la continuité NVMe et la route sur l’unité partagée. Sur MSI restent notamment les alias, l’isolement DMI/PEG, INTx, GM107 et la continuité du voisin AHCI. Les résultats passifs de `e61efb0e` restent distincts des prises physiques.
+Q35 ne possède ici ni I219, ni E2400, ni la topologie partagée du Dynabook. Il faudrait encore une garde de plateforme authentifiée depuis avant la première exposition, la délégation exclusive de l’enfant et des pages, la maîtrise des agents persistants ainsi que la continuité NVMe et la route sur l’unité partagée. Sur MSI restent notamment les alias, l’isolement DMI/PEG, INTx, GM107 et la continuité du voisin AHCI. Les résultats passifs de `7fde4fa2` restent distincts des prises physiques.

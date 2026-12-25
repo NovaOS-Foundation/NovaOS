@@ -11,8 +11,8 @@ ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI.parent / "v025-net7"))
 import relire7 as precedent
 
-BASE = "4b307a6948dae42571501a4c2dffb51823e51c05"
-MESURE = "090d901398551bf3b6d3c37ad272154c11c22d5b"
+BASE = "5d6146e548ca5f0bd710904f36308415e86c9fb5"
+MESURE = "1c2ae7d8f25ab38068b7c4c63851a461a96117d1"
 DRIVERS = "1f06b218a384a04feb01ea3ddfb92acab393b17d"
 CAS = [(0,0,0),(0,0,1),(1,1,0),(1,1,1),(4,4,1),(3,0,0),(0,3,0),
        (3,1,1),(1,3,0),(255,255,1),(256,256,1),(257,257,1),(513,513,1)]

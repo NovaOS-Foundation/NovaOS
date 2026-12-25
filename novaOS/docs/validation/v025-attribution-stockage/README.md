@@ -4,7 +4,7 @@
 
 **Dynabook TECRA A50-J I219-V13 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Le noyau détient maintenant la réservation complète du stockage et peut confronter des titres indépendants au domaine courant. Le seul appelant qui possède aujourd’hui le domaine est le superviseur NVMe du laboratoire. Le Live ne dispose ni du fournisseur de garde ni d’une source habilitée pour ces titres. Aucune image active produite.
 
-**MSI GE62 E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Le veto GM107 et les conditions propres à AHCI, aux alias, à DMI/PEG et à INTx restent en vigueur. Les observations passives rapportées sur `e61efb0e` conservent leur portée initiale.
+**MSI GE62 E2400 — prise physique non testée. Conditions logicielles d’admission non satisfaites. Faisabilité matérielle indéterminée.** Le veto GM107 et les conditions propres à AHCI, aux alias, à DMI/PEG et à INTx restent en vigueur. Les observations passives rapportées sur `7fde4fa2` conservent leur portée initiale.
 
 ## Où naissent les droits
 
@@ -21,7 +21,7 @@ Le gestionnaire accepte BAR0 de classe NVMe `010802h` sans exiger d’identifian
 
 ## Preuves nouvelles
 
-Deux démarrages de `nvme-registre-lab`, Q35 x86_64, 256 Mio, deux vCPU, sans NIC. Même ELF et quatre acteurs identiques à ceux des deux cas correspondants de [eea73837](../v025-alias-nvme/README.md). La réservation couvre les 16 Kio PCI à `0xc000000000` avant la première projection des 8 Kio CPU. Le registre historique reste responsable des demandes concurrentes de son banc. Les conflits du nouveau gestionnaire ont été exercés sur hôte.
+Deux démarrages de `nvme-registre-lab`, Q35 x86_64, 256 Mio, deux vCPU, sans NIC. Même ELF et quatre acteurs identiques à ceux des deux cas correspondants de [4994050f](../v025-alias-nvme/README.md). La réservation couvre les 16 Kio PCI à `0xc000000000` avant la première projection des 8 Kio CPU. Le registre historique reste responsable des demandes concurrentes de son banc. Les conflits du nouveau gestionnaire ont été exercés sur hôte.
 
 | Cas | Pilote / bloc / client et époque | Commandes | Fin |
 |---|---|---|---|

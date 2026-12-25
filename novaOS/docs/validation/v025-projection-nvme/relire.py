@@ -10,7 +10,7 @@ import sys
 ICI = Path(__file__).resolve().parent
 ancien = run_path(str(ICI.parent / "v025-affectation-nvme/relire.py"))
 exiger = ancien["exiger"]
-OS = "a24d033596c36f292681db9c143de7fc53dcf73e"
+OS = "099bf42058ac982dc06ff56a89bddaf573242ed1"
 NOYAU = "9c6c996a22343a7ec6fb8ca0547d6c2ee98f5629"
 
 
@@ -109,7 +109,7 @@ def relire(rep):
                and recu["novaKernel"]["commit"] == noyau, nom)
         return {k: v["commit"] for k, v in recu.items() if k != "novaOS"}
 
-    base = composants("base-recu.json", "fe8067642d11a8932d8bce67c84d3703b677904e", "d6e0c8ec45e78f32f8a75e7744ee221a2e83a993")
+    base = composants("base-recu.json", "80ef5b1dd07ce8e5b6e8a5df4c3d951e730f6143", "d6e0c8ec45e78f32f8a75e7744ee221a2e83a993")
     exiger(composants("recu.json", OS, NOYAU) == dict(base, novaKernel=NOYAU), "composition")
     avant, apres = ({p: s for s, p in (l.split("  ") for l in lire(n).splitlines())}
                     for n in ("verrous", "verrous-final"))

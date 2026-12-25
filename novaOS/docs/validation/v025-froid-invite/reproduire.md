@@ -4,13 +4,13 @@
 
 | Origine / source | Commit |
 |---|---|
-| NovaOS entrée / input | `3fb87262a080aa9f2ab18aaca7143f8cc7538d16` |
+| NovaOS entrée / input | `1f6cde5231d3387d42f478733a9bc2e50ae99bda` |
 | NovaKernel entrée / input | `0a9ff719525d7c0184f755dd11eda5e21517cf39` |
 | Fournisseur / provider, NovaKernel | `a7d8854521ced217ce5ca9d241566a6eb3595e89` |
 | Titulaire / owner, NovaKernel | `0c9fba47202202e9b13e5e24c43656bcc94f7813` |
 | Preuves / checks, NovaOS | `b93c332c1520e419052d92a18d89cca2a22019a2` |
 | NovaKernel intégré / integrated | `4dec9206961e1ce57b4f006e70539a66006f75be` |
-| NovaOS mesuré / tested | `4bca060d1bb9021ada0004534c8f9f6fceae9e5f` |
+| NovaOS mesuré / tested | `ed2ac7faaea1ff74aba845ecde5f93c8d4e5a425` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
@@ -32,7 +32,7 @@
 | `v025-agents-1213/elf-2/acteur.elf` | `ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3` |
 | `v025-agents-1213/relais-2.efi` | `75d299600d991153fff2e7a414984755b30fb25c7e9667be33689f489ee77a06` |
 | `campagne.zsh` | `6eab84ceb9d884a1142edcd5b0ce394c0d063c0f0f98220f812ea955371098c4` |
-| `relire.py` | `3a42bcc68e9e63b08018837c573144414fc8a7ec67acdff7ca18f89a5af7dc53` |
+| `relire.py` | `80f76f90e76ee45604e0b20e06e85af0b6eb9ca99fe73e4dc5780a86a66efc97` |
 
 ## Relecture sans VM · Offline replay
 
@@ -65,7 +65,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -p "$b/tmp" "$b/OS-build"
-assemble 4bca060d1bb9021ada0004534c8f9f6fceae9e5f "$S"
+assemble ed2ac7faaea1ff74aba845ecde5f93c8d4e5a425 "$S"
 (cd "$S" && "$py" -B components/novacoreutils.py check)
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/froid" --prise-froide
 run "$py" -B "$V/remise_fermee.py" "$b/OS-build/continuite"
@@ -109,7 +109,7 @@ controle
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
 shasum -a 256 components/*.lock.json >"$a/verrous-final"
 git rev-parse HEAD >"$a/candidat"
-[[ $(<"$a/candidat") == 4bca060d1bb9021ada0004534c8f9f6fceae9e5f ]]
+[[ $(<"$a/candidat") == ed2ac7faaea1ff74aba845ecde5f93c8d4e5a425 ]]
 function figer_produit_froid_invite() {
   local produit=$b/iso-x86_64-unknown-none cible=$a/elf-$1
   mkdir "$cible"

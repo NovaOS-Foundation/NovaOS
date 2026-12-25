@@ -4,21 +4,21 @@
 
 | Dépôt / Repository | Base | Mesure / Measured |
 |---|---|---|
-| NovaOS | `43843174e42302c3fd28947ae48e4e8a3831aa22` | `e7285990afe580c44cae6eeaec37d066d45df431` |
+| NovaOS | `f99ac7b68fb53ed07073b79f41d5c1390bf6cada` | `23c82150309614760671b023f932e6b7d4e52f2e` |
 | NovaKernel | `8260ac4b55288cfa0de4c58c8ec0702fb7eb1cba` | `538b59e2d5f925ea639db92b02c34201b05f60a9` |
 | NovaDrivers | `21f8e9b4b9308dd9784a4d3df9f22a5fac7ddcc2` | `737aa6dd804f31622ef28ba944988be757d8fe10` |
 | NovaNet | `49ce100194e023f55b8c1f25c69ec48801125ae6` | `49ce100194e023f55b8c1f25c69ec48801125ae6` |
 
-Branche commune `codex/ethernet-pcie-v025`. Trois agents démarrés simultanément. `msi_attribution` a livré `b1e206901336e0cdbb91f24ef1f7f636bbe079cb`, issu directement de la base NovaOS. Ses cinq fichiers ont été repris à l’identique sans fusion. Les tours de `mort_tx` et `apres_scellement` ont été interrompus par le contrôle automatique, sans commit ni relance. Le coordinateur a intégré les témoins de sortie normale et les tests hôtes sur ressources retenues. Les verrous Kernel et Drivers ont changé. Les sept autres sont identiques. `74a9c07fe5acbb70e684feb220ef2e0697669bd1` change seulement `lire_sortie_tx.py` et `test_sortie_tx.py`. La remise suivante ajoute ce dossier. Le candidat précédent mesuré est `298dc25f03519ccd9299c81ea8d09445fcb0a910`.
+Branche commune `codex/ethernet-pcie-v025`. Trois agents démarrés simultanément. `msi_attribution` a livré `b1e206901336e0cdbb91f24ef1f7f636bbe079cb`, issu directement de la base NovaOS. Ses cinq fichiers ont été repris à l’identique sans fusion. Les tours de `mort_tx` et `apres_scellement` ont été interrompus par le contrôle automatique, sans commit ni relance. Le coordinateur a intégré les témoins de sortie normale et les tests hôtes sur ressources retenues. Les verrous Kernel et Drivers ont changé. Les sept autres sont identiques. `a4a33f2855d652f7a79a5abc0ebd2df1d8805088` change seulement `lire_sortie_tx.py` et `test_sortie_tx.py`. La remise suivante ajoute ce dossier. Le candidat précédent mesuré est `67310f6c4afcb75981feb540aa8a76a78e99c386`.
 
 All three agents started together. The MSI commit was a direct child of the NovaOS base. Five files were verified byte for byte without merging branches. Automatic review stopped the other two agent turns before commit. Neither was resumed. The coordinator integrated the voluntary exit cases and retained-resource host tests. Only Kernel and Drivers pins changed. The reader correction above has no executable delta. The following delivery commit adds only this directory.
 
 | Référence historique / Historical input | Usage |
 |---|---|
-| `2dec6d854c6fa208ae1f2fef9913d12cfdf60545` | `v025-retrait-q35/20261209/observations-2dec6d85`, MSI 3/4 |
-| `ef834e2ea041f020f3eba5ad908b073146604091` | `v025-irq82574-1211/q35-b`, attente / pending, appel tardif / late call |
-| `364129b5caa23b1486e0134730fc8281530667b9` | `v025-quatre-blocs-1212/elf-2/acteur.elf`, acteur hybride / hybrid actor |
-| `298dc25f03519ccd9299c81ea8d09445fcb0a910` | `v025-auto-oem-1212`, comparaison des ELF et témoins précédents / prior products and witnesses |
+| `81505647937228e7f6a5188109adc097836699e5` | `v025-retrait-q35/20261209/observations-81505647`, MSI 3/4 |
+| `e5e285321c0dfda0f10842ae3a4b7f581d075b00` | `v025-irq82574-1211/q35-b`, attente / pending, appel tardif / late call |
+| `f81e2080ec302504aa7c81ccf00f80c838494735` | `v025-quatre-blocs-1212/elf-2/acteur.elf`, acteur hybride / hybrid actor |
+| `67310f6c4afcb75981feb540aa8a76a78e99c386` | `v025-auto-oem-1212`, comparaison des ELF et témoins précédents / prior products and witnesses |
 
 ## Relecture hors ligne · Offline verification
 
@@ -57,9 +57,9 @@ V=novaOS/tests/vtd_natif
 
 ## Nouvelle campagne ciblée · Fresh targeted campaign
 
-La relecture ci-dessus est la recette de contrôle du résultat livré. Pour reproduire les 29 scénarios acceptés, conserver l’archive intacte et choisir un nouveau `LOT` simple et une nouvelle `ARCHIVE` absolue. La révision de lecture `74a9c07f` doit être propre dans l’intégrateur. L’assemblage utilise son parent `e7285990` et les fournisseurs ci-dessus. L’original a d’abord construit le fixe à `e7285990` avec `construire.zsh`. La variante ci-dessous vérifie les deux seuls fichiers de lecture différents et assemble les mêmes entrées mesurées. Elle omet volontairement l’échec initial déjà archivé. Un nouveau chemin peut modifier les octets. Vérifier les nouvelles empreintes et lire les nouveaux résultats indépendamment.
+La relecture ci-dessus est la recette de contrôle du résultat livré. Pour reproduire les 29 scénarios acceptés, conserver l’archive intacte et choisir un nouveau `LOT` simple et une nouvelle `ARCHIVE` absolue. La révision de lecture `a4a33f28` doit être propre dans l’intégrateur. L’assemblage utilise son parent `23c82150` et les fournisseurs ci-dessus. L’original a d’abord construit le fixe à `23c82150` avec `construire.zsh`. La variante ci-dessous vérifie les deux seuls fichiers de lecture différents et assemble les mêmes entrées mesurées. Elle omet volontairement l’échec initial déjà archivé. Un nouveau chemin peut modifier les octets. Vérifier les nouvelles empreintes et lire les nouveaux résultats indépendamment.
 
-The offline recipe verifies the delivered run. For a fresh 29-case replay use a clean reader checkout at `74a9c07f` and its measured parent, new output directories and verified prior archives. The original fixed build used `construire.zsh` before the correction. The commands below check the two reader-only changes and assemble the same original inputs without reintroducing the reader failure. Build paths may affect bytes. Measure the fresh products independently. The frozen archive verifier expects the original failure as well.
+The offline recipe verifies the delivered run. For a fresh 29-case replay use a clean reader checkout at `a4a33f28` and its measured parent, new output directories and verified prior archives. The original fixed build used `construire.zsh` before the correction. The commands below check the two reader-only changes and assemble the same original inputs without reintroducing the reader failure. Build paths may affect bytes. Measure the fresh products independently. The frozen archive verifier expects the original failure as well.
 
 Q35 TCG, un vCPU, 384 Mio, firmware inactif uniquement. `LAB` et `LIM` sont les entrées épinglées par [outils.sha256](../v025-pcie-autonome/outils.sha256), dont Limine 10.8.5. Le script [env.zsh](../v025-anneaux-invites/env.zsh) impose 50 Gio disponibles à ses points de contrôle. Estimation initiale du pic additionnel inférieure à 23 Gio, réserve permanente 30 Gio. Vérifier le pic réel avant reprise. Un seul opérateur, sous verrou partagé pour les copies et chaque utilisation. Conserver les originaux en lecture seule. Arrêter en cas de divergence.
 
@@ -72,8 +72,8 @@ umask 077
 : ${LOT:?} ${PREUVES:?} ${ARCHIVE:?} ${LAB:?} ${LIM:?}
 export LOT PREUVES ARCHIVE LAB LIM
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
-mesure=e7285990afe580c44cae6eeaec37d066d45df431
-[[ $(git rev-parse HEAD) = 74a9c07fe5acbb70e684feb220ef2e0697669bd1 ]]
+mesure=23c82150309614760671b023f932e6b7d4e52f2e
+[[ $(git rev-parse HEAD) = a4a33f2855d652f7a79a5abc0ebd2df1d8805088 ]]
 [[ $(git rev-parse HEAD^) = "$mesure" && -z $(git status --porcelain) ]]
 [[ ! -e "$a" && ! -L "$a" && ! -e "$b" && ! -L "$b" ]]
 espace
@@ -144,9 +144,9 @@ The hybrid actor is pinned to the earlier four-block archive. Layout verificatio
 | Pilote 82574L / driver | `8f8333da59ddc493f79b73bfff907b7790a2d02cdec305b20074a4ffe85ab692` |
 | Acteur hybride / hybrid actor | `61d9b51555fac122e7e10fb2aa28a8b1b19d7fad855b652d09da347f19929497` |
 
-Sur 16 comparaisons à `298dc25f`, seul le pilote 82574L est identique. Pour les deux paires OEM, comparer le fixe au fixe et l’automatique à l’automatique malgré l’inversion des numéros de dossier. Les entrées des deux noyaux et les segments du pilote ont changé. Les deux profils ont été exécutés. `modele.elf` diffère en code et données et reste en analyse. Les cinq noyaux communs et passifs, bruts et dépouillés, ont mêmes entrée, géométrie, permissions et segment exécutable. Le segment en lecture seule diffère, avec 11 exécutables incorporés différents sur Arm, x86 et Q35, 12 dans chaque diagnostic. Hors de ces plages, 59 octets sur Arm, 67 sur x86 et chaque diagnostic, 102 sur Q35 correspondent à 57, 65 et 99 références de lignes déplacées du noyau à texte et colonne identiques. Les autres écarts incorporés restent sans conclusion générale sur l’exécution. Q35 est exercé sur les cinq cas indiqués, les quatre autres produits restent en analyse. Aucun octet normalisé.
+Sur 16 comparaisons à `67310f6c`, seul le pilote 82574L est identique. Pour les deux paires OEM, comparer le fixe au fixe et l’automatique à l’automatique malgré l’inversion des numéros de dossier. Les entrées des deux noyaux et les segments du pilote ont changé. Les deux profils ont été exécutés. `modele.elf` diffère en code et données et reste en analyse. Les cinq noyaux communs et passifs, bruts et dépouillés, ont mêmes entrée, géométrie, permissions et segment exécutable. Le segment en lecture seule diffère, avec 11 exécutables incorporés différents sur Arm, x86 et Q35, 12 dans chaque diagnostic. Hors de ces plages, 59 octets sur Arm, 67 sur x86 et chaque diagnostic, 102 sur Q35 correspondent à 57, 65 et 99 références de lignes déplacées du noyau à texte et colonne identiques. Les autres écarts incorporés restent sans conclusion générale sur l’exécution. Q35 est exercé sur les cinq cas indiqués, les quatre autres produits restent en analyse. Aucun octet normalisé.
 
-Of 16 comparisons against `298dc25f` only the 82574L actor is identical. Pair fixed and automatic OEM roles across reversed directory numbering. Both kernel entry points and actor segments changed. Both profiles ran. The model executable differs in code and data and was analyzed only. For the five common or passive kernels before and after stripping, entry, layout, permissions and executable segment match. Read-only data differs, including 11 changed embedded executables on Arm, x86 and Q35 and 12 per diagnostic. Outside these ranges the 59, 67 and 102 changed bytes map to 57, 65 and 99 moved kernel line references with equal source text and columns. No execution equivalence follows for the embedded changes. Of these five kernels only Q35 ran, in the five listed scenarios. No byte normalization.
+Of 16 comparisons against `67310f6c` only the 82574L actor is identical. Pair fixed and automatic OEM roles across reversed directory numbering. Both kernel entry points and actor segments changed. Both profiles ran. The model executable differs in code and data and was analyzed only. For the five common or passive kernels before and after stripping, entry, layout, permissions and executable segment match. Read-only data differs, including 11 changed embedded executables on Arm, x86 and Q35 and 12 per diagnostic. Outside these ranges the 59, 67 and 102 changed bytes map to 57, 65 and 99 moved kernel line references with equal source text and columns. No execution equivalence follows for the embedded changes. Of these five kernels only Q35 ran, in the five listed scenarios. No byte normalization.
 
 ## Conservation · Retention
 

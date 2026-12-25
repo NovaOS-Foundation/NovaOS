@@ -9,7 +9,7 @@
 | Dynabook TECRA A50-J, I219-V13, `00:1f.6` | L’autorité de plateforme ou son moniteur authentifié doit prendre en charge l’unité partagée avec NVMe, tous ses maîtres et alias, ME, SMM et les reprises. | Le gestionnaire doit déléguer l’enfant et ses 32 pages BAR0, établir la fin des usages, les protections et l’historique d’alimentation. La consultation A117 et les relations de H61 ne prouvent ni cette fin ni la continuité NVMe. |
 | MSI GE62, E2400, `03:00.0` | Même exigence temporelle, avec périmètre des alias et décodeurs, trajets locaux et DMI/PEG aller et retour et non-interférence GM107. Le veto GPU subsiste. | Délégation propre de l’enfant, fin des usages dont A234 et A335, INTx maintenu masqué et bail SATA/AHCI distinct préservé. La présence de H23 ne suffit pas. |
 
-La [revue antérieure](../v025-gestion-p25/README.md) distingue les cinq relevés. Aucun nouvel inventaire P25. Les 40 et 30 directions relues restent refusées sur les alias non établis. Ce premier motif du lecteur est distinct de la première obligation temporelle. Aucun constat d’impossibilité du firmware. Aucun résultat de cette tranche ne s’applique à l’image `e61efb0e`.
+La [revue antérieure](../v025-gestion-p25/README.md) distingue les cinq relevés. Aucun nouvel inventaire P25. Les 40 et 30 directions relues restent refusées sur les alias non établis. Ce premier motif du lecteur est distinct de la première obligation temporelle. Aucun constat d’impossibilité du firmware. Aucun résultat de cette tranche ne s’applique à l’image `7fde4fa2`.
 
 ## Point de blocage traité
 

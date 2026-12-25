@@ -2,7 +2,7 @@
 # Comparaison optionnelle hors VM depuis le checkout documentaire. Aucun changement de branche.
 source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 racine=$b
-base=b0077a6557794f903c1c1323864e31c6615c4744
+base=c029cd5c7742dff407860d1ec83d7532d41c97d3
 test ! -e "$racine"
 test ! -e "$racine-s-origine"
 mkdir "$racine" "$racine/tmp"

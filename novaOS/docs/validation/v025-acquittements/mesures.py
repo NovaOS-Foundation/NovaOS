@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import sys
 
-TECH = "84dbfe8e01d2b97d0dc24b96ab8adfc062c3fd75"
-OBS = "242874fb8594bab51118a8a7699bd7c9a9d37acb"
+TECH = "477ef0c19ec473304f665b492170afcbff841424"
+OBS = "899bbe459812f7efdcca013a2e3cb0d257849a45"
 KERNEL = "fd043c839b93e6e72fb49a10debaedeb1570f267"
 DRIVERS = "9f176eb7f2eeb5cd2a23f44b211a7cbfd9980934"
 

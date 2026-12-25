@@ -9,7 +9,7 @@ import sys
 import zlib
 from qualifier import ICI, empreinte, entetes, faire, programme, verifier
 
-# diagnostic.efi mesuré à 83af3a0ae5d59b2e98c3a43ff72f5b78662d5c70.
+# diagnostic.efi mesuré à b8e395454fe55e5caf5f2b61e24ba9968452d173.
 PIN = "a09faa2978c1712d38d07c4525c9cd57ecdfcd8d7130efaf176704b03d111467"
 
 

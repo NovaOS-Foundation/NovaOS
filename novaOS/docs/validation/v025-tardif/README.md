@@ -6,7 +6,7 @@
 
 | Réserve | Décision sur ce candidat | Limite et prochaine action décisive |
 |---|---|---|
-| Attribution MSI 82574L | Les deux cycles MSI et les deux cycles MSI-X sont attribués aux intervalles observés sous QEMU. | Conserver la réserve du cycle 1 de `2dec6d85`. Seule une pièce contemporaine reliant le compteur après DD au même bail pourrait le préciser. Lors d’une récidive, conserver les rappels, livraisons et compteurs aux mêmes bornes. |
+| Attribution MSI 82574L | Les deux cycles MSI et les deux cycles MSI-X sont attribués aux intervalles observés sous QEMU. | Conserver la réserve du cycle 1 de `81505647`. Seule une pièce contemporaine reliant le compteur après DD au même bail pourrait le préciser. Lors d’une récidive, conserver les rappels, livraisons et compteurs aux mêmes bornes. |
 | Sortie entre consommation et fin TX | Fenêtre exercée dans le profil OEM RAM fixe pour TGP et ALX. Les trois contrôles de comparaison par famille gardent aussi la dette. | Sur 82574L, il faudrait un point d’arrêt contrôlé **après** consommation et **avant** écriture de la fin. Les points locaux ne l’établissent pas. |
 | Ancienne opération terminée après scellement | Le drainage inconnu bloque avant scellement. Le banc hôte a séparément injecté deux contradictions après scellement sur des lots réservés. | Exiger un producteur fiable du drainage DMA et de la purge IRQ du périphérique visé. Aucune garantie de détection d’une lecture silencieuse si le fournisseur dissimule toujours l’opération. |
 
@@ -20,9 +20,9 @@ Chaque triplet donne les annonces immédiates, les remappages et les IRQ relativ
 
 | Mesure | MSI 1 | MSI 2 | MSI-X 1 | MSI-X 2 |
 |---|---|---|---|---|
-| `2dec6d85`, relecture | 2/4/3 | 1/2/2 | 2/4/4 | 2/4/4 |
-| `298dc25f`, relecture | 1/2/2 | 1/2/2 | 2/4/4 | 2/4/4 |
-| `e7285990`, exécution | 1/2/2 | 1/2/2 | 2/4/4 | 2/4/4 |
+| `81505647`, relecture | 2/4/3 | 1/2/2 | 2/4/4 | 2/4/4 |
+| `67310f6c`, relecture | 1/2/2 | 1/2/2 | 2/4/4 | 2/4/4 |
+| `23c82150`, exécution | 1/2/2 | 1/2/2 | 2/4/4 | 2/4/4 |
 | Rappels ITR ou EITR / appels APIC du candidat | 1/2 | 1/2 | 2/4 | 2/4 |
 | Compteur cumulé admission → avant clôture → gel → retour → sortie | 0→2→2→2→2 | 2→4→4→4→4 | 0→4→4→4→4 | 4→8→8→8→8 |
 
@@ -49,7 +49,7 @@ Dans `invite_oem.rs`, `apres_collecte_tx` vérifie le domaine RAM, le démarrage
 
 Dans les huit cas, les triplets dépôt/fin reconnue/solde du journal privilégié restent TX `2/1/1` et RX `1/1/1` après collecte puis après relecture. Le pilote ne récolte jamais le rang 2. Aucun avis n’est transmis au processus suivant, PID 4. Les anciennes capacités sont refusées et la nouvelle racine est vide. Le dépôt conserve 258 pages TGP ou 259 ALX, cinq tables, contexte et route. Deux invalidations de publication seulement. Voisin intact, zéro rendu, réadmission refusée. Le lecteur refuse 284 mutations, dont la suppression du contrôle de réattribution prématurée.
 
-Sur le 82574L émulé, `retard` montre DD TX déjà visible à la borne active et à la perte, RX tardif, compteur 2→3 avant coupure, bit purgé, zéro solde et huit cadres conservés. Dans la [série historique](../v025-irq82574/README.md) `ef834e2e`, `multi-attente` désactive TX sans consommation, `multi-scelle` est un appel logiciel tardif et `multi-pendant-msix` concerne une interruption en attente. Le catalogue local QEMU 11.1.4 expose `e1000e_tx_disabled` et `e1000e_tx_descr`. Ni le catalogue ni les sources installées disponibles ne fournissent le point de suspension requis. L’indivisibilité de l’émulation reste indémontrée. Aucun démarrage aléatoire supplémentaire.
+Sur le 82574L émulé, `retard` montre DD TX déjà visible à la borne active et à la perte, RX tardif, compteur 2→3 avant coupure, bit purgé, zéro solde et huit cadres conservés. Dans la [série historique](../v025-irq82574/README.md) `e5e28532`, `multi-attente` désactive TX sans consommation, `multi-scelle` est un appel logiciel tardif et `multi-pendant-msix` concerne une interruption en attente. Le catalogue local QEMU 11.1.4 expose `e1000e_tx_disabled` et `e1000e_tx_descr`. Ni le catalogue ni les sources installées disponibles ne fournissent le point de suspension requis. L’indivisibilité de l’émulation reste indémontrée. Aucun démarrage aléatoire supplémentaire.
 
 ## 3. Opération engagée avant fermeture
 
@@ -74,7 +74,7 @@ Le veto de sécurité du banc est préparé avant la décision pour tous ces té
 
 Témoins fixes par famille, en plus des quatre scénarios TX, `trames` et `perte-active` avec rendu, `mort-trames` et `perte-due` avec RX dû, `wait-avis` avec comptes soldés et acquittement manquant. `perte-active` exige un nouveau bail au même démarrage. `auto-descente` passe de 1 000 à 100 Mbit/s sur une seconde incarnation, `auto-due` conserve. Le 82574L couvre aussi `multi-reprise` et `multi-neuf`. Les deux transports hybrides autonomes utilisent un bail stockage et un bail réseau distincts, réseau représenté. Les canaris ordinaires sont VirtIO-blk.
 
-- `e7285990` a omis dans le lecteur TX la ligne obligatoire `LIEN reprise prematuree refusee`. L’invité avait terminé normalement. `74a9c07f` exige la ligne et rejette sa suppression. Trace originale avec contrôle firmware sans verdict rétroactif, relecture hors ligne, puis nouveau passage sur le même ELF. Les deux témoins `trames` déjà valides sont conservés. Les deux erreurs de développement du lecteur MSI (comparaison tuple/liste et dernière ligne prise pour l’admission) ont été corrigées avant son commit. Reproduction dans `msi/contre-lecture.*`.
+- `23c82150` a omis dans le lecteur TX la ligne obligatoire `LIEN reprise prematuree refusee`. L’invité avait terminé normalement. `a4a33f28` exige la ligne et rejette sa suppression. Trace originale avec contrôle firmware sans verdict rétroactif, relecture hors ligne, puis nouveau passage sur le même ELF. Les deux témoins `trames` déjà valides sont conservés. Les deux erreurs de développement du lecteur MSI (comparaison tuple/liste et dernière ligne prise pour l’admission) ont été corrigées avant son commit. Reproduction dans `msi/contre-lecture.*`.
 - Darwin ARM64 et x86_64 sous Rosetta, par ISA, 56 tests de réservation réussis, 67 communs réussis et 2 ignorés traités avec leurs entrées privées, 4 fixes, 6 automatiques, 10 de renégociation, 3 OEM, 7 OEM automatiques, 3 service et 3 statut. Dialogues fixe et automatique. ABI 9 + 5 contrôles, 48 sélecteurs, 3 tests de filiation, 6 exclusions de profil. Les 70 refus PCIe (40 TGP, 30 ALX) et le veto GM107 demeurent.
 - Les avertissements SIGABRT pendant le retrait des informations de débogage par `rust-objcopy` apparaissent une fois par construction OEM et six fois dans la construction commune. Le chargeur dynamique signale que `@rpath/libLLVM.dylib` est introuvable. Les compilations ont réussi. Les dérivés de `llvm-objcopy` ont été comparés aux chargeables. Aucune cause des écarts ELF attribuée à ces avertissements.
 - Les modifications concernent les scénarios privés Q35, l’acteur OEM et les lecteurs. Les témoins NET4 fixe, NET4SVC1, ArmVirt/GICv2 et la couverture antérieure des modes restent à [leur révision](../v025-auto-oem/README.md). Ni rejeu 513 tours, ni autres points 4/16/32/64/128 Gio, ni menu complet ou diagnostic physique. Les tests ne modifient ni géométrie mémoire, ni calcul des vitesses, ni interface publique. Les écarts binaires et la portée des seuls produits exécutés sont détaillés dans la recette.

@@ -6,7 +6,7 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `eea73837a0f6734e665102a90e927eaf71ce5220` |
+| NovaOS départ / baseline | `4994050f7513917e3918468c14f7526273364ba8` |
 | NovaKernel départ / baseline | `45604b28220d68dc242eaf71eca787180ed47b29` |
 | NovaDrivers départ / baseline | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | Agent pilote / driver | `67dd29cdb30bc821434c33c272ea72f0aba7b47e` |
@@ -14,13 +14,13 @@
 | Agent épreuves / tests | `08944c619f09027b12f2de4822840d310efedf67` |
 | NovaDrivers intégré / integrated | `af5747080584ada2f88130b2bdcec0f74b793dea` |
 | NovaKernel intégré / integrated | `81ffb2e6434619c1eddfd73a777432503f3676af` |
-| NovaOS mesuré / measured | `c25b3f9a36547955d16a57e01221661299401a27` |
-| NovaOS lecteurs / readers | `90d76c2efeead2de67a04dfd06a286202ed2f1f2` |
+| NovaOS mesuré / measured | `c2b0f747c6c12e22f5d2d8e19404268331114db2` |
+| NovaOS lecteurs / readers | `36bfe74b117e90d7f4413e07f455cb8a5348e19e` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
 ## Vérifier sans démarrer · Offline replay
 
-Depuis cette remise NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes des archives privées et les bilans sur chaque ISA. Le lecteur de [eea73837](../v025-alias-nvme/README.md) conserve ses propres références, dont [78688864](../v025-registre-nvme/README.md). La campagne Q35 reste à sa révision. Les pièces de référence sont relues sans accès matériel.
+Depuis cette remise NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes des archives privées et les bilans sur chaque ISA. Le lecteur de [4994050f](../v025-alias-nvme/README.md) conserve ses propres références, dont [78688864](../v025-registre-nvme/README.md). La campagne Q35 reste à sa révision. Les pièces de référence sont relues sans accès matériel.
 
 Run the first block from this Foundation NovaOS delivery on Darwin. It checks the private archives and replays the host evidence on each ISA. The historical reader checks the older guest traces against their own revisions. No device is required.
 
@@ -47,7 +47,7 @@ for isa in arm64 x86_64;do
 done
 git -C ../NovaKernel merge-base --is-ancestor 45604b28220d68dc242eaf71eca787180ed47b29 81ffb2e6434619c1eddfd73a777432503f3676af
 git -C ../NovaDrivers merge-base --is-ancestor 7929b2b5ab7454f6ccdde8e34993b20811839247 af5747080584ada2f88130b2bdcec0f74b793dea
-git merge-base --is-ancestor eea73837a0f6734e665102a90e927eaf71ce5220 c25b3f9a36547955d16a57e01221661299401a27
+git merge-base --is-ancestor 4994050f7513917e3918468c14f7526273364ba8 c2b0f747c6c12e22f5d2d8e19404268331114db2
 ```
 
 ## Assemblage et essais hôtes · Assembly and host tests
@@ -69,7 +69,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble c25b3f9a36547955d16a57e01221661299401a27 "$S"
+assemble c2b0f747c6c12e22f5d2d8e19404268331114db2 "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-vues-voisines-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"

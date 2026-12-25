@@ -16,7 +16,7 @@
         "tete": "5103028e63c0381ff1424e438c7604d6682d1594"
       },
       "NovaOS": {
-        "base": "4f805a23dfbe84ef18def83cb90fe8a4ccd0a395",
+        "base": "3bd647bfb783f79fe47149316fbb3b47c00badbb",
         "branche": "codex/v025-prise-admission-1212",
         "commits": [
           "054460731a800f58319b0e0f53d4fada87b38283"
@@ -42,7 +42,7 @@
         "tete": "3184c68b1af803fd3209b730144214cdbf5ee02d"
       },
       "NovaOS": {
-        "base": "4f805a23dfbe84ef18def83cb90fe8a4ccd0a395",
+        "base": "3bd647bfb783f79fe47149316fbb3b47c00badbb",
         "branche": "codex/v025-prise-retrait-1212",
         "commits": [
           "a886e2c1934486b7d84c41818211c88a025b8569",
@@ -75,7 +75,7 @@
         "tete": "348eae29eecc1cec0e7647ea5e0aae51696cf311"
       },
       "NovaOS": {
-        "base": "4f805a23dfbe84ef18def83cb90fe8a4ccd0a395",
+        "base": "3bd647bfb783f79fe47149316fbb3b47c00badbb",
         "branche": "codex/v025-prise-transport-1212",
         "commits": [
           "26d476b66720f4093e723c3b6fb9a32ce8b00bc8",
@@ -292,8 +292,8 @@
       "multi-reprise": "be3bbdcefa471fdd7015a78d2c7dc1987dba9cabd10bad8ac179bd5f6fef921b",
       "retard": "9c698e0f0f834df39e1b2b683f29847f4f4510c5c55e74a430f3b6df624c2d3e"
     },
-    "lecteur": "c45dfd6ee976a8c7eade507332e44c632949823b",
-    "observateur": "fdbb502f359e5e53e7add5e965b858e5c97d2c9d",
+    "lecteur": "61a33b8c11ae305750113af8b5efb9428e28cbf1",
+    "observateur": "fdd2c9fcc40c6d8ce41a42a769e24c3f9e5cb4b4",
     "phases": {
       "multi-msi": [
         0,
@@ -435,7 +435,7 @@
   "novaDrivers": "4feabb25744863fe227baf87d0b1dba310f74f05",
   "novaKernel": "75946b6702743d6f2804eb9428b7336be63591d0",
   "novaNet": "2ec802c3eac30bafda509eaa32a383b2714567de",
-  "novaOS": "da162a09dc188d649bde8a30d5bc366b88578793",
+  "novaOS": "dcef912b09318ba587143018e3453a86fdc429a4",
   "produits": {
     "elf-1/acteur.elf": "8f82e73f5bedbe54ac1a0d7ddb69aa205c2e86fd749c229f75b7d1b88d2d312e",
     "elf-1/novaos": "6542a4602557963ee7e2bfba995248ce20823f5f3b4030025f22c7ef697c7637",

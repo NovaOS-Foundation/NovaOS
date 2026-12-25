@@ -6,19 +6,19 @@
 
 | Composant / Component | Commit |
 |---|---|
-| NovaOS départ / baseline | `3be3464ed5980e6082951abebcefaf5ee665f4c8` |
+| NovaOS départ / baseline | `ff18aa7507500a5719de969ccf4a1d8d5f83daa7` |
 | NovaKernel départ / baseline | `618f627e28e6b7d5a372501da6679ef14873dd4d` |
 | NovaKernel contrôle commun / shared check | `8bd80facf28fac02231852696d9e282e521c697a` |
 | NovaKernel processus / process | `03574f56ce8da86211bd931e49cd161d4094265f` |
 | NovaOS lecteur / reader | `526b1425701568f4478d27f26f90cf9bbff918ee` |
 | NovaKernel intégré / integrated | `6100be4ea2f4ca708a97bd2d76df752effedfefb` |
-| NovaOS mesuré / measured | `1c47985da98ab53867a21674dc72bc941a050f88` |
+| NovaOS mesuré / measured | `15077010f277dd168c3e870128e2b31979a68775` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
 ## Vérifier sans démarrer · Offline replay
 
-Depuis cette remise de NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes, les deux bilans hôtes et les traces invitées. Les archives privées de [3a66b2c6](../v025-titulaire-nvme/README.md) et de [3be3464e](../v025-passe-nvme/README.md) restent séparées. La première sert aussi de référence pour la séquence des commandes. Le code de lecture historique reste inchangé.
+Depuis cette remise de NovaOS Foundation sur Darwin, le premier bloc vérifie les empreintes, les deux bilans hôtes et les traces invitées. Les archives privées de [6b938cf6](../v025-titulaire-nvme/README.md) et de [ff18aa75](../v025-passe-nvme/README.md) restent séparées. La première sert aussi de référence pour la séquence des commandes. Le code de lecture historique reste inchangé.
 
 From this Foundation NovaOS delivery on Darwin, the first block checks the hashes, both host reports and guest traces. Private archives for the two earlier revisions stay separate. The first provides the reference command sequence. The historical readers remain unchanged.
 
@@ -43,7 +43,7 @@ for isa in arm64 x86_64;do
   /usr/bin/arch "-$isa" /usr/bin/python3 -B "$d/relire.py" "$a" | cmp - "$a/bilan-$isa"
 done
 git -C ../NovaKernel merge-base --is-ancestor 618f627e28e6b7d5a372501da6679ef14873dd4d 6100be4ea2f4ca708a97bd2d76df752effedfefb
-git merge-base --is-ancestor 3be3464ed5980e6082951abebcefaf5ee665f4c8 1c47985da98ab53867a21674dc72bc941a050f88
+git merge-base --is-ancestor ff18aa7507500a5719de969ccf4a1d8d5f83daa7 15077010f277dd168c3e870128e2b31979a68775
 ```
 
 ## Construction et essais hôtes · Build and host tests
@@ -65,7 +65,7 @@ source novaOS/docs/validation/v025-anneaux-invites/env.zsh
 espace
 [[ ! -e "$b" && ! -L "$b" ]]
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
-assemble 1c47985da98ab53867a21674dc72bc941a050f88 "$S"
+assemble 15077010f277dd168c3e870128e2b31979a68775 "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -a 256 components/*.lock.json >"$a/verrous-final")
 cmp "$a/verrous-final" "$t/OS-archives/v025-superviseur-nvme-1312/verrous-final"
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
@@ -157,7 +157,7 @@ controle;espace
 [[ ! -e "$Q/inactif" && ! -e "$a/q35.log" && -e "$Q/entrees.json" && -e "$a/recu.json" ]]
 cmp "$a/recu.json" "$S/components/.novacoreutils.json"
 (cd "$S"; shasum -c "$a/verrous-final")
-git diff --exit-code 3a66b2c6942a3c2481f0750ab5495010df6219a0 HEAD -- "$V/titulaire_nvme_q35.py" novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
+git diff --exit-code 6b938cf6a6ec2e390bcf92b182fd14b79304c66f HEAD -- "$V/titulaire_nvme_q35.py" novaOS/tests/nvme_{emprunt,qemu,emprunt_test}.py
 cmp "$V/titulaire_nvme_q35.py" "$S/$V/titulaire_nvme_q35.py"
 "$LAB" -B "$S/$V/confinement_local.py"
 point_hote
@@ -216,13 +216,13 @@ controle
 
 **EN** — Type checks cover the four named profiles. Thirteen forbidden compositions rejected. ABI registry at 48 selectors, unchanged 40 + 30 archive refusals and GM107 veto. No blocking incident. The previous NVMe profile already showed the same five Cargo warnings. The variable reader emitted a `pkg_resources` deprecation warning. No tool or setting changed.
 
-**FR** — Sous `q35/`, `entrees.json`, `charge.elf.gz`, `positions.json`, les trois `limine.conf` et les quatre triplets `commande.json`, `controle.json`, `bilan.json` permettent de vérifier le produit, ses acteurs, ses sélections, les variables et les 29 pièces compressées. `retrait.json` constate le retrait de la copie et la libération. Les quatre acteurs sont identiques à ceux de 3a66b2c6. Dans chaque scénario, mêmes lignes de commandes administratives et d’E/S et mêmes paramètres READ. Au total 30 commandes administratives et sept READ, aucun WRITE ni FLUSH. Les lecteurs vérifient 40 mutations nouvelles et 11 historiques sur copies des mesures, ainsi que neuf tests Python par ISA. Les trois anciennes séries avec bail sont rejetées par le nouveau lecteur pour absence des bornes. Le lecteur de leur propre édition les accepte.
+**FR** — Sous `q35/`, `entrees.json`, `charge.elf.gz`, `positions.json`, les trois `limine.conf` et les quatre triplets `commande.json`, `controle.json`, `bilan.json` permettent de vérifier le produit, ses acteurs, ses sélections, les variables et les 29 pièces compressées. `retrait.json` constate le retrait de la copie et la libération. Les quatre acteurs sont identiques à ceux de 6b938cf6. Dans chaque scénario, mêmes lignes de commandes administratives et d’E/S et mêmes paramètres READ. Au total 30 commandes administratives et sept READ, aucun WRITE ni FLUSH. Les lecteurs vérifient 40 mutations nouvelles et 11 historiques sur copies des mesures, ainsi que neuf tests Python par ISA. Les trois anciennes séries avec bail sont rejetées par le nouveau lecteur pour absence des bornes. Le lecteur de leur propre édition les accepte.
 
-**EN** — Under `q35/`, the receipt, compressed ELF, offsets, three boot selections and four sets of command, control and measurement records verify the product, actors, variables and 29 compressed items. The retirement record confirms copy removal and lock release. All four actors match 3a66b2c6. Each case retains the administrative and I/O command lines and READ parameters. In total 30 administrative commands and seven READs, no WRITE or FLUSH. The readers reject 40 new and 11 historical mutations on copies of measurements. Nine Python tests pass per ISA. The new reader rejects all three older lease records for missing boundaries. Their original reader accepts them.
+**EN** — Under `q35/`, the receipt, compressed ELF, offsets, three boot selections and four sets of command, control and measurement records verify the product, actors, variables and 29 compressed items. The retirement record confirms copy removal and lock release. All four actors match 6b938cf6. Each case retains the administrative and I/O command lines and READ parameters. In total 30 administrative commands and seven READs, no WRITE or FLUSH. The readers reject 40 new and 11 historical mutations on copies of measurements. Nine Python tests pass per ISA. The new reader rejects all three older lease records for missing boundaries. Their original reader accepts them.
 
-**FR** — Aucun écart PK/KEK/db/dbx. Seules exceptions constatées lors de l’initialisation, `certdb=04000000` et `VendorKeysNv=01`. Aucun autre démarrage. La mémoire reste celle de 3a66b2c6, hors matrice de livraison. BAR0 déjà au-dessus de 4 Gio, aucune nouvelle allocation, aucun mapping, changement de géométrie ou de conversion d’adresse dans le contrôle. Aucun besoin de rejouer 384 Mio, 4/16/32/64/128 Gio, ArmVirt ou un profil réseau pour ce mandat limité à nvme-lab x86_64.
+**FR** — Aucun écart PK/KEK/db/dbx. Seules exceptions constatées lors de l’initialisation, `certdb=04000000` et `VendorKeysNv=01`. Aucun autre démarrage. La mémoire reste celle de 6b938cf6, hors matrice de livraison. BAR0 déjà au-dessus de 4 Gio, aucune nouvelle allocation, aucun mapping, changement de géométrie ou de conversion d’adresse dans le contrôle. Aucun besoin de rejouer 384 Mio, 4/16/32/64/128 Gio, ArmVirt ou un profil réseau pour ce mandat limité à nvme-lab x86_64.
 
-**EN** — PK/KEK/db/dbx unchanged. The only initialization exceptions were `certdb=04000000` and `VendorKeysNv=01`. No additional boots. RAM matches 3a66b2c6, outside the delivery matrix. BAR0 already exceeds 4 GiB. The check adds no allocation, mapping, geometry change or address conversion. The 384 MiB and 4/16/32/64/128 GiB points, ArmVirt and network profiles were outside this x86_64 NVMe-only run.
+**EN** — PK/KEK/db/dbx unchanged. The only initialization exceptions were `certdb=04000000` and `VendorKeysNv=01`. No additional boots. RAM matches 6b938cf6, outside the delivery matrix. BAR0 already exceeds 4 GiB. The check adds no allocation, mapping, geometry change or address conversion. The 384 MiB and 4/16/32/64/128 GiB points, ArmVirt and network profiles were outside this x86_64 NVMe-only run.
 
 ## Clôture · Closeout
 

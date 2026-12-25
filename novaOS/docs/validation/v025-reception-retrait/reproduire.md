@@ -79,8 +79,8 @@ Q14=$v/v025-retrait-programme
 source "$I/env.zsh"
 hist=$HIST
 fin=$FIN
-r1=a47a420a4d7cd8193698f2c46e7ee809c5c16466
-oc=da99d7621338da503b9499a040ac71e704ca00d0
+r1=71ef01bc2332e98efe9422043973636f9819fe10
+oc=9795759833984b54972a5c4169b0a060ad2d6d24
 [[ "$fin" = "$t/OS-archives/v025-finprog-1211" ]]
 [[ ! -e "$a" && ! -L "$a" ]]
 for s in '' -net4 -smp -stockage; do [[ ! -e "$b$s" && ! -L "$b$s" ]]; done

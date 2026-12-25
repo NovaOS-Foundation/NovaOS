@@ -12,8 +12,8 @@ from mesure_foundation import empreinte, exiger
 from relire_bail import MASQUE, lire, rr, serie
 
 
-HISTORIQUE = "2dec6d854c6fa208ae1f2fef9913d12cfdf60545"
-REFERENCE = "298dc25f03519ccd9299c81ea8d09445fcb0a910"
+HISTORIQUE = "81505647937228e7f6a5188109adc097836699e5"
+REFERENCE = "67310f6c4afcb75981feb540aa8a76a78e99c386"
 ANNONCE = {
     "multi-msi": rb"e1000e_irq_msi_notify MSI notify 0x([0-9a-f]+)",
     "multi-msix": rb"e1000e_irq_msix_notify_vec MSI-X notify vector 0x(0)",
@@ -217,7 +217,7 @@ def controles(root, profil="mesure"):
            and p["pilote"] == obs.PILOTE, "Sélection ou binaire du pilote")
     if ancien:
         ref = lire(Path(__file__).resolve().parents[2] /
-                   "docs/validation/v025-retrait-q35/2dec6d85.json")
+                   "docs/validation/v025-retrait-q35/81505647.json")
         exiger(p["revision"] == HISTORIQUE == ref["revision"] and p["elf"] == ref["elf"],
                "Identité de l'archive historique")
     elif profil == "reference":

@@ -9,9 +9,9 @@ import runpy
 
 LIVE = runpy.run_path(str(Path(__file__).resolve().parents[1] / "v025-detenteur-protege/controle.py"))
 exiger = LIVE["exiger"]
-ORIGINE = "1af4f5f27eacfbbaf127d71eaafbd8220a501272"
-PRODUIT = "5e67a3d33bd4b2cd3db11f33758270064cb2a609"
-TEMOIN = "8b77236c591540328c1ec2d65a1a56ae9c40af5b"
+ORIGINE = "944e11814660c4e66b3e26f64cf1818fc02dc550"
+PRODUIT = "feb8b8385ddd2d33565cb71120fefbc78a704638"
+TEMOIN = "ad8e4204c03cee933909fc2fdfd6e4ad7293ffc8"
 AVANT = "ae396dff56ba9bb69fea199a77187011b7dcf70e"
 APRES = "077c711a174af8ef24edaa1efee7f6e1a7e712fa"
 PORT = "novaOS/kernel/src/hardware/physical_dma/port_oem.rs"

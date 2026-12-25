@@ -14,7 +14,7 @@ Fichier privé P25-2.img.gz, 3 975 227 octets. [Empreintes et tailles](identite.
 | Brut, 4 005 560 320 octets | `13b46b8c80f082c20efd349e6cdf43069ec389b7f1ad5cb0b8300e375502bf2f` |
 | EFI/BOOT/BOOTX64.EFI | `1ffcd95b1a4261b56319c5d8edff1c8f4ac66fe390be0fd7d71f6b6e0d454d3a` |
 
-NovaOS mesuré `f21839d5db7aeabb408db93c433eec0e4dd889a7` depuis `3e1c9eda93d0bdc2b00c16ce3bab88096d7e3729`. Application autonome et banc sous [passif-gestion](../../../boot/passif-gestion/). Seul verrou modifié, NovaDrivers `57cb9e550a2b9efadfbc969928fd54fc7d04700a`, enfant de `37907fdeb4781d5cc3971580b7fd35d9f7acc920`. Seule source fournisseur modifiée, selection.rs. Le rapprochement passif commun des deux lectures contrôle classe, révision, type et sous-système. Aucun changement de MAC, PHY, anneau, bail ou droit. NovaKernel inchangé à `ccd2d20b7d363c9298a47f24ea80fe9200d0226b`. Les documents et lecteurs de revue suivants ne sont pas embarqués.
+NovaOS mesuré `05add62c85ce9c92c7fdd2463c1269454343d4d3` depuis `d711534f7eb2df1860edcbb98a66100df7dd7d41`. Application autonome et banc sous [passif-gestion](../../../boot/passif-gestion/). Seul verrou modifié, NovaDrivers `57cb9e550a2b9efadfbc969928fd54fc7d04700a`, enfant de `37907fdeb4781d5cc3971580b7fd35d9f7acc920`. Seule source fournisseur modifiée, selection.rs. Le rapprochement passif commun des deux lectures contrôle classe, révision, type et sous-système. Aucun changement de MAC, PHY, anneau, bail ou droit. NovaKernel inchangé à `ccd2d20b7d363c9298a47f24ea80fe9200d0226b`. Les documents et lecteurs de revue suivants ne sont pas embarqués.
 
 ## Ce que décideraient les photos
 

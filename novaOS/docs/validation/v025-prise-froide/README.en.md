@@ -9,7 +9,7 @@
 | Dynabook TECRA A50-J, I219-V13, `00:1f.6` | Before exposure, the platform authority or its authenticated monitor must cover the unit shared with NVMe, all masters and aliases, ME, SMM and resume paths. | The manager must delegate the child and all 32 BAR0 pages. End of use, protections and power history remain open. The A117 query and H61 relationships cannot establish end of use or NVMe continuity. |
 | MSI GE62, E2400, `03:00.0` | The same timing requirement applies, with all aliases and decoders, local and DMI/PEG paths in both directions and GM107 non-interference. The GPU veto remains. | Child-specific delegation, end of uses including A234 and A335, sustained INTx masking and preservation of the separate SATA/AHCI lease. H23 alone cannot establish these. |
 
-The [prior review](../v025-gestion-p25/README.en.md) separates the five records. No new P25 inventory. The 40 and 30 directions still fail on unproven aliases. The first reason reported by the reader is distinct from the first temporal obligation. Firmware capabilities remain undetermined. These results do not qualify the earlier `e61efb0e` image.
+The [prior review](../v025-gestion-p25/README.en.md) separates the five records. No new P25 inventory. The 40 and 30 directions still fail on unproven aliases. The first reason reported by the reader is distinct from the first temporal obligation. Firmware capabilities remain undetermined. These results do not qualify the earlier `7fde4fa2` image.
 
 ## Where the old sequence stopped
 

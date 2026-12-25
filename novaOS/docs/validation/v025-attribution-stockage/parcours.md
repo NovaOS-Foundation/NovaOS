@@ -10,11 +10,11 @@
 
 Les [décisions de garde](../v025-garde-dynabook/README.md) et les [garanties D1 à D3](../v025-garanties-admission/README.md) exigent que le vérificateur, ses données et les premières allocations soient déjà protégés à leur première exposition. Une autorité de plateforme ou son moniteur authentifié doit pouvoir corroborer le filtrage ou l’inhibition préalable avec drainage, les maîtres et leurs alias, les agents persistants dont ME/SMM, les tentatives de sortie EFI et le recouvrement des protections jusqu’à la dernière invalidation. Il manque le fournisseur identifié et son canal lié à ce démarrage. Aucun document local n’établit que le BIOS soit incapable de ce service.
 
-Le courtier peut établir le titre après `ExitBootServices` sous garde continue. Il lui faut encore la délégation exclusive de l’enfant `00:1f.6`, ses décodeurs et les attributs des **32 pages** de BAR0 `[0x84400000, 0x84420000)`. La fenêtre parente ne donne pas cette attribution. L’I219 et le NVMe `58:00.0` derrière `00:1d.0` partagent l’unité `0xfed91000`. La [projection locale de R05 5725](../v025-projection-nvme/README.md) s’arrête au premier résultat de visite individuelle inconnu, `00:01.0`. Les dossiers P25 et les diagnostics passifs `e61efb0e` restent des acquisitions distinctes. Aucun ne fournit la continuité d’un transfert actuel. Une nouvelle photographie seule ne résoudrait pas cette question.
+Le courtier peut établir le titre après `ExitBootServices` sous garde continue. Il lui faut encore la délégation exclusive de l’enfant `00:1f.6`, ses décodeurs et les attributs des **32 pages** de BAR0 `[0x84400000, 0x84420000)`. La fenêtre parente ne donne pas cette attribution. L’I219 et le NVMe `58:00.0` derrière `00:1d.0` partagent l’unité `0xfed91000`. La [projection locale de R05 5725](../v025-projection-nvme/README.md) s’arrête au premier résultat de visite individuelle inconnu, `00:01.0`. Les dossiers P25 et les diagnostics passifs `7fde4fa2` restent des acquisitions distinctes. Aucun ne fournit la continuité d’un transfert actuel. Une nouvelle photographie seule ne résoudrait pas cette question.
 
 ## Appels du Live x86_64
 
-Les lignes ci-dessous se rapportent aux seize fichiers contrôlés depuis NovaOS `f5d3f9c8`, NovaKernel `31027e10` et NovaDrivers `af574708`. Les chemins Rust du noyau partent de `novaOS/kernel/src`.
+Les lignes ci-dessous se rapportent aux seize fichiers contrôlés depuis NovaOS `934be85f`, NovaKernel `31027e10` et NovaDrivers `af574708`. Les chemins Rust du noyau partent de `novaOS/kernel/src`.
 
 | Borne | Appel et résultat possible |
 |---|---|

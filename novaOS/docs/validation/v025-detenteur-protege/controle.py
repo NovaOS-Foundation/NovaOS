@@ -10,7 +10,7 @@ import runpy
 import shlex
 import subprocess
 
-OS = "00700964660cbb9390528881a559f902acab65e3"
+OS = "bdfeb865fc8a99a65846bf6450360a090c8e26f6"
 KERNEL = "ae396dff56ba9bb69fea199a77187011b7dcf70e"
 PROFILS = ("live-admission-a8", "photo-decodeurs")
 NATIF = "novaos::hardware::physical_dma::natif"
@@ -45,7 +45,7 @@ def sources(base, dep):
     n = base / "novaOS"
     docs = n / "docs/validation"
     lecteur = docs / "v025-affectation-stockage/parcours.py"
-    exiger(digest(lecteur) == "5f82956b00343d1da16d98bbc54e8450ad62147c3c5d243b30fca552281db7ae",
+    exiger(digest(lecteur) == "7a076f4e007762fff6bcd51e7d479d2d772c09c8500f6a64b66b4ff16869848b",
            "Lecteur historique")
     runpy.run_path(str(lecteur))["relire"](base, dep=dep)
     k = n / "kernel/src"

@@ -10,7 +10,7 @@ import sys
 ICI = Path(__file__).resolve().parent
 ancien = run_path(str(ICI.parent / "v025-emprunt-nvme/relire.py"))
 exiger = ancien["exiger"]
-OS = "653c95b208caaf97a3dcca102725cef233ef38a1"
+OS = "167197f5939bb5747178172b6b13dc9d818074f4"
 NOYAU = "928ee657524def2ff503b43b5205fc005991c4f9"
 SONDE = "93a9a5339fb91ba48bb3884deea31de469970b0f4c2078696eebb3e25a62d25f"
 SONDE_OK = "titres avec route references=[true, false, false, false, false, false]"
@@ -85,7 +85,7 @@ def relire(rep):
                and recu["novaKernel"]["commit"] == noyau, nom)
         return {k: v["commit"] for k, v in recu.items() if k != "novaOS"}
 
-    base = composants("base-recu.json", "3a66b2c6942a3c2481f0750ab5495010df6219a0", "9abc9382443319f1e8ba5dac765bf50184740447")
+    base = composants("base-recu.json", "6b938cf6a6ec2e390bcf92b182fd14b79304c66f", "9abc9382443319f1e8ba5dac765bf50184740447")
     exiger(composants("recu.json", OS, NOYAU) == dict(base, novaKernel=NOYAU), "composition")
     avant, apres = ({p: s for s, p in (l.split("  ") for l in lire(n).splitlines())}
                     for n in ("verrous", "verrous-final"))

@@ -20,7 +20,7 @@ shasum -a 256 -c "$a/lecteurs.sha256"
 for mode in arm64 x86_64;do
   /usr/bin/arch "-$mode" /usr/bin/python3 -B "$D/test_controle.py" "$a"|cmp - "$a/bilan-$mode"
 done
-git merge-base --is-ancestor 00700964660cbb9390528881a559f902acab65e3 HEAD
+git merge-base --is-ancestor bdfeb865fc8a99a65846bf6450360a090c8e26f6 HEAD
 git -C ../NovaKernel merge-base --is-ancestor ae396dff56ba9bb69fea199a77187011b7dcf70e HEAD
 ```
 
@@ -46,14 +46,14 @@ D43=novaOS/docs/validation/v025-affectation-stockage
 ref44=$t/OS-archives/v025-affectation-stockage-1312
 espace
 [[ ! -e "$b" && ! -L "$b" && ! -e "$a" && ! -L "$a" ]]
-[[ $(git rev-parse 00700964) = 00700964660cbb9390528881a559f902acab65e3 && $(git -C ../NovaKernel rev-parse HEAD) = ae396dff56ba9bb69fea199a77187011b7dcf70e ]]
+[[ $(git rev-parse 00700964) = bdfeb865fc8a99a65846bf6450360a090c8e26f6 && $(git -C ../NovaKernel rev-parse HEAD) = ae396dff56ba9bb69fea199a77187011b7dcf70e ]]
 for r in . ../NovaKernel ../NovaDrivers ../NovaNet;do [[ "$(git -C "$r" branch --show-current)" = codex/ethernet-pcie-v025 && -z "$(git -C "$r" status --porcelain)" ]];done
 (cd "$ref44";echo 'ad00b0ed794bfcbef6ae72aba374722163ff10401150f0cf3eb9d19b02a362ae  MANIFESTE'|shasum -c -;shasum -a 256 -c MANIFESTE >/dev/null)
 mkdir -m 700 "$b" "$a" "$b/tmp" "$b/OS-build"
 shasum -a 256 components/*.lock.json >"$a/verrous"
 cmp "$a/verrous" "$ref44/verrous-final"
 { date -u;df -k .; "$RUSTC" -vV; cargo -V; "$py" -V; for r in . ../NovaKernel ../NovaDrivers ../NovaNet;do git -C "$r" status --short --branch;git -C "$r" rev-parse HEAD;done; } >"$a/bases"
-assemble 00700964660cbb9390528881a559f902acab65e3 "$S"
+assemble bdfeb865fc8a99a65846bf6450360a090c8e26f6 "$S"
 (cd "$S";"$py" -B components/novacoreutils.py check;shasum -c "$a/verrous")
 cp "$S/components/.novacoreutils.json" "$a/recu.json"
 du -sk "$S"; espace

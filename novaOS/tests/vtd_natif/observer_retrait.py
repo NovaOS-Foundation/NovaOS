@@ -13,7 +13,7 @@ from mesure_foundation import BASE, anneaux, empreinte, exiger
 # Sélection distincte de mesure après revue des deux images et des sites.
 # Les autres points communs ne dispensent jamais du contrôle du pilote entier.
 OBSERVE = "irq82574-observation"
-REV_OBSERVEE = "90b8f80d58a33a2002a2bd8284529ade61f3e712"
+REV_OBSERVEE = "21443698556778b8805226a1acd4763e6f636de7"
 NOYAU_OBSERVE = "c22ea17129763e6a8e0eed3023038060707dfdc0436a43de5a44bbb61557d772"
 RECU_OBSERVE = "76260091df8c63098843523b46c23bd9e0ab49916c907986f73f81b498595ecb"
 MEMES_POINTS = ("irq82574-vitesses", "irq82574-renegociation", OBSERVE)

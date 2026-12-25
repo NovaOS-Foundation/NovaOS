@@ -9,7 +9,7 @@
 
 ## Same-product results
 
-NovaOS `23a7ed91`, NovaKernel `947f7d3f`. Four sequential Q35 x86_64 boots, two vCPUs, 256 MiB, no NIC, synthetic read-only RAW media. The final row checks the absence of an NVMe controller. Page counts include both storage CPU mapping phases.
+NovaOS `b94fd590`, NovaKernel `947f7d3f`. Four sequential Q35 x86_64 boots, two vCPUs, 256 MiB, no NIC, synthetic read-only RAW media. The final row checks the absence of an NVMe controller. Page counts include both storage CPU mapping phases.
 
 | Scenario | Driver/block/client PID and epoch | Admin | READ / QEMU completions / delivered | Plans checked | Pages mapped / removed / retained | Lease outcome |
 |---|---|---:|---:|---:|---:|---|
@@ -18,7 +18,7 @@ NovaOS `23a7ed91`, NovaKernel `947f7d3f`. Four sequential Q35 x86_64 boots, two 
 | Client exit | 3/4/5 at 1 | 8 | 0 / 0 / 0 | 3 | 4 / 4 / 0 | Confirmed retirement |
 | No controller | None | 0 | 0 / 0 / 0 | 0 | 0 / 0 / 0 | No view |
 
-The controller read 10,752 bytes. The client verified 10,240 bytes over six deliveries in the two read leases, at LBAs 0, 2047 and 1024 for 512, 512 and 4,096 bytes. The 512-byte completion observed during quarantine credited no delivery. The 30 administrative commands and seven READs match [eea73837](../v025-alias-nvme/README.md). Zero WRITE, FLUSH or added commands.
+The controller read 10,752 bytes. The client verified 10,240 bytes over six deliveries in the two read leases, at LBAs 0, 2047 and 1024 for 512, 512 and 4,096 bytes. The 512-byte completion observed during quarantine credited no delivery. The 30 administrative commands and seven READs match [4994050f](../v025-alias-nvme/README.md). Zero WRITE, FLUSH or added commands.
 
 NVMe function 00:06.0, SID 48, reserves the entire 16 KiB BAR0 at `0xc000000000` in the lab registry. The CPU prefix is 8 KiB. All 24 NVMe leaf checks cover the same two pages at successive boundaries. The historical registry check also rejects twelve competing requests during the leases and four at end boundaries. Conclusions apply at the measured points.
 
@@ -40,4 +40,4 @@ The [older hybrid test](../v025-voisin-autonome/README.md) held a RAM OEM networ
 
 The next useful integration, subject to MOE approval, is to extract [cold holder](../v025-froid-invite/README.md) revalidation from `sched/process/ipc/mod.rs` (`titre_froid`, `controler_froid`) and bind it to a live NVMe domain borrow. A separate real `Child` and SEND capability must remain distinct from the storage driver. Verify the empty network domain, release UNITES before the Core decision and revalidate both owners on return. Keep the existing profile exclusions. The decisive test invalidates the combined observation on SEND loss, NVMe generation change or quarantine while preserving reads. No publication right follows.
 
-This Q35 has neither an I219 nor an E2400, nor the Dynabook shared topology. Platform custody authenticated from before first exposure, exclusive child and page delegation, persistent agent control, NVMe continuity and the route on the shared unit still require independent evidence. MSI also needs alias, DMI/PEG isolation, INTx, GM107 and AHCI continuity evidence. Passive results on `e61efb0e` remain separate from physical takeover.
+This Q35 has neither an I219 nor an E2400, nor the Dynabook shared topology. Platform custody authenticated from before first exposure, exclusive child and page delegation, persistent agent control, NVMe continuity and the route on the shared unit still require independent evidence. MSI also needs alias, DMI/PEG isolation, INTx, GM107 and AHCI continuity evidence. Passive results on `7fde4fa2` remain separate from physical takeover.

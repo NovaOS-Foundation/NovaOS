@@ -26,11 +26,11 @@ def charger(nom, source, somme):
 
 def verifier(dossier):
     p = BASE / "v025-notifications/temoins.py"
-    t = charger("temoins", p, "0b1f01e3fae11f5877f1155081195157fafa03665c2c331004965e186e2f0433")
+    t = charger("temoins", p, "8b6bdb03dc971334eed45cc20cd971c9c7b8483d6963d0249cd83ea0729cdbdf")
     t.REV, t.KERNEL, t.DRIVERS, t.NET, t.RECU = REV, KERNEL, DRIVERS, NET, RECU
     sys.modules["temoins"] = t
     m = charger("lecture", BASE / "v025-anneaux-invites/bilan.py",
-                "da5225377239c05fcbf373c54dfb3d0c1d3027876894a9efb7f4a6e8daa7aa85")
+                "30f2df98616edba8b596d7dbe54471973709b3b154cadd036cc80d5d55171604")
     resultat = m.hôtes(dossier)
     historique = BASE / "v025-net6/campagne.py"
     if Path(sys.modules["campagne"].__file__).resolve() != historique.resolve():

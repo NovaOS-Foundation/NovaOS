@@ -6,7 +6,7 @@
 
 | Dépôt / Repository | Base | Mesure / Measured |
 |---|---|---|
-| NovaOS | `b0077a6557794f903c1c1323864e31c6615c4744` | `cac662c34a73ac439cf387af4ed9ce9aa67074cd` |
+| NovaOS | `c029cd5c7742dff407860d1ec83d7532d41c97d3` | `1bd33d4189aa1f8608e046cd0ec7b4b6a614a380` |
 | NovaKernel | `c05bd53625aeaa4c105df13bcbb33488677d3a75` | `d029d9da121fd9a48b459d91e6b0f387e899865c` |
 | NovaDrivers | `e4f86417a1c883184ce6ae2ea537f3563861a077` | `a06e57caa4de18776c406208b76339e7399a2721` |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | = |

@@ -6,7 +6,7 @@
 
 | Élément / Item | Git |
 |---|---|
-| NovaOS, base v5 | `a76161ee2e5766d3e3f77a96ee2ef59edc70447b` |
+| NovaOS, base v5 | `888568d374377309ed55ae35ec4456a9fe99cde4` |
 | projection_invitee · PE | `cbdab75f64ce01c8014470ebf688b2341fc5a23c` |
 | depot_invite · BSP | `9df2242cabd73b1fcd1f90c5df11943ffa8b1961` |
 | preuves_invitees · lecteurs / readers | `1941bf4774293b7ef1a0c84ba7491f0bcebf0a17` |
@@ -14,9 +14,9 @@
 | NovaKernel, partagé / shared | `c0b237afa22a8c311295fe951294ccedcb6e8677` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
-| NovaOS, premier candidat / first candidate | `a408c0698c615b50945208afb0aeac08d49fc5c3` |
-| NovaOS, produit corrigé / corrected build | `a16fae5324738bc42b8ac06dc8c6abd03dd0f11e` |
-| NovaOS, consolidation | `bf0fc86cf3ca1fe0de87b994b34ea0abb163d292` |
+| NovaOS, premier candidat / first candidate | `5ef6b1c1f5808f241b16688041fde97d55f5b972` |
+| NovaOS, produit corrigé / corrected build | `34887337a51266067538e032be8c8716174cb231` |
+| NovaOS, consolidation | `4b4aedcb049db9edec305f52bfe0e2c2802b2671` |
 
 Les trois contributions ont le même parent NovaOS v5 et ont été reprises par contenu contrôlé sur `codex/ethernet-pcie-v025`. Seul le verrou NovaKernel change parmi les neuf. Les lecteurs et la documentation postérieurs au produit ne figurent pas dans l’invité.
 
@@ -32,7 +32,7 @@ All three contributions share the v5 NovaOS parent. Integration on `codex/ethern
 | Initial · v5 #PF · serie.log | `f5034152c3768965025d95f5aacf8d2596ade453793a49bf47c857ac767baf13` |
 | Corrigé / Corrected · novaos | `4007df26d628836dc690ea1914f37cd98e6844a2ec80ee8f74a72963f19d3d19` |
 | Corrigé / Corrected · NOVAOS.ELF | `5f79d8f669125c8a6c6d8ba7b83721af738d98d76795751b59a9a1581e56d9d6` |
-| resultats.json | `01c69b84fc3ec71675261400e0c21fb6f7064213d0ddf7c314f311b969ac0373` |
+| resultats.json | `cb7d23b01147d856cef1df957ef62b56894246f55a4b7ce648cc53fffdbda218` |
 | MANIFESTE · 724 fichiers / files | `dc9b5f72c07c3b5564f20addc9778b8ad388296327e03ae12258b885510392d7` |
 
 ## Relecture hors ligne / Offline verification
@@ -68,7 +68,7 @@ set -o pipefail
 umask 077
 t=$(cd ../../.. && pwd -P)
 ref=$t/OS-archives/v025-agents-1213
-mesure=a16fae5324738bc42b8ac06dc8c6abd03dd0f11e
+mesure=34887337a51266067538e032be8c8716174cb231
 [[ "$(git rev-parse HEAD)" = "$mesure" && -z "$(git status --porcelain)" ]]
 [[ "$(git -C ../NovaKernel rev-parse HEAD)" = c0b237afa22a8c311295fe951294ccedcb6e8677 ]]
 [[ "$(git -C ../NovaDrivers rev-parse HEAD)" = 7929b2b5ab7454f6ccdde8e34993b20811839247 ]]

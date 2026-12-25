@@ -8,9 +8,9 @@
 |---|---|---|
 | NovaKernel | `611a839e372d97808c9aa6c6f798a5481b02779b` | `f7f3c5a3d8025416e81a2cddb5d52ab0431217c2` |
 | NovaDrivers | `cc88f55862b0c1f98bc82041ff73ed849abf39b3` | `bc1e1d82a47221cfe134094d78761163c03bab31` |
-| NovaOS | `ea9ce0173d18f87b6642431e9f186a9208cac3ee` | `32afda90648d404a49f391f907aedb5053078fe0` |
+| NovaOS | `19ade09a79ae347c4ce36757dc15912f3f37c37f` | `8f2437efc8c5ea0e993eca38c942ec3bb2662f4f` |
 
-Both provider commits are direct children. NovaOS advances through ce43b5d6, fe4837ae and 32afda90. The reporting commit adds only this directory. The build receipt belongs to the measured revision. Two successor locks replace one Kernel file and two Drivers files. Seven other locks remain identical. Local hashes confer no authority.
+Both provider commits are direct children. NovaOS advances through 2fda6481, 863710e0 and 8f2437ef. The reporting commit adds only this directory. The build receipt belongs to the measured revision. Two successor locks replace one Kernel file and two Drivers files. Seven other locks remain identical. Local hashes confer no authority.
 
 ## Model contract
 
@@ -39,7 +39,7 @@ Guest processes ran in isolation with modeled controllers, frames and interrupts
 
 ## Preserved counterexamples
 
-The initial harness at ce43b5d6 failed to compile because glob imports conflicted over Cas, Gestion and Solde. Explicit imports at fe4837ae exposed two incorrect test assumptions introduced at ce43b5d6. The link failure stimulus changed only Intel MAC status while ALX reads PHY register 17. Another test expected a usable journal after a repeated key. Revision 32afda90 targets the correct observation and requires journal shutdown while comparing neighbour memory independently. No production refusal was relaxed. Permanent checks remain in [partage](../../../tests/ethernet_pci/partage.rs) and the cooperative fixture. Failure logs remain private.
+The initial harness at 2fda6481 failed to compile because glob imports conflicted over Cas, Gestion and Solde. Explicit imports at 863710e0 exposed two incorrect test assumptions introduced at 2fda6481. The link failure stimulus changed only Intel MAC status while ALX reads PHY register 17. Another test expected a usable journal after a repeated key. Revision 8f2437ef targets the correct observation and requires journal shutdown while comparing neighbour memory independently. No production refusal was relaxed. Permanent checks remain in [partage](../../../tests/ethernet_pci/partage.rs) and the cooperative fixture. Failure logs remain private.
 
 The known rust-objcopy debug stripping warning recurred because libLLVM.dylib was unavailable. Builds completed and guests booted. No debug stripping claim and no reassignment of previous binary qualifications.
 

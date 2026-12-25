@@ -6,12 +6,12 @@
 
 ## Inputs and attribution
 
-Baseline followed by measured candidate. Documentation tip `7ce4977051b8802d809e137f5d2a5192fb34e7e6` adds eight report files. Both assembly receipts match their archived copies byte for byte. Only NovaKernel changes among nine locks.
+Baseline followed by measured candidate. Documentation tip `b1066bc96943259a2795ada759b64ce464e5bea2` adds eight report files. Both assembly receipts match their archived copies byte for byte. Only NovaKernel changes among nine locks.
 
 | NovaOS | NovaKernel |
 |---|---|
-| `8e49bed9064ca8d6e6812f11933d1d8da427ef0b` | `ecffd2ac6f36e5bd0c86c276f683efe614f26202` |
-| `a47a420a4d7cd8193698f2c46e7ee809c5c16466` | `a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3` |
+| `75660c0872477d5db949e64617e9b04d4b05af7f` | `ecffd2ac6f36e5bd0c86c276f683efe614f26202` |
+| `71ef01bc2332e98efe9422043973636f9819fe10` | `a16d0ebd3c67c7d98f4183cd90e7621a23c30fa3` |
 
 NovaDrivers `e166f119f2294446e3767ccb8ce14d7d8847be97` · NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`.
 
@@ -52,8 +52,8 @@ For the five Ethernet runs, `bail_q35.profil` maps `retard` to `multi-piloteperd
 
 The `sata.raw` canary at 06.0 and the read witness at 08.0 are **VirtIO-blk**. Canary and boot medium counters stayed unchanged. Final read counts were 270 for multi-msi, 273 for multi-msix, 272 for multi-reprise, 273 for multi-neuf and 134 for retard, with no writes or additional FLUSH. Its domain and routes were checked at the observation boundaries.
 
-**Targeted FR/EN erratum.** “SATA witness” in [owner, line 33](../v025-titulaire-oem/README.en.md#L33) and [publication, line 36](../v025-publication-oem/README.en.md#L36) means VirtIO-blk. Archived evidence at `6c0ad44b7c6ac0fcff7b9998f15c605532efe723` and `9c86a656fb4f6614a7bb217b8e67a40e40ea1201` confirms reprise, neuf and retard with the same device selection for both reports. Isolation and accounting results retain this scope. Historical reports and checksums remain intact.
+**Targeted FR/EN erratum.** “SATA witness” in [owner, line 33](../v025-titulaire-oem/README.en.md#L33) and [publication, line 36](../v025-publication-oem/README.en.md#L36) means VirtIO-blk. Archived evidence at `c8edb6746e5705c8f5b26d6c0ba07007c235b88e` and `59a6b165937af3fbe66654ea8c1fc71240ab8a7d` confirms reprise, neuf and retard with the same device selection for both reports. Isolation and accounting results retain this scope. Historical reports and checksums remain intact.
 
-The separate `sata` (ide-hd on ide.0) and `nvme` (nvme at 06.0) profiles reject “AHCI herite actif” and “propriete NVMe non remise” respectively. Zero frames, zero remappings and no takeover, additional writes or FLUSH. [PCIe lot 2](../v025-pcie-autonome/README.en.md) autonomous reads remain tied to NovaOS `c35e55964afb4134a7911ac7976cf64718d09d21`, Kernel `8f20c7d3343b677b14e77ed3fcb4fbda40269d5c`. Its separate voisin-nvme/ahci and suite-pcie profiles were not rerun.
+The separate `sata` (ide-hd on ide.0) and `nvme` (nvme at 06.0) profiles reject “AHCI herite actif” and “propriete NVMe non remise” respectively. Zero frames, zero remappings and no takeover, additional writes or FLUSH. [PCIe lot 2](../v025-pcie-autonome/README.en.md) autonomous reads remain tied to NovaOS `b20858a0a8deb0161288deecc7cae19ae0a8ea8a`, Kernel `8f20c7d3343b677b14e77ed3fcb4fbda40269d5c`. Its separate voisin-nvme/ahci and suite-pcie profiles were not rerun.
 
 No new OEM access, physical TGP/ALX evidence, change to the 70 refusals or GM107 veto. Death between TX consumption and DD and an old DMA/IRQ completing after sealing remain untested. Mandate 3 has not started. A8 closed, v0.25.0 open.

@@ -8,8 +8,8 @@
 |---|---|---|
 | NovaKernel | `fd043c839b93e6e72fb49a10debaedeb1570f267` | `38c001d2d3db05d49c94d2759288833feabf6e62` |
 | NovaDrivers | `9f176eb7f2eeb5cd2a23f44b211a7cbfd9980934` | `3878789b0908c81b759bf161f6fef67705a563bc` |
-| NovaOS, hôtes / hosts | `6cda3bc2772daa295dd3c20ea44956afb6bc5a21` | `b0080c1f146d59e39e6b71f25dd52f8ae3bf1db1` |
-| NovaOS, invité / guest | `b0080c1f146d59e39e6b71f25dd52f8ae3bf1db1` | `5fcbe637374a6b8bffc4d00e7d46bbe4f5ec6b6d` |
+| NovaOS, hôtes / hosts | `47b6b618226c323e9fa791b1b779bc259837be99` | `d86d567b10bf6e5f904673f5697a56d3cb4aa5bf` |
+| NovaOS, invité / guest | `d86d567b10bf6e5f904673f5697a56d3cb4aa5bf` | `49bf888266293bcc20b324ab0121b15b22da0ae4` |
 
 | Verrou / Lock | SHA-256 | Imports | Notices |
 |---|---|---:|---:|
@@ -49,9 +49,9 @@ Le courtier privilégié `physical_dma/port_oem.rs` raccorde le cycle simulé au
 
 ## Anomalies corrigées et limites
 
-1. Le banc `88899c7a` attendait à tort un refus froid par le seul partage. `3d605018` distingue le voisin indépendant accepté et sa réservation en identité refusée par le chemin froid. Le contrat historique reste intact.
+1. Le banc `e616e8e9` attendait à tort un refus froid par le seul partage. `226eba3d` distingue le voisin indépendant accepté et sa réservation en identité refusée par le chemin froid. Le contrat historique reste intact.
 2. La première garde `945ace1` pouvait relire la même borne. `38c001d` exige une progression, vérifie aussi la destination au drainage et éprouve le rejeu avant et après remise.
-3. Le bus `6587e1f` confondait attente de drainage récupérable et perte définitive de garde. Échec du test historique reproduit sur le candidat intermédiaire à `b3443641`, 33/34 en ARM64. `3878789` et `b0080c1f` distinguent l’isolement terminal, conservent le cas récupérable et refusent la libération tardive après perte de garde.
+3. Le bus `6587e1f` confondait attente de drainage récupérable et perte définitive de garde. Échec du test historique reproduit sur le candidat intermédiaire à `9a735f44`, 33/34 en ARM64. `3878789` et `d86d567b` distinguent l’isolement terminal, conservent le cas récupérable et refusent la libération tardive après perte de garde.
 
 Les deux révisions mesurées diffèrent uniquement par le lecteur Python Q35 et son test. La livraison de ce dossier ajoute le rapport, les mesures et la relecture. Le réemploi est limité aux entrées identiques. Les sommes locales ne portent aucune signature.
 

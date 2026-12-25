@@ -4,7 +4,7 @@
 
 **Proposed decision.** Carry frame length and payload from the existing network stack through the OEM lease. Keep physical admission closed on both PCs. A valid BAR grant alone would still leave the copper link, ordinary frames such as DHCP traffic, and proven withdrawal to be connected.
 
-Code review on 11 December 2026. NovaOS `b899f6db017628b10fb7586d34dc690f7b970935`, NovaKernel `928629e51403ef8221568f454d89c07d3b9c5ac6`, NovaDrivers `d4d1337c67f1bef9391eb79dc14abc6b75c081e5`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. The nine locks match the PHY acceptance inputs. Execution results below come from earlier campaigns.
+Code review on 11 December 2026. NovaOS `648e767297ec923ec2bc56c7fdd7bdf6a5405b92`, NovaKernel `928629e51403ef8221568f454d89c07d3b9c5ac6`, NovaDrivers `d4d1337c67f1bef9391eb79dc14abc6b75c081e5`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. The nine locks match the PHY acceptance inputs. Execution results below come from earlier campaigns.
 
 ## Where the laboratory provider ends
 

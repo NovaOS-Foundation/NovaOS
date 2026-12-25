@@ -26,7 +26,7 @@ def read(old, new):
     def digest(data):
         return hashlib.sha256(data).hexdigest()
 
-    rev = "f21839d5db7aeabb408db93c433eec0e4dd889a7"
+    rev = "05add62c85ce9c92c7fdd2463c1269454343d4d3"
     tech = load(new, "tech")
     require(tech["novaOS"] == rev and
             tech["novaDrivers"]["commit"] == "57cb9e550a2b9efadfbc969928fd54fc7d04700a" and

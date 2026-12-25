@@ -9,13 +9,13 @@ import sys
 
 ICI = Path(__file__).resolve().parent
 BASE = ICI.parent / "v025-net5"
-REV = "bbbac7f02d47738dac532e555632b2ad81035af2"
+REV = "e49b790f1acbcb32090bef2a4f6c855e54461862"
 KERNEL = "5cb1b9cda7321dd27bfe0ffed4037068e754ed13"
 for nom, sha in {
-    "rejouer.zsh": "43d7b916f61454c5837295ecc6155bf9e89e616b9d00946ca9c59c0018135cd0",
-    "conserver.py": "f425e7287ac8912f32019bdb52b03b3a72bc58adb2e6f1194ad27cb00fdff1ff",
+    "rejouer.zsh": "92bb559e90e580467ea4a01bc7569de09fd43d7e484cc21fc1a967256ee9d74a",
+    "conserver.py": "b79349fcf1cc5ecc315780a1a8ebad0116e1e745d8d637c94b6073360105af63",
     "rapprocher.py": "3ea4fde8659410ea3f8b52b7c19a971b5dd1d67ac267b81ce406f46e7bec73c2",
-    "regressions.py": "f4376ab7f1e94360379fc16326619a87530f19b942b7341b192bbf451c5b0b56",
+    "regressions.py": "48e9abae9e2a22a7d3fac6ee72d0770b6cf08228b749fff5681b02d93876db6c",
 }.items():
     if hashlib.sha256((BASE / nom).read_bytes()).hexdigest() != sha:
         raise ValueError(nom)
@@ -23,7 +23,7 @@ sys.path.insert(0, str(BASE))
 import conserver
 import regressions
 
-TRACE = "f1db5cb7443b8a71768d373b53edff1da4c8a6ed"
+TRACE = "b56644d38cc707d9d7d73529ad58109700b2b620"
 ancienne = conserver.REV
 conserver.REV = REV
 regressions.REV = TRACE

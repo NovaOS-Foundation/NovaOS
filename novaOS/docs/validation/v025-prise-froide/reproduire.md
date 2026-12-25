@@ -4,13 +4,13 @@
 
 | Rôle / Role | Révision / Revision |
 |---|---|
-| NovaOS entrée / input | `0951de1f5874e6ba98f447f013dba1f6b6c82062` |
+| NovaOS entrée / input | `6dee40e65523593c20d79e0129119b61f1dc050c` |
 | NovaKernel entrée / input | `04d070bd21d62717557bb223c70010a00effa83b` |
 | Domaine / domain, NovaKernel | `6669b0e93918ca76f99c6d7f86c33f3c77b2e41f` |
 | Remise / handoff, NovaKernel | `c83daae76377b94469f6e30378e0fdd73078eba1` |
 | Contrôle indépendant / independent checks, NovaOS | `775ff807201102259f679f41cacdb6b0016d64c2` |
 | NovaKernel intégré / integrated | `0a9ff719525d7c0184f755dd11eda5e21517cf39` |
-| NovaOS mesuré / tested | `17f0202eda0316207c6a808acbd2a7b3cd77e5cc` |
+| NovaOS mesuré / tested | `5b1f80562545b1bcc440544b4d78f51d98bd175b` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
 
@@ -59,7 +59,7 @@ zsh novaOS/docs/validation/v025-prise-froide/rejouer.zsh
 | Hôte ARM64 / host | `9f4ebe8bea1341671e324e5768e045ed0c891f00bb0c3e7e31f6876cc4b4f055` |
 | Hôte x86_64 / host | `584187e94dec5a15976028d673e99c8455633f5029e696b0821f7fee5782a8aa` |
 | 84 lignes triées / sorted rows | `5f0383dcbd02c70a935665cb0894840ee42ebe30b97b4be513f75f4ea131598f` |
-| Rejeu / script | `2d8abacf58b562a98c4ccaa1c753c96b7be147195340cbf8f944d5f8f5bfabb7` |
+| Rejeu / script | `662ef1b9910ddb8cdbc4fb022941318ef6ac1fd25fb2202cbdb1d05f43071552` |
 | MANIFESTE | `745f05bfa0f959e0c1c675e55da0dd0848c92ce6f3c3a0a36e1b58f628a90a11` |
 
 **FR.** Archive locale `OS-archives/v025-prise-froide-1312`, 78 pièces revérifiées. Voir `froid.log`, `continuite.log`, `pre1.log`, `remise/condition.log`, `mutations-initiales`, `relecture-finale`, `produits`, `sections`, `filiation`, `espace` et `retrait`. L’archive inclut les trois manifestes de développement. Le contrôle a rapproché 9 290 fichiers de la base et 9 292 du candidat. Un seul verrou modifié sur neuf. Les trois espaces réutilisés sont conservés pour la filiation. Aucun transfert distant.

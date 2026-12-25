@@ -6,7 +6,7 @@
 
 ## Révisions et reprise
 
-Le point de départ documentaire NovaOS `4f805a23dfbe84ef18def83cb90fe8a4ccd0a395` succède au candidat mesuré `fe8ace81777fb1837a5676cac8b30ab852fcc964`. Les travaux parallèles partent de ce point documentaire et de NovaKernel `66c4b910e1679df8a330f41092d2c07b024ad9dd`. Les trois contributions sont reprises par différences contrôlées dans la branche `codex/ethernet-pcie-v025`. Le coordinateur possède seul les raccords du fichier `physical_dma/natif.rs`. Les empreintes Git des douze autres fichiers concordent avec les pointes des agents. Seul le verrou NovaKernel a changé.
+Le point de départ documentaire NovaOS `3bd647bfb783f79fe47149316fbb3b47c00badbb` succède au candidat mesuré `060cb05d2be7d3dd13b3ac04f99fe5239a183d21`. Les travaux parallèles partent de ce point documentaire et de NovaKernel `66c4b910e1679df8a330f41092d2c07b024ad9dd`. Les trois contributions sont reprises par différences contrôlées dans la branche `codex/ethernet-pcie-v025`. Le coordinateur possède seul les raccords du fichier `physical_dma/natif.rs`. Les empreintes Git des douze autres fichiers concordent avec les pointes des agents. Seul le verrou NovaKernel a changé.
 
 | Volet | Pointe NovaKernel | Pointe NovaOS | Temps actif approximatif |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Le point de départ documentaire NovaOS `4f805a23dfbe84ef18def83cb90fe8a4ccd0a39
 | MAC/PHY | `348eae29eecc1cec0e7647ea5e0aae51696cf311` | `332e633e438a63014a3d33bafac5ba978b52fd9b` | 23 min |
 | IRQ et retrait | `3184c68b1af803fd3209b730144214cdbf5ee02d` | `080d37faf9a082bb68aeb887eddddb5b6053398d` | 21 min |
 
-Candidat intégré NovaOS `da162a09dc188d649bde8a30d5bc366b88578793`, NovaKernel `75946b6702743d6f2804eb9428b7336be63591d0`, NovaDrivers `4feabb25744863fe227baf87d0b1dba310f74f05`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. La pointe documentaire de ce dossier est postérieure aux produits mesurés. L’historique des contributions, les entrées de l’assemblage et les empreintes des produits sont dans le relevé.
+Candidat intégré NovaOS `dcef912b09318ba587143018e3453a86fdc429a4`, NovaKernel `75946b6702743d6f2804eb9428b7336be63591d0`, NovaDrivers `4feabb25744863fe227baf87d0b1dba310f74f05`, NovaNet `2ec802c3eac30bafda509eaa32a383b2714567de`. La pointe documentaire de ce dossier est postérieure aux produits mesurés. L’historique des contributions, les entrées de l’assemblage et les empreintes des produits sont dans le relevé.
 
 ## Ce qui a changé
 
@@ -44,7 +44,7 @@ Les 19 démarrages sont répartis en trois séries séquentielles. Chaque série
 
 **Provenance du 82574L.** Avant lancement, le contrôle du pilote incorporé a arrêté la recette historique. Entre le témoin et le candidat, la taille du segment exécutable passe de 30 533 à 30 837 octets et celle du segment en lecture seule de 6 592 à 6 560. Les quatre sites d’appel restent aux mêmes adresses. Dans les 237 octets contrôlés à partir de `0x1001678`, le déplacement à `0x1001696` cible désormais `0x1009968` puis `0x1007830`, auparavant `0x1009988` puis `0x1007700`. La routine cible de 69 octets est identique. Ce contrôle local ne démontre aucune équivalence globale.
 
-L’observateur `fdbb502f359e5e53e7add5e965b858e5c97d2c9d` fixe séparément l’acteur et la plage de l’édition `irq82574-prise`. Les deux assemblages comptent 9 061 fichiers. Les écarts sont quatre outils Python, le reçu et son empreinte générée. Le premier inventaire omettait cette empreinte. Les deux historiques de reçu ont été rattachés aux commits correspondants. Les neuf révisions fournisseur restent identiques. Le noyau exécuté et son pilote proviennent du candidat mesuré. Les cinq séries ont initialement été refusées à la lecture du premier sceau, le lecteur historique attendant la phase 0. Le correctif hors ligne `c45dfd6ee976a8c7eade507332e44c632949823b` exige la phase 6 dans la nouvelle édition et la phase 0 dans l’ancienne. Pour les deux tours nominaux, les phases observées sont 0, 0, 4, 2, 6, 6, 4, 2, 6, 6. Dix tests de lecture et deux d’implantation passent. Relecture des cinq séries originales, sans relance, et résultat historique reproduit octet pour octet.
+L’observateur `fdd2c9fcc40c6d8ce41a42a769e24c3f9e5cb4b4` fixe séparément l’acteur et la plage de l’édition `irq82574-prise`. Les deux assemblages comptent 9 061 fichiers. Les écarts sont quatre outils Python, le reçu et son empreinte générée. Le premier inventaire omettait cette empreinte. Les deux historiques de reçu ont été rattachés aux commits correspondants. Les neuf révisions fournisseur restent identiques. Le noyau exécuté et son pilote proviennent du candidat mesuré. Les cinq séries ont initialement été refusées à la lecture du premier sceau, le lecteur historique attendant la phase 0. Le correctif hors ligne `61a33b8c11ae305750113af8b5efb9428e28cbf1` exige la phase 6 dans la nouvelle édition et la phase 0 dans l’ancienne. Pour les deux tours nominaux, les phases observées sont 0, 0, 4, 2, 6, 6, 4, 2, 6, 6. Dix tests de lecture et deux d’implantation passent. Relecture des cinq séries originales, sans relance, et résultat historique reproduit octet pour octet.
 
 ### Incidents et portée
 

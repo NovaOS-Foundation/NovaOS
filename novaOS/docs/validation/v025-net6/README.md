@@ -6,7 +6,7 @@
 
 | Dépôt / Repository | Base | Mesure / Measurement |
 |---|---|---|
-| NovaOS | `d18fdc5204225166734e3f1bcb13ee58e666bf46` | `bbbac7f02d47738dac532e555632b2ad81035af2` (F), `f1db5cb7443b8a71768d373b53edff1da4c8a6ed` (I, G) |
+| NovaOS | `b1b0bda2497237e64f7d403f9d886ba773e9f4c0` | `e49b790f1acbcb32090bef2a4f6c855e54461862` (F), `b56644d38cc707d9d7d73529ad58109700b2b620` (I, G) |
 | NovaKernel | `4a5d294a654b3bebbdd731ca517b6f25d7015f4f` | `5cb1b9cda7321dd27bfe0ffed4037068e754ed13` |
 | NovaDrivers | `b45d81074acc65425c54c52d57370d24b0d0ab0e` | = |
 | NovaNet | `2ec802c3eac30bafda509eaa32a383b2714567de` | = |
@@ -20,7 +20,7 @@
 
 [F](resultats.json) · [I](trace.json) · [G](temoins.json) · [SHA-256](SHA256SUMS)
 
-Seul le verrou Kernel change, en deux étapes via `a8c8bea2afec9cf54617b30e1e96b2f54325b1cb`. Les changements concernent le courtier et le banc Q35, la sélection de la sortie du pilote, les collecteurs et les lecteurs. La pointe de revue ajoute le dossier et la recette. Les mesures restent attachées aux révisions ci-dessus. Deux passages exploratoires à b03b54f3 et trois à a906105b sont exclus des comptes finaux.
+Seul le verrou Kernel change, en deux étapes via `a8c8bea2afec9cf54617b30e1e96b2f54325b1cb`. Les changements concernent le courtier et le banc Q35, la sélection de la sortie du pilote, les collecteurs et les lecteurs. La pointe de revue ajoute le dossier et la recette. Les mesures restent attachées aux révisions ci-dessus. Deux passages exploratoires à e94fb112 et trois à fa585e8a sont exclus des comptes finaux.
 
 ## Expériences sur 82574L émulé
 

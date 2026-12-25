@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sys
 
-REV = "9c86a656fb4f6614a7bb217b8e67a40e40ea1201"
+REV = "59a6b165937af3fbe66654ea8c1fc71240ab8a7d"
 NOMS = ("multi-reprise", "multi-neuf", "retard")
 NOVA = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(NOVA / "tests/vtd_natif"), str(NOVA / "tests/ethernet_v1"),

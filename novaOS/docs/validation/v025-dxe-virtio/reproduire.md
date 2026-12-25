@@ -6,12 +6,12 @@
 
 | Dépôt ou contribution / Repository or contribution | Révision / Revision |
 |---|---|
-| NovaOS de départ / baseline | `49e46b4a463b1ace680976efba5a33f148c4ac5a` |
+| NovaOS de départ / baseline | `9e00ac909750348664bb1d107bee527d84fd6832` |
 | projection_invitee · collecteur EFI / EFI observer | `b44e7f639833dc21870c887f5f52eb42846b8777` |
 | depot_invite · consommation BSP / BSP checks | `7244efb6d2814ca58abd036e54de9e4ade9df912` |
 | preuves_invitees · lecteur / reader | `84edd3b3742322501fd51fcc81292713d827b03a` |
-| NovaOS intégré et exécuté / integrated and exercised | `ad2e6777541869c47534cb17b6e22fc3cf66d459` |
-| NovaOS · consolidation / offline review | `5aa7081eb42f0ca8f2557303c0a0c10be9dcb2b2` |
+| NovaOS intégré et exécuté / integrated and exercised | `9dff5053abc3d9a7fcece8a135f25e8c9cd7bb27` |
+| NovaOS · consolidation / offline review | `f92a1042005f3a50a5e59755a5d51dd33d46f997` |
 | NovaKernel | `5bfa0331eb14a83cca7db71db37523427254724f` |
 | NovaDrivers | `7929b2b5ab7454f6ccdde8e34993b20811839247` |
 | NovaNet | `bf3f5920e43b8e17a1a4924e844ef6739a362742` |
@@ -24,7 +24,7 @@ Branche / branch `codex/ethernet-pcie-v025`. Neuf verrous inchangés. Les trois 
 | novaos | `077a8f32011c93da1ce5894613e0f6612b9a9ea67e15bb9d5917e21fde8f70c4` |
 | NOVAOS.ELF | `af6de30b2682d054a42120b4296004c5b5f1e48d00a068171b2b5e612a621bae` |
 | acteur.elf | `ac40facbdcd6a07defbdfec837ffbf6f64e6e0a2ebec8e98d0766c8c5da814c3` |
-| resultats.json | `9c40677f59f51a88edafaef46270c0a4d6d9c5e4f99928ad2ab0f182ab6b0cdf` |
+| resultats.json | `e30f6e88151614ad1aa08dfda1a4042a88e5aa50e73997af33a45d08168746dd` |
 | MANIFESTE | `92cebba94c66fa998c710d22f354d36e609063fb6403adec237e43bf5b896dcc` |
 
 ## Format privé / Private format
@@ -83,7 +83,7 @@ set -o pipefail
 umask 077
 t=$(cd ../../.. && pwd -P)
 ref=$t/OS-archives/v025-dxe-1213
-mesure=ad2e6777541869c47534cb17b6e22fc3cf66d459
+mesure=9dff5053abc3d9a7fcece8a135f25e8c9cd7bb27
 [[ "$(git rev-parse HEAD)" = "$mesure" && -z "$(git status --porcelain)" ]]
 [[ "$(git -C ../NovaKernel rev-parse HEAD)" = 5bfa0331eb14a83cca7db71db37523427254724f ]]
 [[ "$(git -C ../NovaDrivers rev-parse HEAD)" = 7929b2b5ab7454f6ccdde8e34993b20811839247 ]]

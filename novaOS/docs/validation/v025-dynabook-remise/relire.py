@@ -12,7 +12,7 @@ import subprocess
 ICI = Path(__file__).resolve().parent
 GARDE = runpy.run_path(str(ICI.parent / "v025-garde-premier-acces/relire.py"))
 LIVE, exiger = GARDE["LIVE"], GARDE["exiger"]
-OS = "44ce140599501459b89404df0462291a009381e2"
+OS = "381175b21e2fb6ddf33d55dc9f13fa4da44aa196"
 KERNEL = "1125e002c50faa0c605ce2cf6ac429963b076989"
 
 
@@ -233,12 +233,12 @@ def verifier_natif(a, d):
 
 def filiation(a, ancien, nouveau):
     avant, apres = json.loads(ancien), json.loads(nouveau)
-    exiger(avant.pop("novaOS") == "4fa341ff927236b763a688cb271c104f2dbdfecc" and
+    exiger(avant.pop("novaOS") == "36a0a3e1608dc098989b0f83299a6cf7d17c6917" and
            avant.pop("novaKernel")["commit"] == "f9591d7c5e3cbd6f89192380a088a116da606844", "Révisions initiales")
     exiger(apres.pop("novaOS") == OS and apres.pop("novaKernel")["commit"] == KERNEL, "Candidat")
     # Les preuves d'assemblage portent aussi le commit de l'intégrateur.
     # Valider séparément cette attache avant de comparer les fournisseurs.
-    for lot, rev in ((avant, "4fa341ff927236b763a688cb271c104f2dbdfecc"), (apres, OS)):
+    for lot, rev in ((avant, "36a0a3e1608dc098989b0f83299a6cf7d17c6917"), (apres, OS)):
         for f in lot.values():
             if "history" in f:
                 commit = bytes.fromhex(f.pop("history")["commit"])

@@ -17,7 +17,7 @@ Le [pont](../../../tests/ethernet_pci/echange_nv25.py) lance deux [processus Rus
 
 ## Résultats et limites
 
-Révision mesurée `edc544f2dfb0c02550cb736e8e869f702312ef0f`, arbre `e5319b2fc50f926d8d93bb17d0c38fe06db22858`, depuis Foundation `93b81b25744ff3d19671fcdce50e243660ee3ce1`. Les ajouts de revue ne changent aucune entrée du banc. Neuf verrous inchangés. Aucun changement de fournisseur, service, capacité, ABI, P9 ou image de démarrage.
+Révision mesurée `3bd6b049f6196d531ac49dc5ea9ea3282758b9c5`, arbre `e5319b2fc50f926d8d93bb17d0c38fe06db22858`, depuis Foundation `93b81b25744ff3d19671fcdce50e243660ee3ce1`. Les ajouts de revue ne changent aucune entrée du banc. Neuf verrous inchangés. Aucun changement de fournisseur, service, capacité, ABI, P9 ou image de démarrage.
 
 | Contrôle | Portée observée |
 |---|---|

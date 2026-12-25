@@ -13,10 +13,10 @@ ICI = Path(__file__).resolve().parent
 def hôtes(a):
     reçu(a)
     p = V/"v025-raccord-famille/relire_lot.py"
-    exige(sha(p)=="4e1c2738b528b9d2bde61bef6359ef974f3b6ac2989cc54fbc900134ecc3ede4", "lecteur hôte")
+    exige(sha(p)=="77e4b14e6a66dca90553a83ba939cb22fdf339487344f0f8d4edaa57203a925c", "lecteur hôte")
     s = p.read_text()
     for avant,après in [
-        ("0c80b211615222116a5166f19c37e13131211db0",REV),
+        ("0ed68fc6db8c1674a595cc1d9228b7df1325379b",REV),
         ("c05bd53625aeaa4c105df13bcbb33488677d3a75",KERNEL),
         ("e4f86417a1c883184ce6ae2ea537f3563861a077",DRIVERS),
     ]:
