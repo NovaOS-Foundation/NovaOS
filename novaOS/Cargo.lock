@@ -152,7 +152,7 @@ version = "0.2.1"
 
 [[package]]
 name = "novaos"
-version = "0.25.3"
+version = "0.26.0"
 dependencies = [
  "ed25519-dalek",
  "font8x8",
