@@ -28,7 +28,7 @@ global_asm!(
 global_asm!(
     ".section .text.demo,\"ax\"",
     ".global _start",
-    "_start:",
+    "_start: bti c",
     "bl worker",
     "brk #0"
 );

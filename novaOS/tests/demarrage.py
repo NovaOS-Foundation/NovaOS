@@ -488,6 +488,16 @@ def process_test(arch, *, user_fp=False):
             time.sleep(0.05)
         level = "Ring3" if arch == "x86_64" else "EL0"
         events = re.findall(rf"PROC pid=(\d+) niveau={level} pc=(0x[0-9a-f]+) ([^\r\n]+)", report)
+        if arch == "aarch64" and "Affichage prêt." in report:
+            # Un cœur doté de BTI tue le processus sur la cible nue. Les autres l'exécutent.
+            nue = re.search(r"PROC cible sans pastille pid=(\d+) (refusee|acceptee, BTI indisponible)\r?\n", report)
+            assert nue and (nue[2] == "refusee") == (" BTI=actif " in report), report[-1800:]
+            sonde, = [e for e in events if e[0] == nue[1]]
+            events.remove(sonde)
+            if nue[2] == "refusee":
+                assert sonde[2].endswith("syndrome=0x36000003") and 0x400000 < int(sonde[1], 16) < 0x401000, sonde
+            else:
+                assert sonde[2] == "sortie=99", sonde
         resources = re.search(r"PROC ressources avant=(\d+) apres=(\d+) blocs=(\d+) restitution OK", report)
         runs = re.search(r"PROC concurrence preemptions=(\d+),(\d+) progressions=(\d+),(\d+) registres OK", report)
         if (len(events) != 78 or len({pid for pid, _, _ in events}) != len(events)

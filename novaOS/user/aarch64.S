@@ -2,6 +2,7 @@
 .section .text.demo,"ax"
 .global _start
 _start:
+    bti c
     .irp n,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30
         cbnz x\n,bad
     .endr
@@ -15,6 +16,8 @@ _start:
     b.eq bad_return_sp
     cmp x3,#16
     b.eq bad_return_pc
+    cmp x3,#32
+    b.eq indirect_probe
     cmp x3,#11
     b.hs abi_probe
     cmp x3,#9
@@ -80,6 +83,19 @@ write_bad:
     b bad
 exec_bad:
     br x2
+// Témoin puis refus : la première cible est marquée, la seconde ne l'est pas.
+// La cible nue n'est exécutée que sur un cœur sans BTI. Son adresse est calculée :
+// écrite telle quelle, le contrôle de construction refuserait ce programme.
+indirect_probe:
+    adr x9,marked
+    br x9
+bare:
+    b quick
+marked:
+    bti j
+    adr x9,marked
+    sub x9,x9,#(marked-bare)
+    br x9
 unknown_entry:
     svc #0x52
     b bad

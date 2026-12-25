@@ -1,6 +1,6 @@
 {
-  "commit": "22d434059c3ae6deaaa5f7ac4002ba72cfd1ca3c",
-  "current_sha256": "c43d64b1bef179eef894498a160c92921e9bdcd18a9ea2a5633767b279857a04",
+  "commit": "ca8613f0bf78a061f9947aa7c456cb26cc867c2b",
+  "current_sha256": "be5f68f19f908f926322e4a8ba4edd9668de71bb821b71852cad67c08433adc9",
   "dependencies": {
     "novacoreutils.lock.json": "277a41f0eab5d924ca9c3c749da2968290156cfc430a3b2c7b7803b15175656b",
     "novafs.lock.json": "529926060bb8eb6b1aaf3bdcd4d984d49672a051f7b9eca085fd4cbb6075a002"
@@ -721,16 +721,16 @@
       "sha256": "41e0368e8cc6f9abcb28ee1dade37da52551a68b49eeac3514502fee9415c830"
     },
     "novaOS/tests/novafs_t3/build_peer.py": {
-      "blob": "368f250f158e71dd7019a31c1f624a67b96b3577",
-      "bytes": 2227,
+      "blob": "972b94629410d86e3d1927b55001df65b44d0f07",
+      "bytes": 2394,
       "mode": "100644",
-      "sha256": "f68f0d5bf212b4871d85a9cf257a6e5d4f8c77ca1c1cc49029863f4082a43f67"
+      "sha256": "3f48e77f009a5733f261b424d9acc9eb6d85c7554ab9827199b8e6af73c0dfb8"
     },
     "novaOS/tests/novafs_t3/peer.rs": {
-      "blob": "8eb6ba2cbc3b4e013a92a8b1581cc25b8f2ddb8e",
-      "bytes": 2766,
+      "blob": "d1d9088ccd1e5c7a0be071ac2b77bf00f261f15e",
+      "bytes": 2772,
       "mode": "100644",
-      "sha256": "fb1a58653e1228777c916a6ff2d0f4434cf7c29b08532318f54b1fd1c768a0be"
+      "sha256": "0e404d51dc9f7d8a85204cd34cbd229c8d774ae82cbbe856cd9845586d167613"
     },
     "novaOS/tests/novafs_t3/reader.c": {
       "blob": "bc08181b67759e442183fc4925566c469131778a",
@@ -799,10 +799,10 @@
       "sha256": "897467612cf6b90c9e8602e6878b732fa95601d03d0fd80453f64d00d6595afd"
     },
     "novaOS/user/storage/runtime.rs": {
-      "blob": "b15a5102d3111a09697ef74509b3afdad523e7ed",
-      "bytes": 1959,
+      "blob": "3d1961591859682e16e2c59779c6b74e1d5edf25",
+      "bytes": 1965,
       "mode": "100644",
-      "sha256": "50b4867206bb9567cc2ae716d600cbbb2a811c0989ae51fd35716be07dd19379"
+      "sha256": "2ae25c3dbfe0016a316eac1fb3f881e3be6d2d7618419cb2f526a242aa2c48bc"
     }
   },
   "format": "novasdk-delivery-v2",
@@ -811,5 +811,5 @@
   "projection_tree": "2fd2b34ae206abd3e5579468eb5fdb3a92deccc1",
   "repository": "https://github.com/NovaOS-Foundation/NovaSDK.git",
   "source": "ba398f73d57c37738fabfc0e0f1fae6bbee55532",
-  "tree": "e5d881ab011d4c6af6d45b00cf914e56e5befc23"
+  "tree": "2ee40f561b3f5c20a23405b042873071ba5a5c69"
 }

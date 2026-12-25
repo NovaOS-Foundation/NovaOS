@@ -1,5 +1,12 @@
 # Journal des versions
 
+## Après la v0.25.3 — Corrections de clôture (non publiées)
+
+- ARM : sur un processeur doté de BTI, `nsh` et le service NovaFS étaient arrêtés dès leur premier saut indirect, car aucun programme ne portait les pastilles attendues. Tous les programmes livrés les portent maintenant, `core` compris. La construction refuse un programme ARM sans pastille et `proc-test` vérifie qu’un saut vers une cible non marquée est toujours arrêté.
+- Les programmes C et C++ de laboratoire sont construits avec `-fPIE` sur x86_64, comme les autres programmes. Le noyau et les programmes x86_64 ordinaires ne changent pas.
+- `make net-host`, `make net-profile` et `tests/threads.py` emploient le compilateur daté du noyau.
+- **Limite.** Une application ARM construite avec le SDK 0.2.1 n’a pas de pastilles. Elle est refusée à la construction de l’image.
+
 ## NovaOS v0.25.3 — Protection DMA permanente
 
 Version corrective de la 0.25, qui reste à clôturer. Résumé pour les PC x86_64 : [protection DMA](novaOS/docs/protection-dma-permanente.md) · [English](novaOS/docs/protection-dma-permanente.en.md)

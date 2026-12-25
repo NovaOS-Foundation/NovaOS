@@ -11,11 +11,14 @@ import sys
 import tarfile
 import tempfile
 import time
+import tomllib
 
 from demarrage import ROOT, BUILD, scenario_vm
 
 
-CARGO = ["rustup", "run", "stable", "cargo"]
+# Compilateur daté du noyau : ses sources exigent des options -Z.
+CHAINE = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+CARGO = ["rustup", "run", CHAINE, "cargo"]
 TARGETS = {"x86_64": "x86_64-unknown-none", "aarch64": "aarch64-unknown-none-softfloat"}
 
 
@@ -126,7 +129,7 @@ def main():
     target = TARGETS[arch]
     out = BUILD / "rust-threads"
     out.mkdir(parents=True, exist_ok=True)
-    rustc = subprocess.check_output(["rustup", "which", "--toolchain", "stable", "rustc"], text=True).strip()
+    rustc = subprocess.check_output(["rustup", "which", "--toolchain", CHAINE, "rustc"], text=True).strip()
     env = {**os.environ, "RUSTC": rustc}
     with tempfile.TemporaryDirectory(prefix="novaos-native-") as tmp:
         elf, report = build_application(Path(tmp).resolve(), arch, env, args.exemple_sdk)

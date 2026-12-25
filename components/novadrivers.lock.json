@@ -3,7 +3,7 @@
     "metadata": {},
     "sha256": "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730"
   },
-  "commit": "1bc29872537e95c22ea90932581b9ed8510046fa",
+  "commit": "cc635bc378eafa766ddf6071678c545af26a0baf",
   "files": {
     "novaOS/libs/catalogue-pilotes/AUTORITE.md": {
       "blob": "acb90a2a78a624f08d9f0a696bd8d02f246d01cc",
@@ -727,11 +727,11 @@
       "sha256": "063cfc8d528025443f5e70c575a22e96873304116267bbe6da0981014184387d"
     },
     "novaOS/user/devices.rs": {
-      "blob": "618c28a201201edfa0e1fb77267ed4de23651f4c",
-      "bytes": 3126,
+      "blob": "3a6e6aa556a068d4f9656faa6bbe3e8c812aceee",
+      "bytes": 3132,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "143b40882d66e24f94df15756e514128f15b83f724bcc0c32b28739501972003"
+      "sha256": "f9394ec806fd0f2dfb42dcb2d096574f7dd53ef2b0a11451f555dd3090abf05c"
     },
     "novaOS/user/edu.rs": {
       "blob": "aa46fd8a72a5bef92bb95f00f4f17be84caf9780",
@@ -2050,7 +2050,20 @@
         }
       },
       "tree": "d38d58f6c1317507bf8e11ddad67da51053a7699"
+    },
+    {
+      "commit": "1bc29872537e95c22ea90932581b9ed8510046fa",
+      "previous": {
+        "novaOS/user/devices.rs": {
+          "blob": "618c28a201201edfa0e1fb77267ed4de23651f4c",
+          "bytes": 3126,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "143b40882d66e24f94df15756e514128f15b83f724bcc0c32b28739501972003"
+        }
+      },
+      "tree": "4b1dbebca69530dc75b2ef829735466360bdefde"
     }
   ],
-  "tree": "4b1dbebca69530dc75b2ef829735466360bdefde"
+  "tree": "ef0f1da6edf2d88b54fffda37c604b763165527c"
 }

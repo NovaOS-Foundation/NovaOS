@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess as sp
 import sys
+import tomllib
 
 # Make calls ../components from novaOS. Normalize ".." lexically but still
 # reject links, including a linked directory traversed before "..".
@@ -18,6 +19,8 @@ sys.path.insert(0, str(ROOT / "components"))
 import novacoreutils as nc
 
 OS = ROOT / "novaOS"
+# Dated compiler shared by every kernel build. The sources need its -Z options.
+TOOLCHAIN = tomllib.loads((OS / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
 PROFILES = {
     "arm": ("aarch64-unknown-none-softfloat", "net-arm-lab,net-auto-lab"),
     "q35": ("x86_64-unknown-none", "net-q35-lab,net-auto-lab"),
@@ -32,9 +35,9 @@ def prepare(folder, name):
     nc.require(out.resolve() == out and not os.path.lexists(out), "use a fresh local build directory")
     nc.require(shutil.disk_usage(ROOT).free >= 40 << 30, "disk reserve and build margin")
     out.mkdir(parents=True)
-    env = dict(nc.ENV, RUSTUP_TOOLCHAIN="stable", RUSTUP_AUTO_INSTALL="0",
+    env = dict(nc.ENV, RUSTUP_TOOLCHAIN=TOOLCHAIN, RUSTUP_AUTO_INSTALL="0",
                CARGO_NET_OFFLINE="true", CARGO_INCREMENTAL="0", PYTHONDONTWRITEBYTECODE="1")
-    env["RUSTC"] = sp.check_output(["rustup", "which", "--toolchain", "stable", "rustc"],
+    env["RUSTC"] = sp.check_output(["rustup", "which", "--toolchain", TOOLCHAIN, "rustc"],
                                    env=env, text=True).strip()
     return out, env
 
@@ -49,7 +52,7 @@ def profile(name):
         env["NOVAOS_ETH3_CASE"] = "auto-shell"
     if name == "arm":
         env["NOVAOS_TCP_ENTROPY"] = "qemu-max-rndr"
-    sp.run(["rustup", "run", "stable", "cargo", "build", "--release", "--locked", "--offline",
+    sp.run(["rustup", "run", TOOLCHAIN, "cargo", "build", "--release", "--locked", "--offline",
             "--features", features, "--target", target], cwd=OS, env=env, check=True)
 
 

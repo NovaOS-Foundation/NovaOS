@@ -2,6 +2,7 @@
 .arch_extension simd
 .global _start
 _start:
+    bti c
     mov x1,#0x400000
     add x1,x1,#1,lsl #12
     ldr x4,[x1,#8]
