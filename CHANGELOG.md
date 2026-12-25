@@ -11,6 +11,7 @@ Version corrective de la 0.25, qui reste à clôturer. Résumé pour les PC x86_
 - Filtre des appels : dès qu’un programme pose une restriction, tout numéro hors de la table termine le programme. Un futur appel ne peut plus y échapper.
 - Aléa des programmes : l’appel est refusé, sans aucun octet, si le processeur n’a pas de générateur matériel en état.
 - Le SDK `nova-system` passe en 0.2.1 : applications à adresse fixe, archive complète, modules `random` et `filter`.
+- **Parties non essayées sur PC**, vues seulement sous QEMU : refus du filtre et de l’aléa, cartes hostiles ou branchées à chaud, service Ethernet complet, NovaAuth, stockage sur de vrais disques, programmes du SDK et toute la version ARM. [Détail des essais](novaOS/docs/essais-v0.25.3.md) · [English](novaOS/docs/essais-v0.25.3.en.md)
 - NovaFS garde la version v0.9.13 P9, l’ABI native la version 1. Les commandes et `nsh` gardent leur numéro 0.20.0.
 
 ## NovaOS v0.20.0 — Clôture du jalon Rust et livraison du SDK 0.2.0
