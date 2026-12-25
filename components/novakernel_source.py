@@ -31,11 +31,14 @@ BASE = "f3efc891e01352b49225941d15b74cb28be73910"
 BASE_DIGEST = "b94b3de897d5d4939f1dca52ce432bc85707347a8ff2f1feeef0fac07b228607"
 
 
-REVIEWED = "4bab16c99a1646faf18e09211aba9794cd300594cf10ed1e5e46225597c0ba8e"
+CHAINS = (projection.CHAIN, projection.GROWTH)
+GROWS = True
+# Empreinte du verrou relu, avec les identifiants de la copie publiée des commits.
+REVIEWED = "41187bc8e50919be15a46f1a815c5431a3ff87534c6abafec6017b29e445f6c9"
 
 
 def lineage(lock):
-    prior, edges = projection.replacements(lock, REVIEWED)
+    prior, edges = projection.replacements(lock, REVIEWED, growth=True)
     base = predecessor(prior)
     require(base is not None, "expected the reviewed v1 predecessor")
     return base, [(prior, prior["previous"]), *edges]
@@ -44,7 +47,7 @@ def lineage(lock):
 def predecessor(lock):
     """Invert the replacements and compare the entire lock with the reviewed base."""
     require(isinstance(lock, dict), "lock object")
-    if lock.get("format") == projection.CHAIN:
+    if lock.get("format") in CHAINS:
         return lineage(lock)[0]
     if set(lock) == FIELDS:
         return None
@@ -70,14 +73,16 @@ def predecessor(lock):
 def pin():
     require(not LOCK.is_symlink() and LOCK.is_file(), "missing or linked lock")
     lock = json.loads(LOCK.read_bytes(), object_pairs_hook=unique)
-    predecessor(lock)
+    base = predecessor(lock) or lock
     require(lock["repository"] == URL, "repository")
     for field in ("commit", "tree", "projection", "projection_tree"):
         require(re.fullmatch("[0-9a-f]{40}", lock[field]), field)
     for field in ("inventory_sha256", "manifest_sha256"):
         require(re.fullmatch("[0-9a-f]{64}", lock[field]), field)
     files, notices = lock["files"], lock["notices"]
-    require(len(files) == 252 and SHARED in files and len(notices) == 9, "scope")
+    require(len(base["files"]) == 252 and base["files"].keys() <= files.keys()
+            and SHARED in files and len(notices) == 9, "scope")
+    require(len({n.casefold() for n in files | notices}) == len(files) + len(notices), "case alias")
     require(not files.keys() & notices.keys(), "two owners")
     for name, row in (files | notices).items():
         require(all(re.fullmatch(r"[a-zA-Z0-9_.-]+", part) and part not in (".", "..", ".git")
@@ -92,7 +97,7 @@ def pin():
 
 
 def receipt(lock):
-    if lock.get("format") == projection.CHAIN:
+    if lock.get("format") in CHAINS:
         return projection.chain_receipt(lock, LOCK, *lineage(lock))
     result = projection.receipt(lock, LOCK)
     if "format" in lock:
@@ -122,7 +127,7 @@ def check(root, lock):
 
 
 def export(repo, root, lock, git):
-    if lock.get("format") == projection.CHAIN:
+    if lock.get("format") in CHAINS:
         base, edges = lineage(lock)
     else:
         base = predecessor(lock)

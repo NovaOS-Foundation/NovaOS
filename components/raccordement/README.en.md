@@ -24,6 +24,10 @@ Create a fresh assembly for this revision. Validation now checks the receipt sch
 
 [Build commands](README.md) · [SDK integration evidence](https://github.com/NaviStorm/NovaOS/blob/ee372d682aa18fe2322f0659c8d142e2ecc3adb9/components/raccordement/novasdk/README.en.md) · [SDK lock](../novasdk.lock.json) · [Evidence](evidence.json) · [Source lock](../novacoreutils.lock.json)
 
+To refresh the SDK lock, run `python3 -B components/novasdk_source.py ../NovaSDK FULL_SHA`, then `python3 -B components/test_novasdk_delivery.py ../NovaSDK`. The lock follows the delivery’s `migration/current.json`. The original extraction remains the anchor: the delivery descends from it and keeps its 123 paths. Any delivered file missing from the manifest is refused. When the call registry changes, update the NovaKernel lock in the same revision, otherwise `abi-check` fails.
+
+To refresh the Kernel lock, run `python3 -B components/successor_lock.py kernel ../NovaKernel LOCKED_SHA NEW_SHA > kernel.json`. It follows every commit and prints added and outside paths. Review them, then replace `components/novakernel.lock.json`. An added file has a `null` predecessor. `outside` lists paths NovaOS never imports. Removals, mode changes, notices and migration evidence remain refused.
+
 NovaCoreUtils supplies the migrated utilities. This branch proposes [NovaFS integration](novafs/README.en.md) with a [separate lock](../novafs.lock.json). [Lot 02C](novafs/retrait/README.en.md) removes the historical copy. Run consumers of `novaFS/` inside the assembly. Replay historical recipes at their recorded revisions.
 
 Run the shell recipe in the French guide from the committed NovaOS checkout. Supply all nine local Git repositories containing the pinned Foundation objects and a fresh destination under OS-build. Python 3.12+, Git, Make, stable Rust, both bare-metal targets and an offline Cargo cache are required. Use paths without spaces or commas for the historical linker. Explicitly obtain missing private Git objects before assembly. No developer home path is required.

@@ -26,6 +26,23 @@ Recréer les assemblages antérieurs pour cette révision. Le contrôle vérifie
 
 NovaCoreUtils fournit les commandes migrées. Cette branche propose aussi le [raccordement NovaFS](novafs/README.md) par [verrou distinct](../novafs.lock.json). Le [bilan 01B](bilan.md) décrit la qualification antérieure. Le [lot 02C](novafs/retrait/README.md) retire la copie historique. Les commandes qui lisent `novaFS/` partent de l’assemblage. Les recettes figées gardent leur révision d’origine.
 
+### Mettre à jour le verrou NovaSDK
+
+Le verrou suit `migration/current.json` de la livraison. L’extraction d’origine reste l’ancre : la livraison en descend et conserve ses 123 chemins. Un fichier livré hors du manifeste est refusé. Mettre à jour le verrou NovaKernel dans la même révision lorsque le registre des appels change, sinon `abi-check` échoue.
+
+```sh
+python3 -B components/novasdk_source.py ../NovaSDK SHA_COMPLET
+python3 -B components/test_novasdk_delivery.py ../NovaSDK
+```
+
+### Mettre à jour le verrou NovaKernel
+
+```sh
+python3 -B components/successor_lock.py kernel ../NovaKernel SHA_VERROUILLE SHA_NOUVEAU > noyau.json
+```
+
+La commande suit chaque commit et affiche les fichiers ajoutés et hors périmètre. Relire cette liste, puis remplacer `components/novakernel.lock.json`. Un fichier ajouté a un prédécesseur `null`. Un chemin que NovaOS n’importe pas figure dans `outside`. Suppressions, changements de mode, notices et preuves de migration restent refusés.
+
 ### Construction hors ligne
 
 Partir de la racine de cette révision de NovaOS. Prévoir Python 3.12 ou ultérieur avec le filtre d’extraction `data`, Git, Make, Rust stable, les deux cibles bare metal et les dépendances Cargo déjà en cache. Les neuf dépôts Foundation doivent être disponibles localement avec les objets verrouillés. Les dépôts Foundation nus conviennent à l’assemblage. Après un clonage superficiel limité à main, CUT peut manquer. Toute récupération réseau préalable est une action explicite de l’opérateur.

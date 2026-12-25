@@ -90,7 +90,8 @@ def verify_neighbours(revision, paths, entries, proof, require):
                 f"integrator object {name}")
 
 
-def listing(repo, commit, tree, git):
+def listing(repo, commit, tree, git, checked=None):
+    """List one commit. `checked` remembers tree objects already hashed in this run."""
     raw = git(repo, "cat-file", "commit", commit)
     require(oid("commit", raw) == commit and raw.startswith(b"tree " + tree.encode() + b"\n"),
             "wrong commit or tree")
@@ -108,8 +109,10 @@ def listing(repo, commit, tree, git):
         else:
             require(kind == "blob" and mode in ("100644", "100755"), name)
         rows[name] = (mode, value)
-    for value in trees:
+    checked = set() if checked is None else checked
+    for value in trees - checked:
         require(oid("tree", git(repo, "cat-file", "tree", value)) == value, "tree integrity")
+        checked.add(value)
     return rows
 
 
@@ -163,9 +166,13 @@ def install(repo, root, lock, git, owned, directories_exact, *, inventory_key=No
             write_file(root, name, lock["files"][name], data)
 
 
-# Explicit opt-in by Kernel and Drivers only. Each edge replaces existing
+# Explicit opt-in by Kernel, Drivers, Net and Auth. Each edge replaces existing
 # blobs in a single-parent commit. No additions, mode/role changes or notices.
 CHAIN = "nova-source-replacements-v2"
+# Same chain for owners that opt in (Kernel). A null predecessor names an added
+# file. "outside" names changes to paths that NovaOS never imports. Each commit
+# still declares every changed path. Removals and mode changes stay refused.
+GROWTH = "nova-source-successors-v3"
 DELIVERY = {"repository", "commit", "tree", "projection", "projection_tree",
             "inventory_sha256", "manifest_sha256", "files", "notices"}
 
@@ -174,11 +181,12 @@ def canonical(value):
     return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
 
 
-def replacements(lock, anchor):
+def replacements(lock, anchor, *, growth=False):
     """Recover the exact reviewed predecessor, including its legacy schema."""
     import re
     require(set(lock) == DELIVERY | {"format", "anchor", "steps"}
-            and lock["format"] == CHAIN, "replacement schema")
+            and lock["format"] in ((CHAIN, GROWTH) if growth else (CHAIN,)), "replacement schema")
+    growth = lock["format"] == GROWTH
     origin = lock["anchor"]
     require(isinstance(origin, dict) and set(origin) == {"sha256", "metadata"}
             and origin["sha256"] == anchor and isinstance(origin["metadata"], dict)
@@ -188,8 +196,11 @@ def replacements(lock, anchor):
     current = {k: lock[k] for k in DELIVERY}
     edges = []
     for step in reversed(steps):
-        require(isinstance(step, dict) and set(step) == {"commit", "tree", "previous"},
-                "replacement step")
+        require(isinstance(step, dict) and set(step) - ({"outside"} if growth else set())
+                == {"commit", "tree", "previous"}, "replacement step")
+        outside = step.get("outside", [])
+        require(type(outside) is list and all(type(n) is str for n in outside)
+                and outside == sorted(set(outside)) and (outside or "outside" not in step), "outside paths")
         for field in ("commit", "tree"):
             for value in (step[field], current[field]):
                 require(type(value) is str and re.fullmatch("[0-9a-f]{40}", value), field)
@@ -199,16 +210,18 @@ def replacements(lock, anchor):
                 "expected named replacements")
         for name, before in old.items():
             after = files[name]
-            for row in (before, after):
+            require(before is not None or growth, "addition outside replacement format")
+            for row in (after,) if before is None else (before, after):
                 require(type(row) is dict and set(row) == {"mode", "role", "blob", "bytes", "sha256"}
                         and type(row["bytes"]) is int and row["bytes"] >= 0
                         and type(row["blob"]) is str and re.fullmatch("[0-9a-f]{40}", row["blob"])
                         and type(row["sha256"]) is str and re.fullmatch("[0-9a-f]{64}", row["sha256"]),
                         f"replacement row {name}")
-            require(before["mode"] == after["mode"] and before["role"] == after["role"]
+            require(before is None or before["mode"] == after["mode"] and before["role"] == after["role"]
                     and before["blob"] != after["blob"], f"content-only replacement {name}")
-        edges.append((current, old))
-        current = dict(current, commit=step["commit"], tree=step["tree"], files=files | old)
+        edges.append((dict(current, outside=outside), old))
+        kept = {n: row for n, row in (files | old).items() if row is not None}
+        current = dict(current, commit=step["commit"], tree=step["tree"], files=kept)
     prior = current | origin["metadata"]
     require(digest(canonical(prior)) == anchor, "reviewed predecessor mismatch")
     return prior, list(reversed(edges))
@@ -223,8 +236,10 @@ def chain_receipt(lock, path, base, edges):
     parent = base["commit"]
     for child, old in edges:
         changes = {n: dict(before=row, after=child["files"][n]) for n, row in old.items()}
-        result["lineage"].append(dict(parent=parent, commit=child["commit"], tree=child["tree"],
-                                      replacements=changes))
+        entry = dict(parent=parent, commit=child["commit"], tree=child["tree"], replacements=changes)
+        if child.get("outside"):
+            entry["outside"] = child["outside"]
+        result["lineage"].append(entry)
         parent = child["commit"]
     return result
 
@@ -236,14 +251,18 @@ def independent(repo, git):
         require(not os.path.lexists(path), f"external or incomplete history: {name}")
 
 
-def check_edge(repo, parent, child, original, current, old, git):
+def check_edge(repo, parent, child, original, current, old, git, outside=()):
     headers = git(repo, "cat-file", "commit", child).split(b"\n\n", 1)[0].splitlines()
     require([h for h in headers if h.startswith(b"parent ")] ==
             [b"parent " + parent.encode()], "expected one direct child of the reviewed delivery")
-    ancestors = {p.as_posix() for n in old for p in Path(n).parents if p != Path(".")}
-    require(current.keys() == original.keys(), "addition or removal outside replacement format")
-    changed = {n for n in current if current[n] != original[n]}
-    require(changed == set(old) | ancestors and all(current[p][0] == "040000" for p in ancestors),
+    named = set(old) | set(outside)
+    ancestors = {p.as_posix() for n in named for p in Path(n).parents if p != Path(".")}
+    added = {n for n, row in old.items() if row is None}
+    require(original.keys() <= current.keys() and not added & original.keys()
+            and current.keys() - original.keys() <= added | set(outside) | ancestors,
+            "addition or removal outside replacement format")
+    changed = {n for n in current if current[n] != original.get(n)}
+    require(not set(old) & set(outside) and changed == named | ancestors and all(current[p][0] == "040000" for p in ancestors),
             "undeclared tree change or incomplete delta")
 
 
@@ -253,13 +272,16 @@ def install_chain(repo, root, base, edges, git, owned, directories):
     # Verify even superseded inputs. Stream objects individually.
     for _ in verified_files(repo, base, original, git):
         pass
-    parent = base
+    parent, checked = base, set()
     for child, old in edges:
-        current = listing(repo, child["commit"], child["tree"], git)
-        check_edge(repo, parent["commit"], child["commit"], original, current, old, git)
+        outside = child.get("outside", ())
+        require(not any(owned(n) or n in child["notices"] or n.startswith("migration/") for n in outside),
+                "owned path declared outside")
+        current = listing(repo, child["commit"], child["tree"], git, checked)
+        check_edge(repo, parent["commit"], child["commit"], original, current, old, git, outside)
         for name, before in old.items():
             row = child["files"][name]
-            require(parent["files"][name] == before and current[name] == (row["mode"], row["blob"]),
+            require(parent["files"].get(name) == before and current[name] == (row["mode"], row["blob"]),
                     f"successor mode or blob {name}")
             match(name, row, git(repo, "cat-file", "blob", row["blob"]))
         parent, original = child, current

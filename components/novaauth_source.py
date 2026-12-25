@@ -11,6 +11,8 @@ LOCK = Path(__file__).resolve().with_name("novaauth.lock.json")
 URL = "https://github.com/NovaOS-Foundation/NovaAuth.git"
 ROOT = "novaOS/user/novaauth/"
 NOTICE = "novaOS/LICENSE"
+# Digest of the reviewed 08B lock. A chained lock must lead back to it exactly.
+REVIEWED = "3044bba13f346240b58cc6c5c112557a65d1b971daccc99c94aba6ce1b272d74"
 
 
 def require(ok, reason):
@@ -26,13 +28,22 @@ def metadata(row):
     return {k: v for k, v in row.items() if k != "role"}
 
 
+def reviewed(lock):
+    """The reviewed lock, which alone carries the boundary and its digests."""
+    return projection.replacements(lock, REVIEWED)[0] if lock.get("format") == projection.CHAIN else lock
+
+
 def neighbours(lock):
+    lock = reviewed(lock)
     return {ROOT + path for key in ("system", "reserved") for path in lock[key]}
 
 
 def pin():
     require(LOCK.is_file() and not LOCK.is_symlink(), "missing or linked lock")
-    lock = json.loads(LOCK.read_bytes(), object_pairs_hook=projection.unique)
+    current = json.loads(LOCK.read_bytes(), object_pairs_hook=projection.unique)
+    # Replacements keep paths, roles and modes: every scope check on the
+    # reviewed lock also holds for its successors.
+    lock = reviewed(current)
     ids = {"commit", "tree", "projection", "projection_tree"}
     hashes = {"inventory_sha256", "approved_sha256", "manifest_sha256", "boundary_sha256"}
     require(set(lock) == ids | hashes | {"repository", "files", "notices", "reserved", "system"}, "lock fields")
@@ -59,7 +70,7 @@ def pin():
     approved = dict(imports={n: metadata(r) for n, r in files.items()}, notice={NOTICE: metadata(rows[NOTICE])})
     for key, value in (("boundary", boundary), ("inventory", rows), ("approved", approved)):
         require(projection.digest(encoded(value)) == lock[key + "_sha256"], key)
-    return lock
+    return current
 
 
 def distinct(lock, sdk, *others):
@@ -84,7 +95,11 @@ def distinct(lock, sdk, *others):
 
 
 def export(repo, root, lock, git):
-    projection.install(repo, root, lock, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
+    if lock.get("format") == projection.CHAIN:
+        lock, edges = projection.replacements(lock, REVIEWED)
+        projection.install_chain(repo, root, lock, edges, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
+    else:
+        projection.install(repo, root, lock, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
     for key in ("approved", "boundary"):
         raw = git(repo, "show", lock["commit"] + ":migration/" + key + ".json")
         require(projection.digest(raw) == lock[key + "_sha256"], key)
@@ -137,7 +152,9 @@ def checked_receipt(root, revision, lock, proof, sdk, *others):
         entries[name] = dict(owner=owner, mode="100644", bytes=len(data),
                              blob=projection.oid("blob", data), sha256=projection.digest(data))
     verify_neighbours(revision, lock, entries, proof)
-    return dict(projection.receipt(lock, LOCK), novaOS=revision, sdk=sdk["commit"], mixed=entries, history=proof)
+    identity = (projection.chain_receipt(lock, LOCK, *projection.replacements(lock, REVIEWED))
+                if lock.get("format") == projection.CHAIN else projection.receipt(lock, LOCK))
+    return dict(identity, novaOS=revision, sdk=sdk["commit"], mixed=entries, history=proof)
 
 
 def check_history(repo, revision, lock, receipt, git):
