@@ -1,5 +1,12 @@
 # Journal des versions
 
+## SDK `nova-system` 0.2.2
+
+La bannière garde 0.26.1. Le noyau, ses pilotes et l’ABI ne changent pas.
+
+- `make abi-check`, donc `make kernel`, passe de nouveau. Deux liens du registre ABI visaient d’anciennes lignes du noyau depuis la 0.26.0.
+- Les applications ARM faites avec le SDK portent les pastilles BTI. Les construire demande la chaîne `nightly-2026-12-18`. Une application ARM faite avec la 0.2.1 est à reconstruire. Les applications x86_64 restent sur Rust stable.
+
 ## NovaOS v0.26.1 — Journal sur la clé de démarrage
 
 Clés et disques USB dans le noyau ordinaire des PC x86_64, pour un seul usage : garder le journal du démarrage. [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.1.md) · [English](novaOS/docs/essais-v0.26.1.en.md)
