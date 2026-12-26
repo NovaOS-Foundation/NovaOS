@@ -363,7 +363,7 @@ def relire(texte, cas, memoire_mio, generation, qmp):
     enfant = v3.designation(description, "ok", famille, generation)
     origine = f"famille={famille} variante=0 generation={generation}"
     s.attendre(f"AMONT efi {origine} etape=avant-relais")
-    s.lire(r"NovaOS v0\.(?:20\.0|25\.3)")  # preuves archivées, puis version courante
+    s.lire(r"NovaOS v0\.(?:20\.0|25\.3|26\.0)")  # preuves archivées, puis version courante
     bsp, limine = s.carte("bsp"), s.carte("limine")
     for nom in v2.PAGES:
         exiger(limine[nom]["attributs"] == lectures[0][nom]["attributs"], "Attributs NVS discordants")

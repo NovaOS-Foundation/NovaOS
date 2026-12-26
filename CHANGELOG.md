@@ -1,5 +1,16 @@
 # Journal des versions
 
+## NovaOS v0.26.0 — Pile USB
+
+Claviers et hubs USB dans le noyau ordinaire des PC x86_64. [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.0.md) · [English](novaOS/docs/essais-v0.26.0.en.md)
+
+- Le pilote xHCI tourne hors du noyau, un programme par contrôleur. Le noyau contrôle chaque accès aux registres et VT-d limite la mémoire que la carte peut lire ou écrire. Sans VT-d utilisable, l’USB reste coupé.
+- **Un nouveau clavier USB est bloqué.** Avec un clavier déjà autorisé, `Ctrl+O` l’accepte et `Ctrl+N` le refuse. Sans clavier autorisé, il faut recopier sur lui un code à six chiffres affiché à l’écran. Trois codes faux imposent une attente, qui double à chaque fois.
+- `Ctrl+L` interdit ou autorise les nouveaux appareils. Ce n’est pas encore un verrouillage de session.
+- Tout autre appareil est refusé : clé, disque, souris, webcam, lecteur de carte.
+- Une ligne de l’écran est réservée aux messages de l’USB.
+- **Limites.** Pas de répétition d’une touche maintenue ni de voyants. Un clavier accepté peut taper ce qu’il veut. Les clés et disques USB sont prévus en 0.26.1.
+
 ## Clôture de la 0.25
 
 La bannière garde 0.25.3 : le noyau et les programmes x86_64 ordinaires ne changent pas d’un octet. [Dossier de clôture](novaOS/docs/cloture-v0.25.0.md) · [English](novaOS/docs/cloture-v0.25.0.en.md)

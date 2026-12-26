@@ -33,7 +33,7 @@
     },
     "sha256": "41187bc8e50919be15a46f1a815c5431a3ff87534c6abafec6017b29e445f6c9"
   },
-  "commit": "73cf0032e4e40d712cb3a94c1e503cc5a9cb3a85",
+  "commit": "62e33eda1e74d0b11b7230198684a89b177ca86f",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -1961,11 +1961,11 @@
       "sha256": "cdbcf3a5c630a5279011bb90be07e5125a6f5f1d0c3588888ce6863018fedbc6"
     },
     "novaOS/kernel/src/sched/process/pilote_usb.rs": {
-      "blob": "7d17375143b1d9d853b0f73bbf13de0f7e43145b",
-      "bytes": 8010,
+      "blob": "19ebf23e242cfbe1844e4dad48b6434e0c3221f4",
+      "bytes": 8105,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "f6372a2d4f24fa0770f780c8480188e924f87b9feefefc7b7c5d5aae94894e7c"
+      "sha256": "ed9cf51e9d3a834bba1a6f7a8f98da9a2a2dccca351b4e70901b8fdb73300c33"
     },
     "novaOS/kernel/src/sched/process/storage.rs": {
       "blob": "1a44a0490dcc8631e876a9b868fe07894d095732",
@@ -7665,7 +7665,20 @@
         }
       },
       "tree": "25b517496515c12b6d13ea62b0aa299f9c209575"
+    },
+    {
+      "commit": "73cf0032e4e40d712cb3a94c1e503cc5a9cb3a85",
+      "previous": {
+        "novaOS/kernel/src/sched/process/pilote_usb.rs": {
+          "blob": "7d17375143b1d9d853b0f73bbf13de0f7e43145b",
+          "bytes": 8010,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "f6372a2d4f24fa0770f780c8480188e924f87b9feefefc7b7c5d5aae94894e7c"
+        }
+      },
+      "tree": "b138fe760343485dd88c42f798e4bc0b558448bc"
     }
   ],
-  "tree": "b138fe760343485dd88c42f798e4bc0b558448bc"
+  "tree": "fba9b2a9bbe32dedf1d9b375dcd8babdb976bd91"
 }

@@ -18,10 +18,10 @@ BANNER = b"NovaOS v0.26.0\r\n"
 # Captures PPM intégrales vérifiées visuellement en 800 × 600.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "demarrage": "661a0643b34868fce169a941f0bf4324c75933bf35eea49cad1bd589a296a2b0",
-    "composition": "2134c0f53eccb2ea5c95e50efd1529f08e995f51001eb74996d2f3d45680e77e",
-    "frappe": "e7c2dd74c6707d949e892a7ed63af79dac5ac87de8e821a4074ff79d5e1efe0e",
-    "saisie": "259d23cbd1e3e6690d7262c35b74e7deeecf16b3f3d6a3bc8ddcceb750e2afbc",
+    "demarrage": "a4704d443cd10a951400c0579e69e83b1621074b6c19cd5e915c9ff8b5eb879b",
+    "composition": "eecb616fd209ec379071ece6549f21068cfbd860b1e258ea23573da806924554",
+    "frappe": "70e2fc37ac651728ec889018468a46b98b0d4ed2e2b82ea9598328f98934a5c9",
+    "saisie": "272ef47f4e3acc3e27e070e53c6948e0d4afd65d39371d7e8869faccb8636683",
 }
 
 
@@ -135,8 +135,8 @@ def test_keyboard(vm, directory):
     rows = initial.split(b"\n", 3)[3]
     stride = 800 * 3
     # Console Spleen 8×16 en 800×600 (font.rs) : lignes de 18 pixels, saisie
-    # à une colonne de 9 pixels sous la bannière centrée.
-    pitch, top = 18, (600 - 18) // 2 + 18 + 9
+    # à une colonne de 9 pixels sous la bannière centrée et la ligne de l’USB.
+    pitch, top = 18, (600 - 18) // 2 + 18 + 9 + 18
     first = top * stride
     height = pitch * stride
     visible = (600 - top) // pitch
