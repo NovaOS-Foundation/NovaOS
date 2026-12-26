@@ -2,10 +2,11 @@
 
 ## SDK `nova-system` 0.2.2
 
-La bannière garde 0.26.1. Le noyau, ses pilotes et l’ABI ne changent pas.
+La bannière garde 0.26.1. Les sources du noyau, ses pilotes et l’ABI ne changent pas. `nsh`, `cp`, `more`, `vi` et `wc` sont seulement recompilés avec le nouveau numéro du SDK.
 
 - `make abi-check`, donc `make kernel`, passe de nouveau. Deux liens du registre ABI visaient d’anciennes lignes du noyau depuis la 0.26.0.
 - Les applications ARM faites avec le SDK portent les pastilles BTI. Les construire demande la chaîne `nightly-2026-12-18`. Une application ARM faite avec la 0.2.1 est à reconstruire. Les applications x86_64 restent sur Rust stable.
+- **Essayé sur PC**, le 26 décembre 2026, sur le Dynabook : démarrage du noyau ordinaire avec l’option `etapes-ecran`, protection DMA, IBT, clavier et journal sur la clé. **Non essayé sur PC :** les commandes recompilées et les applications du SDK, essayées sous QEMU, et cette version sur le MSI. Les commandes n’ont pas été rejouées sur ARM.
 
 ## NovaOS v0.26.1 — Journal sur la clé de démarrage
 
