@@ -755,6 +755,9 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
         temporary: temporary::Views::new(matches!(rt::config(1), 41 | 42)),
     };
     let cli = matches!(rt::config(1), 41 | 42 | 73 | 74);
+    if rt::config(1) == 41 && rt::config(13) == VOLATILE {
+        preparer_memoire(dev, &s.clock)?;
+    }
     if cli {
         s.require_cli_format(s.temporary.enabled)?;
         if s.temporary.enabled {
@@ -1060,7 +1063,30 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
     }
 }
 
-#[cfg(feature = "installation")]
+/// Disque en mémoire du PC, posé vierge par le noyau. Même valeur que dans le lanceur.
+const VOLATILE: u64 = u64::from_le_bytes(*b"NOVARAM1");
+
+/// Formate le disque en mémoire à sa première session. Un disque déjà formaté est
+/// laissé tel quel : la session suivante retrouve ses fichiers.
+fn preparer_memoire(dev: &IpcDevice<'_>, clock: &Arc<Civil>) -> rt::Result<()> {
+    if dev.read(0).map_err(error)?.iter().any(|&o| o != 0) {
+        return Ok(());
+    }
+    clock.sample()?;
+    let mut fs = Engine::format_p9(dev, identifiants_installation()?, novafs::time::Atime::Relative, Some(clock.clone()))
+        .map_err(error)?;
+    fs.mkdir("/documents").map_err(error)?;
+    for (chemin, contenu) in [
+        ("/bienvenue.txt", include_bytes!("memoire/bienvenue.txt").as_slice()),
+        ("/documents/poeme.txt", include_bytes!("memoire/poeme.txt")),
+        ("/documents/nombres.txt", include_bytes!("memoire/nombres.txt")),
+    ] {
+        fs.create(chemin).map_err(error)?;
+        fs.write(chemin, 0, contenu).map_err(error)?;
+    }
+    fs.unmount().map_err(error)?.flush().map_err(error)
+}
+
 fn identifiants_installation() -> rt::Result<novafs::Ids> {
     let mut lv = [0; 16];
     lv[..8].copy_from_slice(&rt::config(2).to_le_bytes());

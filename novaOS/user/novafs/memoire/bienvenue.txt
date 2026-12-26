@@ -1,0 +1,13 @@
+Bienvenue dans NovaOS.
+
+Ce disque est en mémoire : tout ce que tu y écris disparaît à l'arrêt.
+Le SSD et la clé USB ne sont pas touchés.
+
+À essayer :
+  ls                           voir les fichiers
+  cat bienvenue.txt            relire ce texte
+  more documents/nombres.txt   lire page par page (q pour quitter)
+  wc documents/poeme.txt       compter lignes, mots et octets
+  cp bienvenue.txt copie.txt   copier un fichier
+  vi essai.txt                 écrire un texte (i, puis Échap, puis :wq)
+  help                         toutes les commandes
