@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Clé USB de démarrage du PC : partition NOVAOS et partition NOVALOGS.
+
+Usage : cle.py ISO_x86_64 IMAGE_NEUVE
+
+L'ISO vient de `scripts/iso.sh` ; ses fichiers de démarrage scellés sont repris à
+l'octet près. NOVALOGS a le format de la phase 6C : huit dossiers BOOT de fichiers
+préalloués, lisibles par macOS et Windows. L'image est reproductible et n'ouvre
+aucun périphérique. Son identité GPT dépend de son contenu : NovaOS n'écrit son
+journal que sur le disque dont l'identité est celle de son propre démarrage.
+"""
+import hashlib
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+
+ICI = Path(__file__).resolve().parent
+sys.path[:0] = [str(ICI), str(ICI.parent / "diagnostic-5n")]
+import support  # noqa: E402
+from esp_installation import nom_long, secteur_entree  # noqa: E402
+from implantation import PROFIL  # noqa: E402
+from support import ESP, LOG, S  # noqa: E402
+
+TOTAL = support.MIN_MIO * support.MIO // S
+CONF = b"LIMINE~1CON"
+
+
+def extraire(iso, dossier):
+    subprocess.run(["xorriso", "-osirrox", "on", "-indev", str(iso), "-extract", "/", str(dossier)],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
+
+def demarrage(racine):
+    """Volume FAT32 de démarrage, un secteur par cluster, fichiers contigus."""
+    blocs, table = {}, [0x0FFFFFF8, 0x0FFFFFFF]
+
+    def fichier(nom, data):
+        premier, n = len(table), -(-len(data) // S)
+        support.require(data and premier + n <= support.CLUSTERS + 2, "Partition de démarrage pleine")
+        table.extend(range(premier + 1, premier + n))
+        table.append(0x0FFFFFFF)
+        blocs[ESP + support.DATA + premier - 2] = data
+        return secteur_entree(nom, premier, len(data))
+
+    def dossier(nom, cluster):
+        return bytes(secteur_entree(nom, cluster, dossier=True))
+
+    table += [0x0FFFFFFF] * 4  # racine, EFI, EFI/BOOT, boot
+    licences = b"".join(p.name.encode() + b"\n" + p.read_bytes() + b"\n" for p in sorted((racine / "licenses").glob("*.txt")))
+    liens = lambda c, parent: dossier(b".          ", c) + dossier(b"..         ", parent)  # noqa: E731
+    repertoires = [
+        bytes(secteur_entree(b"NOVAOS     ", 0)[:11]) + b"\x08" + bytes(20) + dossier(b"EFI        ", 3) + dossier(b"BOOT       ", 5)
+        + nom_long("limine.conf", CONF) + fichier(CONF, (racine / "limine.conf").read_bytes()) + fichier(b"LICENCESTXT", licences),
+        liens(3, 0) + dossier(b"BOOT       ", 4),
+        liens(4, 3) + fichier(b"BOOTX64 EFI", (racine / "EFI/BOOT/BOOTX64.EFI").read_bytes()),
+        liens(5, 0) + fichier(b"NOVAOS  ELF", (racine / "boot/novaos.elf").read_bytes()),
+    ]
+    for i, r in enumerate(repertoires):
+        blocs[ESP + support.DATA + i] = r
+    # Secteurs d'amorce, FSInfo et tables : ceux du volume NOVALOGS, à leur place.
+    modele, _ = support.volume(ESP, "NOVAOS")
+    info = bytearray(modele[ESP + 1])
+    struct.pack_into("<II", info, 488, support.CLUSTERS - len(table) + 2, len(table))
+    for b, d in ((0, modele[ESP]), (6, modele[ESP]), (1, info), (7, info)):
+        blocs[ESP + b] = d
+    fat = struct.pack(f"<{len(table)}I", *table)
+    blocs[ESP + support.RES] = blocs[ESP + support.RES + support.FAT] = fat
+    return blocs
+
+
+def composer(iso):
+    with tempfile.TemporaryDirectory() as t:
+        extraire(iso, Path(t) / "iso")
+        blocs = demarrage(Path(t) / "iso")
+    h = hashlib.sha256()
+    for lba in sorted(blocs):
+        h.update(struct.pack("<Q", lba) + bytes(blocs[lba]))
+    # Version 8 d'un GUID : contenu libre, ici l'empreinte du démarrage.
+    disque = bytearray(h.digest()[:16])
+    disque[7], disque[8] = disque[7] & 15 | 0x80, disque[8] & 63 | 0x80
+    blocs.update(support.volume(LOG, "NOVALOGS", journaux=PROFIL)[0])
+    for lba, b in support.gpt(TOTAL).items():
+        b = bytearray(b)
+        if b[:8] == b"EFI PART":
+            b[56:72] = disque
+            b[16:20] = bytes(4)
+            struct.pack_into("<I", b, 16, zlib.crc32(b[:92]))
+        blocs[lba] = b
+    image = bytearray(TOTAL * S)
+    for lba, b in blocs.items():
+        image[lba * S:lba * S + len(b)] = b
+    return image
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    image = composer(Path(sys.argv[1]))
+    with open(sys.argv[2], "xb") as f:
+        f.write(image)
+    print(hashlib.sha256(image).hexdigest(), sys.argv[2])
