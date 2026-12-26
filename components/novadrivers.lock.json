@@ -3,7 +3,7 @@
     "metadata": {},
     "sha256": "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730"
   },
-  "commit": "0401dd515bbf8e95e6347b80dea04bdc22c92deb",
+  "commit": "e8dd03b1ca228d3dfd71c16ba8c92e7a9e56968d",
   "files": {
     "novaOS/libs/catalogue-pilotes/AUTORITE.md": {
       "blob": "acb90a2a78a624f08d9f0a696bd8d02f246d01cc",
@@ -859,6 +859,13 @@
       "role": "drivers",
       "sha256": "bd99cbbe9206483bb77506e6cfa3393c10066ce4917c9ee5b32c6467ca34e468"
     },
+    "novaOS/tests/xhci-banc/outils/__pycache__/qualifier.cpython-313.pyc": {
+      "blob": "9508604c963a1c747bbeb2cc0b9ab402be7d1631",
+      "bytes": 26076,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "8f9c8d215265783741d9599e402ac52e586aa6ca47b8b1aa5e8979c8ea49a4de"
+    },
     "novaOS/tests/xhci-banc/outils/qualifier.py": {
       "blob": "24305414bda73c908c4ec31670bab8d7f2a6d6d1",
       "bytes": 13618,
@@ -1427,11 +1434,11 @@
       "sha256": "cdab78ce123c7250c064d6c8c90ff93b17e33a588f0a5b7334d5dc582cb6eaea"
     },
     "novaOS/user/usb/CONCEPTION.md": {
-      "blob": "a3a5f0f917ab34c065e527bfc3c689e22e959431",
-      "bytes": 24894,
+      "blob": "27d8d98c8d2b42c4f7dd2a997c7beb556b605bb2",
+      "bytes": 24972,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "8d46a504b67e3594f62e99499a24b9da3e57c55e77a4e30cd35446ad9557f09a"
+      "sha256": "34023f9ae164db30cdbf18c2512731316c0126f6bf199dc31c3a64a16d7f2c76"
     },
     "novaOS/user/usb/fil.rs": {
       "blob": "ed123188c575aa5a5e385bd5a9f7401f71f3d33d",
@@ -2410,6 +2417,7 @@
         "novaOS/tests/xhci-banc/Cargo.toml": null,
         "novaOS/tests/xhci-banc/QUALIFICATION.md": null,
         "novaOS/tests/xhci-banc/construire_image.py": null,
+        "novaOS/tests/xhci-banc/outils/__pycache__/qualifier.cpython-313.pyc": null,
         "novaOS/tests/xhci-banc/outils/qualifier.py": null,
         "novaOS/tests/xhci-banc/qualification/lot1/QUALIFICATION.md": null,
         "novaOS/tests/xhci-banc/qualification/lot1/q1-cle.serie.txt": null,
@@ -2439,5 +2447,5 @@
       "tree": "ef0f1da6edf2d88b54fffda37c604b763165527c"
     }
   ],
-  "tree": "b31080bbe3a6f2435da5725b8c21a89571cb1cda"
+  "tree": "73cdc0ee435690ab2742c5d07cfcc52a472fc482"
 }

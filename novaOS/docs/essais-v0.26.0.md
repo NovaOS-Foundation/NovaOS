@@ -6,16 +6,18 @@
 
 ## Essayé sur PC
 
-Première image d'essai, avec un clavier USB externe :
+Deux images d'essai, avec un clavier USB externe. La seconde n'a servi que sur le MSI :
 
 | Partie | Dynabook | MSI GE62 |
 |---|---|---|
 | Noyau ordinaire, protection DMA, tous les processeurs | réussi | réussi |
 | Contrôleur USB pris par le pilote hors du noyau | réussi | réussi |
-| Clavier accepté par le code à six chiffres | réussi | **code non pris, cause inconnue** |
+| Clavier accepté par le code à six chiffres | réussi | non pris au premier essai, réussi au second |
 | Clavier accepté par `Ctrl+O` | non essayé | réussi |
 | Saisie de texte au clavier USB | réussi | réussi |
 | Refus des autres appareils | webcam et lecteur de carte | un appareil interne |
+
+Sur le MSI, le code n'a pas été pris au premier essai. Le défaut ne s'est pas reproduit au second, sur le même port. **Sa cause reste inconnue.** `Ctrl+O` reste possible avec le clavier interne.
 
 Les images d'essai contenaient l'option `etapes-ecran`, absente du noyau ordinaire.
 
@@ -23,7 +25,7 @@ Les images d'essai contenaient l'option `etapes-ecran`, absente du noyau ordinai
 
 Ces parties n'ont été essayées que sous QEMU :
 
-- les changements faits après la première image : code commun à plusieurs claviers, port affiché dans la question, attente après des codes faux, nombre de chiffres reçus ;
+- plusieurs claviers à la fois, et l'attente après des codes faux ;
 - `Ctrl+N` et `Ctrl+L` ;
 - les hubs externes ;
 - les dix attaques simulées : pilote hostile, pilote muet ou planté, fausses frappes, accès mémoire interdits ;

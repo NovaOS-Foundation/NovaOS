@@ -6,16 +6,18 @@ As of 26 December 2026. QEMU does not replace a trial on a real machine.
 
 ## Tried on a PC
 
-First trial image, with an external USB keyboard:
+Two trial images, with an external USB keyboard. The second was used on the MSI only:
 
 | Part | Dynabook | MSI GE62 |
 |---|---|---|
 | Ordinary kernel, DMA protection, all processors | passed | passed |
 | USB controller handled by the driver outside the kernel | passed | passed |
-| Keyboard accepted with the six-digit code | passed | **code not taken, cause unknown** |
+| Keyboard accepted with the six-digit code | passed | not taken in the first trial, passed in the second |
 | Keyboard accepted with `Ctrl+O` | not tried | passed |
 | Typing text on the USB keyboard | passed | passed |
 | Other devices refused | webcam and card reader | one internal device |
+
+On the MSI, the code was not taken in the first trial. The fault did not come back in the second, on the same port. **Its cause is still unknown.** `Ctrl+O` on the internal keyboard remains available.
 
 The trial images included the `etapes-ecran` option, which the ordinary kernel does not have.
 
@@ -23,7 +25,7 @@ The trial images included the `etapes-ecran` option, which the ordinary kernel d
 
 These parts were tried under QEMU only:
 
-- changes made after the first image: one code shared by several keyboards, port shown in the question, delay after wrong codes, count of digits received;
+- several keyboards at once, and the delay after wrong codes;
 - `Ctrl+N` and `Ctrl+L`;
 - external hubs;
 - the ten simulated attacks: hostile driver, silent or crashed driver, forged keystrokes, forbidden memory accesses;
