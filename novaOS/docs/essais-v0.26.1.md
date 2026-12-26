@@ -6,7 +6,26 @@
 
 ## Essayé sur PC
 
-Rien encore. L'image d'essai est prête.
+Une image d'essai, une seule clé USB de 8 Go, d'abord sur le MSI puis sur le Dynabook :
+
+| Partie | Dynabook | MSI GE62 |
+|---|---|---|
+| Noyau ordinaire, protection DMA, tous les processeurs | réussi | réussi |
+| Clé bloquée, puis ouverte par `Ctrl+O` au clavier interne | réussi | réussi |
+| Journal écrit et relu, protocole BOT | réussi, BOOT0002 | réussi, BOOT0001 |
+| Journal relu ensuite sous macOS, empreintes justes | réussi | réussi |
+| Refus des autres appareils | trois appareils internes | trois appareils internes |
+
+Les emplacements BOOT0003 à BOOT0008 sont restés vierges. Cette clé refuse la commande qui force l'enregistrement de ses écritures : NovaOS l'a annoncé à l'écran, et le journal a survécu au débranchement.
+
+L'image d'essai contenait l'option `etapes-ecran`, absente du noyau ordinaire.
+
+## Non essayé sur PC
+
+- UAS et les disques USB 3 ;
+- le retrait de la clé pendant l'écriture ;
+- le refus par `Ctrl+N`, une autre clé que celle du démarrage, les huit emplacements pris ;
+- le noyau ordinaire publié, sans option d'essai.
 
 ## Essayé sous QEMU
 

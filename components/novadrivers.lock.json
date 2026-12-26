@@ -3,7 +3,7 @@
     "metadata": {},
     "sha256": "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730"
   },
-  "commit": "e8dd03b1ca228d3dfd71c16ba8c92e7a9e56968d",
+  "commit": "dd4993f5a32441e00573b16f22968658b5b07035",
   "files": {
     "novaOS/libs/catalogue-pilotes/AUTORITE.md": {
       "blob": "acb90a2a78a624f08d9f0a696bd8d02f246d01cc",
@@ -573,18 +573,18 @@
       "sha256": "8cf575d369980ee81ca78e435adec30b194404425ab2d9e12bff9a58e68f3ce9"
     },
     "novaOS/libs/xhci/src/contexte.rs": {
-      "blob": "6c2287d030b52cc1fef9903b64f60aff22c084a9",
-      "bytes": 4633,
+      "blob": "d28c039ca7a392d09d1e388d10f3b45f1e97cec1",
+      "bytes": 4970,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "1fd985eb5466fc2177f034b44540351a25c50da6e8eabad17deb10bf45b30ac6"
+      "sha256": "69f9512c4102dd0f3b39e4ccfac76d6983e8de73684a33905608e466f9bb71f6"
     },
     "novaOS/libs/xhci/src/controleur.rs": {
-      "blob": "b4d8b1a0b0192bcefda5ca656fb479873629747d",
-      "bytes": 41498,
+      "blob": "b648c0b81f4cd863bd19f4059c24c70fb1130324",
+      "bytes": 43109,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "2df209ab87535b16bad49e7a443aeb130857abd524aca600de52be434e395958"
+      "sha256": "2a43dd7399a81b12083cea7af7f349aa2f56c13af214733781318006bc6e4023"
     },
     "novaOS/libs/xhci/src/epreuve.rs": {
       "blob": "f80f0c17f05feef78c8d378e4960af4f4e289271",
@@ -594,11 +594,11 @@
       "sha256": "e74972acf5232550947712ccd2f348ce82e34b1191761e4ba4fa21e53dce7c9c"
     },
     "novaOS/libs/xhci/src/lib.rs": {
-      "blob": "3ddccb8e273e9ce073ec23a9d2e331c9de6bea4b",
-      "bytes": 2105,
+      "blob": "70f0fba21f0df35e99c2df69e31e3f37175efda1",
+      "bytes": 2123,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "71c0408c5aaf13c5223b4c47b6b945ccfee2069ac9a21907de611dbc099c21d7"
+      "sha256": "1d20d3b4f8911a4f4ae52f7f56fa067053774b5b98c5794667d41225d912e472"
     },
     "novaOS/libs/xhci/src/memoire.rs": {
       "blob": "f3540f6df5b223b16d8e90cfb652971405153d93",
@@ -608,18 +608,18 @@
       "sha256": "ddaf48ccaf2435d45de70eaa0c67f0d8b3b97cbe1b9879b5b6734636ca45604a"
     },
     "novaOS/libs/xhci/src/pile.rs": {
-      "blob": "bc532c79ecff229fda97845fc984733f0bf075c7",
-      "bytes": 34098,
+      "blob": "84610161642e80ced1c6bea9b65a0111bdae8658",
+      "bytes": 35496,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "7c6c335f064777c36960cbfa4065b574bf456a7e27103cd357949219779be252"
+      "sha256": "c9fd68d657b73b07242fb572f155e00b9768c340767a20c97c0c3d196764c56b"
     },
     "novaOS/libs/xhci/src/politique.rs": {
-      "blob": "7b483d13665f4ccedd9f5ee33c4dc0dab7fccbf2",
-      "bytes": 3033,
+      "blob": "39ef50fb9ba2f9660d9e46b21b8d7d0c741a9dcd",
+      "bytes": 3761,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "1c188036516756c07a133f1642487ddc6a09d0e5df5812c840353a8e69d2e412"
+      "sha256": "afa511e65c3ceac048f83b140a2ea64833ca095ae392dfe296e6d8c3f7334ef5"
     },
     "novaOS/libs/xhci/src/registres.rs": {
       "blob": "743a0521324cb4c2e6e618a81b73a2be044bd4bc",
@@ -627,6 +627,55 @@
       "mode": "100644",
       "role": "drivers",
       "sha256": "d5dc4c6a6b90c986e4841760a21ce926b42efd73daa8f6f27f5cdb0dfeaea7e4"
+    },
+    "novaOS/libs/xhci/src/stockage/bot.rs": {
+      "blob": "f80f48315de25a861bb02a4f69169fd10f7715c6",
+      "bytes": 3691,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "df7315dbe0cf5b85a5823edce859f0ae079ddcd45f46cf21f60c028009d4877b"
+    },
+    "novaOS/libs/xhci/src/stockage/depot.rs": {
+      "blob": "35536d4da465128dfaeb07b23ca0d47ba38b73fc",
+      "bytes": 6562,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "78692cc41d8ae0892d721bce169ff66ada4b63f2834bd0c1409454979fad20f0"
+    },
+    "novaOS/libs/xhci/src/stockage/mod.rs": {
+      "blob": "2f678c06e1faa2a655dbb9f7c52f6a58db23f722",
+      "bytes": 3824,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "e894be3fa61dc977d3259526189c0fc9fd0ae8302b8e3dfbe4405be6c5d5d8f3"
+    },
+    "novaOS/libs/xhci/src/stockage/novalogs.rs": {
+      "blob": "8781b93a68dfafaf80acdfb82a1430968ad66f96",
+      "bytes": 11729,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "dd76739e82f2a0ef3a2c072ef53ccf204e106ca3a9c1ec858550eea4b6532963"
+    },
+    "novaOS/libs/xhci/src/stockage/scsi.rs": {
+      "blob": "94528a70fe0071c9c0e530531f947bd18b2862e7",
+      "bytes": 5149,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "376ef850a0fb155d8256b48c7668cdf25070c906ee2d3aefc9487530223bdbc3"
+    },
+    "novaOS/libs/xhci/src/stockage/sha256.rs": {
+      "blob": "c04d9e6f0dbd1f48d4a18b6526c205b9dc88b58b",
+      "bytes": 3259,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "3329b472e4d5454222f31ee672ba6298bcc59ad901c952317adf6bb6635f33d6"
+    },
+    "novaOS/libs/xhci/src/stockage/uas.rs": {
+      "blob": "b260835a41d897800dbbbd091502d46dbf52744d",
+      "bytes": 4704,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "837eaf88990b02fce36859fafde47cab4b79be53fa9e1f710983b544319bdd35"
     },
     "novaOS/libs/xhci/src/trb.rs": {
       "blob": "b6370af060ac9143eff987eaa50a2501efa08034",
@@ -636,11 +685,11 @@
       "sha256": "a7c811c3341a25834908458f6fe5d8f786cb2f1f349861935f8e55da33a5f11e"
     },
     "novaOS/libs/xhci/src/usb.rs": {
-      "blob": "05e8e94020d2b790f37e6b32cb235523041de6e0",
-      "bytes": 11000,
+      "blob": "68b66469f76329d45cc87b6c43cffae2bbbf8426",
+      "bytes": 15142,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "4b78c23ef7ca36ad847db9c36f5185f424696a72b9b74597cf2c473746d0e206"
+      "sha256": "8d27ebd994df4bc8c0a3d1a792b821d72fb5bf2a5701563dc30143abb16f1d74"
     },
     "novaOS/libs/xhci/tests/enumeration.rs": {
       "blob": "f77ac03ee3a14d87e6f8a21e317ed69f3f71ecbe",
@@ -657,11 +706,18 @@
       "sha256": "713b56454747aed8bbf7c22a1239398a75760d4e34f9af07c0c4f040b8332aea"
     },
     "novaOS/libs/xhci/tests/pile.rs": {
-      "blob": "adc697450b9a80699f7c137dc3e3b6418219f842",
-      "bytes": 22449,
+      "blob": "7e4493e9ada1eb03e3c7e24225fd4617665478a7",
+      "bytes": 22483,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "4cf115b19a32bdbec6ecf7eb2342c2e10b11b552d31f609e89430876c041a4a9"
+      "sha256": "8c107464fb7125bc290aaa664fdfce43083b88b76744f5b531aa2e0acbb1a9e9"
+    },
+    "novaOS/libs/xhci/tests/stockage.rs": {
+      "blob": "645fef6c81544e9a1743604218e842e60daf2db5",
+      "bytes": 29246,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "52dc049fa08019e5246b0e6d800b1af14661f5921a4dcd6b14b1f7f6e4f93f26"
     },
     "novaOS/tests/ethernet_pci/identifiants.py": {
       "blob": "6198a5a5b871f0bb0997d59ffc2cd61b8442228a",
@@ -986,11 +1042,11 @@
       "sha256": "a0f838a534de59c1101e4cc5c57d7e5a0e89b08134e9f093b03bbd46fcfb06a3"
     },
     "novaOS/tests/xhci-banc/src/essai.rs": {
-      "blob": "a896cffde5299eba64f96308e9c93f150a1ecd22",
-      "bytes": 10537,
+      "blob": "7ee0a8f9a29b0dc61dd76c20f41e3d41820088db",
+      "bytes": 10554,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "0ffb3fdce5db0aee9e9825b3733b6de0af683f84881cbdcfcb44bda3d77831a8"
+      "sha256": "8f160b25c56f443063bf0265f6a34c0420211e81ffa5509b2681d41e2f150fea"
     },
     "novaOS/tests/xhci-banc/src/main.rs": {
       "blob": "1c87b2777e80cdbfdcde5a7cb9eb0f90cf37a098",
@@ -1007,11 +1063,25 @@
       "sha256": "79047090947d0be5e4818bbf4b869d460559f017ad7756bbbf837ec9c7b7b148"
     },
     "novaOS/tests/xhci-pilote/qualifier.py": {
-      "blob": "5ac7fa3fdd75107e59065a8868e973e96de6e46b",
-      "bytes": 9746,
+      "blob": "4c5d33a871903ef5ddec8db8fdb9a654d237b967",
+      "bytes": 9817,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "c17d81dec68f5438a45040ae1bf130f35d418cb666f60057de486d2277ebc676"
+      "sha256": "039c0c1e6d5454d068e6664a26b5ea593c454d1670cf99dc648ff512f8cef962"
+    },
+    "novaOS/tests/xhci-stockage/faux_usb.py": {
+      "blob": "a136c05265bd32f1b7bf3d1c19654f51319b78c2",
+      "bytes": 12113,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "5fef85a3004119d407aa9b3e59e458ad17c4f15e4829c5debbf55258947efe64"
+    },
+    "novaOS/tests/xhci-stockage/qualifier.py": {
+      "blob": "c75099d42d2f844533d78f4b3cc415353d85327f",
+      "bytes": 22028,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "07d1b7b6cb4724fffceb7c56a64f7ea46d1c89bb7d65875af022e14cc90c090d"
     },
     "novaOS/user/device_inventory.rs": {
       "blob": "100a967087557555c4df76e7f08a4345d7d73b1d",
@@ -1434,32 +1504,39 @@
       "sha256": "cdab78ce123c7250c064d6c8c90ff93b17e33a588f0a5b7334d5dc582cb6eaea"
     },
     "novaOS/user/usb/CONCEPTION.md": {
-      "blob": "27d8d98c8d2b42c4f7dd2a997c7beb556b605bb2",
-      "bytes": 24972,
+      "blob": "8aa55d7452752e71c4ddba9a85f1199991ea6e25",
+      "bytes": 28826,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "34023f9ae164db30cdbf18c2512731316c0126f6bf199dc31c3a64a16d7f2c76"
+      "sha256": "6ce69dccb6e76ea193c9a9fef87c6ff149d6d88d0298de5f01b4438cec8967c6"
     },
     "novaOS/user/usb/fil.rs": {
-      "blob": "ed123188c575aa5a5e385bd5a9f7401f71f3d33d",
-      "bytes": 2940,
+      "blob": "ed8d8f3531fa5a8540d5c67ae68f3971a0b10049",
+      "bytes": 3819,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "e3c7989f2e4620f14b53203344dd5665e35518bcb199314ac1383f5ac00f7dc2"
+      "sha256": "be9efe1141b11b1f78a5b79a1cf2e44de84b8b5ac7382e53e410b6f042b6c2ed"
     },
     "novaOS/user/usb/hostile.rs": {
-      "blob": "21ef180be4c9fc4c033b2b56d17adf0475e50a98",
-      "bytes": 1991,
+      "blob": "d115a2ee366430e898a8bb11bb69937c3452a4b9",
+      "bytes": 2150,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "56d53d4497774c5b96cb255c889f21b380b9f698e1a014d174d80971b52e621c"
+      "sha256": "1c4318ef2725338329fabc206dfbab43ca379b100eaa4629491b63e4132c7709"
     },
     "novaOS/user/usb/pilote.rs": {
-      "blob": "4305a5eeaa568792f039f1ba5fdcb0e526f7e064",
-      "bytes": 8649,
+      "blob": "69b898e57d4c5860950bd21d4866b691437a1a88",
+      "bytes": 9829,
       "mode": "100644",
       "role": "drivers",
-      "sha256": "fda0e9d49433f3bf3871ed9e22176630b89ad673f99ba868cc3c46d7b7e1c507"
+      "sha256": "8aaf37cea6ac857b0f2863b51d2eadbbf7411bddddaffaa80e8e9f496b1a88b7"
+    },
+    "novaOS/user/usb/support.rs": {
+      "blob": "9ab6b31b7d2b2ad6e38f6378cdd4fa2782676aab",
+      "bytes": 5921,
+      "mode": "100644",
+      "role": "drivers",
+      "sha256": "bed417aa56eeb591bb1327e67a3141ad7b278f47a940a1ae9ca526e218223177"
     },
     "novaOS/user/virtio_net/ethernet_lab.rs": {
       "blob": "2107fd10aee476346a36cc4f5b3a2152e48c1a1d",
@@ -2445,7 +2522,115 @@
         "novaOS/user/usb/pilote.rs": null
       },
       "tree": "ef0f1da6edf2d88b54fffda37c604b763165527c"
+    },
+    {
+      "commit": "e8dd03b1ca228d3dfd71c16ba8c92e7a9e56968d",
+      "previous": {
+        "novaOS/libs/xhci/src/contexte.rs": {
+          "blob": "6c2287d030b52cc1fef9903b64f60aff22c084a9",
+          "bytes": 4633,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "1fd985eb5466fc2177f034b44540351a25c50da6e8eabad17deb10bf45b30ac6"
+        },
+        "novaOS/libs/xhci/src/controleur.rs": {
+          "blob": "b4d8b1a0b0192bcefda5ca656fb479873629747d",
+          "bytes": 41498,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "2df209ab87535b16bad49e7a443aeb130857abd524aca600de52be434e395958"
+        },
+        "novaOS/libs/xhci/src/lib.rs": {
+          "blob": "3ddccb8e273e9ce073ec23a9d2e331c9de6bea4b",
+          "bytes": 2105,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "71c0408c5aaf13c5223b4c47b6b945ccfee2069ac9a21907de611dbc099c21d7"
+        },
+        "novaOS/libs/xhci/src/pile.rs": {
+          "blob": "bc532c79ecff229fda97845fc984733f0bf075c7",
+          "bytes": 34098,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "7c6c335f064777c36960cbfa4065b574bf456a7e27103cd357949219779be252"
+        },
+        "novaOS/libs/xhci/src/politique.rs": {
+          "blob": "7b483d13665f4ccedd9f5ee33c4dc0dab7fccbf2",
+          "bytes": 3033,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "1c188036516756c07a133f1642487ddc6a09d0e5df5812c840353a8e69d2e412"
+        },
+        "novaOS/libs/xhci/src/stockage/bot.rs": null,
+        "novaOS/libs/xhci/src/stockage/depot.rs": null,
+        "novaOS/libs/xhci/src/stockage/mod.rs": null,
+        "novaOS/libs/xhci/src/stockage/novalogs.rs": null,
+        "novaOS/libs/xhci/src/stockage/scsi.rs": null,
+        "novaOS/libs/xhci/src/stockage/sha256.rs": null,
+        "novaOS/libs/xhci/src/stockage/uas.rs": null,
+        "novaOS/libs/xhci/src/usb.rs": {
+          "blob": "05e8e94020d2b790f37e6b32cb235523041de6e0",
+          "bytes": 11000,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "4b78c23ef7ca36ad847db9c36f5185f424696a72b9b74597cf2c473746d0e206"
+        },
+        "novaOS/libs/xhci/tests/pile.rs": {
+          "blob": "adc697450b9a80699f7c137dc3e3b6418219f842",
+          "bytes": 22449,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "4cf115b19a32bdbec6ecf7eb2342c2e10b11b552d31f609e89430876c041a4a9"
+        },
+        "novaOS/libs/xhci/tests/stockage.rs": null,
+        "novaOS/tests/xhci-banc/src/essai.rs": {
+          "blob": "a896cffde5299eba64f96308e9c93f150a1ecd22",
+          "bytes": 10537,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "0ffb3fdce5db0aee9e9825b3733b6de0af683f84881cbdcfcb44bda3d77831a8"
+        },
+        "novaOS/tests/xhci-pilote/qualifier.py": {
+          "blob": "5ac7fa3fdd75107e59065a8868e973e96de6e46b",
+          "bytes": 9746,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "c17d81dec68f5438a45040ae1bf130f35d418cb666f60057de486d2277ebc676"
+        },
+        "novaOS/tests/xhci-stockage/faux_usb.py": null,
+        "novaOS/tests/xhci-stockage/qualifier.py": null,
+        "novaOS/user/usb/CONCEPTION.md": {
+          "blob": "27d8d98c8d2b42c4f7dd2a997c7beb556b605bb2",
+          "bytes": 24972,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "34023f9ae164db30cdbf18c2512731316c0126f6bf199dc31c3a64a16d7f2c76"
+        },
+        "novaOS/user/usb/fil.rs": {
+          "blob": "ed123188c575aa5a5e385bd5a9f7401f71f3d33d",
+          "bytes": 2940,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "e3c7989f2e4620f14b53203344dd5665e35518bcb199314ac1383f5ac00f7dc2"
+        },
+        "novaOS/user/usb/hostile.rs": {
+          "blob": "21ef180be4c9fc4c033b2b56d17adf0475e50a98",
+          "bytes": 1991,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "56d53d4497774c5b96cb255c889f21b380b9f698e1a014d174d80971b52e621c"
+        },
+        "novaOS/user/usb/pilote.rs": {
+          "blob": "4305a5eeaa568792f039f1ba5fdcb0e526f7e064",
+          "bytes": 8649,
+          "mode": "100644",
+          "role": "drivers",
+          "sha256": "fda0e9d49433f3bf3871ed9e22176630b89ad673f99ba868cc3c46d7b7e1c507"
+        },
+        "novaOS/user/usb/support.rs": null
+      },
+      "tree": "73cdc0ee435690ab2742c5d07cfcc52a472fc482"
     }
   ],
-  "tree": "73cdc0ee435690ab2742c5d07cfcc52a472fc482"
+  "tree": "642c390639f60e53e485d89cb7d5c5d41a1edd9b"
 }

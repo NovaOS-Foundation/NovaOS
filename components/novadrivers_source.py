@@ -20,7 +20,7 @@ REVIEWED = "86780e72329dadf8901e6e9ff5e17b392e2940b8b6e90c0ee6e948c709bac730"
 PRIVATE = ("libs/catalogue-pilotes", "libs/gestionnaire-pilotes", "user/ethernet-pci",
            "user/gestionnaire-4d", "user/killer-e2400", "user/virtio_net",
            "tests/killer_e2400/paquet", "libs/xhci", "user/usb",
-           "tests/xhci-banc", "tests/xhci-pilote")
+           "tests/xhci-banc", "tests/xhci-pilote", "tests/xhci-stockage")
 REPORTS = {"libs/catalogue-pilotes/qualification.txt",
            "libs/catalogue-pilotes/qualification-4b1.txt",
            "libs/gestionnaire-pilotes/qualification.txt"}

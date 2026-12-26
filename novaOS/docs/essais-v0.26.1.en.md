@@ -6,7 +6,26 @@ As of 26 December 2026. QEMU does not replace a trial on a real machine.
 
 ## Tried on a PC
 
-Nothing yet. The trial image is ready.
+One trial image and a single 8 GB USB key, first on the MSI, then on the Dynabook:
+
+| Part | Dynabook | MSI GE62 |
+|---|---|---|
+| Ordinary kernel, DMA protection, all processors | passed | passed |
+| Key blocked, then opened with `Ctrl+O` on the internal keyboard | passed | passed |
+| Log written and read back, BOT protocol | passed, BOOT0002 | passed, BOOT0001 |
+| Log then read on macOS, correct digests | passed | passed |
+| Other devices refused | three internal devices | three internal devices |
+
+Slots BOOT0003 to BOOT0008 stayed blank. This key rejects the command that forces its writes to be stored: NovaOS said so on screen, and the log survived unplugging.
+
+The trial image had the `etapes-ecran` option, absent from the ordinary kernel.
+
+## Not tried on a PC
+
+- UAS and USB 3 disks;
+- removing the key during a write;
+- refusal with `Ctrl+N`, a key other than the boot key, all eight slots taken;
+- the released ordinary kernel, without the trial option.
 
 ## Tried under QEMU
 
