@@ -10,6 +10,7 @@ Clés et disques USB dans le noyau ordinaire des PC x86_64, pour un seul usage :
 - Une clé qui se présente aussi comme un clavier, ou comme un autre appareil, est refusée.
 - `boot/novalogs/cle.py` fait l’image de la clé à partir de l’ISO.
 - **Limites.** NovaOS ne montre pas les fichiers d’une clé et n’en copie aucun. Le journal n’est pas chiffré et s’arrête à 64 Kio. Un pilote USB pris en main pourrait écrire ailleurs sur une clé branchée.
+- **Défaut connu depuis la 0.26.0.** `make abi-check`, donc `make kernel`, s’arrête : deux numéros de ligne du registre ABI de NovaSDK sont périmés. L’ABI ne change pas.
 
 ## NovaOS v0.26.0 — Pile USB
 

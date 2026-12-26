@@ -29,7 +29,8 @@ class Chain(unittest.TestCase):
     def exercise(self, owner, source):
         pin = owner.pin()
         prior, edges = chain(owner, pin)
-        name = next(n for n in edges[-1][1] if n in prior["files"])
+        # The last delivery may only touch files added since the base.
+        name = next(n for edge in reversed(edges) for n in edge[1] if n in prior["files"])
         self.assertNotEqual(prior["commit"], pin["commit"])
         with tempfile.TemporaryDirectory(dir=args.scratch) as work:
             root = Path(work)
