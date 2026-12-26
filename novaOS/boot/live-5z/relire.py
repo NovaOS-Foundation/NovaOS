@@ -50,7 +50,7 @@ def nominal(dossier, empreinte):
                    b"SMP arret motif=normal"):
         require(signal in serie, "Série incomplète")
     # Les observations archivées portent 0.20.0.
-    require(b"NovaOS v0.20.0" in serie or b"NovaOS v0.26.0" in serie, "Version absente")
+    require(b"NovaOS v0.20.0" in serie or b"NovaOS v0.26.1" in serie, "Version absente")
     return dict(mio=m["ram_mio"], cpu=n, lectures_firmware=t["efi"]["sata"]["rd_operations"],
                 octets_firmware=t["efi"]["sata"]["rd_bytes"], io_interne_apres_efi=0,
                 pages=pages["groupes"], descripteurs_limine=len(m["carte_limine"]))

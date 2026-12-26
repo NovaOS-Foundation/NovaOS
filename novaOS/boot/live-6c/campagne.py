@@ -18,7 +18,7 @@ def rapport(c, obs, boot_id, image, complet=True):
     m = obs["calibrage"]
     jalons = [r[1] for r in c.evenements if r[0] == 1]
     cpu = len(obs["madt"])
-    return dict(schema="novaos.live/6c.1", demarrage=boot_id, version_sources="0.26.0", jalon="6C",
+    return dict(schema="novaos.live/6c.1", demarrage=boot_id, version_sources="0.26.1", jalon="6C",
                 image_sha256=image, architecture="x86_64", profil="STANDARD", date_utc=None,
                 origine="USB confirme par EFI et QMP", persistance="exporteur apres arret QEMU",
                 dma_native="bail post-EBS absent", classes_pci=c.classes, cpu=cpu,
