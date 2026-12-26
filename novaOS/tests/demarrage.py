@@ -18,10 +18,10 @@ BANNER = b"NovaOS v0.26.1\r\n"
 # Captures PPM intégrales vérifiées visuellement en 800 × 600.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "demarrage": "a4704d443cd10a951400c0579e69e83b1621074b6c19cd5e915c9ff8b5eb879b",
-    "composition": "eecb616fd209ec379071ece6549f21068cfbd860b1e258ea23573da806924554",
-    "frappe": "70e2fc37ac651728ec889018468a46b98b0d4ed2e2b82ea9598328f98934a5c9",
-    "saisie": "272ef47f4e3acc3e27e070e53c6948e0d4afd65d39371d7e8869faccb8636683",
+    "demarrage": "543426ff15ab776623df6ece5ab817f88e76c908162be8de9691574dd7101a5f",
+    "composition": "0ea82c6cdafdc93b4dfd1429309dca9e752940b8b8164b20fe9b697f3c5f2717",
+    "frappe": "aebd2758c19a96ce8054546c924bcb594d9d812843199d696d041fde528516ff",
+    "saisie": "38322ab904ca149009107eb2cd94c40cdabf1a9724e6808acc1939f1481ad49c",
 }
 
 

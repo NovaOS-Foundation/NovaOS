@@ -1,5 +1,16 @@
 # Journal des versions
 
+## NovaOS v0.26.1 — Journal sur la clé de démarrage
+
+Clés et disques USB dans le noyau ordinaire des PC x86_64, pour un seul usage : garder le journal du démarrage. [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.1.md) · [English](novaOS/docs/essais-v0.26.1.en.md)
+
+- **Une clé ou un disque branché reste bloqué.** `Ctrl+O`, depuis un clavier autorisé, permet un seul dépôt du journal ; `Ctrl+N` refuse. Sans clavier autorisé, la clé reste fermée.
+- NovaOS n’écrit que sur la clé qui a démarré le PC, et seulement dans la partition NOVALOGS, lisible sous macOS et Windows. Chaque dépôt est relu. Un ancien journal n’est jamais effacé : la clé en garde huit.
+- Les protocoles BOT et UAS sont pris en charge. Tailles et réponses annoncées par l’appareil sont vérifiées ; à la première incohérence, il est abandonné.
+- Une clé qui se présente aussi comme un clavier, ou comme un autre appareil, est refusée.
+- `boot/novalogs/cle.py` fait l’image de la clé à partir de l’ISO.
+- **Limites.** NovaOS ne montre pas les fichiers d’une clé et n’en copie aucun. Le journal n’est pas chiffré et s’arrête à 64 Kio. Un pilote USB pris en main pourrait écrire ailleurs sur une clé branchée.
+
 ## NovaOS v0.26.0 — Pile USB
 
 Claviers et hubs USB dans le noyau ordinaire des PC x86_64. [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.0.md) · [English](novaOS/docs/essais-v0.26.0.en.md)
