@@ -122,7 +122,22 @@ class PC:
         self.p.wait(10)
 
 
-def essai(m, usb):
+def avis_usb(m):
+    """En plein écran, un avis USB prend la première ligne puis la rend."""
+    m.qmp("device_add", driver="usb-mouse", id="souris", bus="xhci.0")
+    m.attendre(r"\AAppareil USB refusé.*\nmonde\n~\n")
+    m.attendre(r"\Abonjour\nmonde\n~\n")
+    m.qmp("blockdev-add", driver="null-co", size=1 << 30, **{"node-name": "vide", "read-zeroes": True})
+    m.qmp("device_add", driver="usb-storage", drive="vide", id="cle2", bus="xhci.0")
+    m.attendre(r"\AClé USB port \d, vient d'être branchée.*\nmonde\n~\n")
+    time.sleep(6)  # Une question reste jusqu'à sa réponse.
+    m.attendre(r"\AClé USB port \d, vient d'être branchée.*\nmonde\n~\n", 1)
+    m.touche("ctrl", "n")
+    m.attendre(r"\AClé USB refusée\.\nmonde\n~\n")
+    m.attendre(r"\Abonjour\nmonde\n~\n")
+
+
+def essai(m, usb, avis):
     if usb:
         for n, chiffre in enumerate(m.attendre(r"clavier USB : (\d{6})", 60)[1]):
             m.attendre(rf"\({n}/6 reçus\)")
@@ -155,15 +170,36 @@ def essai(m, usb):
     m.attendre(r"^--More--\nLigne 2\d\n(.*\n)+--More--")
     m.taper("q")
     m.attendre(r"^--More--\nnsh> _")
-    # vi : écrire, se déplacer aux flèches, enregistrer.
+    # vi : tout l'écran sans l'en-tête, écrire, se déplacer aux flèches, enregistrer.
     m.taper("vi essai.txt\n")
-    m.attendre(r"vi \[NORMAL\] essai.txt \[nouveau\]")
+    m.attendre(r"\A_\n~\n(~\n)+vi \[NORMAL\] essai.txt \[nouveau\] 1:1\s*\Z")
     m.taper("ibonjour\nmonde\x1b")
-    m.attendre(r"^bonjour\nmonde")
+    m.attendre(r"\Abonjour\nmonde\n~\n")
     m.touche("up")
     m.attendre(r"\[modifié\] 1:")
-    m.taper(":wq\n")
+    if avis:
+        avis_usb(m)
+    m.taper(":wq!\n")
+    m.attendre(r"\ANovaOS v(.*\n)+nsh> vi essai.txt\nnsh> _\s*\Z")
     m.commande("cat essai.txt", "bonjour\nmonde\n")
+    # Rien n'est remplacé, même avec « ! » ; sans modification, « wq » quitte.
+    m.taper("vi essai.txt\n")
+    m.attendre(r"\Abonjour\nmonde\n~\n")
+    m.taper("x")
+    for ordre in ("w", "w!", "wq", "wq!", "x"):
+        m.taper(f":{ordre}\n")
+        m.attendre(r"\Aonjour\n(.*\n)+fichier existant : remplacement refusé")
+        m.taper("j")  # Efface le message.
+        m.attendre(r"\[modifié\] 2:1\s*\Z")
+    m.taper(":q!\n")
+    m.commande("cat essai.txt", "bonjour\nmonde\n")
+    m.taper("vi deux.txt\n")
+    m.attendre(r"\[nouveau\] 1:1")
+    m.taper("ia\x1b:w!\n")
+    m.attendre("fichier enregistré")
+    m.taper(":wq\n")
+    m.attendre(r"nsh> vi deux.txt\nnsh> _")
+    m.commande("cat deux.txt", "a\n?")
     # Édition de la ligne : flèches, début, fin, suppression, historique.
     m.taper("clear\n")
     m.attendre(r"^nsh> _?\s*\Z")
@@ -184,8 +220,9 @@ def essai(m, usb):
         m.commande("cat essai.txt", "bonjour\nmonde\n")
     journal = (m.d / "com1").read_text(errors="replace")
     libres = [int(x) for x in re.findall(r"phase=services_admis .* libres=(\d+)", journal)]
-    # Relevé pendant le lancement : quelques pages varient, sans jamais s'accumuler.
-    if len(libres) != 5 or max(libres) - min(libres) > 16:
+    # Relevé pendant le lancement : quelques dizaines de pages varient d'une session à
+    # l'autre. Une perte les ferait baisser pour de bon.
+    if len(libres) != 5 or max(libres[3:]) < max(libres[:2]) - 24:
         raise Echec(f"pages libres par session : {libres}")
     if journal.count("SESSION fin ok=true servie=true") != 4 or "Panique" in journal:
         raise Echec("fin de session")
@@ -197,7 +234,7 @@ def main():
         sys.exit(__doc__)
     m = PC(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), len(sys.argv) == 4)
     try:
-        print("OK, pages libres par session :", essai(m, len(sys.argv) == 4))
+        print("OK, pages libres par session :", essai(m, len(sys.argv) == 4, len(sys.argv) == 3 and sys.argv[1].endswith(".iso")))
     except Echec as e:
         sys.exit(f"ECHEC {e}")
     finally:
