@@ -75,7 +75,7 @@ def extend(owner, repo, child, *, report=lambda line: None):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("owner", choices=("kernel", "drivers", "net", "auth"))
+    cli.add_argument("owner", choices=("kernel", "drivers", "net", "auth", "shell"))
     cli.add_argument("repo", type=Path)
     cli.add_argument("parent")
     cli.add_argument("child")

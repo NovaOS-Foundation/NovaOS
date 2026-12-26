@@ -14,14 +14,16 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BANNER = b"NovaOS v0.26.1\r\n"
+BANNER = b"NovaOS v0.26.2\r\n"
 # Captures PPM intégrales vérifiées visuellement en 800 × 600.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "demarrage": "543426ff15ab776623df6ece5ab817f88e76c908162be8de9691574dd7101a5f",
-    "composition": "0ea82c6cdafdc93b4dfd1429309dca9e752940b8b8164b20fe9b697f3c5f2717",
-    "frappe": "aebd2758c19a96ce8054546c924bcb594d9d812843199d696d041fde528516ff",
-    "saisie": "38322ab904ca149009107eb2cd94c40cdabf1a9724e6808acc1939f1481ad49c",
+    "session": "a7511f017cae0c7b3562915ed226d2458606b5217858d25066afac966cae1ab5",
+    "session-commande": "19a7a3aa9619ee29a7949dbb93f07f46ea19f10201bcf773e38aee7c8b131bf2",
+    "demarrage": "698440b528b2bf332d668ef5183f0e395a046cbd05998172aca5453d345c6153",
+    "composition": "97a4fa5b746363c981edec898d4f86e6b57bb60bb23ce24ec31e1749b44760a1",
+    "frappe": "5a6725c025c3a7c948a390fb5bc72682810e7f9e899305556733c742c9ddc838",
+    "saisie": "c6f24577f94ca55129565c55ce83d48a84c655ea9f6f844a72e4526029d7fba8",
 }
 
 
@@ -100,6 +102,14 @@ def expect_screen(vm, directory, name, timeout=5):
         time.sleep(0.03)
     qmp(vm, "screendump", filename=str(BUILD / "echec.png"), format="png")
     raise RuntimeError(f"Écran différent de {name}. Voir build/echec.png.")
+
+
+def test_session(vm, directory):
+    """Le démarrage ordinaire du PC ouvre nsh ; `session_pc.py` l'essaie en entier."""
+    expect_screen(vm, directory, "session", timeout=45)
+    for code in ("e", "c", "h", "o", "spc", "o", "k", "ret"):
+        key(vm, code)
+    expect_screen(vm, directory, "session-commande", timeout=20)
 
 
 def test_keyboard(vm, directory):
@@ -185,7 +195,7 @@ def check_x86(vm, directory, log):
     wait_for_serial(vm, log, "Affichage prêt.\r\nClavier PS/2 prêt (AZERTY).")
     wait_demo(vm, log, "Ring3")
     wait_storage(vm, log)
-    test_keyboard(vm, directory)
+    test_session(vm, directory)
     wait_for_halt(vm, True)
 
 

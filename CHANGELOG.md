@@ -1,5 +1,18 @@
 # Journal des versions
 
+## NovaOS v0.26.2 — `nsh` à l’écran du PC
+
+`nsh` et ses commandes dans le noyau ordinaire des PC x86_64, avec l’écran et les claviers du PC. [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.2.md) · [English](novaOS/docs/essais-v0.26.2.en.md)
+
+- `nsh` remplace l’invite `nova>`, qui recopiait seulement le texte. `ls`, `cat`, `cp`, `mv`, `more`, `vi`, `wc` et les autres commandes s’utilisent au clavier interne ou à un clavier USB accepté.
+- **Les fichiers sont en mémoire.** Un disque NovaFS de 8 Mio est créé à chaque démarrage et disparaît à l’arrêt. Il survit à `exit`, qui rouvre une session. Ni le SSD ni la clé USB ne sont utilisés.
+- `vi` prend tout l’écran. Un nouvel avis USB prend sa première ligne, quelques secondes ou jusqu’à la réponse.
+- `vi` accepte `:w!`, `:x!` et `:wq!`. Le `!` ne force rien : un fichier existant n’est jamais remplacé. Après `:w`, `:wq` quitte, alors qu’il était refusé.
+- **Défaut corrigé.** La mémoire libre semblait baisser après la première session. Ce n’était pas une fuite : les tables de la protection DMA du disque étaient créées pendant cette session, puis gardées. Elles le sont maintenant au démarrage.
+- Le registre ABI de NovaSDK suit une ligne déplacée du noyau. L’ABI et le SDK 0.2.2 ne changent pas.
+- Le verrou de NovaShell accepte des versions successives, comme ceux de NovaKernel et NovaNet.
+- **Limites.** `nsh` n’a pas de redirection `>`. `vi` refuse Début, Fin et Suppr. `Ctrl+L`, `Ctrl+N` et `Ctrl+O` restent réservés à l’USB.
+
 ## SDK `nova-system` 0.2.2
 
 La bannière garde 0.26.1. Les sources du noyau, ses pilotes et l’ABI ne changent pas. `nsh`, `cp`, `more`, `vi` et `wc` sont seulement recompilés avec le nouveau numéro du SDK.

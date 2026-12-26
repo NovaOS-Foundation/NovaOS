@@ -142,7 +142,8 @@ def essai(m, usb, avis):
         for n, chiffre in enumerate(m.attendre(r"clavier USB : (\d{6})", 60)[1]):
             m.attendre(rf"\({n}/6 reçus\)")
             m.taper(chiffre)
-        m.attendre("Clavier USB accepté")
+        # Sur l'image de clé, la question de la clé remplace aussitôt cet avis.
+        m.attendre("Clavier USB accepté|Clé USB port")
         m.touche("shift")  # QEMU oublie le relâchement en cours quand le clavier est repris.
     m.attendre(r"^nsh> _", 60)
     m.commande("echo é à ç", "é à ç\n")

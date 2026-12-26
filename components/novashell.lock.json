@@ -1,5 +1,9 @@
 {
-  "commit": "b9e283e801f67ebc536d7ae235f768375cd03da3",
+  "anchor": {
+    "metadata": {},
+    "sha256": "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6"
+  },
+  "commit": "40e6f37da6e8f4dc00ebc4eb33e5cedc7f596aea",
   "files": {
     "components/shell/aliases.rs": {
       "blob": "2d0b67c0de3f757ba263088e8800e4ba9efd3fdb",
@@ -226,11 +230,11 @@
       "sha256": "4a407ef783717642105b1a3a7a213624433eef64ad1ea41e57bf387d93f4cba2"
     },
     "components/vi/editor.rs": {
-      "blob": "165b9026268dcd28213256f27a2829bf21e5c51a",
-      "bytes": 8706,
+      "blob": "d717ee0ee6023168c5080f45cd23aa857b991486",
+      "bytes": 8954,
       "mode": "100644",
       "role": "shell",
-      "sha256": "f34388e43351ae2ca46245f5d6756f28f7197c68c763f5bf0f057535515dfbda"
+      "sha256": "a3d2a7515a654bc8cce027708a5262b60ac93d5b8d553a1f340cbb848499ee7d"
     },
     "components/vi/gap.rs": {
       "blob": "1bf36340f8624d3f5abdf7b29ac0d08d11d19f77",
@@ -282,6 +286,7 @@
       "sha256": "e2bd79555c1b527d202d33dae5299cf35d2529d0f5ab5f20fe9982b157b92732"
     }
   },
+  "format": "nova-source-replacements-v2",
   "inventory_sha256": "51f38adb47fd52299da5ab44600e54e09ff50d9505e2589d41938622d3ab8547",
   "manifest_sha256": "4e7502ef1a26f7ee1485b0e66860c3952864b490eaf821d8322e42b70dc9e21b",
   "notices": {
@@ -296,5 +301,20 @@
   "projection": "de3276825dab515996b5da8b08866e06de646c7a",
   "projection_tree": "f268d72b64eff4ed613eea4f07f7b0c1d12c8e76",
   "repository": "https://github.com/NovaOS-Foundation/NovaShell.git",
-  "tree": "ae36b0aa131427fbfd558661911c1f63c4b4f397"
+  "steps": [
+    {
+      "commit": "b9e283e801f67ebc536d7ae235f768375cd03da3",
+      "previous": {
+        "components/vi/editor.rs": {
+          "blob": "165b9026268dcd28213256f27a2829bf21e5c51a",
+          "bytes": 8706,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "f34388e43351ae2ca46245f5d6756f28f7197c68c763f5bf0f057535515dfbda"
+        }
+      },
+      "tree": "ae36b0aa131427fbfd558661911c1f63c4b4f397"
+    }
+  ],
+  "tree": "eb89589bd785bc66d11a13bfee478206264aec72"
 }

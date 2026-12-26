@@ -214,6 +214,13 @@ class Chain(unittest.TestCase):
             self.skipTest("supply --net to test NovaNet")
         self.exercise(nc.net, args.net)
 
+    def test_shell(self):
+        if args.shell is None:
+            self.skipTest("supply --shell to test NovaShell")
+        # Le reçu lie aussi des fichiers de NovaOS : test_novacoreutils.py le contrôle.
+        with patch.object(nc.shell, "checked_receipt"):
+            self.exercise(nc.shell, args.shell)
+
     def test_auth(self):
         if args.auth is None:
             self.skipTest("supply --auth to test NovaAuth")
@@ -236,5 +243,6 @@ if __name__ == "__main__":
         cli.add_argument(name, type=Path)
     cli.add_argument("--net", type=Path)
     cli.add_argument("--auth", type=Path)
+    cli.add_argument("--shell", type=Path)
     args = cli.parse_args()
     unittest.main(argv=[__file__], verbosity=2)

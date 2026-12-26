@@ -8,6 +8,7 @@ import stat
 import projection_source as projection
 
 LOCK = Path(__file__).resolve().with_name("novashell.lock.json")
+REVIEWED = "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6"
 URL = "https://github.com/NovaOS-Foundation/NovaShell.git"
 NOTICE = "components/LICENSE"
 # Integrator inputs bound by the receipt. NovaNet now checks both network readers.
@@ -44,8 +45,11 @@ def require(ok, reason):
 def pin():
     require(not LOCK.is_symlink() and LOCK.is_file(), "missing or linked lock")
     lock = json.loads(LOCK.read_bytes(), object_pairs_hook=projection.unique)
-    require(set(lock) == {"repository", "commit", "tree", "projection", "projection_tree",
-                          "inventory_sha256", "manifest_sha256", "files", "notices"}, "lock fields")
+    # L'inventaire 06A reste intact. Un successeur ne remplace que des fichiers déjà importés.
+    base = lock
+    if lock.get("format") == projection.CHAIN:
+        base, _ = projection.replacements(lock, REVIEWED)
+    require(set(base) == projection.DELIVERY, "lock fields")
     require(lock["repository"] == URL, "repository")
     for key in ("commit", "tree", "projection", "projection_tree"):
         require(re.fullmatch("[0-9a-f]{40}", lock[key]), key)
@@ -55,7 +59,7 @@ def pin():
     require(len(files) == 40 and WITNESS in files and set(lock["notices"]) == {NOTICE}, "scope")
     require([sum(n.startswith(p + "/") for n in files) for p in PRIVATE] == [31, 8], "subtrees")
     rows = files | lock["notices"]
-    raw = (json.dumps(rows, indent=2, sort_keys=True) + "\n").encode()
+    raw = projection.canonical(base["files"] | base["notices"])
     require(projection.digest(raw) == lock["inventory_sha256"], "inventory")
     require(len({n.casefold() for n in rows}) == len(rows), "case alias")
     for name, row in rows.items():
@@ -106,10 +110,16 @@ def checked_receipt(root, lock):
     require({p.name for p in (root / "components/libraries").iterdir()} ==
             {Path(n).name for n in MIXED if n.startswith("components/libraries/")} | {"vi_wire.rs"},
             "unexpected shared library layout")
-    return dict(projection.receipt(lock, LOCK), integrator_inputs=shared)
+    receipt = (projection.chain_receipt(lock, LOCK, *projection.replacements(lock, REVIEWED))
+               if lock.get("format") == projection.CHAIN else projection.receipt(lock, LOCK))
+    return dict(receipt, integrator_inputs=shared)
 
 
 def export(repo, root, lock, git):
-    projection.install(repo, root, lock, git, lambda n: n.startswith(("components/", "novaOS/")),
-                       ("components", "novaOS"))
+    owned, tops = lambda n: n.startswith(("components/", "novaOS/")), ("components", "novaOS")
+    if lock.get("format") == projection.CHAIN:
+        base, edges = projection.replacements(lock, REVIEWED)
+        projection.install_chain(repo, root, base, edges, git, owned, tops)
+    else:
+        projection.install(repo, root, lock, git, owned, tops)
     return checked_receipt(root, lock)
