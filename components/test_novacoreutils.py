@@ -259,7 +259,7 @@ class LockTests(unittest.TestCase):
         good["novaKernel"] = nc.kernel.receipt(package)
         receipt.write_text(json.dumps(good))
         run(False)  # Four valid suppliers cannot stand in for the fifth.
-        if driver.get("format") == nc.projection.CHAIN:
+        if driver.get("format") in nc.drivers.CHAINS:
             bench = self.base / nc.drivers.BENCH
             bench.write_bytes(nc.git(nc.HERE.parent, "show", revision + ":" + nc.drivers.BENCH))
         proof = nc.drivers.bench_proof(nc.HERE.parent, revision, driver, nc.git)
@@ -296,7 +296,7 @@ class LockTests(unittest.TestCase):
         # A partial publication and invalid JSON provenance must stop parallel Make.
         run(False)
         valid = receipt.read_bytes()
-        if driver.get("format") == nc.projection.CHAIN:
+        if driver.get("format") in nc.drivers.CHAINS:
             original_bench = bench.read_bytes()
             checksum.write_bytes(nc.receipt_digest(valid))
             bench.write_bytes(original_bench + b"// changed\n")
@@ -307,7 +307,7 @@ class LockTests(unittest.TestCase):
             bench.chmod(0o644)
         for name in ("novaKernel", "novaDrivers"):
             entry = good[name]
-            if entry.get("format") != nc.projection.CHAIN:
+            if entry.get("format") not in nc.drivers.CHAINS:
                 continue
             for forged in (dict(entry, lineage=[]), dict(entry, base={}),
                            dict(entry, commit=entry["base"]["commit"])):

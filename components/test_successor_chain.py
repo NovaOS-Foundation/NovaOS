@@ -123,16 +123,14 @@ class Chain(unittest.TestCase):
                 with self.assertRaises(sp.CalledProcessError):
                     install(extended)
 
-    def test_kernel_growth(self):
+    def growth(self, owner, source, neuf, touched, alias):
         """Added and outside paths: declared ones install, anything else is refused."""
-        owner, pin = nc.kernel, nc.kernel.pin()
-        neuf, dehors = "novaOS/kernel/src/fixture/neuf.rs", "tools/fixture.py"
-        touched = "novaOS/kernel/src/main.rs"
+        pin, dehors = owner.pin(), "tools/fixture.py"
         with tempfile.TemporaryDirectory(dir=args.scratch) as work:
             root = Path(work)
             repo = root / "store"
             sp.check_call(["git", "clone", "--quiet", "--bare", "--no-hardlinks", "--no-tags",
-                           "--template=", args.kernel, repo])
+                           "--template=", source, repo])
             env = dict(nc.ENV, GIT_AUTHOR_NAME="Fixture", GIT_COMMITTER_NAME="Fixture",
                        GIT_AUTHOR_EMAIL="test@example.invalid", GIT_COMMITTER_EMAIL="test@example.invalid")
 
@@ -187,17 +185,25 @@ class Chain(unittest.TestCase):
                     del s["previous"][neuf], l["files"][neuf]
                     s["outside"] = [neuf, dehors]
                 refuse("owned path declared outside", hidden)
-            for edits, message in (((change, (neuf, b"x", "120000")), "neuf.rs"),
+            for edits, message in (((change, (neuf, b"x", "120000")), Path(neuf).name),
                                    (((touched, None, ""),), "addition or removal"),
                                    (((touched, pin_blob(repo, pin, touched), "100755"),), "mode or predecessor"),
                                    ((("migration/inventory.json", b"{}", "100644"),), "migration evidence"),
                                    (((next(iter(pin["notices"])), b"x", "100644"),), "notice"),
-                                   ((("novaOS/kernel/src/MAIN.rs", b"x", "100644"),), "case alias")):
+                                   (((alias, b"x", "100644"),), "case alias")):
                 with self.subTest(message), self.assertRaisesRegex(ValueError, message):
                     candidate_lock = json.loads(owner_extend(owner, repo, commit(*edits)))
                     with patch.object(owner, "LOCK", root / "lock"):
                         owner.LOCK.write_bytes(p.canonical(candidate_lock))
                         owner.pin()
+
+    def test_kernel_growth(self):
+        self.growth(nc.kernel, args.kernel, "novaOS/kernel/src/fixture/neuf.rs",
+                    "novaOS/kernel/src/main.rs", "novaOS/kernel/src/MAIN.rs")
+
+    def test_drivers_growth(self):
+        self.growth(nc.drivers, args.drivers, "novaOS/libs/fixture/neuf.rs",
+                    "novaOS/user/ethernet-pci/acteur.rs", "novaOS/user/ethernet-pci/ACTEUR.RS")
 
     def test_kernel(self):
         self.exercise(nc.kernel, args.kernel)

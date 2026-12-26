@@ -125,7 +125,7 @@ class Lecture(unittest.TestCase):
         # de preuve de décision à l'invité.
         def amont(efi, bsp, variante=0, decision="oui", motif="ok", mode="ok"):
             texte = (f"AMONT efi famille=tgp variante={variante} generation={efi} etape=avant-relais\n"
-                     "NovaOS v0.25.3\n"
+                     "NovaOS v0.26.0\n"
                      f"AMONT bsp famille=tgp variante={variante} generation={bsp} "
                      f"decision={decision} motif={motif}\n"
                      "FERME debut x")
@@ -154,7 +154,7 @@ class Lecture(unittest.TestCase):
         # exécuté. L'itération sur les substitutions de texte doit conserver
         # le bilan et la génération du lancement pour toutes les mutations.
         texte = """AMONT efi famille=tgp variante=0 generation=123 etape=avant-relais
-NovaOS v0.25.3
+NovaOS v0.26.0
 AMONT bsp famille=tgp variante=0 generation=123 decision=oui motif=ok
 FERME debut cas=amont-ok-tgp famille=TGP origine=efi-labo
 FERME acteur pid=7 canal=4611686018427387911 cpl=3 receive=refuse
@@ -188,10 +188,10 @@ SMP arret motif=normal coordinateur=0 attendus=0x1 en_ligne=0x1 ack=0x1 absents=
             self.assertRaises(ValueError, evenements, marque + "\nFERME debut cas=amont-ok-tgp")
 
     def test_ordre(self):
-        marques = ["AMONT efi", "NovaOS v0.25.3", "AMONT bsp", "FERME debut x", "FERME debut x"]
+        marques = ["AMONT efi", "NovaOS v0.26.0", "AMONT bsp", "FERME debut x", "FERME debut x"]
         texte = "\r\nIPC diagnostic\r\n".join(marques)
         self.assertEqual(evenements(texte), marques)
-        self.assertRaises(ValueError, evenements, texte + "\nNovaOS v0.25.3")
+        self.assertRaises(ValueError, evenements, texte + "\nNovaOS v0.26.0")
 
 
 if __name__ == "__main__":
