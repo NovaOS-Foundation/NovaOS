@@ -6,7 +6,16 @@ As of 27 December 2026.
 
 ## Tried on a PC
 
-Nothing yet. Théo has only approved the layout of the manual pages, from QEMU images.
+On 27 December 2026, Théo tried this version's image on the MSI, then on the Dynabook with the same key. **Conclusive on both PCs.** The photos show:
+
+- a job typed with `crontab -e` runs every minute on the MSI, and its output is in `/var/log/cron/theo`;
+- it still runs after a restart;
+- on the Dynabook, the log written on the MSI is found again;
+- `crontab -l` shows no table once it has been removed. A new table typed on the Dynabook runs in turn, then another one.
+
+In these logs, a job usually starts at second 0 or 1. Twice, it started 5 and 11 seconds after the minute.
+
+The layout of the manual pages had been approved earlier, from QEMU images.
 
 ## Tried under QEMU
 
@@ -38,7 +47,7 @@ On the build computer, the engine was compared with the original cronie 1.7.1: 9
 
 ## Not tried
 
-- on a PC: all of the above;
+- on a PC, with no detailed feedback: two accounts, refused rights, encrypted home and overprotected data against a job, `@reboot`, `CRON_TZ`, keyboard shortcuts;
 - under QEMU: `RANDOM_DELAY` and `6~15`, only checked in the comparison with cronie;
 - a job stopped after ten minutes in favour of another account;
 - the key pulled out during a job;

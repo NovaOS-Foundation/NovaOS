@@ -6,7 +6,16 @@
 
 ## Essayé sur PC
 
-Rien pour l'instant. Seule la présentation des pages de manuel a été validée par Théo, sur des images de QEMU.
+Le 27 décembre 2026, Théo a essayé l'image de cette version sur le MSI, puis sur le Dynabook avec la même clé. **Essai concluant sur les deux PC.** Ses photos montrent :
+
+- une tâche tapée avec `crontab -e` passe à chaque minute sur le MSI, et sa sortie est dans `/var/log/cron/theo` ;
+- après un redémarrage, elle passe encore ;
+- sur le Dynabook, le journal écrit sur le MSI est retrouvé ;
+- `crontab -l` ne montre plus aucune table après sa suppression. Une nouvelle table tapée sur le Dynabook passe à son tour, puis une autre.
+
+Sur ces journaux, une tâche démarre en général à la seconde 0 ou 1. Deux fois, elle a démarré 5 et 11 secondes après la minute.
+
+La présentation des pages de manuel avait été validée avant, sur des images de QEMU.
 
 ## Essayé sous QEMU
 
@@ -38,7 +47,7 @@ Sur l'ordinateur de compilation, le moteur a été comparé au cronie 1.7.1 d'or
 
 ## Non essayé
 
-- sur PC : tout ce qui précède ;
+- sur PC, sans retour précis : deux comptes, droits refusés, dossier chiffré et donnée surprotégée face à une tâche, `@reboot`, `CRON_TZ`, raccourcis clavier ;
 - sous QEMU : `RANDOM_DELAY` et `6~15`, vérifiés seulement dans la comparaison avec cronie ;
 - l'arrêt d'une tâche après dix minutes au profit d'un autre compte ;
 - la clé retirée pendant une tâche ;
