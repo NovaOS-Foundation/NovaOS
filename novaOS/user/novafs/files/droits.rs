@@ -20,6 +20,8 @@ const NOM: &str = "\x1fNovaOS-droits";
 const MAGIE: &[u8; 8] = b"NVDROIT1";
 const ENTREE: usize = 128;
 const ENTREES_MAX: usize = 8192;
+/// Au-delà, le journal cron d'un compte devient « <compte>.1 », à la place du précédent.
+const JOURNAL_CRON: u64 = 64 * 1024;
 /// Lecture d'un seul tenant, bornée par le moteur.
 const LOT: usize = 64 * 1024;
 
@@ -139,7 +141,8 @@ pub struct Cles {
     pub coffre: u32,
     /// Le compte veut son dossier personnel chiffré.
     pub chiffre: bool,
-    fichiers: Secret,
+    /// Absente pour une tâche planifiée dont le propriétaire n'est pas connecté.
+    fichiers: Option<Secret>,
     ouvertes: Vec<(u64, Secret)>,
     /// La demande en cours a le droit de s'en servir. Sinon elles n'existent pas pour elle.
     pub admises: bool,
@@ -151,13 +154,27 @@ impl Cles {
     pub fn neuves(fichiers: [u8; 32], coffre: u32, chiffre: bool, alea: Alea) -> Result<Self> {
         let mut e = [0; 32];
         alea(&mut e)?;
-        Ok(Self { coffre, chiffre, fichiers: Secret::from_bytes(fichiers), ouvertes: Vec::new(), admises: true, ephemere: Secret::from_bytes(e), alea })
+        Ok(Self { coffre, chiffre, fichiers: Some(Secret::from_bytes(fichiers)), ouvertes: Vec::new(), admises: true, ephemere: Secret::from_bytes(e), alea })
+    }
+    /// Pour une tâche planifiée : aucune donnée surprotégée ne s'ouvrira.
+    pub fn sans(alea: Alea) -> Result<Self> {
+        let mut e = [0; 32];
+        alea(&mut e)?;
+        Ok(Self { coffre: 0, chiffre: false, fichiers: None, ouvertes: Vec::new(), admises: false, ephemere: Secret::from_bytes(e), alea })
+    }
+    pub fn absentes(&self) -> bool {
+        self.fichiers.is_none()
+    }
+    /// Passe la clé des fichiers d'un compte de sa session à sa tâche, ou l'inverse.
+    pub fn echanger(&mut self, autre: &mut Self) {
+        core::mem::swap(&mut self.fichiers, &mut autre.fichiers);
+        core::mem::swap(&mut self.coffre, &mut autre.coffre);
     }
     /// `None` : en clair.
     fn de(&self, g: &Garde) -> Result<Option<&Secret>> {
         match *g {
             Garde::Clair => Ok(None),
-            Garde::Compte { coffre } if coffre == self.coffre => Ok(Some(&self.fichiers)),
+            Garde::Compte { coffre } if coffre == self.coffre && self.fichiers.is_some() => Ok(self.fichiers.as_ref()),
             Garde::Surprotege { coffre, racine, .. } if coffre == self.coffre => {
                 self.ouvertes.iter().filter(|_| self.admises).find(|(r, _)| *r == racine).map(|(_, c)| Some(c)).ok_or(Error::Invalid(FERME))
             }
@@ -263,7 +280,81 @@ fn present<D: Device>(fs: &Engine<D>, base: u64, nom: &str) -> Result<Option<Sta
     }
 }
 
+/// Droits d'une autre personne que celle de la session, sur le même catalogue.
+pub struct Autre {
+    pub qui: Identite,
+    pub cles: Cles,
+}
+
 impl Droits {
+    /// Sert `autre` à la place, jusqu'au prochain échange.
+    pub fn echanger(&mut self, autre: &mut Autre) {
+        core::mem::swap(&mut self.qui, &mut autre.qui);
+        core::mem::swap(&mut self.cles, &mut autre.cles);
+    }
+    /// Dossier personnel du compte servi, tel qu'il est : ni créé, ni converti.
+    pub fn dossier<D: Device>(&self, fs: &Engine<D>) -> Result<u64> {
+        let dossiers = fs.lookup_at(fs.root_id(), DOSSIERS)?;
+        let nom = self.qui.moi.nom.split(|&o| o == 0).next().unwrap();
+        let st = fs.lookup_at(dossiers.id, core::str::from_utf8(nom).map_err(|_| Error::ReadOnly)?)?;
+        if st.kind != Kind::Directory || !self.moi(&self.acces(fs, &st)?.0) {
+            return Err(Error::ReadOnly);
+        }
+        Ok(st.id)
+    }
+    /// Ajoute à `/var/log/cron/<compte>`, que seul `qui` peut lire. Écrit par NovaOS, en
+    /// clair : son propriétaire n'est pas forcément connecté.
+    pub fn journal_cron<D: Device>(&mut self, fs: &mut Engine<D>, qui: Personne, texte: &[u8]) -> Result<()> {
+        let mut dossier = fs.root_id();
+        for nom in ["var", "log", "cron"] {
+            let st = match present(fs, dossier, nom)? {
+                Some(st) => st,
+                None => {
+                    let st = fs.create_at(dossier, nom, Kind::Directory)?;
+                    self.inscrire(fs, st.id, Acces { mode: 0o755, ..Acces::SYSTEME })?;
+                    st
+                }
+            };
+            // Un compte ne peut pas avoir mis le sien à cette place.
+            if st.kind != Kind::Directory || self.acces(fs, &st)?.0.proprietaire.id != SYSTEME {
+                return Err(Error::ReadOnly);
+            }
+            dossier = st.id;
+        }
+        let nom = core::str::from_utf8(qui.nom.split(|&o| o == 0).next().unwrap()).map_err(|_| Error::ReadOnly)?;
+        let ancien = format!("{nom}.1");
+        let retirer = |d: &mut Self, fs: &mut Engine<D>, nom: &str| -> Result<()> {
+            if let Some(st) = present(fs, dossier, nom)? {
+                fs.unlink_at(dossier, nom, st.kind)?;
+                oublier(Some(d), st.id);
+            }
+            Ok(())
+        };
+        let mut ici = present(fs, dossier, nom)?;
+        if let Some(st) = &ici {
+            if !self.catalogue.get(&st.id).is_some_and(|e| e.acces.proprietaire == qui) {
+                // Reste d'un compte supprimé qui portait le même nom, ou création coupée.
+                retirer(self, fs, nom)?;
+                retirer(self, fs, &ancien)?;
+                ici = None;
+            } else if st.size >= JOURNAL_CRON {
+                retirer(self, fs, &ancien)?;
+                fs.rename_at(dossier, nom, dossier, &ancien)?;
+                ici = None;
+            }
+        }
+        let st = match ici {
+            Some(st) => st,
+            None => {
+                let st = fs.create_at(dossier, nom, Kind::File)?;
+                self.inscrire(fs, st.id, Acces { proprietaire: qui, groupe: qui, mode: 0o600, ..Acces::SYSTEME })?;
+                st
+            }
+        };
+        fs.prepare_write_id(st.id, st.size, texte)?.commit()?;
+        Ok(())
+    }
+
     /// Ouvre le catalogue d'un volume monté, ou le crée sur un volume qui n'a jamais servi.
     /// Prépare aussi `/home` et `/commun`.
     pub fn ouvrir<D: Device>(fs: &mut Engine<D>, qui: Identite, cles: Cles) -> Result<Self> {
@@ -438,7 +529,7 @@ impl Droits {
             return Ok(());
         }
         // Seul le propriétaire apprend qu'il lui suffit d'ouvrir, ou que c'est perdu.
-        if self.moi(&a) {
+        if self.moi(&a) && self.cles.fichiers.is_some() {
             self.cles.de(&a.garde).map_err(|e| if matches!(e, Error::ReadOnly) { Error::Invalid(PERDU) } else { e })?;
         }
         Err(Error::ReadOnly)

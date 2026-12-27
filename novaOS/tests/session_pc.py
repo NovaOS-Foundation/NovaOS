@@ -196,7 +196,9 @@ def essai_manuel(m):
         ("fr", "Manuel général des commandes", ("NOM", "SYNOPSIS", "DESCRIPTION", "DROITS NÉCESSAIRES", "CODE DE RETOUR", "EXEMPLES", "LIMITES"), "Ne jamais"),
         ("en", "General Commands Manual", ("NAME", "SYNOPSIS", "DESCRIPTION", "RIGHTS", "EXIT STATUS", "EXAMPLES", "CAVEATS"), "Never ask"),
     ):
-        m.commande(f"export LANG={langue}")
+        # Le français est la langue de départ, sans rien régler.
+        if langue != "fr":
+            m.commande(f"export LANG={langue}")
         m.taper("man cp\n")
         m.attendre(rf"\ACP\(1\) +{titre} +CP\(1\)\n\n")
         lignes = m.cases()

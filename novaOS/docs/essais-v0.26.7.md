@@ -16,6 +16,8 @@ Le 27 décembre 2026, Théo a essayé l'image de cette version sur le Dynabook. 
 
 Le même jour, l'image a aussi été essayée sur le MSI. **Essai concluant** : les fichiers écrits sur le Dynabook y sont retrouvés.
 
+Après ces essais, Windows démarre et fonctionne comme avant.
+
 ## Essayé sous QEMU
 
 x86_64, image de clé complète, écran relu signe par signe. La même copie de la clé sert à tous les démarrages, et chacun finit comme une prise arrachée. Toute la clé est ensuite fouillée.

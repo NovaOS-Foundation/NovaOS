@@ -17,7 +17,7 @@ CHAINS = (projection.CHAIN, projection.GROWTH)
 # Added files are accepted, each one named by its commit in the lock, and only here.
 GROWS = True
 DIRECTORIES = ("novaOS",)
-ADDED = (ROOT + "comptes/", ROOT + "service-comptes/")
+ADDED = (ROOT + "comptes/", ROOT + "service-comptes/", ROOT + "cron/", ROOT + "service-cron/")
 
 
 def require(ok, reason):

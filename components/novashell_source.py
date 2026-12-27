@@ -19,6 +19,7 @@ MIXED = (
     "components/libraries/console.rs",
     "components/libraries/directory.rs",
     "components/libraries/documentation.rs",
+    "components/libraries/documentation_pages.rs",
     "components/libraries/documentation_iana.rs",
     "components/libraries/documentation_locale.rs",
     "components/libraries/focused_input.rs",

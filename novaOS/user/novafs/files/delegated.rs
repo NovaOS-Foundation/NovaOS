@@ -34,6 +34,12 @@ impl Ports {
         close(core::mem::replace(dst, m.handle));
     }
 }
+/// Ce qu'une visite sans attente a trouvé.
+pub(super) enum Suite {
+    Rien,
+    Servi,
+    Fini,
+}
 pub(super) struct Grant {
     ports: Ports,
     client: Client,
@@ -339,6 +345,23 @@ impl Grant {
             || self.selected_id == Some(id)
             || self.targets.iter().any(|t| t.id == id)
     }
+    /// Une demande au plus, sans attendre. Faux : l'enfant est fini.
+    pub fn avancer(&mut self, s: &mut Session<'_, '_>, owner: &Client, last: &mut u64) -> rt::Result<Suite> {
+        let m = match rt::receive_for(self.ports.rx, 0) {
+            Err(rt::TIMED_OUT | rt::WOULD_BLOCK) => return Ok(Suite::Rien),
+            Err(rt::CLOSED | rt::REVOKED | rt::DENIED) => return Ok(Suite::Fini),
+            m => m?,
+        };
+        if m.kind == 2 {
+            return Ok(Suite::Rien);
+        }
+        let a = self.answer(s, owner, &m, last, false);
+        match rt::send_frame(self.ports.tx, m.tag, &a, 0, false) {
+            Ok(()) => Ok(Suite::Servi),
+            Err(rt::WOULD_BLOCK | rt::TIMED_OUT | rt::CLOSED | rt::REVOKED | rt::DENIED) => Ok(Suite::Fini),
+            Err(e) => Err(e),
+        }
+    }
     #[cfg(feature = "transactions-t3")]
     pub fn step(
         &mut self,
@@ -382,7 +405,7 @@ impl Grant {
                 Err(rt::REVOKED | rt::DENIED | rt::CLOSED) => return Ok(()),
                 result => result?,
             };
-            let timeout = if tmp_busy { 0 } else if rt::config(14) != 0 || rt::config(16) != 0 { 8 } else { 15000 };
+            let timeout = if tmp_busy { 0 } else if rt::config(14) != 0 || rt::config(16) != 0 { s.attente() } else { 15000 };
             let m = match rt::receive_for(self.ports.rx, timeout) {
                 Err(rt::WOULD_BLOCK) if tmp_busy => continue,
                 Err(rt::REVOKED | rt::DENIED | rt::CLOSED) => return Ok(()),

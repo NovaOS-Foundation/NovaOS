@@ -24,7 +24,7 @@ Aux démarrages suivants : Ctrl+O, puis `login theo`.
 | Commande | Effet | Qui |
 |---|---|---|
 | `login nom`, `logout` | ouvrir et fermer sa session ; `logout` et `exit` ferment aussi `nsh`, qui se rouvre sans compte | tous |
-| `lock` ou Ctrl+L | masquer l'écran jusqu'au mot de passe | tous |
+| `lock`, Windows+L ou Ctrl+Alt+L | masquer l'écran jusqu'au mot de passe | tous |
 | `whoami`, `id`, `groups` | compte connecté, rôle et groupes | tous |
 | `passwd` | changer son mot de passe | tous |
 | `users` | liste des comptes | administrateur |

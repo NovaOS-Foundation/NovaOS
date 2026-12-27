@@ -188,12 +188,12 @@ def deuxieme(m):
     m.ordre("protect --duree defaut", ("Accords de 15 minutes aux programmes \\? Mot de passe :", LEA_NEUF), motif=".* 15 minutes.*\n")
     dire("accords retirés par le verrou, durée réglable")
     for langue, page, texte in (
-        ("fr", "protect", "Surprotéger un fichier ou un dossier"),
-        ("fr", "unprotect", "Rendre ordinaire la copie"),
-        ("fr", "passwd", "Changer un mot de passe"),
-        ("en", "passwd", "Change a password"),
-        ("en", "protect", "Overprotect a file or folder"),
-        ("en", "unprotect", "Make a copy of an overprotected file"),
+        ("fr", "protect", "surprotéger un fichier ou un dossier"),
+        ("fr", "unprotect", "rendre ordinaire la copie"),
+        ("fr", "passwd", "changer un mot de passe"),
+        ("en", "passwd", "change a password"),
+        ("en", "protect", "overprotect a file or a directory"),
+        ("en", "unprotect", "make the copy of an overprotected file"),
     ):
         m.ordre(f"export LANG={langue}")
         m.taper("clear\n")

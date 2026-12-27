@@ -87,7 +87,21 @@ fn catalogue_et_rendu() {
             }
             assert!(page.manual(&["inconnue"], lang, 79).is_none() && page.help(&["inconnue"], lang).is_none());
         }
-        assert_eq!(names.len(), 43);
+        assert_eq!(names.len(), 46);
+    }
+}
+
+#[test]
+fn sections() {
+    let nom = |args: &[&'static str]| documentation::search(args).map(|(p, suite)| (p.name, suite.len()));
+    assert_eq!(nom(&["crontab"]), Some(("crontab", 0)));
+    assert_eq!(nom(&["1", "crontab"]), Some(("crontab", 0)));
+    assert_eq!(nom(&["5", "crontab"]), Some(("crontab.5", 0)));
+    assert_eq!(nom(&["cron"]), Some(("cron.8", 0)));
+    assert_eq!(nom(&["8", "crond"]), Some(("cron.8", 0)));
+    assert_eq!(nom(&["service", "list"]), Some(("service", 1)));
+    for absente in [&["5", "cp"][..], &["8", "crontab"], &["5"], &[]] {
+        assert_eq!(nom(absente), None);
     }
 }
 

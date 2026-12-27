@@ -32,7 +32,7 @@ from support import ESP, LOG, S  # noqa: E402
 
 CONF = b"LIMINE~1CON"
 COMPTES = LOG + support.PART
-EMPLACEMENT = 128 * 1024
+EMPLACEMENT = 256 * 1024
 # Aligné sur 1 Mio. NovaOS accepte de 8 à 256 Mio.
 FICHIERS = -(-(COMPTES + 2 * EMPLACEMENT // S) // (support.MIO // S)) * (support.MIO // S)
 FICHIERS_MIO = 64
@@ -40,13 +40,13 @@ TOTAL = FICHIERS + (FICHIERS_MIO + 1) * support.MIO // S
 TYPE_FICHIERS = uuid.UUID("5c1d8a77-0f3e-4b62-9a40-6e6f76616663")
 TYPE_COMPTES = uuid.UUID("9f0c6d2e-51b7-4c3a-8e14-6e6f76616370")
 # Partition neuve de `novaos_comptes::image_vierge`, seule à permettre le premier compte.
-VIERGE = "cf8337077dbe3a79ff4ecbf652eda0964650f3bfea9cc6f3c8ae6242ed49da16"
+VIERGE = "edb7dd9cbba87efae5c3f403447a738086f3310d80dd499cc7be22f511f0f628"
 
 
 def comptes_vierges():
     corps = bytes(30)
-    empreinte = hashlib.sha256(b"NovaAuth/comptes/2" + struct.pack("<QQ", 0, len(corps)) + corps).digest()
-    b = (b"NVCPT002" + struct.pack("<QI", 0, len(corps)) + empreinte + corps).ljust(2 * EMPLACEMENT, b"\0")
+    empreinte = hashlib.sha256(b"NovaAuth/comptes/3" + struct.pack("<QQ", 0, len(corps)) + corps).digest()
+    b = (b"NVCPT003" + struct.pack("<QI", 0, len(corps)) + empreinte + corps).ljust(2 * EMPLACEMENT, b"\0")
     support.require(hashlib.sha256(b).hexdigest() == VIERGE, "Partition des comptes hors format")
     return b
 

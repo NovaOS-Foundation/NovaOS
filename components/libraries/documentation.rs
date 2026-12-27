@@ -221,10 +221,28 @@ const MARGIN: usize = 5;
 const TAG_MAX: usize = 28;
 
 pub fn lookup(name: &str) -> Option<&'static Page> {
-    PAGES.iter().find(|p| p.name == name)
+    search(&[name]).map(|(page, _)| page)
+}
+/// Page désignée par les arguments de `man`, et la sous-commande qui suit. Un numéro de
+/// section peut précéder le nom : « man 5 crontab ».
+pub fn search<'a, 'b>(args: &'a [&'b str]) -> Option<(&'static Page, &'a [&'b str])> {
+    let (first, rest) = args.split_first()?;
+    let section = Some(*first).filter(|s| s.len() == 1 && s.as_bytes()[0].is_ascii_digit());
+    let (name, rest) = if section.is_some() { rest.split_first()? } else { (first, rest) };
+    let name = if *name == "crond" { "cron" } else { name };
+    let page = PAGES.iter().find(|p| match section {
+        Some(section) => p.title() == (name, section),
+        None => p.name == name || p.title().0 == name,
+    })?;
+    Some((page, rest))
 }
 
 impl Page {
+    /// Nom affiché et section. Hors des commandes générales, `name` finit par sa section.
+    fn title(&self) -> (&'static str, &'static str) {
+        self.name.split_once('.').unwrap_or((self.name, "1"))
+    }
+
     fn component(&self) -> String {
         format!("{} {}", if self.provider == "nova-cli" { "nova-cli" } else { "nsh" }, env!("CARGO_PKG_VERSION"))
     }
@@ -256,20 +274,25 @@ impl Page {
             _ => Some(self.topic(path)?),
         };
         let mut page = Layout { lines: Vec::new(), width: width.max(20), lang };
-        let title = format!("{}(1)", self.name.to_uppercase());
-        page.title(&title, lang.select("General Commands Manual", "Manuel général des commandes"), &title);
+        let (own, section) = self.title();
+        let title = format!("{}({section})", own.to_uppercase());
+        page.title(&title, match section {
+            "5" => lang.select("File Formats Manual", "Manuel des formats de fichiers"),
+            "8" => lang.select("System Manager's Manual", "Manuel de l’administrateur"),
+            _ => lang.select("General Commands Manual", "Manuel général des commandes"),
+        }, &title);
 
         page.section(lang.select("NAME", "NOM"));
         let (name, summary) = match topic {
-            None => (String::from(self.name), self.summary),
-            Some((_, text)) => (format!("{} {}", self.name, path.join(" ")), *text),
+            None => (String::from(own), self.summary),
+            Some((_, text)) => (format!("{} {}", own, path.join(" ")), *text),
         };
         page.paragraph(&format!("‹{name}› — {}", summary.get(lang)), MARGIN);
 
         page.section("SYNOPSIS");
         match topic {
-            None => self.synopsis.get(lang).lines().for_each(|form| page.synopsis(form, self.name)),
-            Some((tag, _)) => page.synopsis(&format!("{} {}", self.name, tag.get(lang)), self.name),
+            None => self.synopsis.get(lang).lines().for_each(|form| page.synopsis(form, own)),
+            Some((tag, _)) => page.synopsis(&format!("{} {}", own, tag.get(lang)), own),
         }
 
         page.section("DESCRIPTION");

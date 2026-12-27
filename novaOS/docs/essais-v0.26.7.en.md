@@ -16,6 +16,8 @@ On 27 December 2026, Théo tried this version's image on the Dynabook. **Success
 
 The same day, the image was also tried on the MSI. **Successful**: the files written on the Dynabook are found there.
 
+After these trials, Windows starts and works as before.
+
 ## Tried under QEMU
 
 x86_64, full key image, screen read back sign by sign. Every boot uses the same copy of the key and ends like a pulled plug. The whole key is then searched.

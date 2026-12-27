@@ -1,5 +1,19 @@
 # Journal des versions
 
+## NovaOS v0.26.8 — tâches planifiées de chaque utilisateur
+
+[Utilisation, comparaison avec cronie et limites](novaOS/docs/taches-v0.26.8.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.8.md) · [English](novaOS/docs/essais-v0.26.8.en.md)
+
+Cette version réalise la phase 0.24.3.
+
+- **Chaque compte planifie ses tâches avec `crontab`**, avec les options, le format et les messages de cronie 1.7.1. Elles passent même si personne n’est connecté, dès que la clé est ouverte.
+- **Une tâche a les droits que son compte a au moment où elle démarre**, jamais ceux d’un administrateur. Elle n’ouvre aucune donnée surprotégée. Personne ne lit la table d’un autre compte, sauf un administrateur, et le journal de sécurité le montre.
+- La sortie de chaque tâche est dans `/var/log/cron`, que seul son compte peut lire.
+- **Windows+L et Ctrl+Alt+L verrouillent l’écran, Ctrl+L l’efface.**
+- **Les pages de manuel sont refaites**, avec titres, retraits, gras et souligné. À l’écran du PC, elles sont en français au départ.
+- `vi` termine la dernière ligne par un saut de ligne.
+- **Limites.** Les tâches passent une par une. `nsh` les exécute, sans redirection. Aucun courrier n’est envoyé. Une clé de la 0.26.7 n’est pas convertie.
+
 ## NovaOS v0.26.7 — fichiers chiffrés et données surprotégées
 
 [Utilisation, règles et limites](novaOS/docs/chiffrement-v0.26.7.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.7.md) · [English](novaOS/docs/essais-v0.26.7.en.md)

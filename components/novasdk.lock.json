@@ -1,6 +1,6 @@
 {
-  "commit": "d26890dde4df337ad6b0c28331b3604f85de32ad",
-  "current_sha256": "43ebc55e707fa836724fddf668cb86d0590b3b0f980cd68ec7105a3e9f8228a6",
+  "commit": "2888da313e6cb217b016bdfe85b66f3071c80a62",
+  "current_sha256": "c2a7c5e85caa235abdd3adcb226356e631a660eaa9486faad697b3b5d73aa646",
   "dependencies": {
     "novacoreutils.lock.json": "4d54b5b0ef2fcbe0881de178cd4fca254d8290b46fb08a8690afc3424899d239",
     "novafs.lock.json": "f9a0c32915b7892b8b49c850c306c8d0d2c06aedee1332e291045f3b8505feec"
@@ -229,10 +229,10 @@
       "sha256": "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c"
     },
     "novaOS/abi/terminal.rs": {
-      "blob": "606a5e7d554f6527cb9af7f9aa77085684b784a4",
-      "bytes": 6351,
+      "blob": "8dc4f777c5ee49449bc9dd2d8e64adad6fdadb64",
+      "bytes": 8310,
       "mode": "100644",
-      "sha256": "ad2b5afd7e41db5f7e4cbab87e5fd3c777102290da2ec608bca325aeca72ecd3"
+      "sha256": "4d2d325444ea93021e6f968dd7f5b18cd80f6ca7e4d44948ec988dbef114bd66"
     },
     "novaOS/abi/tmp.rs": {
       "blob": "3f84c942292ac46ef17601f56625172d5c7c6569",
@@ -247,10 +247,10 @@
       "sha256": "cbf6a9bc0dbabf9994901e5ac4d82d078a1981156db61841d328ff46e0687c54"
     },
     "novaOS/docs/abi.md": {
-      "blob": "1ca496c55b77bd00aeb50ee8f34db325f4ec960f",
-      "bytes": 14943,
+      "blob": "a079de729a3d3099cd57244e476115302dcc6cd6",
+      "bytes": 15877,
       "mode": "100644",
-      "sha256": "99c6c78cb2d7161b940d112a4869ca3f04b50411c1a13547e0d04e70f0ee8f82"
+      "sha256": "c6ef53b0dd6bef81248dc4450cc00f914b5367694d96d8ab2436a81a6b95a4a1"
     },
     "novaOS/docs/alea-v0.25.1.en.md": {
       "blob": "90e53c6cafa6a339049e1eada2e109af46a65829",
@@ -427,10 +427,10 @@
       "sha256": "10956e1668a2819c9c4a10fe60c2bc2264235c8b3090ec238f7fe1653ec00044"
     },
     "novaOS/docs/registre-abi.md": {
-      "blob": "666ee9394af48f5718c35225f3f076b4dff060cb",
+      "blob": "e75087eb759ec195f0fd947af488d5102c8ecbe4",
       "bytes": 37500,
       "mode": "100644",
-      "sha256": "c504efab1b6917c7280866a8a9442c2f29928d6dcda927dd90ed7aa946712f5b"
+      "sha256": "8a9317876b7ae65acc0a2555ca53e9aea6ead41d4a07b0c67587d401b0cdf26e"
     },
     "novaOS/docs/rust-sdk-phase2-v0.20.0.md": {
       "blob": "c3fc8babd65943490ab942aba22f6a0781d1ed50",
@@ -835,5 +835,5 @@
   "projection_tree": "2fd2b34ae206abd3e5579468eb5fdb3a92deccc1",
   "repository": "https://github.com/NovaOS-Foundation/NovaSDK.git",
   "source": "ba398f73d57c37738fabfc0e0f1fae6bbee55532",
-  "tree": "951bf7a3e04e82f687aaeff8d511054bfb58c86b"
+  "tree": "1857e1f65cb7a0994805a08371775a793ab3f9d5"
 }

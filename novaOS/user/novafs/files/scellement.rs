@@ -8,7 +8,7 @@ use zeroize::Zeroize;
 
 #[allow(dead_code)]
 #[path = "../../novaauth/service-comptes/fil.rs"]
-mod fil;
+pub(super) mod fil;
 #[allow(dead_code)]
 #[path = "../../../abi/block.rs"]
 mod block;
@@ -45,6 +45,9 @@ pub(super) fn cles() -> novafs::Result<droits::Cles> {
     let mot = |i| rt::identite(fil::C_FICHIERS - 32 + i);
     let mut cle = [0; 32];
     cle.chunks_exact_mut(8).enumerate().for_each(|(i, o)| o.copy_from_slice(&mot(i).to_le_bytes()));
+    if cle == [0; 32] && mot(4) == fil::VEILLE {
+        return droits::Cles::sans(alea);
+    }
     let reste = mot(4).to_le_bytes();
     if cle == [0; 32] || reste[4] > 1 || reste[5..] != [0; 3] {
         return Err(Error::ReadOnly);
@@ -59,7 +62,7 @@ impl Etat {
         self.portail = rt::identite(fil::C_FICHIERS - 32 + 5);
         Ok(())
     }
-    fn appel(&self, op: u32, detail: u32, adresse: u64) -> rt::Result<u64> {
+    pub(super) fn appel(&self, op: u32, detail: u32, adresse: u64) -> rt::Result<u64> {
         rt::value(rt::call(block::PORTAL, self.portail, u64::from(op) << 32 | u64::from(detail), adresse))
     }
 }

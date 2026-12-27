@@ -24,8 +24,8 @@ def notices(target, destination, *, relais=False):
     packages = {}
     projects = [(manifest, target), (components / "Cargo.toml", target)]
     if target == "x86_64-unknown-none":
-        # Le service des comptes n'est que dans le noyau du PC.
-        projects.append((root / "user/novaauth/service-comptes/Cargo.toml", target))
+        # Le service des comptes et celui des tâches ne sont que dans le noyau du PC.
+        projects += [(root / "user/novaauth" / service / "Cargo.toml", target) for service in ("service-comptes", "service-cron")]
     if relais:
         projects.append((root / "boot/relais-bootid/Cargo.toml", "aarch64-unknown-uefi"))
     # Le rustc de la chaîne épinglée, pas celui du PATH (Homebrew stable).
@@ -42,7 +42,7 @@ def notices(target, destination, *, relais=False):
         folder = Path(package["manifest_path"]).parent
         files = sorted(p for p in folder.iterdir() if p.is_file()
                        and p.name.upper().startswith(("LICENSE", "COPYRIGHT", "NOTICE")))
-        if package["name"] in ("novaos-storage", "relais-bootid", "nova-system", "novaos-comptes", "novaos-service-comptes"):
+        if package["name"] in ("novaos-storage", "relais-bootid", "nova-system", "novaos-comptes", "novaos-service-comptes", "novaos-cron", "novaos-service-cron"):
             files.append(root / "LICENSE")
         if package["name"] == "r-efi":
             files.append(folder / "AUTHORS")  # Contient les notices amont complètes.

@@ -159,6 +159,7 @@ struct Session<'a, 'b> {
     cache: Option<cache_store::Store>,
     configuration: configuration::State,
     journal: journal::State,
+    taches: tache::Etat,
 }
 fn shape(ok: bool) -> rt::Result<()> {
     if ok { Ok(()) } else { Err(rt::BAD_ARGUMENT) }
@@ -257,7 +258,9 @@ impl Session<'_, '_> {
             let qui = droits::Identite::lire(rt::identite).ok_or(rt::DENIED)?;
             let mut d = droits::Droits::ouvrir(&mut fs, qui, scellement::cles().map_err(error)?).map_err(error)?;
             self.scellement.ouvrir()?;
-            self.chez_soi = Some(d.chez_soi(&mut fs).map_err(error)?);
+            if !d.cles.absentes() {
+                self.chez_soi = Some(d.chez_soi(&mut fs).map_err(error)?);
+            }
             self.droits = Some(d);
         }
         self.fs = Some(fs);
@@ -715,6 +718,7 @@ mod journal_store;
 mod journal;
 mod temporary;
 mod tmp_store;
+mod tache;
 #[cfg(feature = "transactions-t3")]
 mod transactions;
 
@@ -723,11 +727,19 @@ impl Session<'_, '_> {
     /// Deux lots indépendants de huit. Une file pleine n'empêche pas de
     /// sonder l'autre, y compris pendant l'édition sur un canal délégué.
     fn serve_private(&mut self, rx:u64) -> rt::Result<bool> {
-        let tmp_busy=self.serve_tmp(rx)?;
+        // Une écriture en préparation dans la session n'est pas celle d'un programme lancé par
+        // une tâche : elle n'empêche ni de le lancer, ni de le servir.
+        let ecart = if self.droits.is_some() { self.pending.take() } else { None };
+        let tmp = self.serve_tmp(rx);
+        if ecart.is_some() {
+            self.pending = ecart;
+        }
+        let tmp_busy = tmp?;
         let cache_busy=self.serve_cache(rx)?;
         let config_busy = self.serve_configuration()?;
         let journal_busy = self.serve_journal()?;
-        Ok(tmp_busy || cache_busy || config_busy || journal_busy)
+        let tache_busy = self.servir_tache()?;
+        Ok(tmp_busy || cache_busy || config_busy || journal_busy || tache_busy)
     }
 
     fn read_page(
@@ -797,6 +809,7 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
         cache: None,
         configuration: configuration::State::default(),
         journal: journal::State::default(),
+        taches: tache::Etat::default(),
         #[cfg(feature = "transactions-t3")]
         tx: transactions::Transactions::default(),
         temporary: temporary::Views::new(matches!(rt::config(1), 41 | 42)),
@@ -902,7 +915,7 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
         } else if pair {
             1
         } else if rt::config(14) != 0 || rt::config(16) != 0 {
-            8
+            s.attente()
         } else {
             15000
         };
@@ -1105,6 +1118,7 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
             cleanup?;
         }
         if done && other.is_none_or(|c| c.closed) {
+            s.finir_taches();
             if s.temporary.enabled {
                 s.finish_tmp(ports[i].0)?;
             }
