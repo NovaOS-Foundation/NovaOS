@@ -2,7 +2,16 @@
 
 [Français](essais-v0.26.5.md) · [Changelog](../../CHANGELOG.md) · [PC accounts, in French](comptes-v0.26.5.md) · [0.26.4 trials](essais-v0.26.4.en.md)
 
-As of 27 December 2026. **This version has not been tried on a PC yet.**
+As of 27 December 2026.
+
+## Tried on a PC
+
+On 27 December 2026, a first image of this version was tried on the Dynabook: first account created, trial passed, Windows still starts. Two remarks were fixed afterwards:
+
+- the password is asked below the command, no longer at the top of the screen;
+- creating an account computes one hash less, and a write only touches the blocks that change.
+
+**The corrected image has not been tried on a PC yet.**
 
 ## Tried under QEMU
 
@@ -32,7 +41,7 @@ On the build computer: 19 trials of the accounts library, including a power cut 
 
 ## Not tried
 
-- this version on a real PC, including writing to a real key and screen speed in 1920 × 1080;
+- the corrected image on a real PC, including how long the check takes;
 - typing a password on a USB keyboard;
 - a key removed during a write: covered on the build computer only;
 - the other serial port benches, not replayed for this version;

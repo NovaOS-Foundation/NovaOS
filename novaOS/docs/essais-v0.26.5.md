@@ -2,7 +2,16 @@
 
 [English](essais-v0.26.5.en.md) · [Journal des versions](../../CHANGELOG.md) · [Comptes d'un PC](comptes-v0.26.5.md) · [Essais de la 0.26.4](essais-v0.26.4.md)
 
-État au 27 décembre 2026. **Cette version n'a pas encore été essayée sur PC.**
+État au 27 décembre 2026.
+
+## Essayé sur PC
+
+Le 27 décembre 2026, une première image de cette version a été essayée sur le Dynabook : premier compte créé, essai concluant, Windows démarre toujours. Deux remarques ont été corrigées ensuite :
+
+- le mot de passe est demandé sous la commande, et non plus en haut de l'écran ;
+- la création d'un compte calcule une empreinte de moins, et une écriture ne touche que les blocs qui changent.
+
+**L'image corrigée n'a pas encore été essayée sur PC.**
 
 ## Essayé sous QEMU
 
@@ -32,7 +41,7 @@ Sur l'ordinateur de compilation : 19 essais de la bibliothèque des comptes, don
 
 ## Non essayé
 
-- cette version sur un PC réel, dont l'écriture sur une vraie clé et la vitesse de l'écran en 1920 × 1080 ;
+- l'image corrigée sur un PC réel, dont la durée de la vérification ;
 - la saisie d'un mot de passe au clavier USB ;
 - une clé retirée pendant une écriture : couvert sur l'ordinateur de compilation seulement ;
 - les autres bancs du port série, non rejoués pour cette version ;

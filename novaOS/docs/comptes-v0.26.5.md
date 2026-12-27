@@ -8,7 +8,7 @@ Les comptes sont gardés sur la clé USB de démarrage, dans la partition `NOVAC
 
 1. Démarrer le PC sur la clé.
 2. Appuyer sur Ctrl+O quand l'écran le propose : la clé des comptes s'ouvre.
-3. Taper `useradd theo`, puis deux fois le mot de passe, demandé en haut de l'écran.
+3. Taper `useradd theo`, puis deux fois le mot de passe, demandé sous la commande.
 
 Ce premier compte est administrateur, et connecté aussitôt :
 
@@ -40,7 +40,8 @@ Un nom a 32 caractères au plus : minuscules, chiffres et `-`. Un mot de passe a
 
 ## Règles de sécurité
 
-- **`nsh` et les programmes ne voient jamais un mot de passe.** Le noyau le fait saisir sur la première ligne de l'écran, avec des étoiles, et le remet à un seul service.
+- **`nsh` et les programmes ne voient jamais un mot de passe.** Le noyau le fait saisir, avec des étoiles, et le remet à un seul service.
+- **Pendant une vraie saisie, le haut de l'écran affiche « Saisie protégée par NovaOS ».** Une commande ne peut pas écrire à cet endroit. Sans cette ligne, ne pas taper son mot de passe.
 - Ce service tourne sans privilège. Il n'atteint ni les fichiers, ni l'écran, ni le clavier, ni le réseau.
 - La clé ne garde que des empreintes Argon2id : 64 Mio, trois passes, un sel par compte.
 - Après trois erreurs, l'attente double à chaque essai. Un nom inconnu reçoit la même réponse, après le même calcul.
@@ -53,6 +54,7 @@ Un nom a 32 caractères au plus : minuscules, chiffres et `-`. Un mot de passe a
 
 ## Limites
 
+- Un programme en plein écran, comme `vi`, dispose de tout l'écran : il pourrait imiter le témoin. Ne taper son mot de passe que depuis l'invite de `nsh`.
 - **Les fichiers ne sont pas séparés entre utilisateurs.** Le disque est en mémoire, commun à toutes les sessions, et perdu à l'arrêt. Les droits sur les fichiers viendront avec la 0.24.1.
 - **Écrire une nouvelle image sur la clé efface les comptes.**
 - Qui prend la clé peut la copier, essayer des mots de passe ailleurs, ou y remettre d'anciens comptes. NovaOS ne le détecte pas.

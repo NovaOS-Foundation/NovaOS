@@ -3,14 +3,14 @@
     "metadata": {},
     "sha256": "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6"
   },
-  "commit": "ead85d27348227f3cc5500f8672598067f462769",
+  "commit": "b8c8b124615cbb2865c155b2c32c2a3fedbe30aa",
   "files": {
     "components/shell/accounts.rs": {
-      "blob": "a914a80f4224bba859b066260c895c1ead6b9149",
-      "bytes": 8995,
+      "blob": "00365e230de712bcb622cd81eecf5bf2139cf038",
+      "bytes": 8975,
       "mode": "100644",
       "role": "shell",
-      "sha256": "22596e6e5525324e14f454cafa4f5a0b518d6815604c306af6949c41e5105b7f"
+      "sha256": "e17f4e56f87d2e189f3dfcf1b438f8eb94240bd8e0ac7001e9277fd64f000945"
     },
     "components/shell/aliases.rs": {
       "blob": "33c2e56baf814d6fb881dff0894d18976a68ef3e",
@@ -453,7 +453,20 @@
         }
       },
       "tree": "a5f796df3e607f697f037e59dc31db1da95d7603"
+    },
+    {
+      "commit": "ead85d27348227f3cc5500f8672598067f462769",
+      "previous": {
+        "components/shell/accounts.rs": {
+          "blob": "a914a80f4224bba859b066260c895c1ead6b9149",
+          "bytes": 8995,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "22596e6e5525324e14f454cafa4f5a0b518d6815604c306af6949c41e5105b7f"
+        }
+      },
+      "tree": "99251d7ffaa3d324880d4436d6ebcdc342c04d97"
     }
   ],
-  "tree": "99251d7ffaa3d324880d4436d6ebcdc342c04d97"
+  "tree": "9672b8acd82e1aebfeae5206c48e920072db8b74"
 }

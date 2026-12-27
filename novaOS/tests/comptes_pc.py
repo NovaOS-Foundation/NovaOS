@@ -25,10 +25,11 @@ def dire(texte):
 
 class Poste(PC):
     def secret(self, question, mot):
-        """Le noyau pose la question en haut de l'écran et ne montre que des étoiles."""
-        self.attendre(rf"\A.*\n+{question}\s*$", 60)
+        """Le noyau pose la question sous la commande, avec son témoin en haut de l'écran."""
+        temoin = r"\A.*\nSaisie protégée par NovaOS : .*\n(.*\n)*-> . .*\n"
+        self.attendre(rf"{temoin}{question} _?\s*\Z", 60)
         self.taper(mot)
-        self.attendre(rf"\A.*\n+{question} \*{{{len(mot)}}}$")
+        self.attendre(rf"{temoin}{question} \*{{{len(mot)}}}_?\s*\Z")
         if mot in self.ecran():
             raise Echec("mot de passe visible")
         self.touche("ret")
@@ -89,7 +90,7 @@ def premier_demarrage(m):
     dire("second compte, groupe et nouveau mot de passe")
     # Une saisie abandonnée ne laisse rien.
     m.taper("passwd\n")
-    m.attendre(r"Mot de passe actuel de theo :$")
+    m.attendre(r"-> # passwd\nMot de passe actuel de theo : _?\s*\Z")
     m.taper(THEO)
     m.touche("esc")
     m.attendre(r"-> # passwd\nabandonné\nnsh> _")
@@ -110,7 +111,7 @@ def second_demarrage(m):
     m.taper("clear\n")
     m.taper("audit\n")
     m.attendre(r"premier compte  theo\n(.*\n)*.*connexion  theo\n(.*\n)*.*compte créé  lea  par theo\n.*groupe créé  projet  par theo\n"
-               r".*ajouté à un groupe  lea  par theo\n.*mot de passe changé  theo\n.*connexion  theo\n.*déconnexion  theo\n"
+               r".*ajouté à un groupe  lea  par theo\n.*mot de passe changé  theo\n.*déconnexion  theo\n"
                r".*mots de passe faux  theo\n.*connexion  theo\nnsh> _")
     dire("journal de sécurité complet")
     verrou_et_cle(m)
