@@ -29,6 +29,7 @@ TOUCHES = {c: (c,) for c in "bcdefghijklnoprstuvxy"}
 TOUCHES |= {"a": ("q",), "q": ("a",), "z": ("w",), "w": ("z",), "m": ("semicolon",), " ": ("spc",), "\n": ("ret",), "\x1b": ("esc",),
             ",": ("m",), ";": ("comma",), ":": ("dot",), "!": ("slash",), ".": ("shift", "comma"), "/": ("shift", "dot"),
             "|": ("alt_r", "6")}
+TOUCHES |= {c.upper(): ("shift", *TOUCHES[c]) for c in "ionu"}
 TOUCHES |= {c: (k,) for c, k in zip("&é\"'(-è_çà", "1234567890")} | {k: ("shift", k) for k in "1234567890"}
 
 
@@ -183,17 +184,36 @@ def essai(m, usb, avis):
     m.taper(":wq!\n")
     m.attendre(r"\ANovaOS v(.*\n)+nsh> vi essai.txt\nnsh> _\s*\Z")
     m.commande("cat essai.txt", "bonjour\nmonde\n")
-    # Rien n'est remplacé, même avec « ! » ; sans modification, « wq » quitte.
+    # Le fichier ouvert est remplacé, avec ou sans « ! ».
+    for ordre, lettre in (("wq", "a"), ("wq!", "b"), ("x", "c"), ("x!", "d")):
+        m.taper("vi essai.txt\n")
+        m.attendre(r"\A.onjour\nmonde\n~\n")
+        m.taper(f"xi{lettre}\x1b:{ordre}\n")
+        m.attendre(r"nsh> vi essai.txt\nnsh> _\s*\Z")
+        m.commande("cat essai.txt", f"{lettre}onjour\nmonde\n")
     m.taper("vi essai.txt\n")
-    m.attendre(r"\Abonjour\nmonde\n~\n")
-    m.taper("x")
-    for ordre in ("w", "w!", "wq", "wq!", "x"):
-        m.taper(f":{ordre}\n")
-        m.attendre(r"\Aonjour\n(.*\n)+fichier existant : remplacement refusé")
-        m.taper("j")  # Efface le message.
-        m.attendre(r"\[modifié\] 2:1\s*\Z")
-    m.taper(":q!\n")
-    m.commande("cat essai.txt", "bonjour\nmonde\n")
+    m.attendre(r"\Adonjour\nmonde\n~\n")
+    for ordre, lettre in (("w", "e"), ("w!", "f")):
+        m.taper(f"i{lettre}\x1b:{ordre}\n")
+        m.attendre("fichier enregistré")
+    m.taper(":q\n")
+    m.commande("cat essai.txt", "fedonjour\nmonde\n")
+    # Un autre fichier existant demande « ! », puis OUI.
+    m.commande("cp bienvenue.txt copie.txt")
+    m.taper("vi essai.txt\n")
+    m.attendre(r"\Afedonjour\n")
+    m.taper(":w copie.txt\n")
+    m.attendre("fichier existant : ajouter ! pour le remplacer")
+    m.taper(":w! copie.txt\n")
+    m.attendre(r"remplacer le fichier existant « copie.txt » \? Saisir OUI")
+    m.taper("NON\n")
+    m.attendre("destination non autorisée")
+    m.taper(":w! copie.txt\n")
+    m.attendre(r"remplacer le fichier existant « copie.txt » \? Saisir OUI")
+    m.taper("OUI\n")
+    m.attendre("fichier enregistré")
+    m.taper(":q\n")
+    m.commande("cat copie.txt", "fedonjour\nmonde\n")
     m.taper("vi deux.txt\n")
     m.attendre(r"\[nouveau\] 1:1")
     m.taper("ia\x1b:w!\n")
@@ -218,7 +238,7 @@ def essai(m, usb, avis):
     for n in range(4):
         m.taper("exit\n")
         m.attendre(r"Nouvelle session\.\nnsh> _")
-        m.commande("cat essai.txt", "bonjour\nmonde\n")
+        m.commande("cat essai.txt", "fedonjour\nmonde\n")
     journal = (m.d / "com1").read_text(errors="replace")
     libres = [int(x) for x in re.findall(r"phase=services_admis .* libres=(\d+)", journal)]
     # Relevé pendant le lancement : quelques dizaines de pages varient d'une session à

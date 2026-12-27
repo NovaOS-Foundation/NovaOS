@@ -99,7 +99,7 @@ def publier(c, nom, destination, coupure, observer=None, mesurer_cpu=None, horod
     succes = "fichier enregistré"
     repere = "COUPURE groupe " + coupure if coupure else succes
     reponses = (succes, "erreur d’E/S", "publication incertaine", "capacité révoquée",
-                "échec de l’opération", "destination non autorisée")
+                "échec de l’opération", "espace insuffisant", "destination non autorisée")
     marque = c.attendre_une(reponses + ((repere,) if coupure else ()), 180)
     if marque != repere:
         raise RuntimeError(f"Sauvegarde UTM de {nom} vers {destination} : {marque}")

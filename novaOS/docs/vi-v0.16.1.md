@@ -1,5 +1,7 @@
 # NovaOS v0.16.1 — Tester vi
 
+Depuis la 0.26.3, `vi` peut aussi remplacer un fichier existant. Les refus décrits ici valent pour cette version ancienne. [Règles actuelles](vi-v0.26.3.md)
+
 Les essais historiques ci-dessous qualifient le tampon et le stockage. Le défaut de défilement observé dans la fenêtre Terminal UTM est corrigé en v0.16.2. [Image, procédure et captures du rendu corrigé](vi-v0.16.2.md)
 
 ## Essai au terminal

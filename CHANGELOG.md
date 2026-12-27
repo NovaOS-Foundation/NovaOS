@@ -1,5 +1,18 @@
 # Journal des versions
 
+## NovaOS v0.26.3 — `vi` enregistre par-dessus un fichier existant
+
+[Règles et limites](novaOS/docs/vi-v0.26.3.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.3.md) · [English](novaOS/docs/essais-v0.26.3.en.md)
+
+- `:w`, `:wq` et `:x`, avec ou sans `!`, remplacent le fichier ouvert. Avant, il fallait choisir un autre nom.
+- **L’ancien fichier reste entier jusqu’à ce que le nouveau soit prêt.** NovaFS écrit le nouveau à part, puis change le nom en une seule fois. Une coupure laisse l’un ou l’autre, jamais un mélange.
+- `:w! nom` remplace un autre fichier existant, après `OUI`. `:w nom` le refuse.
+- Un fichier changé par un autre programme pendant l’édition n’est jamais écrasé, même avec `!`.
+- Un disque plein est annoncé par « espace insuffisant ».
+- SDK 0.2.3 : le contrat des fichiers décrit la nouvelle portée `SELECT_REPLACE`. Les applications faites avec la 0.2.2 n’ont pas à être reconstruites. L’ABI native et le format du disque ne changent pas.
+- La notice de licence de l’image donne maintenant l’adresse publique des sources exactes de NovaFS. L’ancienne menait à un dépôt devenu privé.
+- **Limites.** `cp` et `mv` refusent toujours un nom occupé. Il faut la place des deux fichiers à la fois.
+
 ## NovaOS v0.26.2 — `nsh` à l’écran du PC
 
 `nsh` et ses commandes dans le noyau ordinaire des PC x86_64, avec l’écran et les claviers du PC. [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.2.md) · [English](novaOS/docs/essais-v0.26.2.en.md)

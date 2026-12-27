@@ -149,7 +149,7 @@ def observer(archive, arch, secteur, qualification, dossier, id_essai, remontage
                             envoyer(morceau.encode())
                             t.until(f"source [modifié] 2:{i + len(morceau) + 1}".encode())
                         envoyer(b"\x1b:w copieaudit\r")
-                    erreurs = [s.encode() for s in ("échec de l’opération", "destination non autorisée",
+                    erreurs = [s.encode() for s in ("échec de l’opération", "espace insuffisant", "destination non autorisée",
                                                        "argument invalide", "capacité révoquée",
                                                        "issue de sauvegarde incertaine", "modifications non sauvegardées")]
                     question = b"Saisir OUI puis "

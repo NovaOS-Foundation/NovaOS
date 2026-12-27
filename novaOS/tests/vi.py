@@ -91,9 +91,13 @@ def trial(arch, sector, folder):
         send("/été\rn")
         wait("trouvé")
         send("0aX\x08Y\x1b:w\r")
-        wait("remplacement refusé")
+        wait("fichier enregistré")
         send(":w occupe\r")
-        wait("remplacement refusé")
+        wait("ajouter ! pour le remplacer")
+        send(":w! occupe\r")
+        wait("remplacer le fichier existant « occupe » ? Saisir OUI puis Entrée : ")
+        send("NON\r")
+        wait("destination non autorisée")
         send(":w /../intrus\r")
         wait("destination non autorisée")
         send(":w d/copie\r")
@@ -104,11 +108,11 @@ def trial(arch, sector, folder):
         wait("Saisir OUI puis Entrée : ")
         send("OUI\r\n")
         wait("fichier enregistré")
-        send("iX\x1b:wq\r")
-        wait("remplacement refusé")
-        send(":q\r")
+        send("iX\x1b:w\r")
+        wait("fichier enregistré")
+        send("aZ\x1b:q\r")
         wait("modifications non sauvegardées")
-        send("u")
+        send("uu")
         leave(":x")
 
         open_vi("vi vide")
@@ -156,7 +160,7 @@ def trial(arch, sector, folder):
         leave(":q")
         open_vi("@probe vi-concurrence")
         send("iprive\x1b:w\r")
-        wait("remplacement refusé")
+        wait("ajouter ! pour le remplacer")
         leave(":q!")
         t.exit()
 
@@ -171,7 +175,7 @@ def trial(arch, sector, folder):
             return subprocess.check_output([HOST, cmd, "1024", str(sector), *args], stdin=raw)
 
     expected = {"/frontiere": FRONTIERE, "/tronque": FRONTIERE[:-1], "/nul": b"a\0b",
-                "/source": SOURCE, "/d/copie": "premier\r\néYté\nfin".encode(),
+                "/source": "premier\r\néYté\nfin".encode(), "/d/copie": "premier\r\néYté\nfin".encode(),
                 "/occupe": b"protege", "/vide": b"", "/long": b"L"*8192,
                 "/d/long-copie": b"L"*8192+b"X", "/neuf": b"",
                 "/d/script.nsh": script.encode(), "/vi-essai.nsh": b"tiers\n",

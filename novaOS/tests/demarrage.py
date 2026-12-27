@@ -14,16 +14,16 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BANNER = b"NovaOS v0.26.2\r\n"
+BANNER = b"NovaOS v0.26.3\r\n"
 # Captures PPM intégrales vérifiées visuellement en 800 × 600.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "session": "a7511f017cae0c7b3562915ed226d2458606b5217858d25066afac966cae1ab5",
-    "session-commande": "19a7a3aa9619ee29a7949dbb93f07f46ea19f10201bcf773e38aee7c8b131bf2",
-    "demarrage": "698440b528b2bf332d668ef5183f0e395a046cbd05998172aca5453d345c6153",
-    "composition": "97a4fa5b746363c981edec898d4f86e6b57bb60bb23ce24ec31e1749b44760a1",
-    "frappe": "5a6725c025c3a7c948a390fb5bc72682810e7f9e899305556733c742c9ddc838",
-    "saisie": "c6f24577f94ca55129565c55ce83d48a84c655ea9f6f844a72e4526029d7fba8",
+    "session": "ef5f2e0fac0a60d9b0671c13b1bf7a02ac5091a8180db1e627a0e54b7be415bc",
+    "session-commande": "4df42586828b6d8da7aac810962059f4116907d11979375fb7f404888ad7c5e7",
+    "demarrage": "1f76e50c32f099ddf79ba2a4d0b845715c65c11f577e43b6be903668b05fb05d",
+    "composition": "aa96213160a115266dff351a06cbb477b998755423238107b09e4ceb2aa0ca2f",
+    "frappe": "51e405f958cb5987340a4a77509e686e8bd5ff39560a6640dc28f3d1b5521294",
+    "saisie": "f2aecefd28b9756184f75b1c73e61df2061389ce16563786eb4a0942a8dfea0d",
 }
 
 

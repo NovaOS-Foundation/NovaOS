@@ -1,5 +1,7 @@
 # NovaOS v0.16.2 — Éditeur vi plein écran
 
+Depuis la 0.26.3, `vi` peut aussi remplacer un fichier existant. Les refus décrits ici valent pour cette version ancienne. [Règles actuelles](vi-v0.26.3.md)
+
 ## Installation dans UTM
 
 Sur un Mac Apple Silicon avec UTM 5.0.8 et `qemu-img`, exécuter ces commandes depuis la racine du dépôt. Elles créent une VM et un disque vierge de 64 Mio dans un nouveau répertoire. [Archive AArch64](../../distribution/images/novaos-0.16.2-utm-aarch64.tar.gz)

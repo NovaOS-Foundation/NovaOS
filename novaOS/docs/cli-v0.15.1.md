@@ -160,7 +160,7 @@ python3 scripts/paquet_installation.py construire "$NOVA_BUILD/fv" \
 
 ## Historique des audits du remplacement
 
-Les sections suivantes sont les rapports antérieurs à la consolidation de `nsh`. Les mentions de version distribuée et les demandes d’arbitrage y décrivent la situation au commit cité. La règle de refus d’un remplacement reste applicable dans v0.15.1.
+Les sections suivantes sont les rapports antérieurs à la consolidation de `nsh`. Les mentions de version distribuée et les demandes d’arbitrage y décrivent la situation au commit cité. La règle de refus d’un remplacement reste applicable dans v0.15.1. Depuis la 0.26.3, `vi` seul peut remplacer un fichier ; `cp` et `mv` gardent leur refus. [Remplacement par vi](vi-v0.26.3.md)
 
 Le 12 novembre 2026, la qualification a atteint la condition d’arrêt du §6 du mandat. Le remplacement d’un nom occupé requiert une opération que le moteur P9 et le service de fichiers n’exposent pas. La version distribuée lors de cet audit était NovaOS v0.15.0 avec NovaFS v0.9.13 P9. Les observations ci-dessous portent sur le commit `0f63772dd4ac7b40a21b61e9c36bfd6658282c06`, vérifié sur `main` propre avant l’essai.
 

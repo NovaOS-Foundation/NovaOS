@@ -8,6 +8,8 @@ pub(super) struct Target {
     name: String,
     kind: Kind,
     basename: String,
+    /// Ancien fichier épinglé par SELECT_REPLACE, le seul qui puisse perdre son nom.
+    replaced: Option<u64>,
 }
 
 pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
@@ -50,6 +52,7 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
             w::SELECT_COPY_TREE => w::ENUMERATE | w::FILE_READ,
             w::SELECT_NEW | w::SELECT_TOUCH => w::ADD | w::FILE_WRITE,
             w::SELECT_COPY_DEST => w::ADD | w::FILE_WRITE,
+            w::SELECT_REPLACE => w::ADD | w::REMOVE | w::FILE_WRITE,
             w::SELECT_FROM => w::MOVE | w::REMOVE,
             w::SELECT_TO => w::MOVE | w::ADD,
             _ => return Err(rt::BAD_ARGUMENT),
@@ -103,6 +106,15 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
         }
         (st.id, String::from(leaf), Kind::Directory)
     };
+    let replaced = if scope == w::SELECT_REPLACE {
+        let st = fs.lookup_at(id, &leaf).map_err(namespace::error)?;
+        if st.kind != Kind::File {
+            return Err(w::IS_DIR);
+        }
+        Some(st.id)
+    } else {
+        None
+    };
     let basename = if !leaf.is_empty() {
         leaf.clone()
     } else if scope == w::SELECT_FILE || scope == w::SELECT_COPY_TREE {
@@ -117,6 +129,7 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
         name: leaf,
         kind,
         basename,
+        replaced,
     });
     Ok(())
 }
@@ -126,7 +139,7 @@ pub(super) fn admit(c: &mut Client, targets: &[Target]) -> rt::Result<()> {
         .try_reserve(targets.len())
         .map_err(|_| rt::NO_MEMORY)?;
     if let [dest, src] = targets
-        && dest.scope == w::SELECT_NEW
+        && matches!(dest.scope, w::SELECT_NEW | w::SELECT_REPLACE)
         && src.scope == w::SELECT_FILE
     {
         c.copy_source = Some(2);
@@ -266,7 +279,12 @@ pub(super) fn execute(
         w::CREATE_NEW | w::TOUCH_SELECTED | w::MOVE_SELECTED | w::PUBLISH_COPY
     ) {
         let t = target.ok_or(rt::DENIED)?;
-        shape(q[4..8] == [0; 4] && q[24..] == [0; 104])?;
+        let body = if op == w::PUBLISH_COPY && t.replaced.is_some() {
+            40
+        } else {
+            24
+        };
+        shape(q[4..8] == [0; 4] && q[body..].iter().all(|&b| b == 0))?;
         if s.pending.is_some() {
             return Err(w::BUSY);
         }
@@ -277,7 +295,12 @@ pub(super) fn execute(
             None
         };
         match op {
-            w::CREATE_NEW if matches!(t.scope, w::SELECT_NEW | w::SELECT_COPY_DEST) => {
+            w::CREATE_NEW
+                if matches!(
+                    t.scope,
+                    w::SELECT_NEW | w::SELECT_COPY_DEST | w::SELECT_REPLACE
+                ) =>
+            {
                 if c.handles.len() >= 32 {
                     return Err(rt::LIMIT);
                 }
@@ -301,8 +324,15 @@ pub(super) fn execute(
                     return Err(w::BUSY);
                 }
                 match fs.lookup_at(t.id, &t.name) {
-                    Err(Error::NotFound) => {}
-                    Ok(_) => return Err(w::EXISTS),
+                    Err(Error::NotFound) if t.replaced.is_none() => {}
+                    Ok(st) if t.replaced == Some(st.id) => {
+                        // Rendre d'abord la place des fichiers déjà remplacés ou retirés.
+                        while fs.collection_pending().map_err(error)? {
+                            fs.collect().map_err(error)?;
+                        }
+                    }
+                    Ok(_) if t.replaced.is_none() => return Err(w::EXISTS),
+                    Ok(_) | Err(Error::NotFound) => return Err(rt::REVOKED),
                     Err(e) => return Err(namespace::error(e)),
                 }
                 let temp = alloc::format!(".nova-copie-{:016x}", fs.generation());
@@ -333,6 +363,33 @@ pub(super) fn execute(
                     return Err(rt::REVOKED);
                 }
                 fs.rename_at(*parent, name, t.id, &t.name)
+                    .map_err(namespace::error)?;
+                c.copy = None;
+                Ok(())
+            }
+            w::PUBLISH_COPY if t.scope == w::SELECT_REPLACE => {
+                shape(q[2] == 0)?;
+                let (parent, name, id) = c.copy.as_ref().ok_or(rt::BAD_ARGUMENT)?;
+                let new = fs.lookup_at(*parent, name).map_err(namespace::error)?;
+                let old = match fs.lookup_at(t.id, &t.name) {
+                    Err(Error::NotFound) => return Err(rt::REVOKED),
+                    r => r.map_err(namespace::error)?,
+                };
+                if *parent != t.id
+                    || new.id != *id
+                    || t.replaced != Some(old.id)
+                    || old.id != w::word(q, 24)
+                    || old.revision != w::word(q, 32)
+                {
+                    return Err(rt::REVOKED);
+                }
+                let entry = |name, st: novafs::Stat| novafs::Entry {
+                    parent: t.id,
+                    name,
+                    id: st.id,
+                    revision: st.revision,
+                };
+                fs.replace_file(entry(name, new), entry(&t.name, old))
                     .map_err(namespace::error)?;
                 c.copy = None;
                 Ok(())

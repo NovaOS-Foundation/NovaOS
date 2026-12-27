@@ -1,4 +1,4 @@
-# NovaOS v0.26.2
+# NovaOS v0.26.3
 
 Les sections ci-dessous qui citent v0.20.0 décrivent la livraison des phases Rust 1 et 2.
 
@@ -16,7 +16,7 @@ L’installateur AArch64 distribué en v0.17.0 prépare un disque VirtIO vierge 
 
 Depuis la racine du monorepo : `make -C novaOS ARCH=x86_64 block-test` ou `make -C novaOS ARCH=aarch64 block-test`. Pour un démarrage graphique avec une image raw existante : `make -C novaOS ARCH=x86_64 block-run IMAGE=/chemin/absolu/support.raw SECTOR=512` (AArch64 : `ARCH=aarch64`, secteur 512 ou 4096).
 
-Un noyau Rust `no_std` commun démarre depuis un CD UEFI avec Limine. En mode diagnostic sans disque, la cible x86_64 affiche `NovaOS v0.26.2`, écrit ses diagnostics sur COM1 et ouvre `nsh` sur un disque NovaFS en mémoire, perdu à l’arrêt. Cliquer dans la fenêtre QEMU pour lui donner le clavier. La cible AArch64 affiche la même bannière puis entre en veille. Les deux noyaux activent leurs propres tables de pages avant l’affichage.
+Un noyau Rust `no_std` commun démarre depuis un CD UEFI avec Limine. En mode diagnostic sans disque, la cible x86_64 affiche `NovaOS v0.26.3`, écrit ses diagnostics sur COM1 et ouvre `nsh` sur un disque NovaFS en mémoire, perdu à l’arrêt. Cliquer dans la fenêtre QEMU pour lui donner le clavier. La cible AArch64 affiche la même bannière puis entre en veille. Les deux noyaux activent leurs propres tables de pages avant l’affichage.
 
 Le tas superviseur fournit un allocateur global Rust commun à x86_64 et AArch64. Il engage ses premières pages à la demande. L’éditeur de ligne utilise désormais un `Vec<char>` réservé de manière faillible et conserve la limite de 128 caractères. [Fonctionnement et tests du tas](docs/tas.md)
 
@@ -59,7 +59,7 @@ make -C novaOS ARCH=aarch64 cli
 
 Depuis le terminal, `nsh fichier.nsh` lit un fichier du volume et `nsh -c 'echo "$$"'` affiche le PID du shell. Le disque installé contient `/verification.nsh`. [Grammaire, exemples et qualification](docs/nsh-scripts-v0.16.0.md)
 
-Pour écrire un script, ouvrir `vi bonjour.nsh`, appuyer sur `i`, saisir le texte, puis utiliser Échap et `:wq`. Pour un fichier existant, `:w autre-nom` demande confirmation au terminal et conserve l’original. En mode normal, `u` annule un groupe et Ctrl+R le rétablit. Sur grand fichier, la mention « lecture partielle » indique que les premières lignes sont déjà éditables, mais que le reste n’a pas encore été vérifié. En cas de conflit avec la source, la sauvegarde est refusée et le tampon reste ouvert. [Guide de vi](docs/vi-v0.16.2.md) · [Ouverture progressive](docs/vi-v0.16.4.md) · [Montage et sauvegarde](docs/es-v0.16.5.md)
+Pour écrire un script, ouvrir `vi bonjour.nsh`, appuyer sur `i`, saisir le texte, puis utiliser Échap et `:wq`. Pour un fichier existant, `:w` le remplace : l’ancien reste entier jusqu’à ce que le nouveau soit prêt. `:w autre-nom` demande confirmation au terminal et conserve l’original. Pour remplacer un autre fichier existant, saisir `:w! autre-nom` puis `OUI`. [Remplacement](docs/vi-v0.26.3.md) En mode normal, `u` annule un groupe et Ctrl+R le rétablit. Sur grand fichier, la mention « lecture partielle » indique que les premières lignes sont déjà éditables, mais que le reste n’a pas encore été vérifié. En cas de conflit avec la source, la sauvegarde est refusée et le tampon reste ouvert. [Guide de vi](docs/vi-v0.16.2.md) · [Ouverture progressive](docs/vi-v0.16.4.md) · [Montage et sauvegarde](docs/es-v0.16.5.md)
 
 Un nouveau volume de démonstration utilise le profil P9 et contient `/documents/exemple.txt`. Les commandes externes s’exécutent en Ring 3 ou EL0. `exit` ferme la session. Dans le terminal QEMU, Ctrl-A puis X quitte l’émulateur. [Commandes, droits et validation](docs/cli-v0.14.0.md)
 

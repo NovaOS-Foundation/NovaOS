@@ -65,6 +65,7 @@ pub fn reason(e: u64) -> &'static str {
         rt::NO_MEMORY => "mémoire insuffisante",
         w::UNSUPPORTED => "opération indisponible pour ce profil",
         w::EXISTS => "existe déjà",
+        w::FULL => "espace insuffisant",
         w::NOT_FOUND => "introuvable",
         w::IS_DIR => "est un répertoire",
         w::NOT_EMPTY => "répertoire non vide",

@@ -1,5 +1,7 @@
 # NovaOS v0.16.4 — Ouverture progressive de vi
 
+Depuis la 0.26.3, `vi` peut aussi remplacer un fichier existant. Les refus décrits ici valent pour cette version ancienne. [Règles actuelles](vi-v0.26.3.md)
+
 Le premier écran d’un grand fichier ne dépend plus de la lecture intégrale du document. Le shell épingle la source ; l’éditeur affiche sa première fenêtre, accepte une modification locale et peut quitter sans lire le reste. Une sauvegarde sous un **nom libre** valide aussi les octets restés sur disque. Un conflit laisse les modifications dans l’éditeur. Aucun droit de processus, appel système ou format NovaFS n’a changé.
 
 ## Cause et correction

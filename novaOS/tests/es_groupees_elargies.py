@@ -179,7 +179,7 @@ def essai(a, secteur, cas, generateur, dossier, sonde=True, entries=None, sessio
         oui = time.monotonic_ns()
         send("OUI\r")
         if cas == "sature":
-            wait("échec de l’opération")
+            wait("espace insuffisant")
             attendu = None
         else:
             wait("fichier enregistré")
