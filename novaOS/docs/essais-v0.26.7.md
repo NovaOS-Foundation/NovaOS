@@ -11,6 +11,10 @@ Le 27 décembre 2026, Théo a essayé l'image de cette version sur le Dynabook. 
 - `protect` surprotège le fichier `journal` de `lea`.
 - Sa copie dans `/commun` reste surprotégée.
 - Après `unprotect` et `chmod 666` sur la copie, `theo` la lit.
+- `theo` ne peut pas surprotéger cette copie, qui est à `lea`. Il surprotège la copie qu'il en fait, qui est à lui.
+- Les fichiers sont retrouvés au second démarrage.
+
+Le même jour, l'image a aussi été essayée sur le MSI. **Essai concluant** : les fichiers écrits sur le Dynabook y sont retrouvés.
 
 ## Essayé sous QEMU
 
@@ -42,8 +46,7 @@ Sur l'ordinateur de compilation : 29 essais des comptes, dont le coffre et le co
 
 ## Non essayé
 
-- le MSI ;
-- sur le Dynabook, sans retour précis : fichiers retrouvés au second démarrage, code de secours, durée réglée, verrou de l'écran ;
+- sur ces deux PC, sans retour précis : code de secours, durée réglée, verrou de l'écran ;
 - un volume presque plein pendant `protect` ;
 - la clé retirée pendant `protect`, hors de l'ordinateur de compilation ;
 - les bancs du port série, non rejoués pour cette version ;

@@ -11,6 +11,10 @@ On 27 December 2026, Théo tried this version's image on the Dynabook. **Success
 - `protect` overprotects `lea`'s `journal` file.
 - Its copy in `/commun` stays overprotected.
 - After `unprotect` and `chmod 666` on the copy, `theo` can read it.
+- `theo` cannot overprotect that copy, which is `lea`'s. The copy `theo` makes of it belongs to `theo`, who can overprotect it.
+- The files are found again at the second boot.
+
+The same day, the image was also tried on the MSI. **Successful**: the files written on the Dynabook are found there.
 
 ## Tried under QEMU
 
@@ -42,8 +46,7 @@ On the build computer: 29 tests of accounts, including the vault and the recover
 
 ## Not tried
 
-- the MSI;
-- on the Dynabook, with no specific feedback: files found again at the second boot, recovery code, chosen duration, screen lock;
+- on these two PCs, with no specific feedback: recovery code, chosen duration, screen lock;
 - an almost full volume during `protect`;
 - the key pulled out during `protect`, except on the build computer;
 - the serial port benches, not replayed for this version;
