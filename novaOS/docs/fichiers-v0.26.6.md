@@ -58,7 +58,7 @@ chmod 770 /commun/projet
 
 ## Limites
 
-- **Les fichiers ne sont pas chiffrés.** Qui prend la clé peut les lire, les copier ou en remettre d'anciens. Le chiffrement est prévu avec la 0.24.2.
+- **Les fichiers ne sont pas chiffrés.** Qui prend la clé peut les lire, les copier ou en remettre d'anciens. Depuis la 0.26.7, chaque compte peut [chiffrer son dossier](chiffrement-v0.26.7.md).
 - **Écrire une nouvelle image sur la clé efface les comptes et leurs fichiers.**
 - Les noms des comptes se voient dans `/home`.
 - Clé retirée pendant une session : `logout`, la rebrancher, Ctrl+O, puis `login`.

@@ -1,5 +1,19 @@
 # Journal des versions
 
+## NovaOS v0.26.7 — fichiers chiffrés et données surprotégées
+
+[Utilisation, règles et limites](novaOS/docs/chiffrement-v0.26.7.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.7.md) · [English](novaOS/docs/essais-v0.26.7.en.md)
+
+Cette version réalise la phase 0.24.2.
+
+- **Chaque compte choisit de chiffrer son dossier personnel**, oui par défaut. Qui prend la clé USB n’y lit ni le contenu, ni les noms des fichiers. Un administrateur non plus.
+- **`protect` surprotège un fichier ou un dossier, même contre un programme de sa propre session.** Le noyau demande l’accord pour chaque programme : une fois, 15 minutes ou non, puis le mot de passe. `logout` et `lock` retirent les accords.
+- `protect --duree` règle cette durée pour chaque compte. `unprotect` rend une copie ordinaire, pour la partager. L’original reste surprotégé.
+- **Un code de secours rouvre les fichiers si le mot de passe est oublié.** Il est montré une seule fois et ne sert qu’une fois. `passwd --secours` le remplace.
+- Le mot de passe donné par un administrateur est provisoire. Il n’ouvre pas les fichiers chiffrés.
+- `ls -l` montre `c` pour chiffré et `S` pour surprotégé. `man protect`, `man unprotect` et `man passwd` existent en français et en anglais.
+- **Limites.** Tailles, dates, arborescence et noms des comptes restent visibles. Une ancienne copie de la clé remise en place n’est pas détectée. Sans mot de passe ni code de secours, les fichiers chiffrés sont perdus. Une clé de la 0.26.6 n’est pas convertie.
+
 ## NovaOS v0.26.6 — chaque utilisateur a ses fichiers
 
 [Utilisation, règles et limites](novaOS/docs/fichiers-v0.26.6.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.6.md) · [English](novaOS/docs/essais-v0.26.6.en.md)

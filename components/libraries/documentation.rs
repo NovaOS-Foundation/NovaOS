@@ -73,8 +73,8 @@ pub static PAGES: &[Page] = &[
             "Les commandes du script disposent des droits de la session.",
         ),
         effects: Text(
-            "Changes depend on the commands executed. PROMPT sets the prompt: %* time, %D{%H:%M} date, %~ directory, %n account, %# end sign, %F{blue}...%f color, %B...%b bold. PC accounts: login, logout, lock, passwd, useradd, userdel, usermod, users, groupadd, groupdel, audit. Rights on an account's files: chmod, chgrp, chown.",
-            "Les modifications dépendent des commandes exécutées. PROMPT règle l’invite : %* heure, %D{%H:%M} date, %~ dossier, %n compte, %# signe final, %F{blue}...%f couleur, %B...%b gras. Comptes du PC : login, logout, lock, passwd, useradd, userdel, usermod, users, groupadd, groupdel, audit. Droits sur les fichiers d’un compte : chmod, chgrp, chown.",
+            "Changes depend on the commands executed. PROMPT sets the prompt: %* time, %D{%H:%M} date, %~ directory, %n account, %# end sign, %F{blue}...%f color, %B...%b bold. PC accounts: login, logout, lock, passwd, useradd, userdel, usermod, users, groupadd, groupdel, audit. Rights on an account's files: chmod, chgrp, chown. Overprotected data: protect, unprotect. NovaOS then asks for your consent for each program. After the mode, ls -l shows c for encrypted, S for overprotected.",
+            "Les modifications dépendent des commandes exécutées. PROMPT règle l’invite : %* heure, %D{%H:%M} date, %~ dossier, %n compte, %# signe final, %F{blue}...%f couleur, %B...%b gras. Comptes du PC : login, logout, lock, passwd, useradd, userdel, usermod, users, groupadd, groupdel, audit. Droits sur les fichiers d’un compte : chmod, chgrp, chown. Données surprotégées : protect, unprotect. NovaOS demande ensuite ton accord pour chaque programme. Après le mode, ls -l montre c pour chiffré, S pour surprotégé.",
         ),
         limits: Text(
             "Returns the last command's status. Invalid syntax: 3. Native pipelines connect cat to wc -l or head -n 1.",
@@ -1154,6 +1154,96 @@ pub static PAGES: &[Page] = &[
         limits: Text(
             "Outside a script: 3. Returns the selected status to the caller.",
             "Hors script : 3. Transmet le statut choisi à l’appelant.",
+        ),
+        topics: &[],
+    },
+    Page {
+        name: "passwd",
+        provider: "shell",
+        description: Text(
+            "Change a password, or replace your recovery code.",
+            "Changer un mot de passe, ou remplacer ton code de secours.",
+        ),
+        syntax: Text("passwd [NAME] | passwd --secours", "passwd [NOM] | passwd --secours"),
+        arguments: Text(
+            "Without a name, your own password. With another account's name, an administrator gives it a temporary password. --secours shows a new recovery code, to write on paper away from the USB key.",
+            "Sans nom, ton propre mot de passe. Avec le nom d’un autre compte, un administrateur lui donne un mot de passe provisoire. --secours montre un nouveau code de secours, à noter sur papier, loin de la clé USB.",
+        ),
+        examples: Text::same("passwd\npasswd lea\npasswd --secours"),
+        rights: Text(
+            "Your own password or code: an open session and the current password. Another account: administrator.",
+            "Ton mot de passe ou ton code : session ouverte et mot de passe actuel. Un autre compte : administrateur.",
+        ),
+        effects: Text(
+            "The recovery code opens your encrypted files if you forget your password. It is shown once and NovaOS does not keep it. A new code replaces the old one, which stops working. A used code is replaced too. After a temporary password, the account chooses its own at login, then gives its old password or its recovery code to reopen its files.",
+            "Le code de secours rouvre tes fichiers chiffrés si tu oublies ton mot de passe. Il est montré une seule fois et NovaOS ne le garde pas. Un nouveau code remplace l’ancien, qui ne marche plus. Un code utilisé est aussi remplacé. Après un mot de passe provisoire, le compte choisit le sien à la connexion, puis donne son ancien mot de passe ou son code de secours pour rouvrir ses fichiers.",
+        ),
+        limits: Text(
+            "Without the password and the code, encrypted files are lost for ever, even for an administrator. Anyone holding both the USB key and the code can read them. An older copy of the USB key still accepts the old code.",
+            "Sans le mot de passe ni le code, les fichiers chiffrés sont perdus pour toujours, même pour un administrateur. Qui a la clé USB et le code peut les lire. Une copie plus ancienne de la clé USB accepte encore l’ancien code.",
+        ),
+        topics: &[],
+    },
+    Page {
+        name: "protect",
+        provider: "shell",
+        description: Text(
+            "Overprotect a file or folder, even against your own programs.",
+            "Surprotéger un fichier ou un dossier, même contre tes propres programmes.",
+        ),
+        syntax: Text(
+            "protect [--] FILE|FOLDER | protect --duree [MINUTES|defaut]",
+            "protect [--] FICHIER|DOSSIER | protect --duree [MINUTES|defaut]",
+        ),
+        arguments: Text(
+            "A folder is protected with everything it holds now and later. --duree alone shows how long an approval lasts. --duree 1 to 60 sets it in minutes, 0 asks every time, defaut returns to 15. The setting belongs to your account.",
+            "Un dossier est protégé avec tout ce qu’il contient, maintenant et plus tard. --duree seul montre la durée des accords. --duree 1 à 60 la règle en minutes, 0 demande à chaque fois, defaut revient à 15. Le réglage est propre à ton compte.",
+        ),
+        examples: Text(
+            "protect diary\nprotect --duree\nprotect --duree 30\nprotect --duree 0\nprotect --duree defaut",
+            "protect journal\nprotect --duree\nprotect --duree 30\nprotect --duree 0\nprotect --duree defaut",
+        ),
+        rights: Text(
+            "Owner of the file, with an open session. The password is asked for every change.",
+            "Propriétaire du fichier, session ouverte. Le mot de passe est demandé pour chaque changement.",
+        ),
+        effects: Text(
+            "When a program needs the file, NovaOS itself asks: once, for the set duration, or no, then your password. The approval covers that program and that file only. logout, lock and shutdown cancel it. A copy stays overprotected: see man unprotect. ls -l shows S after the mode.",
+            "Quand un programme veut le fichier, NovaOS lui-même demande : une fois, pendant la durée réglée, ou non, puis ton mot de passe. L’accord vaut pour ce programme et ce fichier seulement. logout, lock et l’arrêt le retirent. Une copie reste surprotégée : voir man unprotect. ls -l montre S après le mode.",
+        ),
+        limits: Text(
+            "The duration limits new launches: a program already open, such as vi, keeps its access until it ends, or until lock or logout. An approved program can read the text and display it. cd, pipelines and name completion do not enter an overprotected folder. No administrator can open it for you.",
+            "La durée limite les nouveaux lancements : un programme déjà ouvert, comme vi, garde son accès jusqu’à sa fin, ou jusqu’à lock ou logout. Un programme autorisé peut lire le texte et l’afficher. cd, les pipes et la complétion des noms n’entrent pas dans un dossier surprotégé. Aucun administrateur ne peut l’ouvrir à ta place.",
+        ),
+        topics: &[],
+    },
+    Page {
+        name: "unprotect",
+        provider: "shell",
+        description: Text(
+            "Make a copy of an overprotected file ordinary again.",
+            "Rendre ordinaire la copie d’un fichier surprotégé.",
+        ),
+        syntax: Text("unprotect [--] COPY", "unprotect [--] COPIE"),
+        arguments: Text(
+            "A copy made with cp. The original is refused and always stays overprotected.",
+            "Une copie faite avec cp. L’original est refusé et reste toujours surprotégé.",
+        ),
+        examples: Text(
+            "cp diary copy\nunprotect copy\ncp copy /commun/copy",
+            "cp journal copie\nunprotect copie\ncp copie /commun/copie",
+        ),
+        rights: Text(
+            "Owner of the copy, with an open session. The password is asked each time.",
+            "Propriétaire de la copie, session ouverte. Le mot de passe est demandé à chaque fois.",
+        ),
+        effects: Text(
+            "The copy no longer asks for approval. In an encrypted home folder it stays encrypted. Copied to /commun, it is readable by other accounts and by anyone who takes the USB key.",
+            "La copie ne demande plus d’accord. Dans un dossier personnel chiffré, elle reste chiffrée. Copiée dans /commun, elle est lisible par les autres comptes et par qui prend la clé USB.",
+        ),
+        limits: Text(
+            "This cannot be undone for copies already shared. Use protect to overprotect the copy again.",
+            "Irréversible pour les copies déjà partagées. protect surprotège à nouveau la copie.",
         ),
         topics: &[],
     },

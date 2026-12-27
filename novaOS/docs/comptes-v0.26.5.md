@@ -31,7 +31,8 @@ Aux démarrages suivants : Ctrl+O, puis `login theo`.
 | `useradd nom`, `useradd -a nom` | créer un utilisateur, un administrateur | administrateur |
 | `userdel nom` | supprimer un compte | administrateur |
 | `usermod -L nom`, `usermod -U nom` | suspendre, rétablir | administrateur |
-| `passwd nom` | donner un nouveau mot de passe, avec le sien d'abord | administrateur |
+| `passwd --secours` | remplacer son [code de secours](chiffrement-v0.26.7.md#mot-de-passe-oublié), depuis la 0.26.7 | tous |
+| `passwd nom` | donner un mot de passe, avec le sien d'abord ; provisoire depuis la 0.26.7 | administrateur |
 | `groupadd groupe`, `groupdel groupe` | créer, supprimer un groupe | administrateur |
 | `usermod -aG groupe nom`, `usermod -rG groupe nom` | mettre dans un groupe, en retirer | administrateur |
 | `audit` | journal de sécurité, heure de la machine sans fuseau | administrateur |

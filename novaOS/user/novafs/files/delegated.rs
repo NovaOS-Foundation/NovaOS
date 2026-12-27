@@ -140,6 +140,9 @@ pub(super) fn prepare(
                     }
                     selected_id = Some(st.id);
                     if kind == w::REMOVE_TREE {
+                        if st.kind == Kind::Directory && droits::ferme(session.droits.as_ref(), fs, st.id).map_err(namespace::error)? {
+                            return Err(w::SEALED);
+                        }
                         delegated
                             .handles
                             .try_reserve(1)
@@ -206,7 +209,7 @@ impl Grant {
                 let fs = s.fs.as_ref().ok_or(rt::CLOSED)?;
                 let d = s.droits.as_ref();
                 let stat = droits::chercher(d, fs, self.client.cwd.0, &name).map_err(namespace::error)?;
-                if op == w::ACCESS { namespace::access_reply(a, d, &stat, fs) } else { namespace::stat_reply(a, stat, fs) }
+                if op == w::ACCESS { namespace::access_reply(a, d, &stat, fs) } else { namespace::stat_reply(a, stat, fs, d, false) }
             }
             (w::CREATE_ENTRY, w::MKDIR_AT) | (w::REMOVE_ENTRY, w::UNLINK_AT) => {
                 shape(
@@ -238,8 +241,7 @@ impl Grant {
             }
             shape(q[2..8] == [0; 6] && q[16..].iter().all(|&b| b == 0))?;
             let fs = s.fs.as_ref().ok_or(rt::CLOSED)?;
-            if fs
-                .lookup_at(self.client.cwd.0, &self.leaf)
+            if droits::trouver(s.droits.as_ref(), fs, self.client.cwd.0, &self.leaf)
                 .map_err(namespace::error)?
                 .id
                 != id
@@ -292,7 +294,7 @@ impl Grant {
         }
         s.dispatch(&mut self.client, Some(owner), q, a)
     }
-    pub fn abandoned_copy(&mut self) -> Option<(u64, String, u64)> {
+    pub fn abandoned_copy(&mut self) -> Option<selected::Copie> {
         self.client.copy.take()
     }
     fn answer(
@@ -306,6 +308,7 @@ impl Grant {
         let mut a = w::frame(m.payload[1], 1, 0);
         let r = if m.kind == 1 && m.len == 128 && m.tag > *last {
             *last = m.tag;
+            s.surveiller(None);
             if blocked {
                 Err(w::BUSY)
             } else if let Some(e) = s.failed {
@@ -447,11 +450,11 @@ impl Grant {
         if own {
             s.pending = None;
         }
-        if let Some((parent, name, id)) = self.abandoned_copy()
+        if let Some(k) = self.abandoned_copy()
             && s.failed.is_none()
         {
             let fs = s.fs.as_mut().ok_or(rt::CLOSED)?;
-            if let Err(e) = selected::discard(fs, parent, &name, id) {
+            if let Err(e) = selected::discard(s.droits.as_mut(), fs, k.dossier, &k.brut, k.id) {
                 let status = namespace::error(e);
                 if matches!(status, w::UNCERTAIN | w::IO | w::CORRUPT) {
                     s.failed = Some(status)

@@ -2,6 +2,15 @@
 //! Un emplacement reconnaît exactement un nom dans un parent déjà résolu.
 use super::*;
 
+/// Copie en préparation, sous un nom provisoire du dossier de destination.
+pub(super) struct Copie {
+    pub dossier: u64,
+    pub nom: String,
+    /// Le même, tel qu'il est sur la clé : il doit pouvoir être retiré sans clé ouverte.
+    pub brut: String,
+    pub id: u64,
+}
+
 pub(super) struct Target {
     scope: u8,
     pub(super) id: u64,
@@ -107,6 +116,11 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
         }
         (st.id, String::from(leaf), Kind::Directory)
     };
+    // Dit au lanceur qu'il faut un accord, avant que le programme n'échoue. Montrer un fichier
+    // dans une liste n'en demande pas.
+    if !(scope == w::SELECT_LIST && kind == Kind::File) && droits::ferme(droits, fs, id).map_err(namespace::error)? {
+        return Err(w::SEALED);
+    }
     let replaced = if scope == w::SELECT_REPLACE {
         let st = droits::chercher(droits, fs, id, &leaf).map_err(namespace::error)?;
         if st.kind != Kind::File {
@@ -119,7 +133,8 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
     let basename = if !leaf.is_empty() {
         leaf.clone()
     } else if scope == w::SELECT_FILE || scope == w::SELECT_COPY_TREE {
-        fs.parent_name(id).map_err(namespace::error)?.1
+        let (parent, brut) = fs.parent_name(id).map_err(namespace::error)?;
+        droits::nom(droits, fs, parent, brut).map_err(namespace::error)?
     } else {
         String::new()
     };
@@ -325,7 +340,7 @@ pub(super) fn execute(
                 if c.copy.is_some() {
                     return Err(w::BUSY);
                 }
-                match fs.lookup_at(t.id, &t.name) {
+                match droits::trouver(droits.as_deref(), fs, t.id, &t.name) {
                     Err(Error::NotFound) if t.replaced.is_none() => {}
                     Ok(st) if t.replaced == Some(st.id) => {
                         // Rendre d'abord la place des fichiers déjà remplacés ou retirés.
@@ -341,8 +356,19 @@ pub(super) fn execute(
                 if t.name == temp {
                     return Err(w::EXISTS);
                 }
-                let st = droits::creer_pour(droits, fs, t.id, &temp, kind, t.replaced).map_err(namespace::error)?;
-                c.copy = Some((t.id, temp, st.id));
+                // La source est l'opérande qui n'est pas la destination.
+                let source = targets.iter().find(|s| matches!(s.scope, w::SELECT_FILE | w::SELECT_COPY_TREE));
+                let garde = match source {
+                    Some(s) => droits::garde_de_copie(droits.as_deref(), fs, s.id).map_err(namespace::error)?,
+                    None => None,
+                };
+                let garde = match droits.as_deref() {
+                    Some(d) if garde.is_none() => d.garde_imposee(fs, t.id).map_err(namespace::error)?,
+                    _ => garde,
+                };
+                let brut = droits::brut(droits.as_deref(), fs, t.id, &temp).map_err(namespace::error)?;
+                let st = droits::creer_pour(droits, fs, t.id, &temp, kind, t.replaced, garde).map_err(namespace::error)?;
+                c.copy = Some(Copie { dossier: t.id, nom: temp, brut, id: st.id });
                 put_handle(
                     c,
                     s,
@@ -358,27 +384,25 @@ pub(super) fn execute(
             }
             w::PUBLISH_COPY if matches!(t.scope, w::SELECT_NEW | w::SELECT_COPY_DEST) => {
                 shape(q[2] == 0)?;
-                let (parent, name, id) = c.copy.as_ref().ok_or(rt::BAD_ARGUMENT)?;
-                if *parent != t.id
-                    || fs.lookup_at(*parent, name).map_err(namespace::error)?.id != *id
-                {
+                let k = c.copy.as_ref().ok_or(rt::BAD_ARGUMENT)?;
+                if k.dossier != t.id || fs.lookup_at(k.dossier, &k.brut).map_err(namespace::error)?.id != k.id {
                     return Err(rt::REVOKED);
                 }
-                droits::deplacer(droits, fs, *parent, name, t.id, &t.name)
+                droits::deplacer(droits, fs, k.dossier, &k.nom, t.id, &t.name)
                     .map_err(namespace::error)?;
                 c.copy = None;
                 Ok(())
             }
             w::PUBLISH_COPY if t.scope == w::SELECT_REPLACE => {
                 shape(q[2] == 0)?;
-                let (parent, name, id) = c.copy.as_ref().ok_or(rt::BAD_ARGUMENT)?;
-                let new = fs.lookup_at(*parent, name).map_err(namespace::error)?;
-                let old = match fs.lookup_at(t.id, &t.name) {
+                let k = c.copy.as_ref().ok_or(rt::BAD_ARGUMENT)?;
+                let new = fs.lookup_at(k.dossier, &k.brut).map_err(namespace::error)?;
+                let old = match droits::trouver(droits.as_deref(), fs, t.id, &t.name) {
                     Err(Error::NotFound) => return Err(rt::REVOKED),
                     r => r.map_err(namespace::error)?,
                 };
-                if *parent != t.id
-                    || new.id != *id
+                if k.dossier != t.id
+                    || new.id != k.id
                     || t.replaced != Some(old.id)
                     || old.id != w::word(q, 24)
                     || old.revision != w::word(q, 32)
@@ -392,7 +416,8 @@ pub(super) fn execute(
                     revision: st.revision,
                 };
                 droits::remplacable(droits.as_deref(), fs, t.id, &old).map_err(namespace::error)?;
-                fs.replace_file(entry(name, new), entry(&t.name, old))
+                let ancien = droits::brut(droits.as_deref(), fs, t.id, &t.name).map_err(namespace::error)?;
+                fs.replace_file(entry(&k.brut, new), entry(&ancien, old))
                     .map_err(namespace::error)?;
                 droits::oublier(droits, old.id);
                 c.copy = None;
@@ -442,8 +467,9 @@ pub(super) fn execute(
     {
         shape(q[2..8] == [0; 6] && q[24..] == [0; 104])?;
         let fs = s.fs.as_ref().ok_or(rt::CLOSED)?;
-        let st = droits::chercher(s.droits.as_ref(), fs, t.id, &t.name).map_err(namespace::error)?;
-        namespace::stat_reply(a, st, fs)
+        let d = s.droits.as_ref();
+        let st = droits::chercher(d, fs, t.id, &t.name).map_err(namespace::error)?;
+        namespace::stat_reply(a, st, fs, d, false)
     } else {
         let h = c.handle(key)?;
         match op {
@@ -472,7 +498,7 @@ pub(super) fn execute(
                     if op == w::ACCESS {
                         return namespace::access_reply(a, d, &st, fs);
                     }
-                    return namespace::stat_reply(a, st, fs);
+                    return namespace::stat_reply(a, st, fs, d, false);
                 }
                 // N'autoriser les créations que dans le nouvel arbre destination.
                 if op == w::OPEN_AT && q[2] & w::WRITABLE != 0 {
@@ -483,7 +509,21 @@ pub(super) fn execute(
             }
             _ => return Err(rt::DENIED),
         }
-        s.dispatch(c, Some(owner), q, a)
+        s.dispatch(c, Some(owner), q, a)?;
+        // La copie d'un arbre n'emporte pas une donnée surprotégée qu'il contiendrait : elle
+        // doit être copiée pour elle-même, et le rester.
+        if let (w::OPEN_AT | w::DIR_OPEN, Some(d)) = (op, s.droits.as_ref())
+            && let Some(arbre) = targets.iter().find(|t| t.scope == w::SELECT_COPY_TREE)
+        {
+            let (cle, fs) = (w::word(a, 16), s.fs.as_ref().ok_or(rt::CLOSED)?);
+            let garde = d.garde(fs, c.handle(cle)?.id).map_err(error)?;
+            let lu = op == w::DIR_OPEN || q[2] & w::WRITABLE == 0;
+            if lu && !garde.meme_racine(&d.garde(fs, arbre.id).map_err(error)?) {
+                c.handles.retain(|h| h.key != cle);
+                return Err(w::MIXED);
+            }
+        }
+        Ok(())
     }
 }
 
@@ -493,7 +533,7 @@ fn copy_range(s: &mut Session, c: &Client, q: &Frame, a: &mut Frame) -> rt::Resu
     let src = c.handle(c.copy_source.ok_or(rt::DENIED)?)?;
     if dest.rights & w::WRITABLE == 0
         || src.rights & w::READABLE == 0
-        || c.copy.as_ref().is_none_or(|(_, _, id)| *id != dest.id)
+        || c.copy.as_ref().is_none_or(|k| k.id != dest.id)
         || src.id == dest.id
     {
         return Err(rt::DENIED);
@@ -510,12 +550,14 @@ fn copy_range(s: &mut Session, c: &Client, q: &Frame, a: &mut Frame) -> rt::Resu
     let len = usize::try_from(w::word(q, 48)).map_err(|_| rt::BAD_ARGUMENT)?;
     shape((1..=w::MAX_WRITE).contains(&len))?;
     let fs = s.fs.as_mut().ok_or(rt::CLOSED)?;
-    let st = fs.stat_id(src.id).map_err(error)?;
+    let d = s.droits.as_ref();
+    let taille = |fs: &Engine<&IpcDevice>, id| fs.stat_id(id).and_then(|st| droits::mesurer(d, false, fs, st)).map_err(error);
+    let st = taille(fs, src.id)?;
     if st.revision != expected {
         return Err(rt::REVOKED);
     }
-    droits::exiger(s.droits.as_ref(), fs, src.id, droits::LIRE).map_err(error)?;
-    droits::exiger(s.droits.as_ref(), fs, dest.id, droits::ECRIRE).map_err(error)?;
+    droits::exiger(d, fs, src.id, droits::LIRE).map_err(error)?;
+    droits::exiger(d, fs, dest.id, droits::ECRIRE).map_err(error)?;
     let end = source_at.checked_add(len as u64).ok_or(rt::BAD_ARGUMENT)?;
     shape(
         end <= st.size
@@ -523,13 +565,16 @@ fn copy_range(s: &mut Session, c: &Client, q: &Frame, a: &mut Frame) -> rt::Resu
                 .checked_add(len as u64)
                 .is_some_and(|n| n <= i64::MAX as u64),
     )?;
-    if fs.stat_id(dest.id).map_err(error)?.size != dst_at {
+    if taille(fs, dest.id)?.size != dst_at {
         return Err(rt::REVOKED);
     }
     if fs.atime_policy().is_some() {
         s.clock.sample()?;
     }
-    let bytes = fs.read_access_id(src.id, source_at, len).map_err(error)?;
+    let cles = [src.id, dest.id].map(|id| droits::cle(d, false, fs, id));
+    let [lecture, ecriture] = cles;
+    let (lecture, ecriture) = (lecture.map_err(error)?, ecriture.map_err(error)?);
+    let bytes = coffre::lire(fs, lecture.as_ref(), src.id, source_at, len, true).map_err(error)?;
     shape(bytes.len() == len)?;
     let next = fs.stat_id(src.id).map_err(error)?.revision;
     let used = if q[2] == w::TEXT_RANGE {
@@ -541,10 +586,7 @@ fn copy_range(s: &mut Session, c: &Client, q: &Frame, a: &mut Frame) -> rt::Resu
         s.clock.sample()?;
     }
     s.dev.start_probe();
-    fs.prepare_write_id(dest.id, dst_at, &bytes[..used])
-        .map_err(error)?
-        .commit()
-        .map_err(error)?;
+    coffre::ecrire(fs, ecriture.as_ref(), scellement::alea, dest.id, dst_at, &bytes[..used]).map_err(error)?;
     w::set(a, 24, used as u64);
     w::set(a, 32, next);
     Ok(())
@@ -580,6 +622,7 @@ fn text_length(data: &[u8], last: bool) -> Option<usize> {
 /// Le service est le seul écrivain. La pile de parcours est bornée par la
 /// profondeur persistante de P9 et chaque retrait reste transactionnel.
 pub(super) fn discard(
+    mut d: Option<&mut droits::Droits>,
     fs: &mut Engine<&IpcDevice>,
     parent: u64,
     name: &str,
@@ -598,6 +641,7 @@ pub(super) fn discard(
             stack.push((st.id, next, child));
         } else {
             fs.unlink_at(*parent, name, st.kind)?;
+            droits::oublier(d.as_deref_mut(), st.id);
             stack.pop();
         }
     }

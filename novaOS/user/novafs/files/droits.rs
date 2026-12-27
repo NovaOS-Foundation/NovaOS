@@ -8,8 +8,13 @@
 //! Chaque changement est une seule écriture atomique d'une entrée. Une création suit cet
 //! ordre : l'objet vide, puis son entrée ; une modification de place, l'inverse. Une
 //! coupure entre les deux ne donne donc accès à aucun contenu.
+//!
+//! Le catalogue dit aussi comment chaque objet est gardé : en clair, chiffré avec la clé du
+//! compte, ou surprotégé. Pour un objet chiffré, les droits ne suffisent plus : il faut en
+//! être le propriétaire et que sa clé soit ouverte.
+use super::coffre::{self, Alea};
 use alloc::{collections::BTreeMap, format, string::String, vec::Vec};
-use novafs::{Device, Engine, Error, Kind, Result, Stat, View};
+use novafs::{Device, Engine, Error, Kind, Result, Stat, View, crypto::Secret};
 
 const NOM: &str = "\x1fNovaOS-droits";
 const MAGIE: &[u8; 8] = b"NVDROIT1";
@@ -98,11 +103,77 @@ impl Identite {
     }
 }
 
+/// Donnée surprotégée que son propriétaire n'a pas encore ouverte dans cette session.
+pub const FERME: &str = "surprotégé et fermé";
+/// Chiffré avec un coffre que son propriétaire a abandonné.
+pub const PERDU: &str = "clés abandonnées";
+/// Le déplacement ou la copie mettrait côte à côte deux protections différentes.
+pub const MELANGE: &str = "protections différentes";
+
+/// Ce qui protège le contenu d'un objet, et les noms si c'est un dossier.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Garde {
+    Clair,
+    /// Clé du compte, ouverte pour toute la session.
+    Compte { coffre: u32 },
+    /// Clé de cette racine seulement, redemandée à chaque session. `copie` : la seule
+    /// qui puisse perdre sa surprotection.
+    Surprotege { coffre: u32, racine: u64, copie: bool },
+}
+impl Garde {
+    pub fn surprotege(&self) -> bool {
+        matches!(self, Self::Surprotege { .. })
+    }
+    /// Vrai aussi si `self` n'est pas surprotégé : il ne demande alors rien de plus.
+    pub fn meme_racine(&self, arbre: &Self) -> bool {
+        match (self, arbre) {
+            (Self::Surprotege { racine: a, .. }, Self::Surprotege { racine: b, .. }) => a == b,
+            (Self::Surprotege { .. }, _) => false,
+            _ => true,
+        }
+    }
+}
+
+/// Clés du compte servi.
+pub struct Cles {
+    pub coffre: u32,
+    /// Le compte veut son dossier personnel chiffré.
+    pub chiffre: bool,
+    fichiers: Secret,
+    ouvertes: Vec<(u64, Secret)>,
+    /// La demande en cours a le droit de s'en servir. Sinon elles n'existent pas pour elle.
+    pub admises: bool,
+    /// Pour les fichiers temporaires : elle disparaît avec la session.
+    ephemere: Secret,
+    pub alea: Alea,
+}
+impl Cles {
+    pub fn neuves(fichiers: [u8; 32], coffre: u32, chiffre: bool, alea: Alea) -> Result<Self> {
+        let mut e = [0; 32];
+        alea(&mut e)?;
+        Ok(Self { coffre, chiffre, fichiers: Secret::from_bytes(fichiers), ouvertes: Vec::new(), admises: true, ephemere: Secret::from_bytes(e), alea })
+    }
+    /// `None` : en clair.
+    fn de(&self, g: &Garde) -> Result<Option<&Secret>> {
+        match *g {
+            Garde::Clair => Ok(None),
+            Garde::Compte { coffre } if coffre == self.coffre => Ok(Some(&self.fichiers)),
+            Garde::Surprotege { coffre, racine, .. } if coffre == self.coffre => {
+                self.ouvertes.iter().filter(|_| self.admises).find(|(r, _)| *r == racine).map(|(_, c)| Some(c)).ok_or(Error::Invalid(FERME))
+            }
+            _ => Err(Error::ReadOnly),
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Acces {
     pub proprietaire: Personne,
     pub groupe: Personne,
     pub mode: u16,
+    pub garde: Garde,
+    /// Objet en train de prendre la place d'un autre, voir `protection.rs`.
+    pub transit: bool,
 }
 
 fn crc(b: &[u8]) -> u32 {
@@ -110,10 +181,19 @@ fn crc(b: &[u8]) -> u32 {
 }
 
 impl Acces {
+    const SYSTEME: Self = Self { proprietaire: Personne::SYSTEME, groupe: Personne::SYSTEME, mode: 0, garde: Garde::Clair, transit: false };
     fn coder(&self, objet: u64) -> [u8; ENTREE] {
         let mut b = [0; ENTREE];
         b[..8].copy_from_slice(&objet.to_le_bytes());
         b[8..10].copy_from_slice(&self.mode.to_le_bytes());
+        let (genre, coffre, racine) = match self.garde {
+            Garde::Clair => (0, 0, 0),
+            Garde::Compte { coffre } => (1, coffre, 0),
+            Garde::Surprotege { coffre, racine, copie } => (2 | u8::from(copie) << 4, coffre, racine),
+        };
+        b[10] = genre | u8::from(self.transit) << 5;
+        b[112..120].copy_from_slice(&racine.to_le_bytes());
+        b[120..124].copy_from_slice(&coffre.to_le_bytes());
         for (o, p) in [(16, &self.proprietaire), (64, &self.groupe)] {
             b[o..o + 16].copy_from_slice(&p.id);
             b[o + 16..o + 48].copy_from_slice(&p.nom);
@@ -125,7 +205,13 @@ impl Acces {
     fn decoder(b: &[u8; ENTREE]) -> Option<(u64, Self)> {
         let personne = |o: usize| Personne { id: b[o..o + 16].try_into().unwrap(), nom: b[o + 16..o + 48].try_into().unwrap() };
         let objet = u64::from_le_bytes(b[..8].try_into().unwrap());
-        let a = Self { proprietaire: personne(16), groupe: personne(64), mode: u16::from_le_bytes([b[8], b[9]]) };
+        let coffre = u32::from_le_bytes(b[120..124].try_into().unwrap());
+        let garde = match b[10] & 15 {
+            0 => Garde::Clair,
+            1 => Garde::Compte { coffre },
+            _ => Garde::Surprotege { coffre, racine: u64::from_le_bytes(b[112..120].try_into().unwrap()), copie: b[10] & 16 != 0 },
+        };
+        let a = Self { proprietaire: personne(16), groupe: personne(64), mode: u16::from_le_bytes([b[8], b[9]]), garde, transit: b[10] & 32 != 0 };
         (objet != 0 && a.mode <= MODE_MAX && a.proprietaire.saine() && a.groupe.saine() && a.coder(objet) == *b).then_some((objet, a))
     }
 }
@@ -137,6 +223,7 @@ struct Entree {
 
 pub struct Droits {
     qui: Identite,
+    pub cles: Cles,
     catalogue: BTreeMap<u64, Entree>,
     /// Rangs d'objets disparus, à réemployer.
     libres: Vec<usize>,
@@ -179,7 +266,7 @@ fn present<D: Device>(fs: &Engine<D>, base: u64, nom: &str) -> Result<Option<Sta
 impl Droits {
     /// Ouvre le catalogue d'un volume monté, ou le crée sur un volume qui n'a jamais servi.
     /// Prépare aussi `/home` et `/commun`.
-    pub fn ouvrir<D: Device>(fs: &mut Engine<D>, qui: Identite) -> Result<Self> {
+    pub fn ouvrir<D: Device>(fs: &mut Engine<D>, qui: Identite, cles: Cles) -> Result<Self> {
         let st = match present(fs, fs.root_id(), NOM)? {
             Some(st) if st.kind != Kind::File => return Err(Error::Corrupt("catalogue des droits")),
             Some(st) if st.size != 0 => st,
@@ -192,14 +279,14 @@ impl Droits {
                     Some(st) => st,
                     None => fs.create_at(fs.root_id(), NOM, Kind::File)?,
                 };
-                let racine = Acces { proprietaire: Personne::SYSTEME, groupe: Personne::SYSTEME, mode: 0o755 };
+                let racine = Acces { mode: 0o755, ..Acces::SYSTEME };
                 let mut b = entete(fs).to_vec();
                 b.extend_from_slice(&racine.coder(fs.root_id()));
                 fs.prepare_write_id(st.id, 0, &b)?.commit()?;
                 fs.stat_id(st.id)?
             }
         };
-        let mut d = Self::charger(fs, st, qui)?;
+        let mut d = Self::charger(fs, st, qui, cles)?;
         for (nom, mode) in [(DOSSIERS, None), (COMMUN, Some(MODE_MAX))] {
             let st = match present(fs, fs.root_id(), nom)? {
                 Some(st) => st,
@@ -210,20 +297,21 @@ impl Droits {
                 && !d.catalogue.contains_key(&st.id)
                 && dossier_vide(fs, st.id)?
             {
-                d.inscrire(fs, st.id, Acces { proprietaire: Personne::SYSTEME, groupe: Personne::SYSTEME, mode })?;
+                d.inscrire(fs, st.id, Acces { mode, ..Acces::SYSTEME })?;
             }
         }
+        d.reprendre(fs)?;
         Ok(d)
     }
 
-    fn charger<D: Device>(fs: &Engine<D>, st: Stat, qui: Identite) -> Result<Self> {
+    fn charger<D: Device>(fs: &Engine<D>, st: Stat, qui: Identite, cles: Cles) -> Result<Self> {
         let faux = || Error::Corrupt("catalogue des droits");
         let taille = usize::try_from(st.size).map_err(|_| faux())?;
         let longueur = taille / ENTREE;
         if taille % ENTREE != 0 || !(2..=ENTREES_MAX).contains(&longueur) {
             return Err(faux());
         }
-        let mut d = Self { qui, catalogue: BTreeMap::new(), libres: Vec::new(), objet: st.id, longueur };
+        let mut d = Self { qui, cles, catalogue: BTreeMap::new(), libres: Vec::new(), objet: st.id, longueur };
         for lot in (0..taille).step_by(LOT) {
             let n = LOT.min(taille - lot);
             let b = fs.inspect_id(st.id, lot as u64, n)?;
@@ -255,30 +343,35 @@ impl Droits {
     }
 
     /// Dossier du compte servi, créé à sa première session. Un dossier du même nom qui
-    /// appartient à un autre compte, même supprimé, n'est jamais repris.
+    /// appartient à un autre compte, même supprimé, n'est jamais repris. Un dossier gardé
+    /// autrement que le compte ne le veut non plus : il date d'un coffre abandonné.
     pub fn chez_soi<D: Device>(&mut self, fs: &mut Engine<D>) -> Result<u64> {
         let moi = self.qui.moi;
         let n = moi.nom.iter().position(|&o| o == 0).unwrap_or(32);
         let nom = core::str::from_utf8(&moi.nom[..n]).map_err(|_| Error::Invalid("nom de compte"))?;
         let parent = fs.lookup_at(fs.root_id(), DOSSIERS)?.id;
         let suffixe = u128::from_be_bytes(moi.id);
-        for nom in [String::from(nom), format!("{nom}-{:08x}", suffixe >> 96), format!("{nom}-{suffixe:032x}")] {
+        let coffre = self.cles.coffre;
+        let garde = if self.cles.chiffre { Garde::Compte { coffre } } else { Garde::Clair };
+        for nom in [
+            String::from(nom), format!("{nom}-{:08x}", suffixe >> 96), format!("{nom}-{coffre:08x}"), format!("{nom}-{suffixe:032x}-{coffre:08x}"),
+        ] {
             let st = match present(fs, parent, &nom)? {
                 Some(st) if st.kind != Kind::Directory => continue,
-                Some(st) if self.catalogue.get(&st.id).is_some_and(|e| e.acces.proprietaire.id == moi.id) => return Ok(st.id),
+                Some(st) if self.catalogue.get(&st.id).is_some_and(|e| e.acces.proprietaire.id == moi.id && e.acces.garde == garde) => return Ok(st.id),
                 // Coupure entre le dossier et son entrée : il est encore vide et sans maître.
                 Some(st) if !self.catalogue.contains_key(&st.id) && dossier_vide(fs, st.id)? => st,
                 Some(_) => continue,
                 None => fs.create_at(parent, &nom, Kind::Directory)?,
             };
             let groupe = self.qui.groupes.first().copied().unwrap_or(moi);
-            self.inscrire(fs, st.id, Acces { proprietaire: moi, groupe, mode: 0o700 })?;
+            self.inscrire(fs, st.id, Acces { proprietaire: moi, groupe, mode: 0o700, garde, transit: false })?;
             return Ok(st.id);
         }
         Err(Error::Exists)
     }
 
-    fn inscrire<D: Device>(&mut self, fs: &mut Engine<D>, objet: u64, acces: Acces) -> Result<()> {
+    pub(super) fn inscrire<D: Device>(&mut self, fs: &mut Engine<D>, objet: u64, acces: Acces) -> Result<()> {
         let (rang, neuve) = match self.catalogue.get(&objet) {
             Some(e) if e.acces == acces => return Ok(()),
             Some(e) => (e.rang, false),
@@ -300,7 +393,8 @@ impl Droits {
         let mut id = objet;
         for _ in 0..=Engine::<D>::MAX_DIRECTORY_DEPTH + 1 {
             if let Some(e) = self.catalogue.get(&id) {
-                return Ok((e.acces, id == objet));
+                // Le remplacement en cours ne regarde que l'objet lui-même.
+                return Ok((Acces { transit: e.acces.transit && id == objet, ..e.acces }, id == objet));
             }
             if id == fs.root_id() {
                 break;
@@ -322,7 +416,13 @@ impl Droits {
     fn a_moi(&self, a: &Acces) -> bool {
         a.proprietaire.id == self.qui.moi.id || a.proprietaire.id == SYSTEME && self.qui.administrateur
     }
+    pub(super) fn moi(&self, a: &Acces) -> bool {
+        a.proprietaire.id == self.qui.moi.id
+    }
     fn permis(&self, a: &Acces) -> u8 {
+        if a.garde != Garde::Clair && (!self.moi(a) || self.cles.de(&a.garde).is_err()) {
+            return 0;
+        }
         let decalage = if self.a_moi(a) {
             6
         } else if self.qui.groupes.iter().any(|g| g.id == a.groupe.id) {
@@ -332,11 +432,64 @@ impl Droits {
         };
         (a.mode >> decalage) as u8 & 7
     }
-    fn exiger<D: Device>(&self, fs: &Engine<D>, st: &Stat, bits: u8) -> Result<()> {
-        if self.permis(&self.acces(fs, st)?.0) & bits == bits { Ok(()) } else { Err(Error::ReadOnly) }
+    pub(super) fn exiger<D: Device>(&self, fs: &Engine<D>, st: &Stat, bits: u8) -> Result<()> {
+        let a = self.acces(fs, st)?.0;
+        if self.permis(&a) & bits == bits {
+            return Ok(());
+        }
+        // Seul le propriétaire apprend qu'il lui suffit d'ouvrir, ou que c'est perdu.
+        if self.moi(&a) {
+            self.cles.de(&a.garde).map_err(|e| if matches!(e, Error::ReadOnly) { Error::Invalid(PERDU) } else { e })?;
+        }
+        Err(Error::ReadOnly)
     }
+    pub fn garde<D: Device>(&self, fs: &Engine<D>, objet: u64) -> Result<Garde> {
+        Ok(self.suivi(fs, objet)?.0.garde)
+    }
+    /// 0 en clair, 1 chiffré, 2 surprotégé et fermé, 3 surprotégé et ouvert ; 4 de plus
+    /// pour une copie.
+    pub fn etat(&self, g: &Garde) -> u8 {
+        match g {
+            Garde::Clair => 0,
+            Garde::Compte { .. } => 1,
+            Garde::Surprotege { copie, .. } => 2 + u8::from(self.cles.de(g).is_ok()) + 4 * u8::from(*copie),
+        }
+    }
+    pub(super) fn cle_de<D: Device>(&self, fs: &Engine<D>, objet: u64) -> Result<Option<&Secret>> {
+        self.cles.de(&self.garde(fs, objet)?)
+    }
+    pub(super) fn deverrouiller(&mut self, racine: u64, cle: [u8; 32]) {
+        self.refermer(racine);
+        self.cles.ouvertes.push((racine, Secret::from_bytes(cle)));
+    }
+    pub(super) fn refermer(&mut self, racine: u64) {
+        self.cles.ouvertes.retain(|(r, _)| *r != racine);
+    }
+    pub fn ouverts(&self) -> bool {
+        !self.cles.ouvertes.is_empty()
+    }
+    /// Garde de ce qu'écrit un programme qui voit une donnée surprotégée : il ne peut pas
+    /// la recopier ailleurs en clair. Dans l'arbre même, le dossier suffit.
+    pub fn garde_imposee<D: Device>(&self, fs: &Engine<D>, dossier: u64) -> Result<Option<Garde>> {
+        let Some((racine, _)) = self.cles.ouvertes.first() else { return Ok(None) };
+        let g = Garde::Surprotege { coffre: self.cles.coffre, racine: *racine, copie: true };
+        Ok((!g.meme_racine(&self.garde(fs, dossier)?)).then_some(g))
+    }
+    /// Verrou de l'écran, ou fin du programme accordé : tout se referme.
+    pub fn tout_refermer(&mut self) {
+        self.cles.ouvertes.clear();
+    }
+    /// Entrée de l'objet même, sans remonter.
+    pub(super) fn acces_propre(&self, objet: u64) -> Result<Acces> {
+        self.catalogue.get(&objet).map(|e| e.acces).ok_or(Error::NotFound)
+    }
+    /// Objets dont le remplacement a été coupé.
+    pub(super) fn en_transit(&self) -> Vec<u64> {
+        self.catalogue.iter().filter(|(_, e)| e.acces.transit).map(|(id, _)| *id).collect()
+    }
+
     /// Retirer ou renommer un objet d'un dossier, déjà permis en écriture.
-    fn retirable<D: Device>(&self, fs: &Engine<D>, dossier: &Stat, objet: &Stat) -> Result<()> {
+    pub(super) fn retirable<D: Device>(&self, fs: &Engine<D>, dossier: &Stat, objet: &Stat) -> Result<()> {
         let d = self.acces(fs, dossier)?.0;
         if d.mode & COLLANT == 0 || self.a_moi(&d) || self.a_moi(&self.acces(fs, objet)?.0) { Ok(()) } else { Err(Error::ReadOnly) }
     }
@@ -354,7 +507,7 @@ impl Droits {
         } else {
             self.qui.groupes.first().copied().unwrap_or(self.qui.moi)
         };
-        self.inscrire(fs, st.id, Acces { proprietaire: self.qui.moi, groupe, mode })
+        self.inscrire(fs, st.id, Acces { proprietaire: self.qui.moi, groupe, mode, ..herite })
     }
 
     /// Le propriétaire choisit le mode. Le bit collant ne vaut que pour un dossier, le
@@ -385,6 +538,10 @@ impl Droits {
             return Err(Error::ReadOnly);
         }
         let a = self.acces(fs, st)?.0;
+        if a.garde != Garde::Clair {
+            // La clé ne se donne pas : le nouveau propriétaire ne lirait rien, l'ancien non plus.
+            return Err(Error::ReadOnly);
+        }
         self.inscrire(fs, st.id, Acces { proprietaire: a_qui, ..a })
     }
 }
@@ -407,7 +564,7 @@ fn suivre<D: Device>(d: &Droits, fs: &Engine<D>, base: u64, etapes: &[&str]) -> 
             return Err(Error::NotDirectory);
         }
         d.exiger(fs, &ici, PASSER)?;
-        ici = fs.lookup_at(ici.id, nom)?;
+        ici = trouver(Some(d), fs, ici.id, nom)?;
     }
     Ok(ici)
 }
@@ -423,6 +580,48 @@ fn place<'p, D: Device>(d: &Droits, fs: &Engine<D>, base: u64, chemin: &'p str) 
     Ok((dossier, nom))
 }
 
+/// Nom gardé sur la clé pour `nom` dans ce dossier.
+pub fn brut<D: Device>(d: Option<&Droits>, fs: &Engine<D>, dossier: u64, nom: &str) -> Result<String> {
+    match d.map(|d| d.cle_de(fs, dossier)).transpose()?.flatten() {
+        Some(cle) if !nom.starts_with(TRANSIT) => coffre::cacher(cle, dossier, nom),
+        _ => Ok(String::from(nom)),
+    }
+}
+/// L'inverse, pour l'afficher.
+pub fn nom<D: Device>(d: Option<&Droits>, fs: &Engine<D>, dossier: u64, brut: String) -> Result<String> {
+    match d.map(|d| d.cle_de(fs, dossier)).transpose()?.flatten() {
+        Some(cle) if !brut.starts_with(TRANSIT) => coffre::montrer(cle, dossier, &brut),
+        _ => Ok(brut),
+    }
+}
+/// Nom provisoire d'un objet qui en remplace un autre. Aucun client ne peut l'écrire.
+pub const TRANSIT: &str = "\x1fNovaOS-garde-";
+/// Objet de ce nom, sans contrôle des droits.
+pub fn trouver<D: Device>(d: Option<&Droits>, fs: &Engine<D>, dossier: u64, nom: &str) -> Result<Stat> {
+    fs.lookup_at(dossier, &brut(d, fs, dossier, nom)?)
+}
+/// Clé du contenu d'un objet, `None` s'il est en clair. `temporaire` : fichier d'une vue
+/// privée d'un programme, qui n'a pas de droits mais ne doit rien laisser sur la clé.
+pub fn cle<D: Device>(d: Option<&Droits>, temporaire: bool, fs: &Engine<D>, id: u64) -> Result<Option<Secret>> {
+    let Some(d) = d else { return Ok(None) };
+    let source = if temporaire { Some(&d.cles.ephemere) } else { d.cle_de(fs, id)? };
+    source.map(|s| coffre::du_contenu(s, id)).transpose()
+}
+/// Le même objet, avec la taille de son contenu. La clé n'est pas nécessaire.
+/// `temporaire` : fichier chiffré d'une vue privée.
+pub fn mesurer<D: Device>(d: Option<&Droits>, temporaire: bool, fs: &Engine<D>, st: Stat) -> Result<Stat> {
+    let chiffre = temporaire || d.map(|d| d.garde(fs, st.id)).transpose()?.is_some_and(|g| g != Garde::Clair);
+    Ok(if chiffre && st.kind == Kind::File { Stat { size: coffre::taille(st.size)?, ..st } } else { st })
+}
+/// Garde qu'une copie doit recevoir d'emblée : celle d'une donnée surprotégée l'est aussi,
+/// tant que son propriétaire n'en décide pas autrement.
+pub fn garde_de_copie<D: Device>(d: Option<&Droits>, fs: &Engine<D>, source: u64) -> Result<Option<Garde>> {
+    Ok(match d.map(|d| d.garde(fs, source)).transpose()? {
+        Some(Garde::Surprotege { coffre, racine, .. }) => Some(Garde::Surprotege { coffre, racine, copie: true }),
+        _ => None,
+    })
+}
+
 /// Objet au bout du chemin, chaque dossier traversé étant permis.
 pub fn chercher<D: Device>(d: Option<&Droits>, fs: &Engine<D>, base: u64, chemin: &str) -> Result<Stat> {
     match d {
@@ -430,31 +629,53 @@ pub fn chercher<D: Device>(d: Option<&Droits>, fs: &Engine<D>, base: u64, chemin
         Some(d) => suivre(d, fs, base, &etapes(chemin)?),
     }
 }
+/// Vrai si l'objet attend l'accord de son propriétaire, qui est servi ici.
+pub fn ferme<D: Device>(d: Option<&Droits>, fs: &Engine<D>, id: u64) -> Result<bool> {
+    let Some(d) = d else { return Ok(false) };
+    let a = d.suivi(fs, id)?.0;
+    Ok(d.moi(&a) && matches!(d.cles.de(&a.garde), Err(Error::Invalid(FERME))))
+}
 /// Refuse si le compte n'a pas tous ces droits sur l'objet.
 pub fn exiger<D: Device>(d: Option<&Droits>, fs: &Engine<D>, id: u64, bits: u8) -> Result<()> {
     d.map_or(Ok(()), |d| d.exiger(fs, &fs.stat_id(id)?, bits))
 }
 /// Crée un objet et l'attribue à son auteur.
 pub fn creer<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u64, chemin: &str, kind: Kind) -> Result<Stat> {
-    creer_pour(d, fs, base, chemin, kind, None)
+    creer_pour(d, fs, base, chemin, kind, None, None)
 }
-/// Idem, avec les droits de `modele` s'il doit prendre sa place.
-pub fn creer_pour<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u64, chemin: &str, kind: Kind, modele: Option<u64>) -> Result<Stat> {
+/// Idem, avec les droits de `modele` s'il doit prendre sa place, et la garde imposée par
+/// ce qui y sera copié.
+pub fn creer_pour<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u64, chemin: &str, kind: Kind, modele: Option<u64>, garde: Option<Garde>) -> Result<Stat> {
     let Some(d) = d else { return fs.create_at(base, chemin, kind) };
     let (dossier, nom) = place(d, fs, base, chemin)?;
     let modele = match modele {
         Some(id) => {
             let ancien = fs.stat_id(id)?;
             d.exiger(fs, &ancien, ECRIRE)?;
-            Some(d.acces(fs, &ancien)?.0)
+            let a = d.acces(fs, &ancien)?.0;
+            // Un contenu surprotégé ne passe pas dans un fichier qui ne l'est pas autant.
+            if let Some(Garde::Surprotege { racine, .. }) = garde
+                && !matches!(a.garde, Garde::Surprotege { racine: r, .. } if r == racine)
+            {
+                return Err(Error::Invalid(MELANGE));
+            }
+            Some(a)
         }
         None => None,
     };
+    let nom = &brut(Some(d), fs, dossier.id, nom)?;
     let st = fs.create_at(dossier.id, nom, kind)?;
     let fait = match modele {
         Some(a) if d.acces(fs, &st)?.0 == a => Ok(()),
         Some(a) => d.inscrire(fs, st.id, a),
-        None => d.adopter(fs, &st),
+        None => match garde {
+            Some(garde) => {
+                let groupe = d.qui.groupes.first().copied().unwrap_or(d.qui.moi);
+                let mode = if kind == Kind::Directory { 0o700 } else { 0o600 };
+                d.inscrire(fs, st.id, Acces { proprietaire: d.qui.moi, groupe, mode, garde, transit: false })
+            }
+            None => d.adopter(fs, &st),
+        },
     };
     if let Err(e) = fait {
         // Un objet sans maître ne reste pas. Si ce retrait échoue aussi, il est vide.
@@ -466,6 +687,7 @@ pub fn creer_pour<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u
 pub fn retirer<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u64, chemin: &str, kind: Kind) -> Result<()> {
     let Some(d) = d else { return fs.unlink_at(base, chemin, kind) };
     let (dossier, nom) = place(d, fs, base, chemin)?;
+    let nom = &brut(Some(d), fs, dossier.id, nom)?;
     let st = fs.lookup_at(dossier.id, nom)?;
     d.retirable(fs, &dossier, &st)?;
     fs.unlink_at(dossier.id, nom, kind)?;
@@ -477,6 +699,8 @@ pub fn deplacer<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, de: u64, 
     let Some(d) = d else { return fs.rename_at(de, ancien, vers, nouveau) };
     let (source, avant) = place(d, fs, de, ancien)?;
     let (cible, apres) = place(d, fs, vers, nouveau)?;
+    let avant = &brut(Some(d), fs, source.id, avant)?;
+    let apres = &brut(Some(d), fs, cible.id, apres)?;
     let st = fs.lookup_at(source.id, avant)?;
     d.retirable(fs, &source, &st)?;
     if source.id != cible.id {
@@ -490,6 +714,10 @@ pub fn deplacer<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, de: u64, 
         let (a, propre) = d.acces(fs, &st)?;
         let mut futur = d.acces(fs, &cible)?.0;
         futur.mode &= if st.kind == Kind::File { 0o666 } else { 0o777 };
+        // Un dossier chiffré ne contient rien qui le soit moins : à copier, pas à déplacer.
+        if futur.garde != Garde::Clair && a.garde != futur.garde && !a.garde.surprotege() {
+            return Err(Error::Invalid(MELANGE));
+        }
         if !propre && a != futur {
             // Pour un dossier, l'entrée vaut aussi pour ce qu'il contient.
             d.inscrire(fs, st.id, a)?;

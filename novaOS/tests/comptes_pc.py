@@ -16,8 +16,10 @@ from pathlib import Path
 from session_pc import PC, Echec
 
 THEO, LEA, FAUX = "cheval bleu 7", "tulipe rouge", "mauvais mot"
-NEUF = "cheval vert 88"
+NEUF, LEA_NEUF = "cheval vert 88", "tulipe jaune 5"
 # Se connecter ouvre une session sur les fichiers du compte.
+CHOISIR = "Choisis ton mot de passe :"
+PROVISOIRE = r"Son mot de passe est provisoire : lea .*\n"
 OUVERTS = r"Tes fichiers sont sur la clé, dans ton dossier\. « logout » les ferme\.\n"
 
 
@@ -26,6 +28,8 @@ def dire(texte):
 
 
 class Poste(PC):
+    codes = []
+
     def secret(self, question, mot):
         """Le noyau pose la question sous la commande, avec son témoin en haut de l'écran."""
         temoin = r"\A.*\nSaisie protégée par NovaOS : .*\n(.*\n)*-> . .*\n"
@@ -36,12 +40,35 @@ class Poste(PC):
             raise Echec("mot de passe visible")
         self.touche("ret")
 
+    def repondre(self, question, reponse):
+        """Question dont la réponse se voit, posée de la même façon qu'un mot de passe."""
+        self.attendre(rf"\nSaisie protégée par NovaOS : .*\n(.*\n)*{question} _?\s*\Z", 60)
+        self.taper(reponse + "\n")
+
+    def coffre(self, chiffrer=True):
+        """Dossier personnel chiffré ou non, puis code de secours recopié."""
+        self.repondre(r"Chiffrer ton dossier personnel \? .* \[O/n\]", "" if chiffrer else "n")
+        self.noter()
+
+    def noter(self):
+        note = r"Note ce code de secours : ([0-9A-Z-]{34})  Il ne sera plus montré\. Ses 4 derniers caractères :"
+        code = self.attendre(note, 60)[1]
+        self.codes.append(code)
+        self.repondre(note, "zzzz")
+        self.attendre(rf"{note} _?\s*\Z")
+        self.repondre(note, code[-4:].lower())
+
     def ordre(self, ligne, *secrets, motif=""):
         self.taper("clear\n")
         self.attendre(r"^nsh> _?\s*\Z")
         self.taper(ligne + "\n")
-        for question, mot in secrets:
-            self.secret(question, mot)
+        for secret in secrets:
+            if callable(secret):
+                secret()
+            else:
+                self.secret(*secret)
+        if any(code in self.ecran() for code in self.codes):
+            raise Echec("code de secours encore à l'écran")
         return self.attendre(rf"^nsh> {re.escape(ligne)}\n{motif}(?=^nsh> _?\s*\Z)", 60)
 
     def ouvrir_cle(self):
@@ -76,10 +103,10 @@ def premier_demarrage(m):
     premier = r"Premier compte, administrateur\. Mot de passe de theo :"
     m.ordre("useradd theo", (premier, "court"), (r"8 caractères au moins\. " + premier, THEO), ("Encore une fois :", FAUX),
             motif="les deux mots de passe diffèrent\n")
-    m.ordre("useradd theo", (premier, THEO), ("Encore une fois :", THEO), motif=r"Compte theo créé\.\n" + OUVERTS)
+    m.ordre("useradd theo", (premier, THEO), ("Encore une fois :", THEO), m.coffre, motif=r"Compte theo créé\.\n" + OUVERTS)
     m.invite("theo", "#")
     dire("premier compte créé et connecté")
-    m.ordre("useradd lea", ("Nouveau mot de passe de lea :", LEA), ("Encore une fois :", LEA), motif=r"Compte lea créé\.\n")
+    m.ordre("useradd lea", ("Mot de passe provisoire de lea :", LEA), ("Encore une fois :", LEA), motif=r"Compte lea créé\.\n" + PROVISOIRE)
     m.ordre("useradd lea", motif="existe déjà\n")
     m.ordre("groupadd projet", motif=r"Groupe projet créé\.\n")
     m.ordre("usermod -aG projet lea", motif=r"lea est dans le groupe projet\.\n")
@@ -167,7 +194,9 @@ def compte_ordinaire(m):
     m.attendre(r"^Journal (écrit et )?relu dans BOOT0001", 90)
     m.taper("logout\n")
     m.invite("anonyme", "%")
-    m.ordre("login lea", ("Mot de passe de lea :", LEA), motif=OUVERTS)
+    # Celui que l'administrateur a donné ne sert qu'à choisir le sien.
+    m.ordre("login lea", ("Mot de passe de lea :", LEA), (CHOISIR, LEA), ("Encore une fois :", LEA),
+            (r"Différent de celui qu'on t'a donné\. " + CHOISIR, LEA_NEUF), ("Encore une fois :", LEA_NEUF), m.coffre, motif=OUVERTS)
     m.invite("lea", "%")
     m.ordre("useradd x", motif="réservé à un administrateur\n")
     m.ordre("audit", motif="réservé à un administrateur\n")
@@ -203,7 +232,7 @@ def main():
             essai(m)
             journal = (m.d / "com1").read_text(errors="replace")
             octets = cle.read_bytes()
-            for mot in (THEO, LEA, FAUX, NEUF):
+            for mot in (THEO, LEA, FAUX, NEUF, LEA_NEUF, *Poste.codes):
                 if mot in journal or mot.encode() in octets:
                     raise Echec("mot de passe hors de la saisie")
             if "Panique" in journal or "service fini" in journal:

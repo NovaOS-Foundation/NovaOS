@@ -1,15 +1,21 @@
 //! Droits de fichiers du service NovaFS, éprouvés sur la machine de développement.
 extern crate alloc;
+#[allow(dead_code)]
+#[path = "../../../user/novafs/files/coffre.rs"]
+mod coffre;
 mod disque;
 #[allow(dead_code)]
 #[path = "../../../user/novafs/files/droits.rs"]
 mod droits;
 #[allow(dead_code)]
+#[path = "../../../user/novafs/files/protection.rs"]
+mod protection;
+#[allow(dead_code)]
 #[path = "../../../abi/files.rs"]
 mod protocol;
 
 use disque::Disque;
-use droits::{Acces, Droits, ECRIRE, Identite, LIRE, PASSER, Personne};
+use droits::{Acces, Cles, Droits, ECRIRE, Identite, LIRE, PASSER, Personne};
 use novafs::{Engine, Error, Ids, Kind, Mode, Result, time::{Atime, Clock, Timestamp}};
 use std::sync::Arc;
 
@@ -49,10 +55,16 @@ fn lea() -> Identite {
 fn max() -> Identite {
     qui(3, "max")
 }
+/// Ici, personne n'a voulu chiffrer son dossier.
+fn cles(q: &Identite) -> Result<Cles> {
+    let n = q.moi.id[0];
+    Cles::neuves([n; 32], n.into(), false, |b| Ok(b.fill(1)))
+}
 fn ouvrir(d: Disque, q: Identite) -> Result<(Fs, Droits, u64)> {
     let mut fs = Engine::mount_current(d, IDS, Mode::ReadWrite)?;
     fs.set_clock(Arc::new(Fixe));
-    let mut d = Droits::ouvrir(&mut fs, q)?;
+    let cles = cles(&q)?;
+    let mut d = Droits::ouvrir(&mut fs, q, cles)?;
     let chez = d.chez_soi(&mut fs)?;
     Ok((fs, d, chez))
 }
@@ -180,10 +192,10 @@ fn partage_et_groupe() {
         ecrire(fs, d, plan.id, b"v2").unwrap();
         let dossier = fs.lookup_at(racine, "commun/projet").unwrap().id;
         let avant = acces(fs, d, "commun/projet/plan").0;
-        droits::creer_pour(Some(d), fs, dossier, ".n", Kind::File, Some(plan.id)).unwrap();
+        droits::creer_pour(Some(d), fs, dossier, ".n", Kind::File, Some(plan.id), None).unwrap();
         assert_eq!(acces(fs, d, "commun/projet/.n").0, avant);
         droits::retirer(Some(d), fs, dossier, ".n", Kind::File).unwrap();
-        refuse(droits::creer_pour(Some(d), fs, racine, "commun/.n", Kind::File, Some(avis.id)));
+        refuse(droits::creer_pour(Some(d), fs, racine, "commun/.n", Kind::File, Some(avis.id), None));
         // Un fichier créé là appartient à son auteur, et au groupe du dossier.
         poser(fs, d, dossier, "suite", b"s").unwrap();
         let (a, propre) = acces(fs, d, "commun/projet/suite");
@@ -290,7 +302,7 @@ fn coupures() {
     fn jouer(d: Partage) -> Result<()> {
         let mut fs = Engine::mount_current(d, IDS, Mode::ReadWrite)?;
         fs.set_clock(Arc::new(Fixe));
-        let mut d = Droits::ouvrir(&mut fs, theo())?;
+        let mut d = Droits::ouvrir(&mut fs, theo(), cles(&theo())?)?;
         let chez = d.chez_soi(&mut fs)?;
         let racine = fs.root_id();
         let secret = droits::creer(Some(&mut d), &mut fs, racine, "commun/secret", Kind::File)?;

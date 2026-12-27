@@ -80,6 +80,12 @@ pub fn reason(e: u64) -> &'static str {
         w::UNCERTAIN => "publication incertaine",
         w::IO => "erreur d’E/S",
         w::BUSY => "objet occupé",
+        w::SEALED => "surprotégé : accès non autorisé",
+        w::MIXED => "protections différentes : copie avec cp, puis retire l’original",
+        w::ALTERED => "contenu chiffré altéré, rien n’en est rendu",
+        w::UNPROTECTED => "n’est pas surprotégé",
+        w::ORIGINAL => "original surprotégé : seule une copie faite avec cp peut perdre sa surprotection",
+        w::LOST => "fermé pour toujours : chiffré avec des clés abandonnées",
         _ => "échec de l’opération",
     }
 }

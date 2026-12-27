@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-from comptes_pc import LEA, OUVERTS, Poste, THEO, dire
+from comptes_pc import CHOISIR, LEA, LEA_NEUF, OUVERTS, PROVISOIRE, Poste, THEO, dire
 from session_pc import Echec
 
 SECRET, PLAN = "le secret de theo", "plan commun"
@@ -24,6 +24,11 @@ ILLISIBLES = r"Fichiers de la clé illisibles : aucun n'est ouvert\. Ceux de cet
 class Fichiers(Poste):
     def entrer(self, compte, mot, suite=OUVERTS):
         self.ordre(f"login {compte}", (f"Mot de passe de {compte} :", mot), motif=suite)
+
+    def premiere(self, compte, provisoire, mot, chiffrer):
+        """Première connexion : mot de passe personnel, puis choix du chiffrement."""
+        self.ordre(f"login {compte}", (f"Mot de passe de {compte} :", provisoire), (CHOISIR, mot), ("Encore une fois :", mot),
+                   lambda: self.coffre(chiffrer), motif=OUVERTS)
 
     def sortir(self):
         """L'écran du compte s'efface avec sa session."""
@@ -47,13 +52,13 @@ class Fichiers(Poste):
 
 
 def premier(m):
-    """Deux comptes, un dossier privé, un dossier de groupe."""
+    """Deux comptes, un dossier privé en clair, un dossier de groupe."""
     m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
     m.ouvrir_cle()
     p = r"Premier compte, administrateur\. Mot de passe de theo :"
-    m.ordre("useradd theo", (p, THEO), ("Encore une fois :", THEO), motif=r"Compte theo créé\.\n" + OUVERTS)
+    m.ordre("useradd theo", (p, THEO), ("Encore une fois :", THEO), lambda: m.coffre(False), motif=r"Compte theo créé\.\n" + OUVERTS)
     m.invite("theo", "#")
-    m.ordre("useradd lea", ("Nouveau mot de passe de lea :", LEA), ("Encore une fois :", LEA), motif=r"Compte lea créé\.\n")
+    m.ordre("useradd lea", ("Mot de passe provisoire de lea :", LEA), ("Encore une fois :", LEA), motif=r"Compte lea créé\.\n" + PROVISOIRE)
     m.ordre("groupadd projet", motif=r"Groupe projet créé\.\n")
     for nom in ("theo", "lea"):
         m.ordre(f"usermod -aG projet {nom}", motif=rf"{nom} est dans le groupe projet\.\n")
@@ -95,7 +100,7 @@ def deuxieme(m):
     """Après une coupure : l'autre compte."""
     m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
     m.ouvrir_cle()
-    m.entrer("lea", LEA)
+    m.premiere("lea", LEA, LEA_NEUF, True)
     m.invite("lea", "%")
     for ordre in ("cat /home/theo/note", "ls /home/theo", "cd /home/theo", "touch /home/theo/x", "rm /home/theo/note", "touch /x",
                   "cp /home/theo/note ici", "mv /home/theo/note ici", "rmdir /home/theo", "mkdir /home/theo/d"):
@@ -112,7 +117,7 @@ def deuxieme(m):
     m.ordre("ls -l /commun/projet", motif=m.ligne("rw-rw----", "theo", "projet", "plan") + m.ligne("rw-r-----", "lea", "projet", "suite"))
     m.editer("a-moi", "de lea")
     m.ordre("mv a-moi /commun/a-moi")
-    m.ordre("ls -l /commun", motif=m.ligne("rw-------", "lea", "lea", "a-moi") + m.ligne("rwxrwx---", "theo", "projet", "projet"))
+    m.ordre("ls -l /commun", motif=m.ligne("rw-------c", "lea", "lea", "a-moi") + m.ligne("rwxrwx---", "theo", "projet", "projet"))
     dire("groupe partagé, fichier privé déplacé")
     m.sortir()
     m.entrer("theo", THEO)
@@ -137,6 +142,7 @@ def troisieme(m):
     m.qmp("block_set_io_throttle", device="cle", **{**lent, "iops": 0})
     dire("clé à 25 accès par seconde")
     m.taper("clear\n")
+    m.attendre(r"^nsh> _?\s*\Z")
     m.qmp("device_del", id="demarrage")
     time.sleep(2)
     m.taper("touch perdu\n")

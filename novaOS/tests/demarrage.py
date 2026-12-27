@@ -14,12 +14,12 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BANNER = b"NovaOS v0.26.6\r\n"
+BANNER = b"NovaOS v0.26.7\r\n"
 # Captures PPM intégrales vérifiées visuellement, en 1920 × 1080 pour la session du PC et 800 × 600 sinon.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "session": "ec3b6d49b46fb7a0407b65f22013dc4f45a16b499a7777b1bf2ab22aaa02b7d7",
-    "session-commande": "47641a385d95907eb0bee6b4736003d2fe5e3fe449bcb158fa7ab6bf93c2adac",
+    "session": "70dbf8ccdf0fb7675dd95525b7f377d894ed88996f9e4ac0e69311ff1133e9a4",
+    "session-commande": "745d98c1b1621c23c1a23da17fac949f62e5fcdb63d55a706c5fa997b96ae533",
     "demarrage": "8767c8d6626040d67e70249450b0c9b7ee1a400754886f95537b188346006576",
     "composition": "8c124a2207ee64e04c88668211ed3bb4762ea68896b684ca624db4cf8c065d49",
     "frappe": "ff667667cc2c94f32de9448a422c44bc2e8f45f4b5802c947ecd7808e15e29f0",

@@ -77,7 +77,10 @@ pub(super) fn stat_reply(
     a: &mut Frame,
     stat: novafs::Stat,
     fs: &Engine<&IpcDevice>,
+    d: Option<&droits::Droits>,
+    temporaire: bool,
 ) -> rt::Result<()> {
+    let stat = droits::mesurer(d, temporaire, fs, stat).map_err(error)?;
     let p = &mut a[w::PAYLOAD..];
     p[..8].copy_from_slice(&stat.id.to_le_bytes());
     p[8..16].copy_from_slice(&stat.revision.to_le_bytes());
@@ -92,14 +95,17 @@ pub(super) fn stat_reply(
     Ok(())
 }
 
-/// Propriétaire, groupe (32 octets chacun), mode, puis 1 si l'objet a ses propres droits.
+/// Propriétaire, groupe (32 octets chacun), mode, 1 si l'objet a ses propres droits, puis
+/// sa protection.
 pub(super) fn access_reply(a: &mut Frame, d: Option<&droits::Droits>, st: &novafs::Stat, fs: &Engine<&IpcDevice>) -> rt::Result<()> {
-    let (acces, propre) = d.ok_or(w::UNSUPPORTED)?.acces(fs, st).map_err(error)?;
+    let d = d.ok_or(w::UNSUPPORTED)?;
+    let (acces, propre) = d.acces(fs, st).map_err(error)?;
     let p = &mut a[w::PAYLOAD..];
     p[..32].copy_from_slice(&acces.proprietaire.nom);
     p[32..64].copy_from_slice(&acces.groupe.nom);
     p[64..66].copy_from_slice(&acces.mode.to_le_bytes());
     p[66] = u8::from(propre);
+    p[67] = d.etat(&acces.garde);
     w::size(a, w::ACCESS_BYTES);
     Ok(())
 }
@@ -131,14 +137,17 @@ impl Session<'_, '_> {
         );
         let inline = &q[w::PAYLOAD..w::PAYLOAD + n];
         let fs = self.fs.as_mut().ok_or(rt::CLOSED)?;
-        let mut droits = if c.private_root.is_none() { self.droits.as_mut() } else { None };
+        // Une vue temporaire n'a pas de droits, mais ses fichiers sont chiffrés sur la clé.
+        let prive = c.private_root.is_some();
+        let temporaire = prive && self.droits.is_some();
+        let mut droits = if prive { None } else { self.droits.as_mut() };
         if op == w::PATH_FRAGMENT {
             return c.append_path(q);
         }
         if op == w::STAT {
             shape(flags == 0 && n == 0 && offset == 0 && total == 0)?;
             let id = if key == 0 { c.cwd.0 } else { c.handle(key)?.id };
-            stat_reply(a, fs.stat_id(id).map_err(error)?, fs)?;
+            stat_reply(a, fs.stat_id(id).map_err(error)?, fs, droits.as_deref(), temporaire)?;
             return Ok(());
         }
         let (mut base, mut permitted) = c.directory(key)?;
@@ -177,7 +186,7 @@ impl Session<'_, '_> {
                 }
                 names.try_reserve(1).map_err(|_| rt::NO_MEMORY)?;
                 let (parent, name) = fs.parent_name(node).map_err(error)?;
-                names.push(name);
+                names.push(droits::nom(droits.as_deref(), fs, parent, name).map_err(error)?);
                 node = parent;
             }
             let mut pos = 0usize;
@@ -216,7 +225,8 @@ impl Session<'_, '_> {
             let after = if n == 0 && c.paths[0].total == 0 {
                 None
             } else {
-                Some(c.take_path(0, inline)?)
+                let after = c.take_path(0, inline)?;
+                Some(droits::brut(droits.as_deref(), fs, base, &after).map_err(error)?)
             };
             if self.pending.is_some()
                 && fs
@@ -234,13 +244,13 @@ impl Session<'_, '_> {
             // Le conteneur interne et les préparations ne figurent jamais dans le VFS.
             // Avancer avec le vrai curseur P9, y compris si plusieurs préparations se suivent.
             let mut names = names;
-            while base == fs.root_id()
-                && fs.atime_policy().is_some()
-                && names.first().is_some_and(|n| tmp_store::hidden_root_name(n) || cache_store::hidden(n) || config_store::hidden(n) || journal_store::hidden(n) || droits::cache(n))
+            while fs.atime_policy().is_some()
+                && names.first().is_some_and(|n| n.starts_with(droits::TRANSIT) || base == fs.root_id() && (tmp_store::hidden_root_name(n) || cache_store::hidden(n) || config_store::hidden(n) || journal_store::hidden(n) || droits::cache(n)))
             {
                 names = fs.inspect_dir(base, Some(&names[0]), 1).map_err(error)?;
             }
-            let bytes = names.first().map_or(&[][..], |s| s.as_bytes());
+            let shown = names.pop().map(|n| droits::nom(droits.as_deref(), fs, base, n)).transpose().map_err(error)?;
+            let bytes = shown.as_deref().unwrap_or("").as_bytes();
             // list_access_id peut avoir publié atime sur ce même répertoire.
             w::set(a, 24, fs.stat_id(base).map_err(error)?.revision);
             return fragment(
@@ -278,7 +288,8 @@ impl Session<'_, '_> {
         match op {
             w::LOOKUP_AT => {
                 shape(flags == 0)?;
-                stat_reply(a, droits::chercher(droits.as_deref(), fs, base, path).map_err(error)?, fs)?;
+                let d = droits.as_deref();
+                stat_reply(a, droits::chercher(d, fs, base, path).map_err(error)?, fs, d, temporaire)?;
             }
             w::ACCESS => {
                 shape(flags == 0)?;
@@ -360,7 +371,7 @@ impl Session<'_, '_> {
                     rights: grant,
                 });
                 w::set(a, 16, next);
-                stat_reply(a, stat, fs)?;
+                stat_reply(a, stat, fs, droits.as_deref(), temporaire)?;
             }
             w::MKDIR_AT => {
                 shape(flags == 0)?;

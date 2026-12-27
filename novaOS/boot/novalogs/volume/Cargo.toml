@@ -17,6 +17,10 @@ test = false
 name = "droits"
 path = "droits.rs"
 
+[[test]]
+name = "chiffrement"
+path = "chiffrement.rs"
+
 [dependencies]
 novafs = { path = "../../../../novaFS" }
 
