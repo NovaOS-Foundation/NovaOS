@@ -17,14 +17,19 @@ import sys
 import time
 from pathlib import Path
 
-TRAMES = (Path(__file__).resolve().parents[1] / "kernel/src/hardware/framebuffer/spleen-8x16.bin").read_bytes()
+# Police 9 × 18 de la session en 1920 × 1080 : deux octets par rangée, cases de 10 × 20.
+LARGE, HAUT = 9, 18
+PAS, LIGNE = LARGE + 1, HAUT + 2
+TRAMES = (Path(__file__).resolve().parents[1] / "kernel/src/hardware/framebuffer/spleen-9x18.bin").read_bytes()
+TAILLE = 2 * HAUT
 SIGNES = [chr(c) for c in (*range(32, 127), *range(160, 256))] + list("ŒœŸ€")
 LUS, GRAS = {}, {}
 for i, signe in enumerate(SIGNES):
-    trame = TRAMES[16 * i:16 * i + 16]
+    trame = TRAMES[TAILLE * i:TAILLE * i + TAILLE]
     LUS.setdefault(trame, signe)
     # Le gras est un second tracé, décalé d'un point.
-    GRAS.setdefault(bytes(o | o >> 1 for o in trame), signe)
+    rangees = (int.from_bytes(trame[j:j + 2]) for j in range(0, TAILLE, 2))
+    GRAS.setdefault(b"".join((r | r >> 1).to_bytes(2) for r in rangees), signe)
 # Une invite ordinaire du PC : l'heure, le dossier, puis la saisie sur la seconde ligne.
 INVITE = r"\[\d\d:\d\d:\d\d\] \[/[^\n]*\]\n-> % "
 BLANC, BLEU, VERT = (255, 255, 255), (105, 155, 255), (80, 225, 110)
@@ -104,20 +109,26 @@ class PC:
 
         def case(x, y):
             trame, encre = bytearray(), None
-            for j in range(16):
+            if all(pixels[(o := ((y + j) * w + x) * 3):o + 3 * PAS] == FOND * PAS for j in range(HAUT)):
+                return " ", None, False
+            for j in range(HAUT):
                 o = ((y + j) * w + x) * 3
-                points = [pixels[o + 3 * i:o + 3 * i + 3] for i in range(8)]
+                # Le gras déborde d'un point sur la colonne libre.
+                points = [pixels[o + 3 * i:o + 3 * i + 3] for i in range(PAS)]
                 encre = encre or next((tuple(p) for p in points if p != FOND), None)
-                trame.append(sum((p != FOND) << 7 - i for i, p in enumerate(points)))
+                trame += sum((p != FOND) << 15 - i for i, p in enumerate(points)).to_bytes(2)
             # Le curseur souligne le bas de sa case : seul, il se lit « _ ».
-            sans = bytes(trame[:15]) + b"\0"
+            sans = bytes(trame[:-2]) + b"\0\0"
             for t in (bytes(trame), sans):
                 if any(t) or t == trame:
                     for table, gras in ((LUS, False), (GRAS, True)):
                         if t in table:
                             return table[t], encre, gras
             return "\ufffd" if any(sans) else "_", encre, False
-        return [[case(x, y) for x in range(9, w - 17, 9)] for y in range(0, h - 17, 18)]
+        if (w, h) != (1920, 1080):
+            # Micrologiciel et chargeur : la session vient ensuite.
+            return [[(c, None, False) for c in f"écran de {w} × {h}"]]
+        return [[case(x, y) for x in range(PAS, w - PAS, PAS)] for y in range(0, h, LIGNE)]
 
     def ecran(self):
         return "\n".join("".join(c[0] for c in ligne).rstrip() for ligne in self.cases())
