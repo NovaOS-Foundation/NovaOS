@@ -73,8 +73,8 @@ pub static PAGES: &[Page] = &[
             "Les commandes du script disposent des droits de la session.",
         ),
         effects: Text(
-            "Changes depend on the commands executed.",
-            "Les modifications dépendent des commandes exécutées.",
+            "Changes depend on the commands executed. PROMPT sets the prompt: %* time, %D{%H:%M} date, %~ directory, %# end sign, %F{blue}...%f color, %B...%b bold.",
+            "Les modifications dépendent des commandes exécutées. PROMPT règle l’invite : %* heure, %D{%H:%M} date, %~ dossier, %# signe final, %F{blue}...%f couleur, %B...%b gras.",
         ),
         limits: Text(
             "Returns the last command's status. Invalid syntax: 3. Native pipelines connect cat to wc -l or head -n 1.",

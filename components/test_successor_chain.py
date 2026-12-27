@@ -206,6 +206,12 @@ class Chain(unittest.TestCase):
         self.growth(nc.drivers, args.drivers, "novaOS/libs/fixture/neuf.rs",
                     "novaOS/user/ethernet-pci/acteur.rs", "novaOS/user/ethernet-pci/ACTEUR.RS")
 
+    def test_shell_growth(self):
+        if args.shell is None:
+            self.skipTest("supply --shell to test NovaShell")
+        self.growth(nc.shell, args.shell, "components/shell/neuf.rs",
+                    "components/shell/main.rs", "components/shell/MAIN.rs")
+
     def test_kernel(self):
         self.exercise(nc.kernel, args.kernel)
 

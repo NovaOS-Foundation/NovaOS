@@ -14,17 +14,21 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BANNER = b"NovaOS v0.26.3\r\n"
+BANNER = b"NovaOS v0.26.4\r\n"
 # Captures PPM intégrales vérifiées visuellement en 800 × 600.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "session": "ef5f2e0fac0a60d9b0671c13b1bf7a02ac5091a8180db1e627a0e54b7be415bc",
-    "session-commande": "4df42586828b6d8da7aac810962059f4116907d11979375fb7f404888ad7c5e7",
-    "demarrage": "1f76e50c32f099ddf79ba2a4d0b845715c65c11f577e43b6be903668b05fb05d",
-    "composition": "aa96213160a115266dff351a06cbb477b998755423238107b09e4ceb2aa0ca2f",
-    "frappe": "51e405f958cb5987340a4a77509e686e8bd5ff39560a6640dc28f3d1b5521294",
-    "saisie": "f2aecefd28b9756184f75b1c73e61df2061389ce16563786eb4a0942a8dfea0d",
+    "session": "8e0d40060d65f056069beee9e6b2780be5511b9a80501d877cfe03c7ac309641",
+    "session-commande": "c4185de4eb06361b862bbd14edc3c0c292d99a96c2a74e3ad88c87141e7f3ead",
+    "demarrage": "8dc1a8abd438e4308715726c6b78e7bfd2329b891ce6d312071bd9df9310aef8",
+    "composition": "a6bd527afc6297695de98292665078dbb8e765e7eb2887dd635efbeb3a9d7736",
+    "frappe": "caba97f3d10133c1704629d98facf95f9514769385b576fac2423b5181e38f75",
+    "saisie": "c390d2cdb5a7702697b4f1996a8b44ff3fff1ee660fbe286f06a15ec7fa4acc5",
 }
+
+
+# Écrans où l’invite de nsh montre l’heure, et première rangée de pixels de ses lignes.
+HEURES = {"session": (54,), "session-commande": (54, 108)}
 
 
 def verifier_garde(brut):
@@ -90,12 +94,21 @@ def wait_for_halt(vm, interrupts_enabled):
     raise RuntimeError("Le processeur n’a pas atteint la veille avec l’état IF attendu.")
 
 
+def sans_heure(frame, lignes):
+    """Efface les huit signes de l'heure dans les invites de nsh, « [14:05:09] »."""
+    entete, pixels = frame[:-800 * 600 * 3], bytearray(frame[-800 * 600 * 3:])
+    for debut in lignes:
+        for y in range(debut, debut + 16):
+            pixels[(y * 800 + 18) * 3:(y * 800 + 90) * 3] = bytes(72 * 3)
+    return entete + bytes(pixels)
+
+
 def expect_screen(vm, directory, name, timeout=5):
     ppm = directory / "courant.ppm"
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         qmp(vm, "screendump", filename=str(ppm))
-        frame = ppm.read_bytes()
+        frame = sans_heure(ppm.read_bytes(), HEURES.get(name, ()))
         if hashlib.sha256(frame).hexdigest() == SCREENS[name]:
             qmp(vm, "screendump", filename=str(BUILD / f"{name}.png"), format="png")
             return frame

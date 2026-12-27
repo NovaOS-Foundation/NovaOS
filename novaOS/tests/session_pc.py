@@ -19,17 +19,25 @@ from pathlib import Path
 
 TRAMES = (Path(__file__).resolve().parents[1] / "kernel/src/hardware/framebuffer/spleen-8x16.bin").read_bytes()
 SIGNES = [chr(c) for c in (*range(32, 127), *range(160, 256))] + list("ŒœŸ€")
-LUS = {}
+LUS, GRAS = {}, {}
 for i, signe in enumerate(SIGNES):
-    LUS.setdefault(TRAMES[16 * i:16 * i + 16], signe)
+    trame = TRAMES[16 * i:16 * i + 16]
+    LUS.setdefault(trame, signe)
+    # Le gras est un second tracé, décalé d'un point.
+    GRAS.setdefault(bytes(o | o >> 1 for o in trame), signe)
+# Une invite ordinaire du PC : l'heure, le dossier, puis la saisie sur la seconde ligne.
+INVITE = r"\[\d\d:\d\d:\d\d\] \[/[^\n]*\]\n-> % "
+BLANC, BLEU, VERT = (255, 255, 255), (105, 155, 255), (80, 225, 110)
 FOND = bytes((5, 12, 22))
 
 # Position des touches d'un clavier AZERTY, sous leurs noms QEMU.
 TOUCHES = {c: (c,) for c in "bcdefghijklnoprstuvxy"}
 TOUCHES |= {"a": ("q",), "q": ("a",), "z": ("w",), "w": ("z",), "m": ("semicolon",), " ": ("spc",), "\n": ("ret",), "\x1b": ("esc",),
             ",": ("m",), ";": ("comma",), ":": ("dot",), "!": ("slash",), ".": ("shift", "comma"), "/": ("shift", "dot"),
-            "|": ("alt_r", "6")}
-TOUCHES |= {c.upper(): ("shift", *TOUCHES[c]) for c in "ionu"}
+            "|": ("alt_r", "6"), "=": ("equal",), "$": ("bracket_right",), "*": ("backslash",), "%": ("shift", "apostrophe"),
+            "{": ("alt_r", "4"), "}": ("alt_r", "equal"), "[": ("alt_r", "5"), "]": ("alt_r", "minus"), ")": ("minus",), "~": ("alt_r", "2"),
+            "#": ("alt_r", "3"), "@": ("alt_r", "0"), ">": ("shift", "less"), "\x03": ("ctrl", "c")}
+TOUCHES |= {c.upper(): ("shift", *TOUCHES[c]) for c in "abcdfghimnoprstuy"}
 TOUCHES |= {c: (k,) for c, k in zip("&é\"'(-è_çà", "1234567890")} | {k: ("shift", k) for k in "1234567890"}
 
 
@@ -42,7 +50,7 @@ class PC:
         dossier.mkdir()
         self.d = dossier
         # Le clavier USB de QEMU rend un changement par lecture et perd les suivants.
-        self.pas = 0.12 if usb else 0.05
+        self.pas, self.accord = (0.12, 0.4) if usb else (0.05, 0.05)
         qmp, magasin = dossier / "qmp", dossier / "vars.fd"
         magasin.write_bytes(Path(os.environ["OVMF_VARS"]).read_bytes())
         c = ["qemu-system-x86_64", "-machine", "q35,kernel-irqchip=split", "-cpu", "max", "-smp", "4", "-m", "512M", "-nodefaults",
@@ -80,13 +88,14 @@ class PC:
 
     def touche(self, *noms):
         self.qmp("send-key", keys=[{"type": "qcode", "data": n} for n in noms], **{"hold-time": 15})
-        time.sleep(self.pas)
+        time.sleep(self.pas if len(noms) == 1 else self.accord)
 
     def taper(self, texte):
         for c in texte:
             self.touche(*TOUCHES[c])
 
-    def ecran(self):
+    def cases(self):
+        """Chaque ligne de l'écran : signe, couleur et graisse de ses cases."""
         photo = self.d / "ecran.ppm"
         self.qmp("screendump", filename=str(photo))
         b = photo.read_bytes()
@@ -94,16 +103,41 @@ class PC:
         w, h, pixels = int(m[1]), int(m[2]), b[m.end():]
 
         def case(x, y):
-            trame = bytearray()
+            trame, encre = bytearray(), None
             for j in range(16):
                 o = ((y + j) * w + x) * 3
-                trame.append(sum((pixels[o + 3 * i:o + 3 * i + 3] != FOND) << 7 - i for i in range(8)))
+                points = [pixels[o + 3 * i:o + 3 * i + 3] for i in range(8)]
+                encre = encre or next((tuple(p) for p in points if p != FOND), None)
+                trame.append(sum((p != FOND) << 7 - i for i, p in enumerate(points)))
             # Le curseur souligne le bas de sa case : seul, il se lit « _ ».
             sans = bytes(trame[:15]) + b"\0"
-            return LUS.get(bytes(trame)) or (LUS.get(sans, "\ufffd") if any(sans) else "_")
-        return "\n".join("".join(case(x, y) for x in range(9, w - 17, 9)).rstrip() for y in range(0, h - 17, 18))
+            for t in (bytes(trame), sans):
+                if any(t) or t == trame:
+                    for table, gras in ((LUS, False), (GRAS, True)):
+                        if t in table:
+                            return table[t], encre, gras
+            return "\ufffd" if any(sans) else "_", encre, False
+        return [[case(x, y) for x in range(9, w - 17, 9)] for y in range(0, h - 17, 18)]
+
+    def ecran(self):
+        return "\n".join("".join(c[0] for c in ligne).rstrip() for ligne in self.cases())
+
+    def formes(self, debut):
+        """Suites de même forme sur la dernière ligne qui commence ainsi, espaces exclus."""
+        ligne = [c for c in self.cases() if "".join(s for s, _, _ in c).startswith(debut)][-1]
+        suites = []
+        for signe, encre, gras in ligne:
+            if signe in " _":
+                continue
+            if suites and suites[-1][1:] == (encre, gras):
+                suites[-1] = (suites[-1][0] + signe, encre, gras)
+            else:
+                suites.append((signe, encre, gras))
+        return suites
 
     def attendre(self, motif, delai=20):
+        """« nsh> » désigne l'invite du PC. Écrire « nsh>\\s » pour l'invite sans PROMPT."""
+        motif = motif.replace("nsh> ", INVITE)
         fin = time.monotonic() + delai
         while time.monotonic() < fin and self.p.poll() is None:
             if m := re.search(motif, e := self.ecran(), re.M):
@@ -136,6 +170,56 @@ def avis_usb(m):
     m.touche("ctrl", "n")
     m.attendre(r"\AClé USB refusée\.\nmonde\n~\n")
     m.attendre(r"\Abonjour\nmonde\n~\n")
+
+
+def essai_invite(m):
+    """PROMPT : couleurs de départ, dossier suivi, valeur changée, texte jamais exécuté."""
+    m.commande("mkdir d")
+    m.commande("cd d")
+    m.attendre(r"^\[\d\d:\d\d:\d\d\] \[/d\]\n-> % _")
+    (heure, *forme), dossier = m.formes("[")
+    if not re.fullmatch(r"\[\d\d:\d\d:\d\d\]", heure) or forme != [BLEU, True] or dossier != ("[/d]", BLANC, False):
+        raise Echec(f"première ligne de l'invite : {heure} {forme} {dossier}")
+    if (seconde := m.formes("->")) != [("->", BLEU, False), ("%", BLEU, True)]:
+        raise Echec(f"seconde ligne de l'invite : {seconde}")
+    # L'heure avance d'une invite à l'autre.
+    time.sleep(1.1)
+    m.taper("\n")
+    m.attendre(rf"^{re.escape(heure)} \[/d\]\n-> %\n\[(?!{re.escape(heure[1:-1])})")
+    m.commande("cd /")
+    m.commande("rmdir d")
+    # La valeur s'affiche telle qu'elle est écrite.
+    m.commande("echo $PROMPT", re.escape("%B%F{blue}[%*]%b %F{white}[%~]%f\n%F{blue}->%B %#%b%f") + "\n")
+    # Invite sur deux lignes tapée au clavier : l'apostrophe ouverte attend la suite.
+    m.taper("clear\n")
+    m.attendre(r"^nsh> _?\s*\Z")
+    m.taper("PROMPT='%F{green}%B%D{%H:%M}%b $(ls) %~%f\n")
+    m.attendre(r"^\.\.\.> _")
+    m.taper("%F{2}> '\n")
+    m.attendre(r"^\d\d:\d\d \$\(ls\) /\n> _")
+    heure, reste = m.formes(time.strftime("%H", time.gmtime()))
+    if heure[1:] != (VERT, True) or reste != ("$(ls)/", VERT, False):
+        raise Echec(f"invite changée : {heure} {reste}")
+    # La correction d'une ligne ne réécrit que la seconde ligne de l'invite.
+    m.taper("echo xok")
+    for _ in range(2):
+        m.touche("left")
+    m.touche("backspace")
+    m.taper("\n")
+    m.attendre(r"^\d\d:\d\d \$\(ls\) /\n> echo ok\nok\n\d\d:\d\d \$\(ls\) /\n> _")
+    # Invite plus longue qu'une ligne d'édition : la saisie passe dessous.
+    m.taper("clear\n")
+    m.taper("PROMPT='" + "0123456789" * 7 + "'\n")
+    m.attendre(r"^(0123456789){7}\n_")
+    m.taper("echo long\n")
+    m.attendre(r"^(0123456789){7}\necho long\nlong\n(0123456789){7}\n_")
+    # Sans PROMPT, l'invite simple. Une apostrophe oubliée se quitte par Ctrl+C.
+    m.taper("unset PROMPT\n")
+    m.attendre(r"^nsh>\s_")
+    m.taper("echo 'a\n")
+    m.attendre(r"^\.\.\.> _")
+    m.taper("\x03\n")
+    m.attendre(r"^saisie refusée : argument invalide\nnsh>\s_")
 
 
 def essai(m, usb, avis):
@@ -234,6 +318,7 @@ def essai(m, usb, avis):
     m.touche("up")
     m.attendre(r"^nsh> echo oka_?\s*\Z")
     m.taper("\n")
+    essai_invite(m)
     # Sessions suivantes : mêmes fichiers, aucune page perdue.
     for n in range(4):
         m.taper("exit\n")

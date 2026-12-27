@@ -1,5 +1,17 @@
 # Journal des versions
 
+## NovaOS v0.26.4 — l’invite de `nsh` se règle par `PROMPT`
+
+[Codes, exemples et limites](novaOS/docs/nsh-invite-v0.26.4.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.4.md) · [English](novaOS/docs/essais-v0.26.4.en.md)
+
+- **`PROMPT` accepte une partie des codes de zsh** : heure, date, dossier, signe final, couleurs, gras et plusieurs lignes.
+- À l’écran d’un PC, `nsh` démarre avec une invite sur deux lignes : l’heure et le dossier, puis `-> %`. Au port série et dans les scripts, rien ne change.
+- Rien n’est exécuté depuis l’invite. `$(…)` et tout code inconnu s’affichent tels quels.
+- Un guillemet ou une apostrophe non fermés attendent la suite sur la ligne suivante, au lieu d’une erreur. Ctrl+C puis Entrée abandonne la saisie.
+- Le terminal sait écrire en couleur et en gras. Seul `nsh`, propriétaire de la session, peut le demander : un programme ne peut pas imiter l’invite.
+- Le SDK reste en 0.2.3 et le format du disque ne change pas.
+- **Limites.** Essayé sous QEMU seulement. `PROMPT` n’est pas gardée d’une session à l’autre. `%n` et `%m` restent vides tant que NovaOS n’a ni compte ni nom de machine.
+
 ## NovaOS v0.26.3 — `vi` enregistre par-dessus un fichier existant
 
 [Règles et limites](novaOS/docs/vi-v0.26.3.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.3.md) · [English](novaOS/docs/essais-v0.26.3.en.md)

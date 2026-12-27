@@ -35,6 +35,10 @@ MIXED = (
 )
 WITNESS = "novaOS/tests/vi_memoire.rs"
 PRIVATE = ("components/shell", "components/vi")
+CHAINS = (projection.CHAIN, projection.GROWTH)
+# Added files are accepted, each one named by its commit in the lock.
+GROWS = True
+DIRECTORIES = ("components", "novaOS")
 
 
 def require(ok, reason):
@@ -42,13 +46,22 @@ def require(ok, reason):
         raise ValueError(f"NovaShell: {reason}")
 
 
+def owned(name):
+    # Both delivered subtrees are NovaShell's alone. Its notice is not an import.
+    return name.startswith(("components/", "novaOS/")) and name != NOTICE
+
+
+def lineage(lock):
+    return projection.replacements(lock, REVIEWED, growth=True)
+
+
 def pin():
     require(not LOCK.is_symlink() and LOCK.is_file(), "missing or linked lock")
     lock = json.loads(LOCK.read_bytes(), object_pairs_hook=projection.unique)
-    # L'inventaire 06A reste intact. Un successeur ne remplace que des fichiers déjà importés.
+    # L'inventaire 06A reste intact. Un successeur remplace ou ajoute des fichiers nommés.
     base = lock
-    if lock.get("format") == projection.CHAIN:
-        base, _ = projection.replacements(lock, REVIEWED)
+    if lock.get("format") in CHAINS:
+        base, _ = lineage(lock)
     require(set(base) == projection.DELIVERY, "lock fields")
     require(lock["repository"] == URL, "repository")
     for key in ("commit", "tree", "projection", "projection_tree"):
@@ -56,8 +69,9 @@ def pin():
     for key in ("inventory_sha256", "manifest_sha256"):
         require(re.fullmatch("[0-9a-f]{64}", lock[key]), key)
     files = lock["files"]
-    require(len(files) == 40 and WITNESS in files and set(lock["notices"]) == {NOTICE}, "scope")
-    require([sum(n.startswith(p + "/") for n in files) for p in PRIVATE] == [31, 8], "subtrees")
+    require(len(base["files"]) == 40 and base["files"].keys() <= files.keys()
+            and WITNESS in files and set(lock["notices"]) == {NOTICE}, "scope")
+    require([sum(n.startswith(p + "/") for n in base["files"]) for p in PRIVATE] == [31, 8], "subtrees")
     rows = files | lock["notices"]
     raw = projection.canonical(base["files"] | base["notices"])
     require(projection.digest(raw) == lock["inventory_sha256"], "inventory")
@@ -110,16 +124,15 @@ def checked_receipt(root, lock):
     require({p.name for p in (root / "components/libraries").iterdir()} ==
             {Path(n).name for n in MIXED if n.startswith("components/libraries/")} | {"vi_wire.rs"},
             "unexpected shared library layout")
-    receipt = (projection.chain_receipt(lock, LOCK, *projection.replacements(lock, REVIEWED))
-               if lock.get("format") == projection.CHAIN else projection.receipt(lock, LOCK))
+    receipt = (projection.chain_receipt(lock, LOCK, *lineage(lock))
+               if lock.get("format") in CHAINS else projection.receipt(lock, LOCK))
     return dict(receipt, integrator_inputs=shared)
 
 
 def export(repo, root, lock, git):
-    owned, tops = lambda n: n.startswith(("components/", "novaOS/")), ("components", "novaOS")
-    if lock.get("format") == projection.CHAIN:
-        base, edges = projection.replacements(lock, REVIEWED)
-        projection.install_chain(repo, root, base, edges, git, owned, tops)
+    if lock.get("format") in CHAINS:
+        base, edges = lineage(lock)
+        projection.install_chain(repo, root, base, edges, git, owned, DIRECTORIES)
     else:
-        projection.install(repo, root, lock, git, owned, tops)
+        projection.install(repo, root, lock, git, owned, DIRECTORIES)
     return checked_receipt(root, lock)

@@ -1,6 +1,13 @@
 //! Flux natifs. Le terminal valide les scalaires et sépare l'édition des sorties ordinaires.
 use crate::{runtime as rt, tty};
-pub fn write(port: u8, mut text: &str) -> rt::Result<()> {
+pub fn write(port: u8, text: &str) -> rt::Result<()> {
+    send(port.into(), text)
+}
+/// Texte en couleur ou en gras, réservé au propriétaire de la session interactive.
+pub fn styled(style: u64, text: &str) -> rt::Result<()> {
+    send(tty::STYLE | style, text)
+}
+fn send(port: u64, mut text: &str) -> rt::Result<()> {
     while !text.is_empty() {
         let mut n = text.len().min(rt::DEBUG_MAX);
         while !text.is_char_boundary(n) {
@@ -8,7 +15,7 @@ pub fn write(port: u8, mut text: &str) -> rt::Result<()> {
         }
         rt::value(rt::call(
             tty::CONSOLE,
-            port.into(),
+            port,
             text.as_ptr() as u64,
             n as u64,
         ))?;

@@ -180,7 +180,10 @@ def interactive(terminal):
     run("")
     run("absente", has=["commande inconnue"])
     run("./pwd", has=["commande inconnue"])
-    run("cat 'inachevé", has=["saisie refusée"])
+    # Une apostrophe ouverte attend la suite sur la ligne suivante. Ctrl+C abandonne.
+    run("echo 'un\ndeux'", has=[b"...> ", b"\r\nun\r\ndeux\r\n"])
+    run('echo "a\n\nb"', has=[b"\r\na\r\n\r\nb\r\n"])
+    run("cat 'inachevé\n\x03", has=[b"...> ", "saisie refusée"], absent=["introuvable".encode()])
     run("pwd " + "\\", has=["saisie refusée"])
     run("pwd" + " a" * 33, has=["limite atteinte"])
     run("pwd a b", status="sortie 3", has=["argument invalide"])

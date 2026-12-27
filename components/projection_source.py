@@ -169,7 +169,7 @@ def install(repo, root, lock, git, owned, directories_exact, *, inventory_key=No
 # Explicit opt-in by Kernel, Drivers, Net and Auth. Each edge replaces existing
 # blobs in a single-parent commit. No additions, mode/role changes or notices.
 CHAIN = "nova-source-replacements-v2"
-# Same chain for owners that opt in (Kernel). A null predecessor names an added
+# Same chain for owners that opt in (Kernel, Drivers, Shell). A null predecessor names an added
 # file. "outside" names changes to paths that NovaOS never imports. Each commit
 # still declares every changed path. Removals and mode changes stay refused.
 GROWTH = "nova-source-successors-v3"
