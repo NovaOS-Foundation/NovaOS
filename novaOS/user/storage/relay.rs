@@ -32,7 +32,7 @@ fn serve() -> Result<()> {
         let answer = if m.payload[2] == wire::STREAM_PHASE {
             receive_for(lower.1, 5000)?
         } else {
-            receive(lower.1)?
+            receive_for(lower.1, patience())?
         };
         if answer.kind != 1 || answer.tag != m.tag || !matches!(answer.len, 1 | 128) {
             return Err(BAD_ARGUMENT);

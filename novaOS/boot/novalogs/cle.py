@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Clé USB de démarrage du PC : partitions NOVAOS, NOVALOGS et NOVACOMPTES.
+"""Clé USB de démarrage du PC : partitions NOVAOS, NOVALOGS, NOVACOMPTES et NOVAFICHIERS.
 
 Usage : cle.py ISO_x86_64 IMAGE_NEUVE
 
@@ -8,11 +8,13 @@ L'ISO vient de `scripts/iso.sh` ; ses fichiers de démarrage scellés sont repri
 l'octet près. NOVALOGS a le format de la phase 6C : huit dossiers BOOT de fichiers
 préalloués, lisibles par macOS et Windows. NOVACOMPTES reçoit les comptes de NovaOS,
 sans système de fichiers : une image neuve n'en contient aucun, et recopier une image
-sur la clé efface ceux qui y étaient. L'image est reproductible et n'ouvre
+sur la clé efface ceux qui y étaient. NOVAFICHIERS est un volume NovaFS vierge, pour les
+fichiers des comptes ; `volume/` le formate, il faut donc cargo. L'image est reproductible et n'ouvre
 aucun périphérique. Son identité GPT dépend de son contenu : NovaOS n'écrit son
 journal que sur le disque dont l'identité est celle de son propre démarrage.
 """
 import hashlib
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -28,10 +30,14 @@ from esp_installation import nom_long, secteur_entree  # noqa: E402
 from implantation import PROFIL  # noqa: E402
 from support import ESP, LOG, S  # noqa: E402
 
-TOTAL = support.MIN_MIO * support.MIO // S
 CONF = b"LIMINE~1CON"
 COMPTES = LOG + support.PART
 EMPLACEMENT = 128 * 1024
+# Aligné sur 1 Mio. NovaOS accepte de 8 à 256 Mio.
+FICHIERS = -(-(COMPTES + 2 * EMPLACEMENT // S) // (support.MIO // S)) * (support.MIO // S)
+FICHIERS_MIO = 64
+TOTAL = FICHIERS + (FICHIERS_MIO + 1) * support.MIO // S
+TYPE_FICHIERS = uuid.UUID("5c1d8a77-0f3e-4b62-9a40-6e6f76616663")
 TYPE_COMPTES = uuid.UUID("9f0c6d2e-51b7-4c3a-8e14-6e6f76616370")
 # Partition neuve de `novaos_comptes::image_vierge`, seule à permettre le premier compte.
 VIERGE = "77aba58c1857e07f831c81d5df6ff42c57d803817dec75d7838b5be8e402d92d"
@@ -43,6 +49,17 @@ def comptes_vierges():
     b = (b"NVCPT001" + struct.pack("<QI", 0, len(corps)) + empreinte + corps).ljust(2 * EMPLACEMENT, b"\0")
     support.require(hashlib.sha256(b).hexdigest() == VIERGE, "Partition des comptes hors format")
     return b
+
+
+def fichiers_vierges(disque):
+    """Volume lié à cette clé : NovaOS refuse celui d'une autre."""
+    with tempfile.TemporaryDirectory() as t:
+        # Hors de novaOS : sa configuration de cargo vise le noyau.
+        env = {"CARGO_TARGET_DIR": t, **os.environ}
+        volume = subprocess.run(["cargo", "run", "--quiet", "--release", "--locked", "--manifest-path", str(ICI / "volume/Cargo.toml"), "--",
+                                 disque.hex(), str(FICHIERS_MIO * 256)], cwd=t, env=env, check=True, stdout=subprocess.PIPE).stdout
+    support.require(len(volume) == FICHIERS_MIO * support.MIO, "Volume des fichiers incomplet")
+    return volume
 
 
 def extraire(iso, dossier):
@@ -100,10 +117,13 @@ def composer(iso):
     disque[7], disque[8] = disque[7] & 15 | 0x80, disque[8] & 63 | 0x80
     blocs.update(support.volume(LOG, "NOVALOGS", journaux=PROFIL)[0])
     blocs[COMPTES] = comptes_vierges()
+    blocs[FICHIERS] = fichiers_vierges(disque)
     gpt = {lba: bytearray(b) for lba, b in support.gpt(TOTAL).items()}
     for lba in (2, TOTAL - 33):
         struct.pack_into("<16s16sQQQ72s", gpt[lba], 256, TYPE_COMPTES.bytes_le, support.guid("NOVACOMPTES"), COMPTES,
                          COMPTES + 2 * EMPLACEMENT // S - 1, 0, "NOVACOMPTES".encode("utf-16-le"))
+        struct.pack_into("<16s16sQQQ72s", gpt[lba], 384, TYPE_FICHIERS.bytes_le, support.guid("NOVAFICHIERS"), FICHIERS,
+                         FICHIERS + FICHIERS_MIO * support.MIO // S - 1, 0, "NOVAFICHIERS".encode("utf-16-le"))
     for lba, b in gpt.items():
         if b[:8] == b"EFI PART":
             b[56:72] = disque

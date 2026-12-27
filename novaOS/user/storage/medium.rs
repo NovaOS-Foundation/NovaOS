@@ -15,8 +15,12 @@ fn receive(port: u64) -> Result<ReceiveV1> {
     if matches!(config(1), 1000..=1002) {
         receive_for(port, 3000)
     } else {
-        crate::runtime::receive(port)
+        crate::runtime::receive_for(port, patience())
     }
+}
+#[cfg(not(feature = "nvme-lab"))]
+fn receive(port: u64) -> Result<ReceiveV1> {
+    receive_for(port, patience())
 }
 pub(crate) struct Block {
     tx: u64,
@@ -75,7 +79,8 @@ impl Block {
             return Ok(());
         }
         let wanted = w::IMPLEMENTED
-            | if matches!(config(1), 41 | 42) {
+            // Un lot suppose un support sans attente : la clé est lue page par page.
+            | if matches!(config(1), 41 | 42) && config(13) != PERSISTANT {
                 w::FEATURE_STREAM
             } else {
                 0

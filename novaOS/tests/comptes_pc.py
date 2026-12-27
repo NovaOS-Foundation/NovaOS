@@ -17,6 +17,8 @@ from session_pc import PC, Echec
 
 THEO, LEA, FAUX = "cheval bleu 7", "tulipe rouge", "mauvais mot"
 NEUF = "cheval vert 88"
+# Se connecter ouvre une session sur les fichiers du compte.
+OUVERTS = r"Tes fichiers sont sur la clé, dans ton dossier\. « logout » les ferme\.\n"
 
 
 def dire(texte):
@@ -59,7 +61,8 @@ class Poste(PC):
         raise echec
 
     def invite(self, compte, signe):
-        self.attendre(rf"^{compte}@novaos \[[\d:]+\] \[/\]\n-> {signe} _?\s*\Z", 60)
+        dossier = "/" if compte == "anonyme" else f"/home/{compte}"
+        self.attendre(rf"^{compte}@novaos \[[\d:]+\] \[{dossier}\]\n-> {signe} _?\s*\Z", 60)
 
 
 def premier_demarrage(m):
@@ -73,7 +76,7 @@ def premier_demarrage(m):
     premier = r"Premier compte, administrateur\. Mot de passe de theo :"
     m.ordre("useradd theo", (premier, "court"), (r"8 caractères au moins\. " + premier, THEO), ("Encore une fois :", FAUX),
             motif="les deux mots de passe diffèrent\n")
-    m.ordre("useradd theo", (premier, THEO), ("Encore une fois :", THEO), motif=r"Compte theo créé\.\n")
+    m.ordre("useradd theo", (premier, THEO), ("Encore une fois :", THEO), motif=r"Compte theo créé\.\n" + OUVERTS)
     m.invite("theo", "#")
     dire("premier compte créé et connecté")
     m.ordre("useradd lea", ("Nouveau mot de passe de lea :", LEA), ("Encore une fois :", LEA), motif=r"Compte lea créé\.\n")
@@ -105,7 +108,7 @@ def second_demarrage(m):
     m.ouvrir_cle()
     demande = "Mot de passe de theo :"
     m.ordre("login theo", (demande, THEO), motif="nom ou mot de passe faux\n")
-    m.ordre("login theo", (demande, NEUF))
+    m.ordre("login theo", (demande, NEUF), motif=OUVERTS)
     m.invite("theo", "#")
     dire("compte retrouvé après redémarrage")
     m.taper("clear\n")
@@ -150,7 +153,7 @@ def verrou_et_cle(m):
     m.taper("logout\n")
     m.invite("anonyme", "%")
     m.ordre("login lea", ("Mot de passe de lea :", LEA), motif="nom ou mot de passe faux\n")
-    m.ordre("login theo", (demande, NEUF))
+    m.ordre("login theo", (demande, NEUF), motif=OUVERTS)
     m.ordre("usermod -U lea", motif=r"Compte lea rétabli\.\n")
     m.ordre("audit", motif=r"(.*\n)*.*session verrouillée  theo\n.*session déverrouillée  theo\n(.*\n)*")
     dire("compte suspendu puis rétabli")
@@ -164,7 +167,7 @@ def compte_ordinaire(m):
     m.attendre(r"^Journal (écrit et )?relu dans BOOT0001", 90)
     m.taper("logout\n")
     m.invite("anonyme", "%")
-    m.ordre("login lea", ("Mot de passe de lea :", LEA))
+    m.ordre("login lea", ("Mot de passe de lea :", LEA), motif=OUVERTS)
     m.invite("lea", "%")
     m.ordre("useradd x", motif="réservé à un administrateur\n")
     m.ordre("audit", motif="réservé à un administrateur\n")
@@ -182,7 +185,7 @@ def compte_ordinaire(m):
             manques += 1
     m.ordre("login theo", (demande, NEUF), motif=r"trop d'essais, attends \d+ s\n")
     time.sleep(9)
-    m.ordre("login theo", (demande, NEUF))
+    m.ordre("login theo", (demande, NEUF), motif=OUVERTS)
     m.invite("theo", "#")
     dire("essais ralentis")
 

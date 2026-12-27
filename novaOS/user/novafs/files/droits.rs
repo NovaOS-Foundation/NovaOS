@@ -1,0 +1,515 @@
+//! Droits de chaque compte sur les fichiers de la clé, gardés dans le volume même.
+//!
+//! Le noyau atteste qui est servi. Un catalogue caché associe à un objet son propriétaire,
+//! son groupe et un mode de style Unix ; un objet sans entrée suit le dossier qui le
+//! contient. NovaFS ne réutilise jamais un numéro d'objet : une entrée ne peut pas passer
+//! à un autre. Un catalogue absent d'un volume qui a déjà servi, ou incohérent, ferme tout.
+//!
+//! Chaque changement est une seule écriture atomique d'une entrée. Une création suit cet
+//! ordre : l'objet vide, puis son entrée ; une modification de place, l'inverse. Une
+//! coupure entre les deux ne donne donc accès à aucun contenu.
+use alloc::{collections::BTreeMap, format, string::String, vec::Vec};
+use novafs::{Device, Engine, Error, Kind, Result, Stat, View};
+
+const NOM: &str = "\x1fNovaOS-droits";
+const MAGIE: &[u8; 8] = b"NVDROIT1";
+const ENTREE: usize = 128;
+const ENTREES_MAX: usize = 8192;
+/// Lecture d'un seul tenant, bornée par le moteur.
+const LOT: usize = 64 * 1024;
+
+pub const LIRE: u8 = 4;
+pub const ECRIRE: u8 = 2;
+/// Traverser un dossier. Sans effet sur un fichier.
+pub const PASSER: u8 = 1;
+/// Dans un dossier partagé, seul le propriétaire d'un objet peut le retirer.
+pub const COLLANT: u16 = 0o1000;
+const MODE_MAX: u16 = 0o1777;
+
+pub const COMMUN: &str = "commun";
+pub const DOSSIERS: &str = "home";
+
+/// Droits qu'une ouverture demande sur le fichier lui-même.
+pub fn pour_fichier(ouverture: u8) -> u8 {
+    use crate::protocol as w;
+    (if ouverture & w::READABLE != 0 { LIRE } else { 0 }) | if ouverture & w::WRITABLE != 0 { ECRIRE } else { 0 }
+}
+
+pub fn cache(nom: &str) -> bool {
+    nom == NOM
+}
+
+pub type Id = [u8; 16];
+/// Propriétaire de la racine et de ce que NovaOS y prépare. Aucun compte ne l'a.
+pub const SYSTEME: Id = [0; 16];
+
+/// Compte ou groupe. Le nom n'est là que pour l'affichage.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Personne {
+    pub id: Id,
+    pub nom: [u8; 32],
+}
+impl Personne {
+    const SYSTEME: Self = {
+        let mut nom = [0; 32];
+        // Une majuscule : aucun compte ne peut porter ce nom.
+        (nom[0], nom[1], nom[2], nom[3], nom[4], nom[5]) = (b'N', b'o', b'v', b'a', b'O', b'S');
+        Self { id: SYSTEME, nom }
+    };
+    pub fn neuve(id: Id, nom: &[u8]) -> Option<Self> {
+        let mut b = [0; 32];
+        b.get_mut(..nom.len())?.copy_from_slice(nom);
+        let p = Self { id, nom: b };
+        p.saine().then_some(p)
+    }
+    /// Mêmes noms que ceux du registre des comptes.
+    fn saine(&self) -> bool {
+        if self.id == SYSTEME {
+            return *self == Self::SYSTEME;
+        }
+        let n = self.nom.iter().position(|&o| o == 0).unwrap_or(32);
+        n != 0
+            && self.nom[..n].iter().all(|o| matches!(o, b'a'..=b'z' | b'0'..=b'9' | b'-'))
+            && self.nom[n..].iter().all(|&o| o == 0)
+    }
+}
+
+/// Qui la session sert, tel que le noyau l'atteste.
+pub struct Identite {
+    pub moi: Personne,
+    pub administrateur: bool,
+    pub groupes: Vec<Personne>,
+}
+impl Identite {
+    /// Forme décrite par `fil::IDENTITE` du service des comptes.
+    pub fn lire(mot: impl Fn(usize) -> u64) -> Option<Self> {
+        let tete = mot(0).to_le_bytes();
+        let n = usize::from(tete[1]);
+        if tete[0] > 1 || tete[2..] != [0; 6] || n > 64 {
+            return None;
+        }
+        let personne = |k: usize| {
+            let mut b = [0; 48];
+            b.chunks_exact_mut(8).enumerate().for_each(|(i, m)| m.copy_from_slice(&mot(1 + 6 * k + i).to_le_bytes()));
+            let p = Personne { id: b[..16].try_into().unwrap(), nom: b[16..].try_into().unwrap() };
+            (p.id != SYSTEME && p.saine()).then_some(p)
+        };
+        Some(Self { moi: personne(0)?, administrateur: tete[0] == 1, groupes: (1..=n).map(personne).collect::<Option<_>>()? })
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Acces {
+    pub proprietaire: Personne,
+    pub groupe: Personne,
+    pub mode: u16,
+}
+
+fn crc(b: &[u8]) -> u32 {
+    !b.iter().fold(!0u32, |c, &o| (0..8).fold(c ^ u32::from(o), |c, _| c >> 1 ^ 0xedb8_8320 & 0u32.wrapping_sub(c & 1)))
+}
+
+impl Acces {
+    fn coder(&self, objet: u64) -> [u8; ENTREE] {
+        let mut b = [0; ENTREE];
+        b[..8].copy_from_slice(&objet.to_le_bytes());
+        b[8..10].copy_from_slice(&self.mode.to_le_bytes());
+        for (o, p) in [(16, &self.proprietaire), (64, &self.groupe)] {
+            b[o..o + 16].copy_from_slice(&p.id);
+            b[o + 16..o + 48].copy_from_slice(&p.nom);
+        }
+        let c = crc(&b[..124]);
+        b[124..].copy_from_slice(&c.to_le_bytes());
+        b
+    }
+    fn decoder(b: &[u8; ENTREE]) -> Option<(u64, Self)> {
+        let personne = |o: usize| Personne { id: b[o..o + 16].try_into().unwrap(), nom: b[o + 16..o + 48].try_into().unwrap() };
+        let objet = u64::from_le_bytes(b[..8].try_into().unwrap());
+        let a = Self { proprietaire: personne(16), groupe: personne(64), mode: u16::from_le_bytes([b[8], b[9]]) };
+        (objet != 0 && a.mode <= MODE_MAX && a.proprietaire.saine() && a.groupe.saine() && a.coder(objet) == *b).then_some((objet, a))
+    }
+}
+
+struct Entree {
+    rang: usize,
+    acces: Acces,
+}
+
+pub struct Droits {
+    qui: Identite,
+    catalogue: BTreeMap<u64, Entree>,
+    /// Rangs d'objets disparus, à réemployer.
+    libres: Vec<usize>,
+    objet: u64,
+    /// Entrées du fichier, en-tête comprise.
+    longueur: usize,
+}
+
+fn entete<D: Device>(fs: &Engine<D>) -> [u8; ENTREE] {
+    let mut b = [0; ENTREE];
+    b[..8].copy_from_slice(MAGIE);
+    b[8..24].copy_from_slice(&fs.ids().fs);
+    b[24..40].copy_from_slice(&fs.ids().lv);
+    let c = crc(&b[..124]);
+    b[124..].copy_from_slice(&c.to_le_bytes());
+    b
+}
+fn dossier_vide<D: Device>(fs: &Engine<D>, id: u64) -> Result<bool> {
+    Ok(fs.inspect_dir(id, None, 1)?.is_empty())
+}
+/// Le volume n'a encore rien reçu d'un utilisateur : seuls des noms cachés y sont.
+fn neuf<D: Device>(fs: &Engine<D>) -> Result<bool> {
+    let mut apres: Option<String> = None;
+    loop {
+        match fs.inspect_dir(fs.root_id(), apres.as_deref(), 1)?.pop() {
+            None => return Ok(true),
+            Some(n) if n.bytes().next().is_some_and(|o| o < 32) => apres = Some(n),
+            Some(_) => return Ok(false),
+        }
+    }
+}
+fn present<D: Device>(fs: &Engine<D>, base: u64, nom: &str) -> Result<Option<Stat>> {
+    match fs.lookup_at(base, nom) {
+        Ok(st) => Ok(Some(st)),
+        Err(Error::NotFound) => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+impl Droits {
+    /// Ouvre le catalogue d'un volume monté, ou le crée sur un volume qui n'a jamais servi.
+    /// Prépare aussi `/home` et `/commun`.
+    pub fn ouvrir<D: Device>(fs: &mut Engine<D>, qui: Identite) -> Result<Self> {
+        let st = match present(fs, fs.root_id(), NOM)? {
+            Some(st) if st.kind != Kind::File => return Err(Error::Corrupt("catalogue des droits")),
+            Some(st) if st.size != 0 => st,
+            trouve => {
+                // Vide : la première écriture n'a pas eu lieu.
+                if !neuf(fs)? {
+                    return Err(Error::Corrupt("volume sans catalogue des droits"));
+                }
+                let st = match trouve {
+                    Some(st) => st,
+                    None => fs.create_at(fs.root_id(), NOM, Kind::File)?,
+                };
+                let racine = Acces { proprietaire: Personne::SYSTEME, groupe: Personne::SYSTEME, mode: 0o755 };
+                let mut b = entete(fs).to_vec();
+                b.extend_from_slice(&racine.coder(fs.root_id()));
+                fs.prepare_write_id(st.id, 0, &b)?.commit()?;
+                fs.stat_id(st.id)?
+            }
+        };
+        let mut d = Self::charger(fs, st, qui)?;
+        for (nom, mode) in [(DOSSIERS, None), (COMMUN, Some(MODE_MAX))] {
+            let st = match present(fs, fs.root_id(), nom)? {
+                Some(st) => st,
+                None => fs.create_at(fs.root_id(), nom, Kind::Directory)?,
+            };
+            if let Some(mode) = mode
+                && st.kind == Kind::Directory
+                && !d.catalogue.contains_key(&st.id)
+                && dossier_vide(fs, st.id)?
+            {
+                d.inscrire(fs, st.id, Acces { proprietaire: Personne::SYSTEME, groupe: Personne::SYSTEME, mode })?;
+            }
+        }
+        Ok(d)
+    }
+
+    fn charger<D: Device>(fs: &Engine<D>, st: Stat, qui: Identite) -> Result<Self> {
+        let faux = || Error::Corrupt("catalogue des droits");
+        let taille = usize::try_from(st.size).map_err(|_| faux())?;
+        let longueur = taille / ENTREE;
+        if taille % ENTREE != 0 || !(2..=ENTREES_MAX).contains(&longueur) {
+            return Err(faux());
+        }
+        let mut d = Self { qui, catalogue: BTreeMap::new(), libres: Vec::new(), objet: st.id, longueur };
+        for lot in (0..taille).step_by(LOT) {
+            let n = LOT.min(taille - lot);
+            let b = fs.inspect_id(st.id, lot as u64, n)?;
+            if b.len() != n {
+                return Err(faux());
+            }
+            for (k, e) in b.chunks_exact(ENTREE).enumerate() {
+                let (rang, e): (_, &[u8; ENTREE]) = (lot / ENTREE + k, e.try_into().unwrap());
+                if rang == 0 {
+                    if *e != entete(fs) {
+                        return Err(faux());
+                    }
+                    continue;
+                }
+                let (objet, acces) = Acces::decoder(e).ok_or_else(faux)?;
+                match fs.stat_id(objet) {
+                    // Retiré depuis : la place sert à la prochaine entrée.
+                    Err(Error::NotFound) => d.libres.push(rang),
+                    Err(e) => return Err(e),
+                    Ok(_) => {
+                        if d.catalogue.insert(objet, Entree { rang, acces }).is_some() {
+                            return Err(faux());
+                        }
+                    }
+                }
+            }
+        }
+        if d.catalogue.contains_key(&fs.root_id()) { Ok(d) } else { Err(faux()) }
+    }
+
+    /// Dossier du compte servi, créé à sa première session. Un dossier du même nom qui
+    /// appartient à un autre compte, même supprimé, n'est jamais repris.
+    pub fn chez_soi<D: Device>(&mut self, fs: &mut Engine<D>) -> Result<u64> {
+        let moi = self.qui.moi;
+        let n = moi.nom.iter().position(|&o| o == 0).unwrap_or(32);
+        let nom = core::str::from_utf8(&moi.nom[..n]).map_err(|_| Error::Invalid("nom de compte"))?;
+        let parent = fs.lookup_at(fs.root_id(), DOSSIERS)?.id;
+        let suffixe = u128::from_be_bytes(moi.id);
+        for nom in [String::from(nom), format!("{nom}-{:08x}", suffixe >> 96), format!("{nom}-{suffixe:032x}")] {
+            let st = match present(fs, parent, &nom)? {
+                Some(st) if st.kind != Kind::Directory => continue,
+                Some(st) if self.catalogue.get(&st.id).is_some_and(|e| e.acces.proprietaire.id == moi.id) => return Ok(st.id),
+                // Coupure entre le dossier et son entrée : il est encore vide et sans maître.
+                Some(st) if !self.catalogue.contains_key(&st.id) && dossier_vide(fs, st.id)? => st,
+                Some(_) => continue,
+                None => fs.create_at(parent, &nom, Kind::Directory)?,
+            };
+            let groupe = self.qui.groupes.first().copied().unwrap_or(moi);
+            self.inscrire(fs, st.id, Acces { proprietaire: moi, groupe, mode: 0o700 })?;
+            return Ok(st.id);
+        }
+        Err(Error::Exists)
+    }
+
+    fn inscrire<D: Device>(&mut self, fs: &mut Engine<D>, objet: u64, acces: Acces) -> Result<()> {
+        let (rang, neuve) = match self.catalogue.get(&objet) {
+            Some(e) if e.acces == acces => return Ok(()),
+            Some(e) => (e.rang, false),
+            None => (self.libres.last().copied().unwrap_or(self.longueur), true),
+        };
+        if rang >= ENTREES_MAX {
+            return Err(Error::Limit("catalogue des droits plein"));
+        }
+        fs.prepare_write_id(self.objet, (rang * ENTREE) as u64, &acces.coder(objet))?.commit()?;
+        if neuve && self.libres.pop().is_none() {
+            self.longueur += 1;
+        }
+        self.catalogue.insert(objet, Entree { rang, acces });
+        Ok(())
+    }
+
+    /// Entrée la plus proche en remontant. Vrai si c'est celle de l'objet même.
+    fn suivi<D: Device>(&self, fs: &Engine<D>, objet: u64) -> Result<(Acces, bool)> {
+        let mut id = objet;
+        for _ in 0..=Engine::<D>::MAX_DIRECTORY_DEPTH + 1 {
+            if let Some(e) = self.catalogue.get(&id) {
+                return Ok((e.acces, id == objet));
+            }
+            if id == fs.root_id() {
+                break;
+            }
+            id = fs.parent_name(id)?.0;
+        }
+        Err(Error::Corrupt("objet sans droits"))
+    }
+    /// Droits d'un objet tels qu'ils s'appliquent.
+    pub fn acces<D: Device>(&self, fs: &Engine<D>, st: &Stat) -> Result<(Acces, bool)> {
+        let (mut a, propre) = self.suivi(fs, st.id)?;
+        if st.kind == Kind::File {
+            a.mode &= 0o666;
+        } else if !propre {
+            a.mode &= 0o777;
+        }
+        Ok((a, propre))
+    }
+    fn a_moi(&self, a: &Acces) -> bool {
+        a.proprietaire.id == self.qui.moi.id || a.proprietaire.id == SYSTEME && self.qui.administrateur
+    }
+    fn permis(&self, a: &Acces) -> u8 {
+        let decalage = if self.a_moi(a) {
+            6
+        } else if self.qui.groupes.iter().any(|g| g.id == a.groupe.id) {
+            3
+        } else {
+            0
+        };
+        (a.mode >> decalage) as u8 & 7
+    }
+    fn exiger<D: Device>(&self, fs: &Engine<D>, st: &Stat, bits: u8) -> Result<()> {
+        if self.permis(&self.acces(fs, st)?.0) & bits == bits { Ok(()) } else { Err(Error::ReadOnly) }
+    }
+    /// Retirer ou renommer un objet d'un dossier, déjà permis en écriture.
+    fn retirable<D: Device>(&self, fs: &Engine<D>, dossier: &Stat, objet: &Stat) -> Result<()> {
+        let d = self.acces(fs, dossier)?.0;
+        if d.mode & COLLANT == 0 || self.a_moi(&d) || self.a_moi(&self.acces(fs, objet)?.0) { Ok(()) } else { Err(Error::ReadOnly) }
+    }
+
+    /// Droits d'un objet qui vient d'être créé. Sans entrée tant que ceux du dossier
+    /// donnent déjà l'objet à son auteur.
+    fn adopter<D: Device>(&mut self, fs: &mut Engine<D>, st: &Stat) -> Result<()> {
+        let (herite, _) = self.acces(fs, st)?;
+        if herite.proprietaire.id == self.qui.moi.id && herite.mode & 0o600 == 0o600 {
+            return Ok(());
+        }
+        let mode = herite.mode & 0o755 | if st.kind == Kind::Directory { 0o700 } else { 0o600 };
+        let groupe = if self.qui.groupes.iter().any(|g| g.id == herite.groupe.id) {
+            herite.groupe
+        } else {
+            self.qui.groupes.first().copied().unwrap_or(self.qui.moi)
+        };
+        self.inscrire(fs, st.id, Acces { proprietaire: self.qui.moi, groupe, mode })
+    }
+
+    /// Le propriétaire choisit le mode. Le bit collant ne vaut que pour un dossier, le
+    /// passage aussi.
+    pub fn choisir_mode<D: Device>(&mut self, fs: &mut Engine<D>, st: &Stat, mode: u16) -> Result<()> {
+        if mode > MODE_MAX || st.kind == Kind::File && mode & !0o666 != 0 {
+            return Err(Error::Invalid("mode"));
+        }
+        let a = self.acces(fs, st)?.0;
+        if !self.a_moi(&a) {
+            return Err(Error::ReadOnly);
+        }
+        self.inscrire(fs, st.id, Acces { mode, ..a })
+    }
+    /// Le propriétaire choisit parmi ses propres groupes.
+    pub fn choisir_groupe<D: Device>(&mut self, fs: &mut Engine<D>, st: &Stat, nom: &[u8]) -> Result<()> {
+        let a = self.acces(fs, st)?.0;
+        let groupe = self.qui.groupes.iter().find(|g| g.nom.starts_with(nom) && g.nom[nom.len()..].iter().all(|&o| o == 0)).copied();
+        match groupe {
+            Some(groupe) if self.a_moi(&a) => self.inscrire(fs, st.id, Acces { groupe, ..a }),
+            _ => Err(Error::ReadOnly),
+        }
+    }
+    /// Un administrateur donne un objet qu'il peut atteindre. Il ne voit pas pour autant
+    /// ce qu'il contient : il doit d'abord se le donner, ce qui reste visible.
+    pub fn donner<D: Device>(&mut self, fs: &mut Engine<D>, st: &Stat, a_qui: Personne) -> Result<()> {
+        if !self.qui.administrateur || a_qui.id == SYSTEME || st.id == fs.root_id() {
+            return Err(Error::ReadOnly);
+        }
+        let a = self.acces(fs, st)?.0;
+        self.inscrire(fs, st.id, Acces { proprietaire: a_qui, ..a })
+    }
+}
+
+// --- Accès du service, avec ou sans droits ------------------------------------------
+//
+// Sans catalogue (disque en mémoire, port série), ces fonctions sont celles du moteur.
+// `Error::ReadOnly` est un refus.
+
+fn etapes(chemin: &str) -> Result<Vec<&str>> {
+    if chemin.is_empty() || chemin.len() > 1024 || chemin.starts_with('/') {
+        return Err(Error::Invalid("chemin"));
+    }
+    chemin.split('/').map(|n| if matches!(n, "" | "..") { Err(Error::Invalid("composants du chemin")) } else { Ok(n) }).collect()
+}
+fn suivre<D: Device>(d: &Droits, fs: &Engine<D>, base: u64, etapes: &[&str]) -> Result<Stat> {
+    let mut ici = fs.stat_id(base)?;
+    for &nom in etapes.iter().filter(|n| **n != ".") {
+        if ici.kind != Kind::Directory {
+            return Err(Error::NotDirectory);
+        }
+        d.exiger(fs, &ici, PASSER)?;
+        ici = fs.lookup_at(ici.id, nom)?;
+    }
+    Ok(ici)
+}
+/// Dossier d'un nom, permis en écriture.
+fn place<'p, D: Device>(d: &Droits, fs: &Engine<D>, base: u64, chemin: &'p str) -> Result<(Stat, &'p str)> {
+    let e = etapes(chemin)?;
+    let (&nom, avant) = e.split_last().ok_or(Error::Invalid("chemin"))?;
+    let dossier = suivre(d, fs, base, avant)?;
+    if dossier.kind != Kind::Directory {
+        return Err(Error::NotDirectory);
+    }
+    d.exiger(fs, &dossier, ECRIRE | PASSER)?;
+    Ok((dossier, nom))
+}
+
+/// Objet au bout du chemin, chaque dossier traversé étant permis.
+pub fn chercher<D: Device>(d: Option<&Droits>, fs: &Engine<D>, base: u64, chemin: &str) -> Result<Stat> {
+    match d {
+        None => fs.lookup_at(base, chemin),
+        Some(d) => suivre(d, fs, base, &etapes(chemin)?),
+    }
+}
+/// Refuse si le compte n'a pas tous ces droits sur l'objet.
+pub fn exiger<D: Device>(d: Option<&Droits>, fs: &Engine<D>, id: u64, bits: u8) -> Result<()> {
+    d.map_or(Ok(()), |d| d.exiger(fs, &fs.stat_id(id)?, bits))
+}
+/// Crée un objet et l'attribue à son auteur.
+pub fn creer<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u64, chemin: &str, kind: Kind) -> Result<Stat> {
+    creer_pour(d, fs, base, chemin, kind, None)
+}
+/// Idem, avec les droits de `modele` s'il doit prendre sa place.
+pub fn creer_pour<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u64, chemin: &str, kind: Kind, modele: Option<u64>) -> Result<Stat> {
+    let Some(d) = d else { return fs.create_at(base, chemin, kind) };
+    let (dossier, nom) = place(d, fs, base, chemin)?;
+    let modele = match modele {
+        Some(id) => {
+            let ancien = fs.stat_id(id)?;
+            d.exiger(fs, &ancien, ECRIRE)?;
+            Some(d.acces(fs, &ancien)?.0)
+        }
+        None => None,
+    };
+    let st = fs.create_at(dossier.id, nom, kind)?;
+    let fait = match modele {
+        Some(a) if d.acces(fs, &st)?.0 == a => Ok(()),
+        Some(a) => d.inscrire(fs, st.id, a),
+        None => d.adopter(fs, &st),
+    };
+    if let Err(e) = fait {
+        // Un objet sans maître ne reste pas. Si ce retrait échoue aussi, il est vide.
+        let _ = fs.unlink_at(dossier.id, nom, kind);
+        return Err(e);
+    }
+    Ok(st)
+}
+pub fn retirer<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u64, chemin: &str, kind: Kind) -> Result<()> {
+    let Some(d) = d else { return fs.unlink_at(base, chemin, kind) };
+    let (dossier, nom) = place(d, fs, base, chemin)?;
+    let st = fs.lookup_at(dossier.id, nom)?;
+    d.retirable(fs, &dossier, &st)?;
+    fs.unlink_at(dossier.id, nom, kind)?;
+    oublier(Some(d), st.id);
+    Ok(())
+}
+/// Déplace un objet, qui garde ses droits.
+pub fn deplacer<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, de: u64, ancien: &str, vers: u64, nouveau: &str) -> Result<()> {
+    let Some(d) = d else { return fs.rename_at(de, ancien, vers, nouveau) };
+    let (source, avant) = place(d, fs, de, ancien)?;
+    let (cible, apres) = place(d, fs, vers, nouveau)?;
+    let st = fs.lookup_at(source.id, avant)?;
+    d.retirable(fs, &source, &st)?;
+    if source.id != cible.id {
+        if st.kind == Kind::Directory {
+            d.exiger(fs, &st, ECRIRE)?;
+        }
+        // Un nom pris échouera : ne rien inscrire pour lui.
+        if present(fs, cible.id, apres)?.is_some() {
+            return Err(Error::Exists);
+        }
+        let (a, propre) = d.acces(fs, &st)?;
+        let mut futur = d.acces(fs, &cible)?.0;
+        futur.mode &= if st.kind == Kind::File { 0o666 } else { 0o777 };
+        if !propre && a != futur {
+            // Pour un dossier, l'entrée vaut aussi pour ce qu'il contient.
+            d.inscrire(fs, st.id, a)?;
+        }
+    }
+    fs.rename_at(source.id, avant, cible.id, apres)
+}
+/// Vérifie qu'un fichier préparé peut remplacer l'ancien dans ce dossier. Le nouveau en a
+/// repris le propriétaire et les droits : c'est une écriture, pas un retrait.
+pub fn remplacable<D: Device>(d: Option<&Droits>, fs: &Engine<D>, dossier: u64, ancien: &Stat) -> Result<()> {
+    let Some(d) = d else { return Ok(()) };
+    let dossier = fs.stat_id(dossier)?;
+    d.exiger(fs, &dossier, ECRIRE | PASSER)?;
+    d.exiger(fs, ancien, ECRIRE)
+}
+/// L'objet n'existe plus et son numéro ne revient jamais : sa place peut resservir.
+pub fn oublier(d: Option<&mut Droits>, id: u64) {
+    if let Some(d) = d
+        && let Some(e) = d.catalogue.remove(&id)
+    {
+        d.libres.push(e.rang);
+    }
+}

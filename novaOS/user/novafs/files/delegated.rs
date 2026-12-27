@@ -119,8 +119,7 @@ pub(super) fn prepare(
                 shape(!leaf.is_empty() && leaf.len() <= 255 && leaf != "." && !leaf.contains('/'))?;
                 if matches!(kind, w::REMOVE_EMPTY_DIR | w::REMOVE_TREE) {
                     let fs = session.fs.as_ref().ok_or(rt::CLOSED)?;
-                    let st = fs
-                        .lookup_at(delegated.cwd.0, &leaf)
+                    let st = droits::chercher(session.droits.as_ref(), fs, delegated.cwd.0, &leaf)
                         .map_err(namespace::error)?;
                     if kind == w::REMOVE_EMPTY_DIR && st.kind != Kind::Directory {
                         return Err(w::NOT_DIR);
@@ -194,7 +193,7 @@ impl Grant {
             (w::DIR_VIEW, w::READDIR | w::PATH_FRAGMENT) => {
                 s.dispatch(&mut self.client, Some(owner), q, a)
             }
-            (w::DIR_VIEW, w::LOOKUP_AT) => {
+            (w::DIR_VIEW, w::LOOKUP_AT | w::ACCESS) => {
                 let n = w::length(q);
                 shape(
                     q[2] == 0
@@ -204,12 +203,10 @@ impl Grant {
                 )?;
                 let name = self.client.take_path(0, &q[w::PAYLOAD..w::PAYLOAD + n])?;
                 shape(!name.is_empty() && name != "." && !name.contains('/'))?;
-                let stat =
-                    s.fs.as_ref()
-                        .ok_or(rt::CLOSED)?
-                        .lookup_at(self.client.cwd.0, &name)
-                        .map_err(namespace::error)?;
-                namespace::stat_reply(a, stat, s.fs.as_ref().ok_or(rt::CLOSED)?)
+                let fs = s.fs.as_ref().ok_or(rt::CLOSED)?;
+                let d = s.droits.as_ref();
+                let stat = droits::chercher(d, fs, self.client.cwd.0, &name).map_err(namespace::error)?;
+                if op == w::ACCESS { namespace::access_reply(a, d, &stat, fs) } else { namespace::stat_reply(a, stat, fs) }
             }
             (w::CREATE_ENTRY, w::MKDIR_AT) | (w::REMOVE_ENTRY, w::UNLINK_AT) => {
                 shape(

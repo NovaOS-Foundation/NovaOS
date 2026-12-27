@@ -1,0 +1,27 @@
+[package]
+name = "novaos-volume"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+description = "Partition NOVAFICHIERS d'une clé neuve, et essais des droits de fichiers"
+
+[workspace]
+
+[[bin]]
+name = "novaos-volume"
+path = "main.rs"
+test = false
+
+[[test]]
+name = "droits"
+path = "droits.rs"
+
+[dependencies]
+novafs = { path = "../../../../novaFS" }
+
+[profile.release]
+overflow-checks = true
+
+[profile.test]
+opt-level = 2

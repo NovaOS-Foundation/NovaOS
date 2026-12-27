@@ -140,6 +140,10 @@ struct Session<'a, 'b> {
     sector: u32,
     writable: bool,
     fs: Option<Engine<&'a IpcDevice<'b>>>,
+    /// Droits du compte servi, sur le volume de la clé seulement.
+    droits: Option<droits::Droits>,
+    /// Dossier où s'ouvre la session, à défaut de la racine.
+    chez_soi: Option<u64>,
     clock: Arc<Civil>,
     next: u64,
     pending: Option<Pending>,
@@ -240,6 +244,16 @@ impl Session<'_, '_> {
                 fs.set_staging_budget(w::EDIT_CREDIT);
             }
         }
+        if rt::config(1) == 41 && rt::config(13) == rt::PERSISTANT {
+            // Les transactions de laboratoire ne connaissent pas les droits.
+            if cfg!(feature = "transactions-t3") || !self.writable {
+                return Err(w::UNSUPPORTED);
+            }
+            let qui = droits::Identite::lire(rt::identite).ok_or(rt::DENIED)?;
+            let mut d = droits::Droits::ouvrir(&mut fs, qui).map_err(error)?;
+            self.chez_soi = Some(d.chez_soi(&mut fs).map_err(error)?);
+            self.droits = Some(d);
+        }
         self.fs = Some(fs);
         Ok(())
     }
@@ -281,6 +295,8 @@ impl Session<'_, '_> {
                 | w::RMDIR
                 | w::UNLINK_AT
                 | w::READDIR
+                | w::ACCESS
+                | w::SET_ACCESS
         ) {
             n
         } else if op == w::READ && flags == w::IF_REVISION {
@@ -325,7 +341,7 @@ impl Session<'_, '_> {
                     rights: w::WRITABLE,
                 });
             }
-            client.cwd = (self.fs.as_ref().unwrap().root_id(), client.rights);
+            client.cwd = (self.chez_soi.unwrap_or(self.fs.as_ref().unwrap().root_id()), client.rights);
             client.mounted = true;
             w::set(a, 8, client.id);
             return Ok(());
@@ -335,7 +351,7 @@ impl Session<'_, '_> {
         }
         let needs_date = matches!(
             op,
-            w::READ | w::READDIR | w::MKDIR_AT | w::RMDIR | w::UNLINK_AT | w::RENAME_AT | w::SYNC
+            w::READ | w::READDIR | w::MKDIR_AT | w::RMDIR | w::UNLINK_AT | w::RENAME_AT | w::SYNC | w::SET_ACCESS
         ) || matches!(op, w::OPEN | w::OPEN_AT) && flags & w::CREATE != 0;
         if needs_date
             && !(op == w::READ && flags == w::CONTINUE)
@@ -347,10 +363,11 @@ impl Session<'_, '_> {
         {
             self.clock.sample()?;
         }
-        if (w::PATH_FRAGMENT..=w::GETCWD).contains(&op) {
+        if (w::PATH_FRAGMENT..=w::GETCWD).contains(&op) || matches!(op, w::ACCESS | w::SET_ACCESS) {
             return self.directory_request(client, other, q, a);
         }
         let fs = self.fs.as_mut().ok_or(rt::CLOSED)?;
+        let mut droits = if client.private_root.is_none() { self.droits.as_mut() } else { None };
         match op {
             w::INFO => {
                 shape(plain && handle == 0)?;
@@ -409,18 +426,25 @@ impl Session<'_, '_> {
                         && path[1..].split('/').all(|s| !matches!(s, "" | "." | "..")),
                 )?;
                 client.handles.try_reserve(1).map_err(|_| rt::NO_MEMORY)?;
-                let info = match fs.stat(path) {
+                // Même règle que `Engine::stat`, dossier par dossier.
+                let base = fs.root_id();
+                let trouve = match &droits {
+                    Some(d) => droits::chercher(Some(d), fs, base, &path[1..]),
+                    None => fs.stat(path),
+                };
+                let info = match trouve {
                     Ok(info) => info,
                     Err(Error::NotFound) if flags & w::CREATE != 0 => {
                         if self.pending.is_some() {
                             return Err(w::BUSY);
                         }
-                        fs.create_at(fs.root_id(), &path[1..], Kind::File)
+                        droits::creer(droits.as_deref_mut(), fs, base, &path[1..], Kind::File)
                             .map_err(error)?
                     }
                     Err(e) => return Err(error(e)),
                 };
                 shape(info.kind == Kind::File)?;
+                droits::exiger(droits.as_deref(), fs, info.id, droits::pour_fichier(flags)).map_err(error)?;
                 self.next = next;
                 client.handles.push(File {
                     key: next,
@@ -456,6 +480,10 @@ impl Session<'_, '_> {
                         shape(offset.checked_add(n as u64).is_some())?;
                         if file.rights & w::READABLE == 0 {
                             return Err(rt::DENIED);
+                        }
+                        // La suite d'une fenêtre rend des octets déjà permis.
+                        if flags != w::CONTINUE {
+                            droits::exiger(droits.as_deref(), fs, file.id, droits::LIRE).map_err(error)?;
                         }
                         if self.pending.is_some()
                             && fs
@@ -566,6 +594,7 @@ impl Session<'_, '_> {
                                 && matches!(flags, w::START | w::CONTINUE),
                         )?;
                         if flags == w::START {
+                            droits::exiger(droits.as_deref(), fs, file.id, droits::ECRIRE).map_err(error)?;
                             shape(
                                 offset
                                     .checked_add(total)
@@ -621,6 +650,7 @@ impl Session<'_, '_> {
                         if file.rights & w::WRITABLE == 0 {
                             return Err(rt::DENIED);
                         }
+                        droits::exiger(droits.as_deref(), fs, file.id, droits::ECRIRE).map_err(error)?;
                         if let Some(p) = &self.pending {
                             if p.file != handle || p.bytes.len() != p.size {
                                 return Err(w::BUSY);
@@ -664,6 +694,7 @@ impl Session<'_, '_> {
 mod cache;
 mod cache_store;
 mod delegated;
+mod droits;
 mod namespace;
 mod selected;
 mod configuration;
@@ -714,6 +745,7 @@ impl Session<'_, '_> {
         shape((1..=4096).contains(&len) && offset.checked_add(len).is_some())?;
         let fs = self.fs.as_mut().ok_or(rt::CLOSED)?;
         let st = fs.stat_id(f.id).map_err(error)?;
+        droits::exiger(self.droits.as_ref(), fs, f.id, droits::LIRE).map_err(error)?;
         if st.revision != w::word(q, 40) || offset + len > st.size {
             return Err(rt::REVOKED);
         }
@@ -743,6 +775,8 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
         sector,
         writable,
         fs: None,
+        droits: None,
+        chez_soi: None,
         clock: Arc::new(Civil(AtomicI64::new(0))),
         next: 0,
         pending: None,
@@ -970,7 +1004,9 @@ pub(crate) fn serve(dev: &IpcDevice<'_>, sector: u32, writable: bool) -> rt::Res
             && rt::bulk::features(ports[i].1, rt::SEND)? & rt::IPC_FEATURE_PAGE != 0
         {
             w::set(&mut a, 16, w::PAGE_FEATURE);
-            if s.writable && matches!(rt::config(1), 41 | 42) {
+            // Une composition publie nom et contenu d'un coup, avant ses droits : l'éditeur
+            // passe alors par un fichier préparé, qui les a dès sa création.
+            if s.writable && matches!(rt::config(1), 41 | 42) && s.droits.is_none() {
                 w::set(&mut a, 24, w::COMPOSE_FEATURE);
                 w::set(&mut a, 32, w::EDIT_CREDIT as u64);
             }

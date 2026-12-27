@@ -13,7 +13,7 @@ Les comptes sont gardés sur la clé USB de démarrage, dans la partition `NOVAC
 Ce premier compte est administrateur, et connecté aussitôt :
 
 ```text
-theo@novaos [14:05:09] [/]
+theo@novaos [14:05:09] [/home/theo]
 -> # 
 ```
 
@@ -50,16 +50,16 @@ Un nom a 32 caractères au plus : minuscules, chiffres et `-`. Un mot de passe a
 - Supprimer ou suspendre un compte, ou changer son mot de passe, ferme ses sessions.
 - Chaque écriture va dans le plus ancien de deux emplacements, puis elle est relue. Une coupure laisse l'état d'avant.
 - **Une partition vide, effacée ou abîmée est refusée.** Elle ne permet pas de recréer un premier administrateur. Seule une image neuve le permet.
-- Clé retirée : la session continue et se déverrouille, mais aucun compte ne change.
+- Clé retirée : la session continue et se déverrouille, mais aucun compte ne change et ses fichiers ne répondent plus.
 
 ## Limites
 
 - Un programme en plein écran, comme `vi`, dispose de tout l'écran : il pourrait imiter le témoin. Ne taper son mot de passe que depuis l'invite de `nsh`.
-- **Les fichiers ne sont pas séparés entre utilisateurs.** Le disque est en mémoire, commun à toutes les sessions, et perdu à l'arrêt. Les droits sur les fichiers viendront avec la 0.24.1.
-- **Écrire une nouvelle image sur la clé efface les comptes.**
+- Sans compte, le disque est en mémoire, commun aux sessions `anonyme`, et perdu à l'arrêt. Depuis la 0.26.6, [chaque compte a ses fichiers sur la clé](fichiers-v0.26.6.md).
+- **Écrire une nouvelle image sur la clé efface les comptes et leurs fichiers.**
 - Qui prend la clé peut la copier, essayer des mots de passe ailleurs, ou y remettre d'anciens comptes. NovaOS ne le détecte pas.
 - L'attente après des erreurs repart de zéro au redémarrage.
-- `nsh` s'ouvre sans compte (`anonyme`). Le compte protège les comptes et l'écran, pas encore le lancement des commandes.
+- `nsh` s'ouvre sans compte (`anonyme`). Le compte protège les comptes, l'écran et les fichiers, pas encore le lancement des commandes.
 - Un seul compte connecté à la fois. Ctrl+L sans compte garde son rôle d'avant : interdire ou permettre les nouveaux appareils USB.
 - Le journal garde les 256 derniers évènements. 64 comptes et 64 groupes au plus.
 - PC x86_64 seulement.

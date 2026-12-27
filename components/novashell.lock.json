@@ -3,14 +3,14 @@
     "metadata": {},
     "sha256": "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6"
   },
-  "commit": "b8c8b124615cbb2865c155b2c32c2a3fedbe30aa",
+  "commit": "5981f935ec4af3c002f31abd0c175a868acb4a7e",
   "files": {
     "components/shell/accounts.rs": {
-      "blob": "00365e230de712bcb622cd81eecf5bf2139cf038",
-      "bytes": 8975,
+      "blob": "a467030a388667ce506e05917c6037055512e7bb",
+      "bytes": 9605,
       "mode": "100644",
       "role": "shell",
-      "sha256": "e17f4e56f87d2e189f3dfcf1b438f8eb94240bd8e0ac7001e9277fd64f000945"
+      "sha256": "c724db78503bbe7dcfe3e499d99ebf8ff0dba95de640707684b67ce67668ed0c"
     },
     "components/shell/aliases.rs": {
       "blob": "33c2e56baf814d6fb881dff0894d18976a68ef3e",
@@ -27,11 +27,11 @@
       "sha256": "1c89a33de41d653b9c016702f3259399077ab7c62c95436e7075e9772d252aef"
     },
     "components/shell/builtins.rs": {
-      "blob": "e4d0d314291baaacb1c85b1a49a4c9389d416904",
-      "bytes": 4367,
+      "blob": "662173648ea225beec5521ab24dffec780f5415f",
+      "bytes": 4385,
       "mode": "100644",
       "role": "shell",
-      "sha256": "505c4392bf1f892410b277bf5dcfe00fcb7e19621843e00ed423e3388237d65e"
+      "sha256": "0e4f6071a5525234b5c85e9f4875bc40a33ad81e4663ec4dd5d560b968a7e14b"
     },
     "components/shell/capabilities.rs": {
       "blob": "c79d600de6d73ac9a0b10afad9762810a2c8169e",
@@ -118,11 +118,11 @@
       "sha256": "fad396ea06082ced4465ccefe24b3ded4ad2eb104d9f50c356b122f7757ab9b5"
     },
     "components/shell/main.rs": {
-      "blob": "d7e972acf9fb706dd6bee549b79b5db584ea391d",
-      "bytes": 7898,
+      "blob": "14d8671fe703e944cdfb46ffc3b2ad80bead387a",
+      "bytes": 8687,
       "mode": "100644",
       "role": "shell",
-      "sha256": "60fb724449bac5cdd3ad0c6e17b68c24ffbb43874a3736adbc83e996a5c7526d"
+      "sha256": "4753bcaad6c47e73ff38c4a1a1d72bac029ab19f8b162b63f02037f74e81122f"
     },
     "components/shell/manual.rs": {
       "blob": "81f7ca6d5ce5e5ca1806a39c8f8c73ddd5da01c4",
@@ -173,6 +173,13 @@
       "role": "shell",
       "sha256": "35b06b1c2419f15e1ffb169d19637aca46ea751c66f89b7a39efea58af433319"
     },
+    "components/shell/rights.rs": {
+      "blob": "a650369c06eeba99f1b55cfc01da6951e5445506",
+      "bytes": 4229,
+      "mode": "100644",
+      "role": "shell",
+      "sha256": "bcb35d2b96a5614f8bc2fb1a83048ac48dfd21f4bd38679d463c0d0f01bc1bfe"
+    },
     "components/shell/screen_input.rs": {
       "blob": "285328893cc08ed5c90a501a7aea398659440f0e",
       "bytes": 3771,
@@ -181,11 +188,11 @@
       "sha256": "42176b5d3801ccc0ca93fbe5c544e3d8efda4721a9c89dab44a9980b81313f39"
     },
     "components/shell/script.rs": {
-      "blob": "360a86e9771f81f3450262d3aab44d31c4b86b87",
-      "bytes": 25004,
+      "blob": "a24775f36dd3f38b65a9ae601d5b4c817e883bb9",
+      "bytes": 25260,
       "mode": "100644",
       "role": "shell",
-      "sha256": "4d761f0bc0610b1bb5623159ee5e2811835b06876f7e5db21b24e0dfdb1aee0a"
+      "sha256": "cda3b1485bfad8d74ccd9e3a6cd6f6ed292721995f7b2d2c42c406504a5fcd89"
     },
     "components/shell/selection_vfs_lab.rs": {
       "blob": "a2264cf7dc1b16a2a4a5961fcea62706009bd8e1",
@@ -466,7 +473,42 @@
         }
       },
       "tree": "99251d7ffaa3d324880d4436d6ebcdc342c04d97"
+    },
+    {
+      "commit": "b8c8b124615cbb2865c155b2c32c2a3fedbe30aa",
+      "previous": {
+        "components/shell/accounts.rs": {
+          "blob": "00365e230de712bcb622cd81eecf5bf2139cf038",
+          "bytes": 8975,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "e17f4e56f87d2e189f3dfcf1b438f8eb94240bd8e0ac7001e9277fd64f000945"
+        },
+        "components/shell/builtins.rs": {
+          "blob": "e4d0d314291baaacb1c85b1a49a4c9389d416904",
+          "bytes": 4367,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "505c4392bf1f892410b277bf5dcfe00fcb7e19621843e00ed423e3388237d65e"
+        },
+        "components/shell/main.rs": {
+          "blob": "d7e972acf9fb706dd6bee549b79b5db584ea391d",
+          "bytes": 7898,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "60fb724449bac5cdd3ad0c6e17b68c24ffbb43874a3736adbc83e996a5c7526d"
+        },
+        "components/shell/rights.rs": null,
+        "components/shell/script.rs": {
+          "blob": "360a86e9771f81f3450262d3aab44d31c4b86b87",
+          "bytes": 25004,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "4d761f0bc0610b1bb5623159ee5e2811835b06876f7e5db21b24e0dfdb1aee0a"
+        }
+      },
+      "tree": "9672b8acd82e1aebfeae5206c48e920072db8b74"
     }
   ],
-  "tree": "9672b8acd82e1aebfeae5206c48e920072db8b74"
+  "tree": "0787a9cd84a7d818cf304bb1e113e835d510c7e5"
 }

@@ -1,5 +1,20 @@
 # Journal des versions
 
+## NovaOS v0.26.6 — chaque utilisateur a ses fichiers
+
+[Utilisation, règles et limites](novaOS/docs/fichiers-v0.26.6.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.6.md) · [English](novaOS/docs/essais-v0.26.6.en.md)
+
+Cette version réalise la phase 0.24.1 : des autorisations sur les fichiers, gardées après l’arrêt.
+
+- **Chaque compte a un dossier privé, `/home/nom`, gardé sur la clé de démarrage.** `login` l’ouvre, `logout` le ferme et efface l’écran. Le SSD du PC n’est jamais touché.
+- `/commun` sert au partage. `chmod`, `chgrp` et `chown` règlent les droits, `ls -l` les montre.
+- **Le noyau désigne au service de fichiers le compte servi.** Ni `nsh` ni un programme ne peut en annoncer un autre. Les droits sont vérifiés à chaque accès.
+- Un administrateur ne lit pas les fichiers des autres sans se les donner, ce qui se voit.
+- Un catalogue des droits absent ou abîmé ferme tous les fichiers. Rien n’est réparé en silence.
+- Sans compte, `nsh` garde son disque en mémoire et ne voit rien de la clé.
+- **L’écran passe à 211 colonnes sur 57 lignes** en 1920 × 1080, avec la police 8 × 16. L’apostrophe courbe s’affiche.
+- **Limites.** Les fichiers ne sont pas chiffrés : qui prend la clé peut les lire. Réécrire une image sur la clé efface comptes et fichiers.
+
 ## NovaOS v0.26.5 — des comptes utilisateurs sur PC
 
 [Commandes, règles et limites](novaOS/docs/comptes-v0.26.5.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.5.md) · [English](novaOS/docs/essais-v0.26.5.en.md)

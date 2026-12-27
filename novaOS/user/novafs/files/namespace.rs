@@ -92,6 +92,18 @@ pub(super) fn stat_reply(
     Ok(())
 }
 
+/// Propriétaire, groupe (32 octets chacun), mode, puis 1 si l'objet a ses propres droits.
+pub(super) fn access_reply(a: &mut Frame, d: Option<&droits::Droits>, st: &novafs::Stat, fs: &Engine<&IpcDevice>) -> rt::Result<()> {
+    let (acces, propre) = d.ok_or(w::UNSUPPORTED)?.acces(fs, st).map_err(error)?;
+    let p = &mut a[w::PAYLOAD..];
+    p[..32].copy_from_slice(&acces.proprietaire.nom);
+    p[32..64].copy_from_slice(&acces.groupe.nom);
+    p[64..66].copy_from_slice(&acces.mode.to_le_bytes());
+    p[66] = u8::from(propre);
+    w::size(a, w::ACCESS_BYTES);
+    Ok(())
+}
+
 fn fragment(a: &mut Frame, bytes: &[u8], offset: usize) -> rt::Result<()> {
     let tail = bytes.get(offset..).ok_or(rt::BAD_ARGUMENT)?;
     let len = tail.len().min(w::FRAGMENT);
@@ -119,6 +131,7 @@ impl Session<'_, '_> {
         );
         let inline = &q[w::PAYLOAD..w::PAYLOAD + n];
         let fs = self.fs.as_mut().ok_or(rt::CLOSED)?;
+        let mut droits = if c.private_root.is_none() { self.droits.as_mut() } else { None };
         if op == w::PATH_FRAGMENT {
             return c.append_path(q);
         }
@@ -143,6 +156,7 @@ impl Session<'_, '_> {
             shape(flags == 0 && n == 0 && offset == 0 && total == 0)?;
             rights(permitted, w::TRAVERSE)?;
             fs.stat_id(base).map_err(error)?;
+            droits::exiger(droits.as_deref(), fs, base, droits::PASSER).map_err(error)?;
             c.cwd = (base, permitted);
             return Ok(());
         }
@@ -193,6 +207,7 @@ impl Session<'_, '_> {
         if op == w::READDIR {
             shape(flags == 0)?;
             rights(permitted, w::ENUMERATE)?;
+            droits::exiger(droits.as_deref(), fs, base, droits::LIRE).map_err(error)?;
             // Le curseur appartient au répertoire ouvert. Une publication du journal
             // ou une écriture dans un autre objet laisse ses noms inchangés.
             if (total != 0 || offset != 0) && total != fs.stat_id(base).map_err(error)?.revision {
@@ -221,7 +236,7 @@ impl Session<'_, '_> {
             let mut names = names;
             while base == fs.root_id()
                 && fs.atime_policy().is_some()
-                && names.first().is_some_and(|n| tmp_store::hidden_root_name(n) || cache_store::hidden(n) || config_store::hidden(n) || journal_store::hidden(n))
+                && names.first().is_some_and(|n| tmp_store::hidden_root_name(n) || cache_store::hidden(n) || config_store::hidden(n) || journal_store::hidden(n) || droits::cache(n))
             {
                 names = fs.inspect_dir(base, Some(&names[0]), 1).map_err(error)?;
             }
@@ -234,7 +249,13 @@ impl Session<'_, '_> {
                 usize::try_from(offset).map_err(|_| rt::BAD_ARGUMENT)?,
             );
         }
-        shape(offset == 0 && (op == w::RENAME_AT || total == 0))?;
+        shape((offset == 0 || op == w::SET_ACCESS) && (op == w::RENAME_AT || total == 0))?;
+        if op == w::ACCESS && n == 0 && c.paths[0].total == 0 {
+            let st = fs.stat_id(base).map_err(error)?;
+            return access_reply(a, droits.as_deref(), &st, fs);
+        }
+        // Le chemin de SET_ACCESS arrive par fragments, sa charge porte le reste.
+        let (inline, valeur) = if op == w::SET_ACCESS { (&[][..], inline) } else { (inline, &[][..]) };
         let name = c.take_path(0, inline)?;
         let path = if let Some(rest) = name.strip_prefix('/') {
             // Un nom absolu exige l'autorité de la session de montage. Une
@@ -257,7 +278,34 @@ impl Session<'_, '_> {
         match op {
             w::LOOKUP_AT => {
                 shape(flags == 0)?;
-                stat_reply(a, fs.lookup_at(base, path).map_err(error)?, fs)?;
+                stat_reply(a, droits::chercher(droits.as_deref(), fs, base, path).map_err(error)?, fs)?;
+            }
+            w::ACCESS => {
+                shape(flags == 0)?;
+                let st = droits::chercher(droits.as_deref(), fs, base, path).map_err(error)?;
+                access_reply(a, droits.as_deref(), &st, fs)?;
+            }
+            w::SET_ACCESS => {
+                // Un programme lancé par nsh n'a que ses propres vues.
+                if c.scoped || c.rights & w::DIR_ALL != w::DIR_ALL {
+                    return Err(rt::DENIED);
+                }
+                if self.pending.is_some() {
+                    return Err(w::BUSY);
+                }
+                let d = droits.ok_or(w::UNSUPPORTED)?;
+                let st = droits::chercher(Some(d), fs, base, path).map_err(error)?;
+                shape((offset == 0 || flags == w::SET_MODE) && (valeur.is_empty() == (flags == w::SET_MODE)))?;
+                match flags {
+                    w::SET_MODE => d.choisir_mode(fs, &st, u16::try_from(offset).map_err(|_| rt::BAD_ARGUMENT)?),
+                    w::SET_GROUP => d.choisir_groupe(fs, &st, valeur),
+                    w::SET_OWNER => {
+                        let (id, nom) = valeur.split_first_chunk().ok_or(rt::BAD_ARGUMENT)?;
+                        d.donner(fs, &st, droits::Personne::neuve(*id, nom).ok_or(rt::BAD_ARGUMENT)?)
+                    }
+                    _ => return Err(rt::BAD_ARGUMENT),
+                }
+                .map_err(error)?;
             }
             w::DIR_OPEN | w::OPEN_AT => {
                 if c.handles.len() >= 32 {
@@ -287,9 +335,9 @@ impl Session<'_, '_> {
                     }
                     (Kind::File, flags & 3)
                 };
-                let stat = match fs.lookup_at(base, path) {
+                let stat = match droits::chercher(droits.as_deref(), fs, base, path) {
                     Err(Error::NotFound) if op == w::OPEN_AT && flags & w::CREATE != 0 => {
-                        fs.create_at(base, path, Kind::File).map_err(error)?
+                        droits::creer(droits.as_deref_mut(), fs, base, path, Kind::File).map_err(error)?
                     }
                     r => r.map_err(error)?,
                 };
@@ -299,6 +347,9 @@ impl Session<'_, '_> {
                     } else {
                         w::NOT_DIR
                     });
+                }
+                if kind == Kind::File {
+                    droits::exiger(droits.as_deref(), fs, stat.id, droits::pour_fichier(flags)).map_err(error)?;
                 }
                 self.next = next;
                 let next = if c.scoped { next | 1u64 << 63 } else { next };
@@ -314,7 +365,7 @@ impl Session<'_, '_> {
             w::MKDIR_AT => {
                 shape(flags == 0)?;
                 rights(permitted, w::ADD)?;
-                fs.create_at(base, path, Kind::Directory).map_err(error)?;
+                droits::creer(droits, fs, base, path, Kind::Directory).map_err(error)?;
             }
             w::UNLINK_AT | w::RMDIR => {
                 shape(flags == 0)?;
@@ -324,7 +375,7 @@ impl Session<'_, '_> {
                 } else {
                     Kind::File
                 };
-                let id = fs.lookup_at(base, path).map_err(error)?.id;
+                let id = droits::chercher(droits.as_deref(), fs, base, path).map_err(error)?.id;
                 let busy = |v: &Client| {
                     v.mounted
                         && !v.closed
@@ -333,7 +384,7 @@ impl Session<'_, '_> {
                 if busy(c) || peer.is_some_and(busy) {
                     return Err(w::BUSY);
                 }
-                fs.unlink_at(base, path, kind).map_err(error)?;
+                droits::retirer(droits, fs, base, path, kind).map_err(error)?;
             }
             w::RENAME_AT => {
                 shape(flags == 0 && n == 0)?;
@@ -345,7 +396,7 @@ impl Session<'_, '_> {
                     return Err(rt::DENIED);
                 }
                 self.dev.start_probe();
-                fs.rename_at(base, path, dest, &to).map_err(error)?;
+                droits::deplacer(droits, fs, base, path, dest, &to).map_err(error)?;
             }
             _ => return Err(w::UNSUPPORTED),
         }

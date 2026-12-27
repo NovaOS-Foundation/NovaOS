@@ -14,12 +14,12 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BANNER = b"NovaOS v0.26.5\r\n"
+BANNER = b"NovaOS v0.26.6\r\n"
 # Captures PPM intégrales vérifiées visuellement, en 1920 × 1080 pour la session du PC et 800 × 600 sinon.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "session": "30fa6c0775ab0ea8edb239c5417edf2bcf1aecc5dd9d7cdafedd4e18814032ba",
-    "session-commande": "86b589fa34fb11addc3a585c6e7b7ac207d6064d6bbf0cf5e5c147432bc6dfa3",
+    "session": "ec3b6d49b46fb7a0407b65f22013dc4f45a16b499a7777b1bf2ab22aaa02b7d7",
+    "session-commande": "47641a385d95907eb0bee6b4736003d2fe5e3fe449bcb158fa7ab6bf93c2adac",
     "demarrage": "8767c8d6626040d67e70249450b0c9b7ee1a400754886f95537b188346006576",
     "composition": "8c124a2207ee64e04c88668211ed3bb4762ea68896b684ca624db4cf8c065d49",
     "frappe": "ff667667cc2c94f32de9448a422c44bc2e8f45f4b5802c947ecd7808e15e29f0",
@@ -28,7 +28,7 @@ SCREENS = {
 
 
 # Écrans où l’invite de nsh montre l’heure, et première rangée de pixels de ses lignes.
-HEURES = {"session": (60,), "session-commande": (60, 120)}
+HEURES = {"session": (54,), "session-commande": (54, 108)}
 
 
 def verifier_garde(brut):
@@ -101,7 +101,7 @@ def sans_heure(frame, lignes):
     entete, pixels = frame[:-1920 * 1080 * 3], bytearray(frame[-1920 * 1080 * 3:])
     for debut in lignes:
         for y in range(debut, debut + 18):
-            pixels[(y * 1920 + 170) * 3:(y * 1920 + 251) * 3] = bytes(81 * 3)
+            pixels[(y * 1920 + 153) * 3:(y * 1920 + 225) * 3] = bytes(72 * 3)
     return entete + bytes(pixels)
 
 

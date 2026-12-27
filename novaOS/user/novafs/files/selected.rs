@@ -40,6 +40,7 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
     }
     let name = c.take_path(0, &q[w::PAYLOAD..w::PAYLOAD + n])?;
     let fs = s.fs.as_ref().ok_or(rt::CLOSED)?;
+    let droits = s.droits.as_ref();
     let (base, path, rights) = if let Some(p) = name.strip_prefix('/') {
         (fs.root_id(), if p.is_empty() { "." } else { p }, c.rights)
     } else {
@@ -62,7 +63,7 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
     }
     let destination = matches!(scope, w::SELECT_NEW | w::SELECT_COPY_DEST | w::SELECT_TO);
     let directory_dest = if destination {
-        match fs.lookup_at(base, path) {
+        match droits::chercher(droits, fs, base, path) {
             Ok(st) if st.kind == Kind::Directory => Some(st.id),
             Ok(_) | Err(Error::NotFound) => None,
             Err(e) => return Err(namespace::error(e)),
@@ -71,7 +72,7 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
         None
     };
     let existing_touch = if scope == w::SELECT_TOUCH {
-        match fs.lookup_at(base, path) {
+        match droits::chercher(droits, fs, base, path) {
             Ok(st) => Some(st),
             Err(Error::NotFound) => None,
             Err(e) => return Err(namespace::error(e)),
@@ -92,7 +93,7 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
         scope,
         w::SELECT_FILE | w::SELECT_LIST | w::SELECT_TREE | w::SELECT_COPY_TREE
     ) {
-        let st = fs.lookup_at(base, path).map_err(namespace::error)?;
+        let st = droits::chercher(droits, fs, base, path).map_err(namespace::error)?;
         if scope == w::SELECT_FILE && st.kind != Kind::File {
             return Err(w::IS_DIR);
         }
@@ -100,14 +101,14 @@ pub(super) fn stage(s: &Session, c: &mut Client, q: &Frame) -> rt::Result<()> {
     } else {
         let (parent, leaf) = path.rsplit_once('/').unwrap_or((".", path));
         shape(!matches!(leaf, "" | "." | "..") && leaf.len() <= 255 && !parent.is_empty())?;
-        let st = fs.lookup_at(base, parent).map_err(namespace::error)?;
+        let st = droits::chercher(droits, fs, base, parent).map_err(namespace::error)?;
         if st.kind != Kind::Directory {
             return Err(w::NOT_DIR);
         }
         (st.id, String::from(leaf), Kind::Directory)
     };
     let replaced = if scope == w::SELECT_REPLACE {
-        let st = fs.lookup_at(id, &leaf).map_err(namespace::error)?;
+        let st = droits::chercher(droits, fs, id, &leaf).map_err(namespace::error)?;
         if st.kind != Kind::File {
             return Err(w::IS_DIR);
         }
@@ -208,7 +209,7 @@ pub(super) fn execute(
     let op = q[1];
     let key = w::word(q, 16);
     if op == w::PUBLISH_TEXT {
-        if !matches!(rt::config(1), 41 | 42) {
+        if !matches!(rt::config(1), 41 | 42) || s.droits.is_some() {
             return Err(w::UNSUPPORTED);
         }
         #[cfg(feature = "transactions-t3")]
@@ -289,6 +290,7 @@ pub(super) fn execute(
             return Err(w::BUSY);
         }
         let fs = s.fs.as_mut().ok_or(rt::CLOSED)?;
+        let droits = s.droits.as_mut();
         let now = if fs.atime_policy().is_some() {
             Some(s.clock.sample()?)
         } else {
@@ -339,7 +341,7 @@ pub(super) fn execute(
                 if t.name == temp {
                     return Err(w::EXISTS);
                 }
-                let st = fs.create_at(t.id, &temp, kind).map_err(namespace::error)?;
+                let st = droits::creer_pour(droits, fs, t.id, &temp, kind, t.replaced).map_err(namespace::error)?;
                 c.copy = Some((t.id, temp, st.id));
                 put_handle(
                     c,
@@ -362,7 +364,7 @@ pub(super) fn execute(
                 {
                     return Err(rt::REVOKED);
                 }
-                fs.rename_at(*parent, name, t.id, &t.name)
+                droits::deplacer(droits, fs, *parent, name, t.id, &t.name)
                     .map_err(namespace::error)?;
                 c.copy = None;
                 Ok(())
@@ -389,8 +391,10 @@ pub(super) fn execute(
                     id: st.id,
                     revision: st.revision,
                 };
+                droits::remplacable(droits.as_deref(), fs, t.id, &old).map_err(namespace::error)?;
                 fs.replace_file(entry(name, new), entry(&t.name, old))
                     .map_err(namespace::error)?;
+                droits::oublier(droits, old.id);
                 c.copy = None;
                 Ok(())
             }
@@ -399,19 +403,20 @@ pub(super) fn execute(
                 let object = if t.name.is_empty() {
                     fs.stat_id(t.id)
                 } else {
-                    fs.lookup_at(t.id, &t.name)
+                    droits::chercher(droits.as_deref(), fs, t.id, &t.name)
                 };
                 let st = match object {
                     Err(Error::NotFound) if q[2] & 4 != 0 => return Ok(()),
                     Err(Error::NotFound) => {
                         now.ok_or(w::UNSUPPORTED)?;
-                        fs.create_at(t.id, &t.name, Kind::File)
+                        droits::creer(droits, fs, t.id, &t.name, Kind::File)
                             .map_err(namespace::error)?;
                         return Ok(());
                     }
                     r => r.map_err(namespace::error)?,
                 };
                 let stamp = now.ok_or(w::UNSUPPORTED)?;
+                droits::exiger(droits.as_deref(), fs, st.id, droits::ECRIRE).map_err(namespace::error)?;
                 fs.set_times_id(
                     st.id,
                     (q[2] & 1 != 0).then_some(stamp),
@@ -426,7 +431,7 @@ pub(super) fn execute(
             {
                 shape(q[2] == 0)?;
                 let dest = &targets[1];
-                fs.rename_at(t.id, &t.name, dest.id, &dest.name)
+                droits::deplacer(droits, fs, t.id, &t.name, dest.id, &dest.name)
                     .map_err(namespace::error)
             }
             _ => Err(rt::DENIED),
@@ -437,18 +442,24 @@ pub(super) fn execute(
     {
         shape(q[2..8] == [0; 6] && q[24..] == [0; 104])?;
         let fs = s.fs.as_ref().ok_or(rt::CLOSED)?;
-        let st = fs.lookup_at(t.id, &t.name).map_err(namespace::error)?;
+        let st = droits::chercher(s.droits.as_ref(), fs, t.id, &t.name).map_err(namespace::error)?;
         namespace::stat_reply(a, st, fs)
     } else {
         let h = c.handle(key)?;
         match op {
             w::READ | w::SYNC | w::WRITE | w::CLOSE | w::DIR_CLOSE | w::READDIR | w::STAT => {}
-            w::LOOKUP_AT | w::DIR_OPEN | w::OPEN_AT | w::MKDIR_AT => {
+            w::ACCESS if w::length(q) == 0 => {
+                shape(q[2..8] == [0; 6] && q[24..] == [0; 104])?;
+                let fs = s.fs.as_ref().ok_or(rt::CLOSED)?;
+                let st = fs.stat_id(h.id).map_err(namespace::error)?;
+                return namespace::access_reply(a, s.droits.as_ref(), &st, fs);
+            }
+            w::LOOKUP_AT | w::ACCESS | w::DIR_OPEN | w::OPEN_AT | w::MKDIR_AT => {
                 if h.kind != Kind::Directory {
                     return Err(w::NOT_DIR);
                 }
                 if target.is_some_and(|t| t.scope == w::SELECT_LIST) {
-                    if op != w::LOOKUP_AT {
+                    if !matches!(op, w::LOOKUP_AT | w::ACCESS) {
                         return Err(rt::DENIED);
                     }
                     let n = w::length(q);
@@ -456,9 +467,11 @@ pub(super) fn execute(
                     let name = c.take_path(0, &q[w::PAYLOAD..w::PAYLOAD + n])?;
                     shape(!name.is_empty() && name != "." && !name.contains('/'))?;
                     let fs = s.fs.as_ref().ok_or(rt::CLOSED)?;
-                    let st = fs
-                        .lookup_at(c.handle(key)?.id, &name)
-                        .map_err(namespace::error)?;
+                    let d = s.droits.as_ref();
+                    let st = droits::chercher(d, fs, c.handle(key)?.id, &name).map_err(namespace::error)?;
+                    if op == w::ACCESS {
+                        return namespace::access_reply(a, d, &st, fs);
+                    }
                     return namespace::stat_reply(a, st, fs);
                 }
                 // N'autoriser les créations que dans le nouvel arbre destination.
@@ -501,6 +514,8 @@ fn copy_range(s: &mut Session, c: &Client, q: &Frame, a: &mut Frame) -> rt::Resu
     if st.revision != expected {
         return Err(rt::REVOKED);
     }
+    droits::exiger(s.droits.as_ref(), fs, src.id, droits::LIRE).map_err(error)?;
+    droits::exiger(s.droits.as_ref(), fs, dest.id, droits::ECRIRE).map_err(error)?;
     let end = source_at.checked_add(len as u64).ok_or(rt::BAD_ARGUMENT)?;
     shape(
         end <= st.size
