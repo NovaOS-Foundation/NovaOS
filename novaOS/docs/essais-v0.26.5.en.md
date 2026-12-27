@@ -23,6 +23,7 @@ x86_64, full key image, screen read back sign by sign. Both boots use the same c
 | Passwords absent from the serial port and the key | passed |
 | Full session on the PC screen, `vi` and memory over five sessions | passed |
 | Boot, storage, processes and memory protections (`demarrage.py`) | passed |
+| `nsh` commands and scripts on the serial port (`cli.py`, 512-byte sectors, and `nsh_scripts.py`) | passed |
 | Screen without 1920 × 1080: `nsh` opens in 1280 × 800 | passed |
 
 `novaOS/tests/comptes_pc.py` and `novaOS/tests/session_pc.py` replay these trials, except the last one.

@@ -23,6 +23,7 @@ x86_64, image de clé complète, écran relu signe par signe. La même copie de 
 | Mots de passe absents du port série et de la clé | réussi |
 | Session complète à l'écran du PC, `vi` et mémoire de cinq sessions | réussi |
 | Démarrage, stockage, processus et protections mémoire (`demarrage.py`) | réussi |
+| Commandes et scripts de `nsh` au port série (`cli.py`, secteurs de 512 octets, et `nsh_scripts.py`) | réussi |
 | Écran sans 1920 × 1080 : `nsh` s'ouvre en 1280 × 800 | réussi |
 
 `novaOS/tests/comptes_pc.py` et `novaOS/tests/session_pc.py` rejouent ces essais, sauf le dernier.
