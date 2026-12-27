@@ -11,7 +11,7 @@ On 27 December 2026, a first image of this version was tried on the Dynabook: fi
 - the password is asked below the command, no longer at the top of the screen;
 - creating an account computes one hash less, and a write only touches the blocks that change.
 
-**The corrected image has not been tried on a PC yet.**
+**The corrected image was tried on the Dynabook the same day: trial passed.** The password is asked below the command. How long the check takes was not measured.
 
 ## Tried under QEMU
 
@@ -41,7 +41,8 @@ On the build computer: 19 trials of the accounts library, including a power cut 
 
 ## Not tried
 
-- the corrected image on a real PC, including how long the check takes;
+- how long the check takes on a real PC;
+- the corrected image on the MSI;
 - typing a password on a USB keyboard;
 - a key removed during a write: covered on the build computer only;
 - the other serial port benches, not replayed for this version;

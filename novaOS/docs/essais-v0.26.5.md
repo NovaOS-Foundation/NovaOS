@@ -11,7 +11,7 @@ Le 27 décembre 2026, une première image de cette version a été essayée sur 
 - le mot de passe est demandé sous la commande, et non plus en haut de l'écran ;
 - la création d'un compte calcule une empreinte de moins, et une écriture ne touche que les blocs qui changent.
 
-**L'image corrigée n'a pas encore été essayée sur PC.**
+**L'image corrigée a été essayée le même jour sur le Dynabook : essai concluant.** Le mot de passe est bien demandé sous la commande. La durée de la vérification n'a pas été mesurée.
 
 ## Essayé sous QEMU
 
@@ -41,7 +41,8 @@ Sur l'ordinateur de compilation : 19 essais de la bibliothèque des comptes, don
 
 ## Non essayé
 
-- l'image corrigée sur un PC réel, dont la durée de la vérification ;
+- la durée de la vérification sur un PC réel ;
+- l'image corrigée sur le MSI ;
 - la saisie d'un mot de passe au clavier USB ;
 - une clé retirée pendant une écriture : couvert sur l'ordinateur de compilation seulement ;
 - les autres bancs du port série, non rejoués pour cette version ;
