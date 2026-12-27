@@ -17,19 +17,18 @@ import sys
 import time
 from pathlib import Path
 
-# Police 9 × 18 de la session en 1920 × 1080 : deux octets par rangée, cases de 10 × 20.
-LARGE, HAUT = 9, 18
+# Police 8 × 16 de la session en 1920 × 1080 : un octet par rangée, cases de 9 × 18.
+LARGE, HAUT = 8, 16
 PAS, LIGNE = LARGE + 1, HAUT + 2
-TRAMES = (Path(__file__).resolve().parents[1] / "kernel/src/hardware/framebuffer/spleen-9x18.bin").read_bytes()
-TAILLE = 2 * HAUT
+TRAMES = (Path(__file__).resolve().parents[1] / "kernel/src/hardware/framebuffer/spleen-8x16.bin").read_bytes()
+TAILLE = HAUT
 SIGNES = [chr(c) for c in (*range(32, 127), *range(160, 256))] + list("ŒœŸ€")
 LUS, GRAS = {}, {}
 for i, signe in enumerate(SIGNES):
     trame = TRAMES[TAILLE * i:TAILLE * i + TAILLE]
-    LUS.setdefault(trame, signe)
+    LUS.setdefault(b"".join(bytes((r, 0)) for r in trame), signe)
     # Le gras est un second tracé, décalé d'un point.
-    rangees = (int.from_bytes(trame[j:j + 2]) for j in range(0, TAILLE, 2))
-    GRAS.setdefault(b"".join((r | r >> 1).to_bytes(2) for r in rangees), signe)
+    GRAS.setdefault(b"".join((r << 8 | r << 7).to_bytes(2) for r in trame), signe)
 # Une invite ordinaire du PC : le compte, l'heure, le dossier, puis la saisie sur la seconde ligne.
 INVITE = r"[a-z0-9-]+@novaos \[\d\d:\d\d:\d\d\] \[/[^\n]*\]\n-> [%#] "
 BLANC, BLEU, VERT = (255, 255, 255), (105, 155, 255), (80, 225, 110)
@@ -41,7 +40,7 @@ TOUCHES |= {"a": ("q",), "q": ("a",), "z": ("w",), "w": ("z",), "m": ("semicolon
             ",": ("m",), ";": ("comma",), ":": ("dot",), "!": ("slash",), ".": ("shift", "comma"), "/": ("shift", "dot"),
             "|": ("alt_r", "6"), "=": ("equal",), "$": ("bracket_right",), "*": ("backslash",), "%": ("shift", "apostrophe"),
             "{": ("alt_r", "4"), "}": ("alt_r", "equal"), "[": ("alt_r", "5"), "]": ("alt_r", "minus"), ")": ("minus",), "~": ("alt_r", "2"),
-            "#": ("alt_r", "3"), "@": ("alt_r", "0"), ">": ("shift", "less"), "\x03": ("ctrl", "c")}
+            "#": ("alt_r", "3"), "@": ("alt_r", "0"), ">": ("shift", "less"), "+": ("shift", "equal"), "\x03": ("ctrl", "c")}
 TOUCHES |= {c.upper(): ("shift", *TOUCHES[c]) for c in "abcdfghilmnoprstuy"}
 TOUCHES |= {c: (k,) for c, k in zip("&é\"'(-è_çà", "1234567890")} | {k: ("shift", k) for k in "1234567890"}
 
@@ -55,6 +54,7 @@ class PC:
         dossier.mkdir()
         self.d = dossier
         # Le clavier USB de QEMU rend un changement par lecture et perd les suivants.
+        # Une machine chargée perd aussi une frappe d'avance : attendre l'invite avant de taper.
         self.pas, self.accord = (0.12, 0.4) if usb else (0.05, 0.05)
         qmp, magasin = dossier / "qmp", dossier / "vars.fd"
         magasin.write_bytes(Path(os.environ["OVMF_VARS"]).read_bytes())
@@ -294,6 +294,7 @@ def essai(m, usb, avis):
         m.taper(f"i{lettre}\x1b:{ordre}\n")
         m.attendre("fichier enregistré")
     m.taper(":q\n")
+    m.attendre(r"nsh> vi essai.txt\nnsh> _\s*\Z")
     m.commande("cat essai.txt", "fedonjour\nmonde\n")
     # Un autre fichier existant demande « ! », puis OUI.
     m.commande("cp bienvenue.txt copie.txt")
@@ -310,6 +311,7 @@ def essai(m, usb, avis):
     m.taper("OUI\n")
     m.attendre("fichier enregistré")
     m.taper(":q\n")
+    m.attendre(r"Entrée : OUI\nnsh> _\s*\Z")
     m.commande("cat copie.txt", "fedonjour\nmonde\n")
     m.taper("vi deux.txt\n")
     m.attendre(r"\[nouveau\] 1:1")
