@@ -183,6 +183,20 @@ def avis_usb(m):
     m.attendre(r"\Abonjour\nmonde\n~\n")
 
 
+def essai_effacer(m):
+    """Ctrl+L efface l'écran et garde la ligne en cours, curseur compris."""
+    m.taper("echo avant\n")
+    m.attendre(r"^avant\n")
+    m.taper("echo xsuite")
+    for _ in range(5):
+        m.touche("left")
+    m.touche("ctrl", "l")
+    m.attendre(r"\ANovaOS v.*\n(.*\n){2}nsh> echo xsuite\s*\Z")
+    m.touche("backspace")
+    m.taper("\n")
+    m.attendre(r"^nsh> echo suite\nsuite\nnsh> _")
+
+
 def essai_invite(m):
     """PROMPT : couleurs de départ, dossier suivi, valeur changée, texte jamais exécuté."""
     m.commande("mkdir d")
@@ -333,6 +347,7 @@ def essai(m, usb, avis):
     m.touche("up")
     m.attendre(r"^nsh> echo oka_?\s*\Z")
     m.taper("\n")
+    essai_effacer(m)
     essai_invite(m)
     # Sessions suivantes : mêmes fichiers, aucune page perdue.
     for n in range(4):

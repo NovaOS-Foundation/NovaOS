@@ -152,7 +152,8 @@ def verrou_et_cle(m):
     demande = "Mot de passe de theo :"
     # Verrou : écran masqué, frappes perdues pour nsh, bon mot de passe exigé.
     m.ordre("echo visible", motif="visible\n")
-    m.touche("ctrl", "l")
+    # Windows+L, puis Ctrl+Alt+L : même verrou. Ctrl+L n'efface que l'écran.
+    m.touche("meta_l", "l")
     verrou = r"Session verrouillée\.\n\n"
     m.attendre(rf"\ANovaOS.*\n\n{verrou}{demande}\s*\Z")
     m.touche("esc")
@@ -162,6 +163,12 @@ def verrou_et_cle(m):
     m.touche("ctrl", "o")
     m.taper(NEUF + "\n")
     m.attendre(r"^nsh> echo visible\nvisible\nnsh> _?\s*\Z", 60)
+    m.touche("ctrl", "alt", "l")
+    m.attendre(rf"{verrou}{demande}\s*\Z")
+    m.taper(NEUF + "\n")
+    m.attendre(r"^nsh> echo visible\nvisible\nnsh> _?\s*\Z", 60)
+    m.touche("ctrl", "l")
+    m.attendre(r"\ANovaOS.*\n(.*\n){0,2}nsh> _?\s*\Z")
     m.taper("lock\n")
     m.attendre(rf"{verrou}{demande}\s*\Z")
     # Clé retirée, session verrouillée : le bon mot de passe suffit encore.
