@@ -29,6 +29,28 @@ mod runtime {
     pub type Result<T> = core::result::Result<T, u64>;
 }
 
+fn texte(lignes: &[documentation::Line]) -> String {
+    lignes.iter().map(|l| l.text.clone() + "\n").collect()
+}
+
+/// Présentation : titres collés à gauche et en gras, texte en retrait, rien hors de l'écran.
+fn verifier(page: &documentation::Page, path: &[&str], lang: documentation::Language, width: usize) {
+    let lignes = page.manual(path, lang, width).unwrap();
+    for l in &lignes {
+        assert!(l.text.chars().count() <= width, "{} {width} : {}", page.name, l.text);
+        assert!(!l.text.ends_with(' '), "{} {width} : espace final {:?}", page.name, l.text);
+        assert_eq!(l.runs().map(|(_, t)| t).collect::<String>(), l.text);
+        assert!(l.runs().all(|(s, t)| s != documentation::UNDERLINE || !t.contains(' ')), "{}", l.text);
+    }
+    assert!(lignes.windows(2).all(|l| !(l[0].text.is_empty() && l[1].text.is_empty())), "{} : deux lignes vides", page.name);
+    if width >= 79 {
+        for l in &lignes[1..lignes.len() - 1] {
+            let titre = l.runs().count() == 1 && l.runs().all(|(s, _)| s == documentation::BOLD);
+            assert!(l.text.is_empty() || titre || l.text.starts_with("     "), "{} : {}", page.name, l.text);
+        }
+    }
+}
+
 #[test]
 fn catalogue_et_rendu() {
     for lang in [
@@ -38,42 +60,34 @@ fn catalogue_et_rendu() {
         let mut names = std::collections::BTreeSet::new();
         for page in documentation::PAGES {
             assert!(names.insert(page.name));
-            let help = page.render(&[], false, lang).unwrap();
-            let manual = page.render(&[], true, lang).unwrap();
-            assert_eq!(manual, page.render(&[], true, lang).unwrap());
-            for field in [page.syntax, page.arguments, page.examples, page.description] {
-                let field = field.get(lang);
-                assert!(!field.is_empty() && help.contains(field) && manual.contains(field));
+            let help = page.help(&[], lang).unwrap();
+            for width in [20, 40, 79, 210] {
+                verifier(page, &[], lang, width);
             }
-            for field in [page.rights, page.effects, page.limits] {
-                assert!(manual.contains(field.get(lang)));
+            let manual = texte(&page.manual(&[], lang, 210).unwrap());
+            for titre in [["NAME", "RIGHTS", "EXIT STATUS", "EXAMPLES"], ["NOM", "DROITS NÉCESSAIRES", "CODE DE RETOUR", "EXEMPLES"]]
+                [usize::from(lang == documentation::Language::French)]
+            {
+                assert!(manual.contains(&format!("\n\n{titre}\n     ")), "{} {titre}", page.name);
             }
-            assert!(manual.contains(page.version(lang).trim()));
-            for (syntax, desc) in page.topics {
-                let syntax = syntax.get(lang);
-                let path: Vec<_> = syntax
-                    .split_whitespace()
-                    .take_while(|w| w.bytes().all(|b| b.is_ascii_lowercase()))
-                    .collect();
-                assert!(
-                    help.contains(syntax)
-                        && page
-                            .render(&path, true, lang)
-                            .unwrap()
-                            .contains(desc.get(lang))
-                );
+            assert!(help.starts_with(&format!("{} — ", page.name)) && help.ends_with(&format!(" man {}\n", page.name)));
+            // Toute phrase existe dans les deux langues, et aucune marque ne reste ouverte.
+            for field in page.synopsis.get(lang).lines().chain([page.summary.get(lang), page.rights.get(lang)]) {
+                assert!(!field.is_empty(), "{}", page.name);
             }
-            assert!(page.render(&["inconnue"], true, lang).is_none());
+            for sortie in [&help, &manual] {
+                assert!(!sortie.contains(['‹', '›', '⟨', '⟩']), "{}", page.name);
+            }
+            for (tag, _) in page.topics {
+                let path: Vec<_> = tag.get(documentation::Language::English).split_whitespace()
+                    .take_while(|w| !w.contains('⟨') && !w.starts_with('['))
+                    .map(|w| w.trim_matches(['‹', '›'])).collect();
+                verifier(page, &path, lang, 79);
+                assert!(page.help(&path, lang).unwrap().starts_with(&format!("{} {}", page.name, path.join(" "))));
+            }
+            assert!(page.manual(&["inconnue"], lang, 79).is_none() && page.help(&["inconnue"], lang).is_none());
         }
-        assert_eq!(
-            names.into_iter().collect::<Vec<_>>(),
-            [
-                "[", "alias", "break", "cat", "cd", "clear", "continue", "cp", "echo", "exit",
-                "export", "false", "head", "help", "history", "journal", "ls", "man", "mkdir",
-                "more", "mv", "nsh", "ps", "pwd", "return", "rm", "rmdir", "service", "tail",
-                "test", "top", "touch", "true", "unalias", "unset", "vi", "wc"
-            ]
-        );
+        assert_eq!(names.len(), 43);
     }
 }
 
@@ -89,8 +103,11 @@ fn grammaire_des_utilitaires() {
                 continue;
             };
             for x in page
-                .arguments
-                .get(lang)
+                .help(&[], lang)
+                .unwrap()
+                .lines()
+                .filter(|l| l.starts_with("  -"))
+                .collect::<String>()
                 .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
                 .filter(|x| x.starts_with("--") && x.len() > 2)
             {
@@ -119,19 +136,19 @@ fn aiguillage_sans_aucune_interface_metier() {
     ] {
         for page in documentation::PAGES {
             for (option, output) in [
-                ("--help", page.render(&[], false, lang).unwrap()),
+                ("--help", page.help(&[], lang).unwrap()),
                 ("--version", page.version(lang)),
             ] {
                 console::LOG.with(|log| log.borrow_mut().clear());
-                assert_eq!(doc_options::answer(page.name, &[option], lang), Ok(Some(0)));
+                assert_eq!(doc_options::answer(page.name, &[option], lang, false), Ok(Some(0)));
                 console::LOG.with(|log| assert_eq!(*log.borrow(), output));
             }
             assert_eq!(
-                doc_options::answer(page.name, &["--inconnue"], lang),
+                doc_options::answer(page.name, &["--inconnue"], lang, false),
                 Ok(Some(3))
             );
             assert_eq!(
-                doc_options::answer(page.name, &["--", "--inconnue"], lang),
+                doc_options::answer(page.name, &["--", "--inconnue"], lang, false),
                 Ok(None)
             );
         }

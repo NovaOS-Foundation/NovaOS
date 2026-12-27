@@ -18,7 +18,7 @@ mod guest {
                 documentation::Language::English
             };
             let text = if args.help {
-                page.render(&[], false, lang).ok_or(rt::BAD_ARGUMENT)?
+                page.help(&[], lang).ok_or(rt::BAD_ARGUMENT)?
             } else {
                 page.version(lang)
             };

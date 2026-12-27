@@ -19,7 +19,7 @@ def run(arch, out):
         vm.line("export LANG=fr-CA")
         for spelling in ("service help", "service --help"):
             help_text = sortie(vm, spelling)
-            for item in ("service status SERVICE", "service capabilities restrict SERVICE CAPACITÉ", "Manuel : man service"):
+            for item in ("  status service — ", "  capabilities restrict service capacité — ", "Manuel : man service"):
                 assert item in help_text
         vm.vm.stdin.write(b"man vi\n")
         vm.until(b"\x1b[6n")

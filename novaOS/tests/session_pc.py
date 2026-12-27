@@ -27,8 +27,11 @@ LUS, GRAS = {}, {}
 for i, signe in enumerate(SIGNES):
     trame = TRAMES[TAILLE * i:TAILLE * i + TAILLE]
     LUS.setdefault(b"".join(bytes((r, 0)) for r in trame), signe)
-    # Le gras est un second tracé, décalé d'un point.
-    GRAS.setdefault(b"".join((r << 8 | r << 7).to_bytes(2) for r in trame), signe)
+    # Le gras ajoute un point à droite de chaque trait, sans fermer les jours de la lettre.
+    GRAS.setdefault(b"".join((r << 8 | r << 7 & ~(r << 9)).to_bytes(2) for r in trame), signe)
+# Le tiret long est un trait sans dessin dans la police. Un souligné suit la dernière rangée.
+LONG, SOULIGNE = 8, 16
+LUS[bytes(2 * LONG) + b"\xff\0" + bytes(2 * (TAILLE - LONG - 1))] = "—"
 # Une invite ordinaire du PC : le compte, l'heure, le dossier, puis la saisie sur la seconde ligne.
 INVITE = r"[a-z0-9-]+@novaos \[\d\d:\d\d:\d\d\] \[/[^\n]*\]\n-> [%#] "
 BLANC, BLEU, VERT = (255, 255, 255), (105, 155, 255), (80, 225, 110)
@@ -100,7 +103,7 @@ class PC:
             self.touche(*TOUCHES[c])
 
     def cases(self):
-        """Chaque ligne de l'écran : signe, couleur et graisse de ses cases."""
+        """Chaque ligne de l'écran : signe, couleur et graisse de ses cases, ou « souligné »."""
         photo = self.d / "ecran.ppm"
         self.qmp("screendump", filename=str(photo))
         b = photo.read_bytes()
@@ -109,7 +112,9 @@ class PC:
 
         def case(x, y):
             trame, encre = bytearray(), None
-            if all(pixels[(o := ((y + j) * w + x) * 3):o + 3 * PAS] == FOND * PAS for j in range(HAUT)):
+            rangee = pixels[(o := ((y + SOULIGNE) * w + x) * 3):o + 3 * PAS]
+            souligne = rangee != FOND * PAS and all(pixels[(o := ((y + SOULIGNE - 1) * w + x) * 3 + 3 * i):o + 3] == FOND for i in range(PAS))
+            if not souligne and all(pixels[(o := ((y + j) * w + x) * 3):o + 3 * PAS] == FOND * PAS for j in range(HAUT)):
                 return " ", None, False
             for j in range(HAUT):
                 o = ((y + j) * w + x) * 3
@@ -119,6 +124,8 @@ class PC:
                 trame += sum((p != FOND) << 15 - i for i, p in enumerate(points)).to_bytes(2)
             # Le curseur souligne le bas de sa case : seul, il se lit « _ ».
             sans = bytes(trame[:-2]) + b"\0\0"
+            if souligne:
+                return LUS.get(bytes(trame), "\ufffd"), encre, "souligné"
             for t in (bytes(trame), sans):
                 if any(t) or t == trame:
                     for table, gras in ((LUS, False), (GRAS, True)):
@@ -181,6 +188,43 @@ def avis_usb(m):
     m.touche("ctrl", "n")
     m.attendre(r"\AClé USB refusée\.\nmonde\n~\n")
     m.attendre(r"\Abonjour\nmonde\n~\n")
+
+
+def essai_manuel(m):
+    """Présentation d'une page : titres à gauche en gras, retrait, colonne, gras et souligné."""
+    for langue, titre, sections, option in (
+        ("fr", "Manuel général des commandes", ("NOM", "SYNOPSIS", "DESCRIPTION", "DROITS NÉCESSAIRES", "CODE DE RETOUR", "EXEMPLES", "LIMITES"), "Ne jamais"),
+        ("en", "General Commands Manual", ("NAME", "SYNOPSIS", "DESCRIPTION", "RIGHTS", "EXIT STATUS", "EXAMPLES", "CAVEATS"), "Never ask"),
+    ):
+        m.commande(f"export LANG={langue}")
+        m.taper("man cp\n")
+        m.attendre(rf"\ACP\(1\) +{titre} +CP\(1\)\n\n")
+        lignes = m.cases()
+        textes = ["".join(c[0] for c in ligne).rstrip() for ligne in lignes]
+        for section in sections:
+            if m.formes(section) != [(section.replace(" ", ""), BLANC, True)] or textes[textes.index(section) - 1]:
+                raise Echec(f"titre {section} : {m.formes(section)}")
+        for texte in textes[1:-1]:
+            if texte and texte not in sections and not texte.startswith("     ") and not texte.startswith("NovaOS"):
+                raise Echec(f"texte sans retrait : {texte}")
+        # Commande et options en gras, arguments soulignés, crochets ordinaires.
+        forme = lignes[textes.index("SYNOPSIS") + 1]
+        for signe, encre, gras in forme:
+            attendu = {"[": False, "]": False, "-": True, "_": "souligné"}.get(signe)
+            if attendu is not None and gras != attendu:
+                raise Echec(f"synopsis : {signe} {gras}")
+        # Chaque description commence dans la même colonne.
+        debut = next(t for t in textes if t.startswith("     -f, --force")).index(option)
+        for tag in ("-i, --interactive", "-n, --no-clobber", "-v, --verbose", "-r, -R, --recursive", "--"):
+            ligne = next(t for t in textes if t.startswith(f"     {tag} "))
+            if ligne[debut - 2:debut] != "  " or ligne[debut] == " ":
+                raise Echec(f"colonne : {ligne}")
+        # Une recherche va à la ligne trouvée, q rend l'invite.
+        m.taper("/libre\n" if langue == "fr" else "/zzz\n")
+        m.attendre(r"(introuvable|not found)")
+        m.taper("q")
+        m.attendre(r"^nsh> _")
+    m.commande("export LANG=fr")
 
 
 def essai_effacer(m):
@@ -348,6 +392,7 @@ def essai(m, usb, avis):
     m.attendre(r"^nsh> echo oka_?\s*\Z")
     m.taper("\n")
     essai_effacer(m)
+    essai_manuel(m)
     essai_invite(m)
     # Sessions suivantes : mêmes fichiers, aucune page perdue.
     for n in range(4):

@@ -3,7 +3,7 @@ use crate::{runtime as rt, tty};
 pub fn write(port: u8, text: &str) -> rt::Result<()> {
     send(port.into(), text)
 }
-/// Texte en couleur ou en gras, réservé au propriétaire de la session interactive.
+/// Texte en couleur, en gras ou souligné, réservé au propriétaire de la session interactive.
 pub fn styled(style: u64, text: &str) -> rt::Result<()> {
     send(tty::STYLE | style, text)
 }
@@ -40,7 +40,7 @@ pub fn document(page: &crate::documentation::Page, args: &[&str], help: bool) ->
         )?;
     }
     let text = if help {
-        page.render(&[], false, language).ok_or(rt::BAD_ARGUMENT)?
+        page.help(&[], language).ok_or(rt::BAD_ARGUMENT)?
     } else {
         page.version(language)
     };

@@ -83,7 +83,7 @@ def run(arch, lot, out):
         def manual(name, french):
             vm.vm.stdin.write(f"man {name}; echo ARCEND=$?\n".encode())
             frame = vm.until(b"q quitter" if french else b"q quit  / search")
-            assert (name + " — ").encode() in frame
+            assert (name + " — ").encode() in re.sub(rb"\x1b\[[0-9;]*m", b"", frame)
             vm.vm.stdin.write(b"q")
             vm.until(b"ARCEND=0\r\n")
             records.append(dict(command="man " + name, rc=0, output=frame.decode()))

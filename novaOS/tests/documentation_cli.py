@@ -92,14 +92,14 @@ def run(arch, out, cpus):
         assert "page absente" in command(vm,"man aucune-page",20)
         for page in (*PILOTS, "service capabilities restrict"):
             vm.vm.stdin.write(f"man {page}; echo pagercode=$?\n".encode())
-            frame = vm.until(b"q quitter")
-            expected = {"nsh": "Interpréter", "service": "Administrer", "journal": "Consulter",
-                        "ls": "Lister", "rm": "Supprimer", "cd": "Changer", "vi": "Éditer",
-                        "man": "Consulter", "service capabilities restrict": "Retirer un droit"}
+            frame = re.sub(rb"\x1b\[[0-9;]*m", b"", vm.until(b"q quitter"))
+            expected = {"nsh": "interpréteur", "service": "administrer", "journal": "consulter",
+                        "ls": "lister", "rm": "supprimer", "cd": "changer", "vi": "modifier",
+                        "man": "lire", "service capabilities restrict": "Retirer un droit"}
             assert expected[page].encode() in frame
             if page == "rm":
                 # Une occurrence unique au début doit être retrouvée après bouclage.
-                vm.vm.stdin.write("/rm — Supprimer\r".encode())
+                vm.vm.stdin.write("/rm — supprimer\r".encode())
                 vm.until("trouvé".encode())
             if page == "service":
                 vm.vm.stdin.write(b" ")
@@ -107,7 +107,7 @@ def run(arch, out, cpus):
                 assert not re.search(rb"man service 1/\d+", page_down)
                 vm.vm.stdin.write(b"g")
                 vm.until(b"q quitter")
-                vm.vm.stdin.write(b"/plafond\r")
+                vm.vm.stdin.write(b"/catalogue\r")
                 vm.until("trouvé".encode())
             vm.vm.stdin.write(b"q")
             vm.until(b"pagercode=0")

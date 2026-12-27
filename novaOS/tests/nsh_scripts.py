@@ -127,7 +127,7 @@ def trial(arch, sector, folder):
         # PROMPT au port série : couleurs ANSI, deux lignes, puis retour à l'invite simple.
         t.vm.stdin.write("PROMPT='%B%F{red}é%f%b [%~]\n%F{4}$(pwd)>%f '\n".encode())
         t.until(b"...> ")
-        invite = "\x1b[1;31mé\x1b[0m [/]\r\n\x1b[0;34m$(pwd)>\x1b[0m ".encode()
+        invite = "\x1b[1;24;31mé\x1b[0m [/]\r\n\x1b[0;24;34m$(pwd)>\x1b[0m ".encode()
         t.until(invite)
         t.vm.stdin.write(b"cd sous; echo ici\n")
         assert b"\r\nici\r\n" in t.until(invite.replace(b"[/]", b"[/sous]"))
