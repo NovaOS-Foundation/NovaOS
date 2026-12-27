@@ -6,7 +6,15 @@ As of 27 December 2026.
 
 ## Tried on a PC
 
-Nothing yet for this version.
+On 27 December 2026, the image of this version was tried on the Dynabook, over two boots. **The trial was conclusive.**
+
+- Without an account, `/home` is not found.
+- `lea` sees the names in `/home`, and is refused `theo`'s folder.
+- `theo`, an administrator, is also refused `lea`'s folder.
+- The file written by `theo` is found again at the second boot.
+- The 211 × 57 screen and the coloured `PROMPT` show up.
+
+On the same day, the same key was booted once on the MSI. **The trial was conclusive**: the accounts created on the Dynabook are there.
 
 ## Tried under QEMU
 
@@ -36,7 +44,7 @@ On an overloaded QEMU, the emulated keyboard sometimes loses a key typed ahead w
 
 ## Not tried
 
-- any real PC;
+- on a real PC: group folder, `chmod`, `chgrp`, `chown`, a changed `PROMPT`, a removed or damaged key;
 - a key removed during a write, other than on the build computer;
 - a nearly full volume;
 - serial port benches other than the ones above, not replayed for this version;

@@ -6,7 +6,15 @@
 
 ## Essayé sur PC
 
-Rien encore pour cette version.
+Le 27 décembre 2026, l'image de cette version a été essayée sur le Dynabook, en deux démarrages. **Essai concluant.**
+
+- Sans compte, `/home` est introuvable.
+- `lea` voit les noms dans `/home`, et le dossier de `theo` lui est refusé.
+- `theo`, administrateur, se voit aussi refuser le dossier de `lea`.
+- Le fichier écrit par `theo` est retrouvé au second démarrage.
+- L'écran de 211 × 57 et l'invite en couleur de `PROMPT` s'affichent.
+
+Le même jour, la même clé a démarré une fois sur le MSI. **Essai concluant** : les comptes créés sur le Dynabook y sont présents.
 
 ## Essayé sous QEMU
 
@@ -36,7 +44,7 @@ Sous QEMU très chargé, le clavier émulé perd parfois une touche tapée d'ava
 
 ## Non essayé
 
-- tout PC réel ;
+- sur un PC réel : dossier de groupe, `chmod`, `chgrp`, `chown`, valeur de `PROMPT` changée, clé retirée ou abîmée ;
 - une clé retirée pendant une écriture, hors de l'ordinateur de compilation ;
 - un volume presque plein ;
 - les bancs du port série autres que ceux ci-dessus, non rejoués pour cette version ;
