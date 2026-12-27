@@ -149,6 +149,17 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 | v0.31.0 à v0.31.x | Candidat intégré, ex-v0.29.x | Contenu inchangé. |
 | v0.32.0 | Première pré-stable autonome, ex-v0.30.0 | Périmètre gelé inchangé. |
 
+**Après la pré-stable v0.32.0 · ordre accepté par Théo le 27 décembre 2026.** Aucune date n’est fixée. Chaque étape reçoit son numéro à son lancement.
+
+1. `vi`, refait à partir d’une version légère de Vim.
+2. Interface graphique et souris USB : affichage et carte graphique (NovaGPU), fenêtres (NovaWM), boutons et menus (NovaUI), bureau et applications.
+3. Première version stable, après une période d’usage quotidien.
+4. Python (CPython).
+5. Hyperviseur, pour faire tourner un autre système, comme Linux, dans NovaOS.
+6. Compatibilité macOS et Windows, à confirmer : l’hyperviseur pourrait la remplacer aussi.
+
+**La compatibilité Linux directe est abandonnée**, sur décision de Théo du 27 décembre 2026. Les applications Linux tourneront dans l’hyperviseur. Les outils recompilés pour NovaOS, prévus avant la pré-stable, ne sont pas concernés.
+
 **xHCI physique.** Sur le vrai matériel, le contrôleur xHCI fait du DMA. Son usage physique demande la même admission que l’I219 : protection DMA permanente de v0.25.3 et garanties équivalentes à D1–D5, dont la préservation du NVMe qui partage l’unité VT-d. Il exige en plus une autorisation d’essai actif. A8 reste fermé aujourd’hui. Sous QEMU, aucune admission matérielle n’est requise. Le verrou commun et les contrôles des magasins inactifs s’appliquent.
 
 [Détail et critères de sortie](novaOS/docs/reconciliation-v0300/proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026) · [Connectivité](novaOS/docs/reconciliation-v0300/connectivite.md#versions-fixées-pour-lusb)
@@ -161,7 +172,7 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 
 La lignée transactionnelle T1–T6 est intégrée à `main` dans son profil expérimental. Sur Q35 et ArmVirt, en secteurs de 512 et 4 096 octets, la suppression après saturation puis la création ont abouti. La sauvegarde de référence de 4 Mio a été confirmée en 404,688 à 456,000 ms côté hôte, avec 64 allers-retours, dons acquittés compris, puis relue après redémarrage. [Résultats et limites de T6](https://github.com/NaviStorm/NovaOS/blob/5216a8008ffb96a18d2df03f228acb9d10bd2bce/novaFS/docs/transactions-natives/t6/README.md)
 
-Avant v0.30.0, qualifier le POSIX requis pour le serveur et les outils de développement. Après v0.30.0, étendre progressivement les compatibilités Linux, macOS et Windows. L’inventaire à long terme vise toutes les API publiques documentées de Linux, POSIX, macOS et Windows et leurs principaux frameworks et standards, du système au multimédia, à l’IA et au calcul parallèle. Déployer les adaptateurs Darwin et Win32 selon leurs dépendances, dont NovaGPU, NovaWM et NovaUI. Chaque livraison annonce ses fonctions effectivement qualifiées. [Jalons détaillés](novaOS/docs/reconciliation-v0300/proposition.md) · [Domaines du catalogue](novaOS/docs/api-publiques/catalogue/domaines.csv)
+Avant v0.30.0, qualifier le POSIX requis pour le serveur et les outils de développement. La suite est fixée par l’ordre ci-dessus, sans compatibilité Linux directe. L’inventaire à long terme vise toutes les API publiques documentées de Linux, POSIX, macOS et Windows et leurs principaux frameworks et standards, du système au multimédia, à l’IA et au calcul parallèle. Si la compatibilité macOS et Windows est confirmée, déployer les adaptateurs Darwin et Win32 selon leurs dépendances, dont NovaGPU, NovaWM et NovaUI. Chaque livraison annonce ses fonctions effectivement qualifiées. [Jalons détaillés](novaOS/docs/reconciliation-v0300/proposition.md) · [Domaines du catalogue](novaOS/docs/api-publiques/catalogue/domaines.csv)
 
 Le profil serveur v0.30.0 exige les SDK natifs Rust, C et C++, les contrats de services versionnés, la documentation FR/EN et la conservation des exécutables stables sur chaque architecture. NovaKeyStore, distinct de NovaAuth, est obligatoire pour la garde des clés et secrets. Les lots réseau approuvés du 27 novembre, jusqu’à v0.29.x, restent exigibles. NovaGPU, NovaWM et NovaUI appliquent les mêmes règles à leur livraison. [Audit et matrice](novaOS/docs/api-publiques/README.md) · [Contrat NovaKeyStore](novaOS/docs/novakeystore/contrat.fr.md) · [Jalons réseau validés](novaOS/docs/reconciliation-v0300/proposition.md#jalons-réseau-validés)
 

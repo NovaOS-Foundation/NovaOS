@@ -24,7 +24,7 @@ Le chemin d’auto-compilation dépend des contrats et de l’outillage. L’ins
 
 ## Gel, risques et dette
 
-Les fonctionnalités nouvelles entrent par défaut dans le carnet **post-stable**, après la future première stable. Les reports déjà décidés gardent leur calendrier propre. En particulier, les compatibilités POSIX/Linux étendues, Darwin et Win32 sont programmées progressivement **après v0.30.0**. L’élargissement documentaire du catalogue peut avancer indépendamment. Toute demande de modification du gel identifie le besoin déjà couvert ou la nouveauté, le coût, les dépendances, les preuves affectées et la décision MOA. Les corrections et qualifications nécessaires à une exigence gelée restent sur le chemin de cette exigence.
+Les fonctionnalités nouvelles entrent par défaut dans le carnet **post-stable**, après la future première stable. Les reports déjà décidés gardent leur calendrier propre. En particulier, les compatibilités POSIX/Linux étendues, Darwin et Win32 étaient programmées progressivement **après v0.30.0**. Le 27 décembre 2026, Théo a abandonné la compatibilité Linux directe au profit de l’hyperviseur ; celle de Darwin et Win32 reste à confirmer. [Ordre en vigueur](../../../README.md#feuille-de-route). L’élargissement documentaire du catalogue peut avancer indépendamment. Toute demande de modification du gel identifie le besoin déjà couvert ou la nouveauté, le coût, les dépendances, les preuves affectées et la décision MOA. Les corrections et qualifications nécessaires à une exigence gelée restent sur le chemin de cette exigence.
 
 | ID et nature | Responsable de suivi | Signal et impact | Réduction et preuve de clôture | État |
 |---|---|---|---|---|
