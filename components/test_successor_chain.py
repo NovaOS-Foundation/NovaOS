@@ -212,6 +212,12 @@ class Chain(unittest.TestCase):
         self.growth(nc.shell, args.shell, "components/shell/neuf.rs",
                     "components/shell/main.rs", "components/shell/MAIN.rs")
 
+    def test_auth_growth(self):
+        if args.auth is None:
+            self.skipTest("supply --auth to test NovaAuth")
+        self.growth(nc.auth, args.auth, "novaOS/user/novaauth/comptes/neuf.rs",
+                    "novaOS/user/novaauth/src/paquet_elf.rs", "novaOS/user/novaauth/src/PAQUET_elf.rs")
+
     def test_kernel(self):
         self.exercise(nc.kernel, args.kernel)
 

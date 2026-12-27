@@ -6,8 +6,25 @@ use dlmalloc::{Allocator, Dlmalloc};
 use spin::Mutex;
 
 struct Pages;
+/// Le noyau masque les interruptions pendant un appel : un gros bloc passe par morceaux.
+const STEP: usize = 1 << 20;
 fn resize(old: usize, new: usize) -> bool {
-    call(HEAP_RESIZE, old as u64, new as u64, 0).status == OK
+    let one = |from: usize, to: usize| call(HEAP_RESIZE, from as u64, to as u64, 0).status == OK;
+    let mut now = old;
+    while now != new {
+        let next = if now < new { new.min(now + STEP) } else { new.max(now.saturating_sub(STEP)) };
+        if !one(now, next) {
+            // Tout ou rien, comme un seul appel.
+            while now > old {
+                let back = old.max(now.saturating_sub(STEP));
+                assert!(one(now, back));
+                now = back;
+            }
+            return false;
+        }
+        now = next;
+    }
+    true
 }
 // Sûreté : le noyau valide la borne courante du processus et garantit des pages privées zéro.
 #[allow(unexpected_cfgs)] // Mesures réservées aux deux ELF du profil gestionnaire-4d.

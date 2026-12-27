@@ -14,8 +14,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BANNER = b"NovaOS v0.26.4\r\n"
-# Captures PPM intégrales vérifiées visuellement en 800 × 600.
+BANNER = b"NovaOS v0.26.5\r\n"
+# Captures PPM intégrales vérifiées visuellement, en 1920 × 1080 pour la session du PC et 800 × 600 sinon.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
     "session": "8e0d40060d65f056069beee9e6b2780be5511b9a80501d877cfe03c7ac309641",
@@ -28,7 +28,7 @@ SCREENS = {
 
 
 # Écrans où l’invite de nsh montre l’heure, et première rangée de pixels de ses lignes.
-HEURES = {"session": (54,), "session-commande": (54, 108)}
+HEURES = {"session": (40,), "session-commande": (40, 100)}
 
 
 def verifier_garde(brut):
@@ -95,11 +95,13 @@ def wait_for_halt(vm, interrupts_enabled):
 
 
 def sans_heure(frame, lignes):
-    """Efface les huit signes de l'heure dans les invites de nsh, « [14:05:09] »."""
-    entete, pixels = frame[:-800 * 600 * 3], bytearray(frame[-800 * 600 * 3:])
+    """Efface les huit signes de l'heure dans les invites, « anonyme@novaos [14:05:09] »."""
+    if not lignes or len(frame) < 1920 * 1080 * 3:
+        return frame
+    entete, pixels = frame[:-1920 * 1080 * 3], bytearray(frame[-1920 * 1080 * 3:])
     for debut in lignes:
-        for y in range(debut, debut + 16):
-            pixels[(y * 800 + 18) * 3:(y * 800 + 90) * 3] = bytes(72 * 3)
+        for y in range(debut, debut + 18):
+            pixels[(y * 1920 + 170) * 3:(y * 1920 + 251) * 3] = bytes(81 * 3)
     return entete + bytes(pixels)
 
 

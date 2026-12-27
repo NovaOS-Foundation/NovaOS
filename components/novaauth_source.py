@@ -13,6 +13,11 @@ ROOT = "novaOS/user/novaauth/"
 NOTICE = "novaOS/LICENSE"
 # Digest of the reviewed 08B lock. A chained lock must lead back to it exactly.
 REVIEWED = "3044bba13f346240b58cc6c5c112557a65d1b971daccc99c94aba6ce1b272d74"
+CHAINS = (projection.CHAIN, projection.GROWTH)
+# Added files are accepted, each one named by its commit in the lock, and only here.
+GROWS = True
+DIRECTORIES = ("novaOS",)
+ADDED = (ROOT + "comptes/", ROOT + "service-comptes/")
 
 
 def require(ok, reason):
@@ -30,7 +35,15 @@ def metadata(row):
 
 def reviewed(lock):
     """The reviewed lock, which alone carries the boundary and its digests."""
-    return projection.replacements(lock, REVIEWED)[0] if lock.get("format") == projection.CHAIN else lock
+    return lineage(lock)[0] if lock.get("format") in CHAINS else lock
+
+
+def lineage(lock):
+    return projection.replacements(lock, REVIEWED, growth=True)
+
+
+def owned(name):
+    return name.startswith(ROOT)
 
 
 def neighbours(lock):
@@ -42,7 +55,7 @@ def pin():
     require(LOCK.is_file() and not LOCK.is_symlink(), "missing or linked lock")
     current = json.loads(LOCK.read_bytes(), object_pairs_hook=projection.unique)
     # Replacements keep paths, roles and modes: every scope check on the
-    # reviewed lock also holds for its successors.
+    # reviewed lock also holds for its successors. Additions are checked below.
     lock = reviewed(current)
     ids = {"commit", "tree", "projection", "projection_tree"}
     hashes = {"inventory_sha256", "approved_sha256", "manifest_sha256", "boundary_sha256"}
@@ -70,6 +83,14 @@ def pin():
     approved = dict(imports={n: metadata(r) for n, r in files.items()}, notice={NOTICE: metadata(rows[NOTICE])})
     for key, value in (("boundary", boundary), ("inventory", rows), ("approved", approved)):
         require(projection.digest(encoded(value)) == lock[key + "_sha256"], key)
+    require(files.keys() <= current["files"].keys(), "scope")
+    names = current["files"].keys() | neighbours(lock)
+    require(len({n.casefold() for n in names}) == len(names), "case alias")
+    for name in current["files"].keys() - files.keys():
+        row = current["files"][name]
+        require(name.startswith(ADDED) and re.fullmatch(r"[a-zA-Z0-9_./-]+", name)
+                and all(p not in ("", ".", "..") for p in name.split("/"))
+                and row["mode"] == "100644" and row["role"] == "auth", f"addition {name}")
     return current
 
 
@@ -95,11 +116,11 @@ def distinct(lock, sdk, *others):
 
 
 def export(repo, root, lock, git):
-    if lock.get("format") == projection.CHAIN:
-        lock, edges = projection.replacements(lock, REVIEWED)
-        projection.install_chain(repo, root, lock, edges, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
+    if lock.get("format") in CHAINS:
+        lock, edges = lineage(lock)
+        projection.install_chain(repo, root, lock, edges, git, lambda n: n.startswith("novaOS/"), DIRECTORIES)
     else:
-        projection.install(repo, root, lock, git, lambda n: n.startswith("novaOS/"), ("novaOS",))
+        projection.install(repo, root, lock, git, lambda n: n.startswith("novaOS/"), DIRECTORIES)
     for key in ("approved", "boundary"):
         raw = git(repo, "show", lock["commit"] + ":migration/" + key + ".json")
         require(projection.digest(raw) == lock[key + "_sha256"], key)
@@ -152,8 +173,8 @@ def checked_receipt(root, revision, lock, proof, sdk, *others):
         entries[name] = dict(owner=owner, mode="100644", bytes=len(data),
                              blob=projection.oid("blob", data), sha256=projection.digest(data))
     verify_neighbours(revision, lock, entries, proof)
-    identity = (projection.chain_receipt(lock, LOCK, *projection.replacements(lock, REVIEWED))
-                if lock.get("format") == projection.CHAIN else projection.receipt(lock, LOCK))
+    identity = (projection.chain_receipt(lock, LOCK, *lineage(lock))
+                if lock.get("format") in CHAINS else projection.receipt(lock, LOCK))
     return dict(identity, novaOS=revision, sdk=sdk["commit"], mixed=entries, history=proof)
 
 

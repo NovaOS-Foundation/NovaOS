@@ -33,6 +33,9 @@ pub mod fileapi {
 pub mod directory {
     pub fn cwd(_: &mut crate::fileapi::Client) -> crate::runtime::Result<String> { unreachable!() }
 }
+mod accounts {
+    pub fn who() -> Option<(String, bool)> { unreachable!() }
+}
 #[allow(dead_code)]
 #[path = "../../components/shell/prompt.rs"]
 mod prompt;
@@ -46,7 +49,7 @@ const GRAS: u64 = 0x10;
 const HEURE: Option<u64> = Some(1_798_328_251);
 
 fn lire(source: &str, heure: Option<u64>, dossier: &str) -> Vec<Vec<(u64, String)>> {
-    expand(source, heure, dossier)
+    expand(source, heure, dossier, ("theo", false))
 }
 fn texte(source: &str) -> String {
     let lignes = lire(source, HEURE, "/documents");
@@ -59,9 +62,16 @@ fn t(forme: u64, s: &str) -> (u64, String) {
 #[test]
 fn invite_de_depart() {
     assert_eq!(lire(SCREEN, HEURE, "/documents"), [
-        vec![t(GRAS | BLEU, "[23:37:31]"), t(BLEU, " "), t(BLANC, "[/documents]")],
+        vec![t(GRAS | VERT, "theo@novaos"), t(VERT, " "), t(GRAS | BLEU, "[23:37:31]"), t(BLEU, " "), t(BLANC, "[/documents]")],
         vec![t(BLEU, "->"), t(GRAS | BLEU, " %"), t(0, " ")],
     ]);
+}
+
+#[test]
+fn compte() {
+    let voir = |compte, admin| expand("%n@%m %#", None, "", (compte, admin))[0][0].1.clone();
+    assert_eq!(voir("anonyme", false), "anonyme@novaos %");
+    assert_eq!(voir("theo", true), "theo@novaos #");
 }
 
 #[test]
@@ -88,8 +98,8 @@ fn rien_n_est_execute_ni_relu() {
         assert_eq!(texte(source), source);
     }
     assert_eq!(texte("100%% %#"), "100% %");
-    // Aucun compte ni nom de machine n'est inventé.
-    assert_eq!(texte("[%n%m]"), "[]");
+    // Un nom de compte ne se relit pas comme un code.
+    assert_eq!(expand("%n", None, "", ("%m", false)), [vec![t(0, "%m")]]);
     // Un nom de dossier peut contenir des codes et des caractères interdits à l'écran.
     assert_eq!(lire("%~\n%B", HEURE, "/%F{red}%n\x1b[2J\u{202e}"), [vec![t(0, "/%F{red}%n?[2J?")], vec![]]);
 }

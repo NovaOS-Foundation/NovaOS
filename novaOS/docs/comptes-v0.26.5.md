@@ -1,0 +1,64 @@
+# Comptes utilisateurs d'un PC
+
+[Journal des versions](../../CHANGELOG.md) · [Essais](essais-v0.26.5.md)
+
+Les comptes sont gardés sur la clé USB de démarrage, dans la partition `NOVACOMPTES`. Le SSD du PC n'est jamais utilisé.
+
+## Créer le premier compte
+
+1. Démarrer le PC sur la clé.
+2. Appuyer sur Ctrl+O quand l'écran le propose : la clé des comptes s'ouvre.
+3. Taper `useradd theo`, puis deux fois le mot de passe, demandé en haut de l'écran.
+
+Ce premier compte est administrateur, et connecté aussitôt :
+
+```text
+theo@novaos [14:05:09] [/]
+-> # 
+```
+
+Aux démarrages suivants : Ctrl+O, puis `login theo`.
+
+## Commandes
+
+| Commande | Effet | Qui |
+|---|---|---|
+| `login nom`, `logout` | ouvrir et fermer sa session ; `logout` et `exit` ferment aussi `nsh`, qui se rouvre sans compte | tous |
+| `lock` ou Ctrl+L | masquer l'écran jusqu'au mot de passe | tous |
+| `whoami`, `id`, `groups` | compte connecté, rôle et groupes | tous |
+| `passwd` | changer son mot de passe | tous |
+| `users` | liste des comptes | administrateur |
+| `useradd nom`, `useradd -a nom` | créer un utilisateur, un administrateur | administrateur |
+| `userdel nom` | supprimer un compte | administrateur |
+| `usermod -L nom`, `usermod -U nom` | suspendre, rétablir | administrateur |
+| `passwd nom` | donner un nouveau mot de passe, avec le sien d'abord | administrateur |
+| `groupadd groupe`, `groupdel groupe` | créer, supprimer un groupe | administrateur |
+| `usermod -aG groupe nom`, `usermod -rG groupe nom` | mettre dans un groupe, en retirer | administrateur |
+| `audit` | journal de sécurité, heure de la machine sans fuseau | administrateur |
+
+Un nom a 32 caractères au plus : minuscules, chiffres et `-`. Un mot de passe a de 8 à 128 octets. Échap abandonne une saisie.
+
+## Règles de sécurité
+
+- **`nsh` et les programmes ne voient jamais un mot de passe.** Le noyau le fait saisir sur la première ligne de l'écran, avec des étoiles, et le remet à un seul service.
+- Ce service tourne sans privilège. Il n'atteint ni les fichiers, ni l'écran, ni le clavier, ni le réseau.
+- La clé ne garde que des empreintes Argon2id : 64 Mio, trois passes, un sel par compte.
+- Après trois erreurs, l'attente double à chaque essai. Un nom inconnu reçoit la même réponse, après le même calcul.
+- Écran verrouillé : les frappes n'arrivent plus à `nsh`, et tout nouvel appareil USB est refusé.
+- Le dernier administrateur ne peut être ni supprimé ni suspendu.
+- Supprimer ou suspendre un compte, ou changer son mot de passe, ferme ses sessions.
+- Chaque écriture va dans le plus ancien de deux emplacements, puis elle est relue. Une coupure laisse l'état d'avant.
+- **Une partition vide, effacée ou abîmée est refusée.** Elle ne permet pas de recréer un premier administrateur. Seule une image neuve le permet.
+- Clé retirée : la session continue et se déverrouille, mais aucun compte ne change.
+
+## Limites
+
+- **Les fichiers ne sont pas séparés entre utilisateurs.** Le disque est en mémoire, commun à toutes les sessions, et perdu à l'arrêt. Les droits sur les fichiers viendront avec la 0.24.1.
+- **Écrire une nouvelle image sur la clé efface les comptes.**
+- Qui prend la clé peut la copier, essayer des mots de passe ailleurs, ou y remettre d'anciens comptes. NovaOS ne le détecte pas.
+- `nsh` s'ouvre sans compte (`anonyme`). Le compte protège les comptes et l'écran, pas encore le lancement des commandes.
+- Un seul compte connecté à la fois. Ctrl+L sans compte garde son rôle d'avant : interdire ou permettre les nouveaux appareils USB.
+- Le journal garde les 256 derniers évènements. 64 comptes et 64 groupes au plus.
+- PC x86_64 seulement.
+
+L'autorité distante de NovaAuth (0.24.0) reste un laboratoire sous QEMU : un PC seul ne s'en sert pas.

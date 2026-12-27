@@ -29,6 +29,10 @@ else
         "$esp/$efi_loader" "$stage/root/boot/limine-uefi-cd.bin"
 fi
 cp "$root/boot/limine.conf" "$stage/root/"
+if [ "$#" -ne 0 ] || [ "$efi_loader" = "BOOTAA64.EFI" ]; then
+    # Les bancs et ARM gardent leur écran d'essai. Seule la session du PC est en 1920 × 1080.
+    sed 's/1920x1080x32/800x600x32/' "$root/boot/limine.conf" > "$stage/root/limine.conf"
+fi
 if [ "$#" -ne 0 ]; then
     [ "$#" -eq 2 ] || exit 2
     case "$1" in

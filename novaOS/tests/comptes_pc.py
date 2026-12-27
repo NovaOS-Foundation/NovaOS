@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Comptes d'un PC sous QEMU : créés sur la clé de démarrage, retrouvés au démarrage suivant.
+
+Usage : comptes_pc.py IMAGE_DE_CLE DOSSIER_NEUF
+
+L'image vient de `boot/novalogs/cle.py`. Elle est copiée : la copie garde les comptes
+d'un démarrage à l'autre. OVMF_CODE et OVMF_VARS comme pour `session_pc.py`.
+"""
+import re
+import shutil
+import sys
+import time
+from pathlib import Path
+
+from session_pc import PC, Echec
+
+THEO, LEA, FAUX = "cheval bleu 7", "tulipe rouge", "mauvais mot"
+NEUF = "cheval vert 88"
+
+
+def dire(texte):
+    print(f"{time.strftime('%H:%M:%S')} {texte}", flush=True)
+
+
+class Poste(PC):
+    def secret(self, question, mot):
+        """Le noyau pose la question en haut de l'écran et ne montre que des étoiles."""
+        self.attendre(rf"\A.*\n+{question}\s*$", 60)
+        self.taper(mot)
+        self.attendre(rf"\A.*\n+{question} \*{{{len(mot)}}}$")
+        if mot in self.ecran():
+            raise Echec("mot de passe visible")
+        self.touche("ret")
+
+    def ordre(self, ligne, *secrets, motif=""):
+        self.taper("clear\n")
+        self.attendre(r"^nsh> _?\s*\Z")
+        self.taper(ligne + "\n")
+        for question, mot in secrets:
+            self.secret(question, mot)
+        return self.attendre(rf"^nsh> {re.escape(ligne)}\n{motif}(?=^nsh> _?\s*\Z)", 60)
+
+    def ouvrir_cle(self):
+        self.touche("shift")
+        self.taper(" ")
+        self.touche("backspace")
+        self.attendre(r"Clé USB port \d, .*Ctrl\+O : l'utiliser", 60)
+        time.sleep(1.5)
+        # Une machine chargée perd des accords. Une clé ouverte n'en reçoit pas un second,
+        # qui y déposerait le journal.
+        for _ in range(3):
+            self.touche("ctrl", "o")
+            try:
+                return self.attendre(r"^Clé des comptes ouverte", 12)
+            except Echec as e:
+                echec = e
+        raise echec
+
+    def invite(self, compte, signe):
+        self.attendre(rf"^{compte}@novaos \[[\d:]+\] \[/\]\n-> {signe} _?\s*\Z", 60)
+
+
+def premier_demarrage(m):
+    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.ordre("whoami", motif="anonyme\nclé des comptes fermée.*\n")
+    m.ordre("useradd theo", motif="clé des comptes fermée.*\n")
+    m.ouvrir_cle()
+    dire("clé des comptes ouverte")
+    m.ordre("login theo", motif="aucun compte .*\n")
+    m.ordre("useradd Theo", motif="nom refusé .*\n")
+    premier = r"Premier compte, administrateur\. Mot de passe de theo :"
+    m.ordre("useradd theo", (premier, "court"), (r"8 caractères au moins\. " + premier, THEO), ("Encore une fois :", FAUX),
+            motif="les deux mots de passe diffèrent\n")
+    m.ordre("useradd theo", (premier, THEO), ("Encore une fois :", THEO), motif=r"Compte theo créé\.\n")
+    m.invite("theo", "#")
+    dire("premier compte créé et connecté")
+    m.ordre("useradd lea", ("Nouveau mot de passe de lea :", LEA), ("Encore une fois :", LEA), motif=r"Compte lea créé\.\n")
+    m.ordre("useradd lea", motif="existe déjà\n")
+    m.ordre("groupadd projet", motif=r"Groupe projet créé\.\n")
+    m.ordre("usermod -aG projet lea", motif=r"lea est dans le groupe projet\.\n")
+    m.ordre("id lea", motif="compte=lea administrateur=non groupes=lea projet\n")
+    m.ordre("groups", motif="theo\n")
+    m.ordre("users", motif="theo  administrateur  groupes : theo\nlea  utilisateur  groupes : lea projet\n")
+    m.ordre("userdel theo", motif="impossible : dernier administrateur.*\n")
+    m.ordre("passwd", (r"Mot de passe actuel de theo :", THEO), ("Nouveau mot de passe de theo :", NEUF), ("Encore une fois :", NEUF),
+            motif=r"Mot de passe changé\.\n")
+    m.invite("theo", "#")
+    dire("second compte, groupe et nouveau mot de passe")
+    # Une saisie abandonnée ne laisse rien.
+    m.taper("passwd\n")
+    m.attendre(r"Mot de passe actuel de theo :$")
+    m.taper(THEO)
+    m.touche("esc")
+    m.attendre(r"-> # passwd\nabandonné\nnsh> _")
+    m.ordre("whoami", motif="theo\n")
+    m.taper("exit\n")
+    m.invite("anonyme", "%")
+    m.ordre("useradd x", motif="personne n'est connecté .*\n")
+
+
+def second_demarrage(m):
+    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.ouvrir_cle()
+    demande = "Mot de passe de theo :"
+    m.ordre("login theo", (demande, THEO), motif="nom ou mot de passe faux\n")
+    m.ordre("login theo", (demande, NEUF))
+    m.invite("theo", "#")
+    dire("compte retrouvé après redémarrage")
+    m.taper("clear\n")
+    m.taper("audit\n")
+    m.attendre(r"premier compte  theo\n(.*\n)*.*connexion  theo\n(.*\n)*.*compte créé  lea  par theo\n.*groupe créé  projet  par theo\n"
+               r".*ajouté à un groupe  lea  par theo\n.*mot de passe changé  theo\n.*connexion  theo\n.*déconnexion  theo\n"
+               r".*mots de passe faux  theo\n.*connexion  theo\nnsh> _")
+    dire("journal de sécurité complet")
+    verrou_et_cle(m)
+    compte_ordinaire(m)
+
+
+def verrou_et_cle(m):
+    demande = "Mot de passe de theo :"
+    # Verrou : écran masqué, frappes perdues pour nsh, bon mot de passe exigé.
+    m.ordre("echo visible", motif="visible\n")
+    m.touche("ctrl", "l")
+    verrou = r"Session verrouillée\.\n\n"
+    m.attendre(rf"\ANovaOS.*\n\n{verrou}{demande}\s*\Z")
+    m.touche("esc")
+    m.taper(FAUX + "\n")
+    m.attendre(rf"\ANovaOS.*\n\n{verrou}Mot de passe faux\. {demande}\s*\Z", 60)
+    m.touche("ctrl", "l")
+    m.touche("ctrl", "o")
+    m.taper(NEUF + "\n")
+    m.attendre(r"^nsh> echo visible\nvisible\nnsh> _?\s*\Z", 60)
+    m.taper("lock\n")
+    m.attendre(rf"{verrou}{demande}\s*\Z")
+    # Clé retirée, session verrouillée : le bon mot de passe suffit encore.
+    m.qmp("device_del", id="demarrage")
+    time.sleep(2)
+    m.taper(NEUF + "\n")
+    m.invite("theo", "#")
+    m.ordre("useradd x", motif="clé des comptes fermée.*\n")
+    dire("verrou, avec et sans la clé")
+    m.qmp("device_add", driver="usb-storage", id="demarrage2", drive="cle", bus="xhci.0")
+    m.ouvrir_cle()
+    m.ordre("whoami", motif="theo\n")
+    m.ordre("usermod -L lea", motif=r"Compte lea suspendu\.\n")
+    m.taper("logout\n")
+    m.invite("anonyme", "%")
+    m.ordre("login lea", ("Mot de passe de lea :", LEA), motif="nom ou mot de passe faux\n")
+    m.ordre("login theo", (demande, NEUF))
+    m.ordre("usermod -U lea", motif=r"Compte lea rétabli\.\n")
+    m.ordre("audit", motif=r"(.*\n)*.*session verrouillée  theo\n.*session déverrouillée  theo\n(.*\n)*")
+    dire("compte suspendu puis rétabli")
+
+
+def compte_ordinaire(m):
+    demande = "Mot de passe de theo :"
+    # Le journal de démarrage se dépose sur la même clé.
+    time.sleep(1.5)
+    m.touche("ctrl", "o")
+    m.attendre(r"^Journal (écrit et )?relu dans BOOT0001", 90)
+    m.taper("logout\n")
+    m.invite("anonyme", "%")
+    m.ordre("login lea", ("Mot de passe de lea :", LEA))
+    m.invite("lea", "%")
+    m.ordre("useradd x", motif="réservé à un administrateur\n")
+    m.ordre("audit", motif="réservé à un administrateur\n")
+    m.ordre("id theo", motif="réservé à un administrateur\n")
+    dire("compte ordinaire sans pouvoir")
+    m.taper("logout\n")
+    m.invite("anonyme", "%")
+    for _ in range(3):
+        m.ordre("login theo", (demande, FAUX), motif="nom ou mot de passe faux\n")
+    m.ordre("login theo", (demande, NEUF), motif=r"trop d'essais, attends \d+ s\n")
+    dire("essais ralentis")
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    dossier = Path(sys.argv[2]).resolve()
+    dossier.mkdir()
+    cle = dossier / "cle.img"
+    shutil.copyfile(sys.argv[1], cle)
+    for n, essai in enumerate((premier_demarrage, second_demarrage), 1):
+        m = Poste(cle, dossier / f"demarrage{n}", False, garder=True)
+        try:
+            essai(m)
+            journal = (m.d / "com1").read_text(errors="replace")
+            octets = cle.read_bytes()
+            for mot in (THEO, LEA, FAUX, NEUF):
+                if mot in journal or mot.encode() in octets:
+                    raise Echec("mot de passe hors de la saisie")
+            if "Panique" in journal or "service fini" in journal:
+                raise Echec("service ou noyau tombé")
+        except Echec as e:
+            sys.exit(f"ECHEC démarrage {n} : {e}")
+        finally:
+            m.arreter()
+    print("OK")
+
+
+if __name__ == "__main__":
+    main()

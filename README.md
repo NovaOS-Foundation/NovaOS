@@ -6,7 +6,7 @@ Pour construire la révision courante, suivre la [recette hors ligne](components
 
 NovaOS est un système d’exploitation expérimental à micro-noyau, développé principalement en Rust pour x86_64 et AArch64. Le projet explore une question concrète : comment faire coopérer des programmes, des services et des pilotes tout en donnant à chacun le minimum de droits nécessaire ? Son noyau `no_std` et son interface binaire native (ABI) lui permettent de définir ses propres contrats, sans dépendance obligatoire à POSIX.
 
-**Les sources courantes portent NovaOS v0.26.4 et le SDK `nova-system` 0.2.3.** [Journal des versions](CHANGELOG.md) · [Clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md) · [0.25 closure](novaOS/docs/cloture-v0.25.0.en.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.4.md) · [Trials, including parts not tried on a PC](novaOS/docs/essais-v0.26.4.en.md)
+**Les sources courantes portent NovaOS v0.26.5 et le SDK `nova-system` 0.2.3.** [Journal des versions](CHANGELOG.md) · [Clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md) · [0.25 closure](novaOS/docs/cloture-v0.25.0.en.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.5.md) · [Trials, including parts not tried on a PC](novaOS/docs/essais-v0.26.5.en.md)
 
 **Les deux phases Rust de NovaOS v0.20.0 sont intégrées dans `main`.** Le SDK source `nova-system` 0.2.0 permet de compiler sur l’hôte une application Rust `no_std` pour AArch64 et x86_64. L’exemple admis au catalogue crée deux threads, leur attribue des valeurs TLS distinctes, synchronise leur travail avec un mutex et recueille leurs résultats par jonction. [Guide du SDK](novaOS/docs/sdk-rust-v0.20.0.md) · [Qualification sur les deux architectures](novaOS/docs/rust-sdk-phase2-v0.20.0.md)
 
@@ -138,6 +138,7 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 | v0.26.2 | `nsh` et ses commandes à l’écran et au clavier du PC | Demande du 26 décembre 2026. Disque NovaFS en mémoire, sans SSD ni clé. Essayé sur deux PC. |
 | v0.26.3 | `vi` enregistre par-dessus un fichier existant | Demande du 26 décembre 2026. L’ancien fichier reste entier tant que le nouveau n’est pas prêt. Essayé sur deux PC, coupures sous QEMU seulement. |
 | v0.26.4 | Invite de `nsh` réglée par `PROMPT` | Demande du 27 décembre 2026. Codes de zsh, couleurs et invite sur deux lignes à l’écran du PC. Essayé sous QEMU seulement. |
+| v0.26.5 | Comptes utilisateurs d’un PC | Fin de la 0.24.0. Comptes, groupes, mots de passe, verrouillage et journal de sécurité, gardés sur la clé de démarrage. Écran 1920 × 1080. |
 | v0.24.1, v0.24.2, v0.24.3 | Suite de la v0.24.0, toujours ouverte | Après la v0.26, avant la v0.27. |
 | v0.27.0 à v0.29.2 | Lots réseau, SDK, applications et distribution, ex-v0.26.0 à v0.28.2 | Contenu et ordre inchangés. Reprend aussi les essais Ethernet sur PC reportés à la [clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md#reporté-à-la-v027). |
 | v0.30.0 | AHCI/SATA, lecture puis écriture, avec NovaFS | Relais AHCI de v0.25.0. Qualification QEMU. |

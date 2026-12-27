@@ -1,5 +1,20 @@
 # Journal des versions
 
+## NovaOS v0.26.5 — des comptes utilisateurs sur PC
+
+[Commandes, règles et limites](novaOS/docs/comptes-v0.26.5.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.5.md) · [English](novaOS/docs/essais-v0.26.5.en.md)
+
+Cette version termine la 0.24.0 pour un PC seul.
+
+- **`useradd` crée un vrai utilisateur.** Le premier compte d’une clé neuve est administrateur. `login`, `logout`, `passwd`, `users`, `groupadd`, `usermod` et `userdel` complètent.
+- **Les comptes restent sur la clé de démarrage**, dans une partition à part. Le SSD du PC n’est jamais touché. Ctrl+O ouvre la clé, une seconde fois y dépose le journal de démarrage.
+- **Les mots de passe ne passent ni par `nsh` ni par un programme.** Le noyau les fait saisir en haut de l’écran et les remet à un service isolé, qui les vérifie avec Argon2id (64 Mio).
+- Ctrl+L ou `lock` masque l’écran jusqu’au mot de passe. Après trois erreurs, l’attente augmente.
+- `audit` montre qui a créé, changé, ouvert ou verrouillé quoi. Il est gardé d’un démarrage à l’autre.
+- L’invite commence par le compte : `theo@novaos`. Le signe final est `#` pour un administrateur. `%n`, `%m` et `%#` suivent.
+- **L’écran démarre en 1920 × 1080**, soit 190 colonnes sur 51 lignes dans `nsh`, avec une police plus grande. Un écran sans ce mode garde la taille choisie par le PC.
+- **Limites.** Les fichiers ne sont pas encore séparés entre utilisateurs. Réécrire une image sur la clé efface les comptes. Qui prend la clé peut la copier.
+
 ## NovaOS v0.26.4 — l’invite de `nsh` se règle par `PROMPT`
 
 [Codes, exemples et limites](novaOS/docs/nsh-invite-v0.26.4.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.4.md) · [English](novaOS/docs/essais-v0.26.4.en.md)

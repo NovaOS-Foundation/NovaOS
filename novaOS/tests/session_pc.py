@@ -30,8 +30,8 @@ for i, signe in enumerate(SIGNES):
     # Le gras est un second tracé, décalé d'un point.
     rangees = (int.from_bytes(trame[j:j + 2]) for j in range(0, TAILLE, 2))
     GRAS.setdefault(b"".join((r | r >> 1).to_bytes(2) for r in rangees), signe)
-# Une invite ordinaire du PC : l'heure, le dossier, puis la saisie sur la seconde ligne.
-INVITE = r"\[\d\d:\d\d:\d\d\] \[/[^\n]*\]\n-> % "
+# Une invite ordinaire du PC : le compte, l'heure, le dossier, puis la saisie sur la seconde ligne.
+INVITE = r"[a-z0-9-]+@novaos \[\d\d:\d\d:\d\d\] \[/[^\n]*\]\n-> [%#] "
 BLANC, BLEU, VERT = (255, 255, 255), (105, 155, 255), (80, 225, 110)
 FOND = bytes((5, 12, 22))
 
@@ -51,7 +51,7 @@ class Echec(Exception):
 
 
 class PC:
-    def __init__(self, support, dossier, usb):
+    def __init__(self, support, dossier, usb, garder=False):
         dossier.mkdir()
         self.d = dossier
         # Le clavier USB de QEMU rend un changement par lecture et perd les suivants.
@@ -66,7 +66,7 @@ class PC:
         if usb:
             c += ["-device", "usb-kbd,bus=xhci.0"]
         if support.suffix == ".img":
-            c += ["-drive", f"if=none,id=cle,format=raw,snapshot=on,file={support}", "-device", "usb-storage,drive=cle,bootindex=1,bus=xhci.0"]
+            c += ["-drive", f"if=none,id=cle,format=raw,snapshot={'off' if garder else 'on'},file={support}", "-device", "usb-storage,id=demarrage,drive=cle,bootindex=1,bus=xhci.0"]
         else:
             c += ["-cdrom", str(support)]
         self.p = subprocess.Popen(c, stderr=open(dossier / "qemu.out", "wb"))
@@ -187,8 +187,10 @@ def essai_invite(m):
     """PROMPT : couleurs de départ, dossier suivi, valeur changée, texte jamais exécuté."""
     m.commande("mkdir d")
     m.commande("cd d")
-    m.attendre(r"^\[\d\d:\d\d:\d\d\] \[/d\]\n-> % _")
-    (heure, *forme), dossier = m.formes("[")
+    m.attendre(r"^anonyme@novaos \[\d\d:\d\d:\d\d\] \[/d\]\n-> % _")
+    compte, (heure, *forme), dossier = m.formes("anonyme@")
+    if compte != ("anonyme@novaos", VERT, True):
+        raise Echec(f"compte dans l'invite : {compte}")
     if not re.fullmatch(r"\[\d\d:\d\d:\d\d\]", heure) or forme != [BLEU, True] or dossier != ("[/d]", BLANC, False):
         raise Echec(f"première ligne de l'invite : {heure} {forme} {dossier}")
     if (seconde := m.formes("->")) != [("->", BLEU, False), ("%", BLEU, True)]:
@@ -196,11 +198,11 @@ def essai_invite(m):
     # L'heure avance d'une invite à l'autre.
     time.sleep(1.1)
     m.taper("\n")
-    m.attendre(rf"^{re.escape(heure)} \[/d\]\n-> %\n\[(?!{re.escape(heure[1:-1])})")
+    m.attendre(rf"^anonyme@novaos {re.escape(heure)} \[/d\]\n-> %\nanonyme@novaos \[(?!{re.escape(heure[1:-1])})")
     m.commande("cd /")
     m.commande("rmdir d")
     # La valeur s'affiche telle qu'elle est écrite.
-    m.commande("echo $PROMPT", re.escape("%B%F{blue}[%*]%b %F{white}[%~]%f\n%F{blue}->%B %#%b%f") + "\n")
+    m.commande("echo $PROMPT", re.escape("%B%F{green}%n@%m%b %B%F{blue}[%*]%b %F{white}[%~]%f\n%F{blue}->%B %#%b%f") + "\n")
     # Invite sur deux lignes tapée au clavier : l'apostrophe ouverte attend la suite.
     m.taper("clear\n")
     m.attendre(r"^nsh> _?\s*\Z")

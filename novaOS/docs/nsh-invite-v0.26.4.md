@@ -35,11 +35,11 @@ PROMPT='%B%F{blue}[%*]%b %F{white}[%~]%f
 | `%*` | heure, `14:05:09` |
 | `%D{…}` | date ou heure au choix : `%H` `%M` `%S` `%T` `%X` `%R` `%Y` `%y` `%m` `%d` `%F` `%%` |
 | `%~` | dossier courant, en entier |
-| `%#` | `%` |
+| `%#` | `%` ; depuis la 0.26.5, `#` pour un administrateur |
 | `%F{…}` et `%f` | début et fin d'une couleur : `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, `default` ou un chiffre de 0 à 7 |
 | `%B` et `%b` | début et fin du gras |
 | `%%` | un signe `%` |
-| `%n` et `%m` | rien pour l'instant : NovaOS n'a encore ni compte ni nom de machine |
+| `%n` et `%m` | rien en 0.26.4 ; depuis la [0.26.5](comptes-v0.26.5.md), le compte connecté ou `anonyme`, et `novaos` |
 
 ## Règles
 
