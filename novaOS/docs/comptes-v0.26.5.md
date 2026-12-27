@@ -56,6 +56,7 @@ Un nom a 32 caractères au plus : minuscules, chiffres et `-`. Un mot de passe a
 - **Les fichiers ne sont pas séparés entre utilisateurs.** Le disque est en mémoire, commun à toutes les sessions, et perdu à l'arrêt. Les droits sur les fichiers viendront avec la 0.24.1.
 - **Écrire une nouvelle image sur la clé efface les comptes.**
 - Qui prend la clé peut la copier, essayer des mots de passe ailleurs, ou y remettre d'anciens comptes. NovaOS ne le détecte pas.
+- L'attente après des erreurs repart de zéro au redémarrage.
 - `nsh` s'ouvre sans compte (`anonyme`). Le compte protège les comptes et l'écran, pas encore le lancement des commandes.
 - Un seul compte connecté à la fois. Ctrl+L sans compte garde son rôle d'avant : interdire ou permettre les nouveaux appareils USB.
 - Le journal garde les 256 derniers évènements. 64 comptes et 64 groupes au plus.

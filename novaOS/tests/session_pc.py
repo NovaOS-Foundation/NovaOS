@@ -42,7 +42,7 @@ TOUCHES |= {"a": ("q",), "q": ("a",), "z": ("w",), "w": ("z",), "m": ("semicolon
             "|": ("alt_r", "6"), "=": ("equal",), "$": ("bracket_right",), "*": ("backslash",), "%": ("shift", "apostrophe"),
             "{": ("alt_r", "4"), "}": ("alt_r", "equal"), "[": ("alt_r", "5"), "]": ("alt_r", "minus"), ")": ("minus",), "~": ("alt_r", "2"),
             "#": ("alt_r", "3"), "@": ("alt_r", "0"), ">": ("shift", "less"), "\x03": ("ctrl", "c")}
-TOUCHES |= {c.upper(): ("shift", *TOUCHES[c]) for c in "abcdfghimnoprstuy"}
+TOUCHES |= {c.upper(): ("shift", *TOUCHES[c]) for c in "abcdfghilmnoprstuy"}
 TOUCHES |= {c: (k,) for c, k in zip("&é\"'(-è_çà", "1234567890")} | {k: ("shift", k) for k in "1234567890"}
 
 

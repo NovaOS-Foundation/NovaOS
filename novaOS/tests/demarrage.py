@@ -18,17 +18,17 @@ BANNER = b"NovaOS v0.26.5\r\n"
 # Captures PPM intégrales vérifiées visuellement, en 1920 × 1080 pour la session du PC et 800 × 600 sinon.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "session": "8e0d40060d65f056069beee9e6b2780be5511b9a80501d877cfe03c7ac309641",
-    "session-commande": "c4185de4eb06361b862bbd14edc3c0c292d99a96c2a74e3ad88c87141e7f3ead",
-    "demarrage": "8dc1a8abd438e4308715726c6b78e7bfd2329b891ce6d312071bd9df9310aef8",
-    "composition": "a6bd527afc6297695de98292665078dbb8e765e7eb2887dd635efbeb3a9d7736",
-    "frappe": "caba97f3d10133c1704629d98facf95f9514769385b576fac2423b5181e38f75",
-    "saisie": "c390d2cdb5a7702697b4f1996a8b44ff3fff1ee660fbe286f06a15ec7fa4acc5",
+    "session": "30fa6c0775ab0ea8edb239c5417edf2bcf1aecc5dd9d7cdafedd4e18814032ba",
+    "session-commande": "86b589fa34fb11addc3a585c6e7b7ac207d6064d6bbf0cf5e5c147432bc6dfa3",
+    "demarrage": "8767c8d6626040d67e70249450b0c9b7ee1a400754886f95537b188346006576",
+    "composition": "8c124a2207ee64e04c88668211ed3bb4762ea68896b684ca624db4cf8c065d49",
+    "frappe": "ff667667cc2c94f32de9448a422c44bc2e8f45f4b5802c947ecd7808e15e29f0",
+    "saisie": "6e82b606d407c2c392f23be5d1c59d598873b575160750f0583da2da6a55a6cd",
 }
 
 
 # Écrans où l’invite de nsh montre l’heure, et première rangée de pixels de ses lignes.
-HEURES = {"session": (40,), "session-commande": (40, 100)}
+HEURES = {"session": (60,), "session-commande": (60, 120)}
 
 
 def verifier_garde(brut):

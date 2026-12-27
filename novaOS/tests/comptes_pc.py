@@ -140,7 +140,9 @@ def verrou_et_cle(m):
     m.invite("theo", "#")
     m.ordre("useradd x", motif="clé des comptes fermée.*\n")
     dire("verrou, avec et sans la clé")
-    m.qmp("device_add", driver="usb-storage", id="demarrage2", drive="cle", bus="xhci.0")
+    # QEMU a fermé l'image avec l'appareil : la rouvrir.
+    m.qmp("blockdev-add", **{"driver": "raw", "node-name": "retour", "file": {"driver": "file", "filename": str(m.d.parent / "cle.img")}})
+    m.qmp("device_add", driver="usb-storage", id="demarrage2", drive="retour", bus="xhci.0")
     m.ouvrir_cle()
     m.ordre("whoami", motif="theo\n")
     m.ordre("usermod -L lea", motif=r"Compte lea suspendu\.\n")
@@ -169,9 +171,18 @@ def compte_ordinaire(m):
     dire("compte ordinaire sans pouvoir")
     m.taper("logout\n")
     m.invite("anonyme", "%")
-    for _ in range(3):
-        m.ordre("login theo", (demande, FAUX), motif="nom ou mot de passe faux\n")
+    # Sixième erreur : huit secondes d'attente, plus que la frappe du bon mot de passe.
+    manques = 0
+    while manques < 6:
+        m.ordre("login theo", (demande, FAUX), motif=r"(nom ou mot de passe faux|trop d'essais, attends \d+ s)\n")
+        if "trop d'essais" in m.ecran():
+            time.sleep(4)
+        else:
+            manques += 1
     m.ordre("login theo", (demande, NEUF), motif=r"trop d'essais, attends \d+ s\n")
+    time.sleep(9)
+    m.ordre("login theo", (demande, NEUF))
+    m.invite("theo", "#")
     dire("essais ralentis")
 
 
