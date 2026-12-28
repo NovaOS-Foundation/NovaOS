@@ -33,7 +33,7 @@
     },
     "sha256": "41187bc8e50919be15a46f1a815c5431a3ff87534c6abafec6017b29e445f6c9"
   },
-  "commit": "1b5d97465b9e704776707537b7e3e8c45cb9d88b",
+  "commit": "e23dc944a854f9462bcfbccf8840591aaa3338cd",
   "files": {
     "novaOS/boot/diagnostic-5e/topologie5i.rs": {
       "blob": "6bb9bb4f8a1130de42b609e067bb9100269e4f8c",
@@ -232,18 +232,18 @@
       "sha256": "58be70b81bda5a3d60dcf91b7e6c271bc71cfe4eaddd60d2ef8f09f26281c7ff"
     },
     "novaOS/kernel/Cargo.toml": {
-      "blob": "3c06e6515ebad3f646866f7ef3f3dab7e2b1abc2",
-      "bytes": 6857,
+      "blob": "555100ec0961b290735bac4669ad7643b6099434",
+      "bytes": 6801,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "87555227a2920547851e9b0a0d0224f4dbeb70d1285ae00ce360f23b89c98a12"
+      "sha256": "398ca7ebef73a4c926e8601ef7a73bcd8a8f63902eeb9cff154de52af4b783c0"
     },
     "novaOS/kernel/build.rs": {
-      "blob": "23588240c64595144cd474b6a21df07596d3a64b",
-      "bytes": 40800,
+      "blob": "18b0a7585dfe3114ada860e6ea7e78aa1011e5ec",
+      "bytes": 40909,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "eaf41908ecd7935aa7798ca412e7d90c88d20ffd0e2054e8e290c19695dfbfff"
+      "sha256": "5892a3496a313bb02893a10388e432fc07fd31ddebfb29da6117810638ce18a2"
     },
     "novaOS/kernel/linker.ld": {
       "blob": "0b9ad890f111c91b981d6295b461b0ed97b02c1b",
@@ -1170,18 +1170,18 @@
       "sha256": "5c71f5ed4fae6637d13c2edc98436c8fbb111134291c5d2c7b880cec77d1b3f3"
     },
     "novaOS/kernel/src/hardware/usb/admission.rs": {
-      "blob": "10373f47d0a95b6a7c49ddd9b12b27eb0c4afbd4",
-      "bytes": 20556,
+      "blob": "2ae7edc7eb699529b6458f4f3a2feebbfa0142dc",
+      "bytes": 23710,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "c5b1fcdd45c9c3a98c84e05e24a40e8cb22f8629c3f8b814cd61b4bf583ac0c4"
+      "sha256": "c6859120ff99274c662b6fc1f85a850bebdcab39339c16c70f8be15e9216b8f6"
     },
     "novaOS/kernel/src/hardware/usb/admission/tests.rs": {
-      "blob": "f93210cc7fdc61f560f14e264bccc67e031e8efd",
-      "bytes": 14206,
+      "blob": "0be58631e45b367e647a0c0704a4f06861926468",
+      "bytes": 17427,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "66f701320e04c6d89a008e6d139038f990e4f273e266773b5ec00d82430d8376"
+      "sha256": "af322f20d0f9556e1f6e88ebf2a53e43be332ee56764b20309363c03cf60888f"
     },
     "novaOS/kernel/src/hardware/usb/clavier.rs": {
       "blob": "764326259238da74d1b52bd42263594a578bcd69",
@@ -1189,6 +1189,13 @@
       "mode": "100644",
       "role": "kernel",
       "sha256": "0c15325c0512c53118cb999a79d2dfa6acd0cf72bbf65bb07d9a2fd98ecb2604"
+    },
+    "novaOS/kernel/src/hardware/usb/cle.rs": {
+      "blob": "39aaaa2811411c1ee1174f1ecd19186920b9c42a",
+      "bytes": 6057,
+      "mode": "100644",
+      "role": "kernel",
+      "sha256": "dfbe53208e72703dfd48604909da8c4d335928d1082884fd9d10a496a7e85c15"
     },
     "novaOS/kernel/src/hardware/usb/comptes.rs": {
       "blob": "3180f745dd3ce1ee7b0b8a407461fd201c4d2175",
@@ -1226,11 +1233,11 @@
       "sha256": "b568865498c4615f579bb1ff7c324b035ed9f729cfe1879e6973a42513505a2e"
     },
     "novaOS/kernel/src/hardware/usb/mod.rs": {
-      "blob": "85a854abaab6cd0813de97ff462083e8f681f106",
-      "bytes": 27224,
+      "blob": "c30e5842079f887da68a5c4aa6b7ad924b369b78",
+      "bytes": 28378,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "e37c21d1d41c39178c521c3fc13d7120840d8f7795b4673ee5b1745754f5378c"
+      "sha256": "9d909a86413b8e792b969358652e5da7d493297c195cb9a53e117b38ff1e4dae"
     },
     "novaOS/kernel/src/hardware/virt_dtb.rs": {
       "blob": "0afcfddcfeb144608ca64e640d8deb2336c51511",
@@ -1555,11 +1562,11 @@
       "sha256": "6c4c3be97ac69e67e0f37612d6da7987fad5c277444855728489cbdaf488dfb2"
     },
     "novaOS/kernel/src/sched/process/comptes.rs": {
-      "blob": "7eb2ceaf25ec27c01c7435add9bb98f974a181ed",
-      "bytes": 28021,
+      "blob": "7cb0f8252612caf4e17f5db028377cc97d13773e",
+      "bytes": 33938,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "e986b488a293759c6fd18276544aa3d0268b67a2a60a7930773352fa44fa0fbb"
+      "sha256": "e610b31ea1898965e71713bb72f67981fad0fbcf3309d3f3460c5f56ca1368f4"
     },
     "novaOS/kernel/src/sched/process/demo.rs": {
       "blob": "a4875259f21f9b36ac699de198736af36fbdb054",
@@ -2003,11 +2010,11 @@
       "sha256": "cdbcf3a5c630a5279011bb90be07e5125a6f5f1d0c3588888ce6863018fedbc6"
     },
     "novaOS/kernel/src/sched/process/pilote_usb.rs": {
-      "blob": "09fcd5817c87453ce9bf5710d563d38795b308d5",
-      "bytes": 8743,
+      "blob": "2c66d0b1cc7107e6ba5133d7c9e84880695d49de",
+      "bytes": 8814,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "ba2a977c7c1f805dfd58a8394719cd2f6d81c74e04e2a0930aadec142385f6ad"
+      "sha256": "7d396cb66031a277f76d380702cd0232429d691642a38743cb9b27324d5e0564"
     },
     "novaOS/kernel/src/sched/process/session_pc.rs": {
       "blob": "e7e5e963e54558295432fbca52b1c1f8ad69b282",
@@ -2122,11 +2129,11 @@
       "sha256": "ba05f01d268bb141e26e2486f6e6fa42aee9d91f8f257454e2b359f61bd6505f"
     },
     "novaOS/kernel/src/terminal_pc.rs": {
-      "blob": "e7cb6e844180eaad026cd4f97e93901d70f9ade6",
-      "bytes": 21524,
+      "blob": "45797d761d5cd769f6b77c73864398d4dd46be26",
+      "bytes": 24129,
       "mode": "100644",
       "role": "kernel",
-      "sha256": "2267c5b0999fdb0a00e64e4e017872bafc5c887de18e497898f36da2c45b45a2"
+      "sha256": "e14eca87f5df33395a11e35ff1b4e6084aa4d37f8a6876bcf5c3838e671018cb"
     }
   },
   "format": "nova-source-successors-v3",
@@ -8448,7 +8455,151 @@
         }
       },
       "tree": "9149dbf315baa0d24f248121da0332b6272bd5cd"
+    },
+    {
+      "commit": "1b5d97465b9e704776707537b7e3e8c45cb9d88b",
+      "previous": {
+        "novaOS/kernel/Cargo.toml": {
+          "blob": "3c06e6515ebad3f646866f7ef3f3dab7e2b1abc2",
+          "bytes": 6857,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "87555227a2920547851e9b0a0d0224f4dbeb70d1285ae00ce360f23b89c98a12"
+        },
+        "novaOS/kernel/build.rs": {
+          "blob": "23588240c64595144cd474b6a21df07596d3a64b",
+          "bytes": 40800,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "eaf41908ecd7935aa7798ca412e7d90c88d20ffd0e2054e8e290c19695dfbfff"
+        },
+        "novaOS/kernel/src/hardware/usb/admission.rs": {
+          "blob": "10373f47d0a95b6a7c49ddd9b12b27eb0c4afbd4",
+          "bytes": 20556,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "c5b1fcdd45c9c3a98c84e05e24a40e8cb22f8629c3f8b814cd61b4bf583ac0c4"
+        },
+        "novaOS/kernel/src/hardware/usb/cle.rs": null,
+        "novaOS/kernel/src/hardware/usb/mod.rs": {
+          "blob": "85a854abaab6cd0813de97ff462083e8f681f106",
+          "bytes": 27224,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "e37c21d1d41c39178c521c3fc13d7120840d8f7795b4673ee5b1745754f5378c"
+        },
+        "novaOS/kernel/src/sched/process/comptes.rs": {
+          "blob": "7eb2ceaf25ec27c01c7435add9bb98f974a181ed",
+          "bytes": 28021,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "e986b488a293759c6fd18276544aa3d0268b67a2a60a7930773352fa44fa0fbb"
+        },
+        "novaOS/kernel/src/sched/process/pilote_usb.rs": {
+          "blob": "09fcd5817c87453ce9bf5710d563d38795b308d5",
+          "bytes": 8743,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "ba2a977c7c1f805dfd58a8394719cd2f6d81c74e04e2a0930aadec142385f6ad"
+        }
+      },
+      "tree": "8f3bc8a69212cd072bb9c2a074aec1415f2f54e7"
+    },
+    {
+      "commit": "8ba771145740fb71d9e602d2c8fd5c670251cb90",
+      "previous": {
+        "novaOS/kernel/Cargo.toml": {
+          "blob": "b479426809a648aba75c868d5a45f619555e4cad",
+          "bytes": 6857,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "1fbaf519d391a48a3b36b32fe9c5f6d3f90f827682ef93b67dbf264eb123e266"
+        },
+        "novaOS/kernel/src/sched/process/comptes.rs": {
+          "blob": "c8ff222b14ea282df8db6866d5905a4509297dc4",
+          "bytes": 32488,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "eef85096cc7eebf149920b3e3526bdca03cc6c59c209dc21b67e91cb8e39383a"
+        },
+        "novaOS/kernel/src/terminal_pc.rs": {
+          "blob": "e7cb6e844180eaad026cd4f97e93901d70f9ade6",
+          "bytes": 21524,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "2267c5b0999fdb0a00e64e4e017872bafc5c887de18e497898f36da2c45b45a2"
+        }
+      },
+      "tree": "e69a5e905445677b5ad83a84c2118993c2fc4f5f"
+    },
+    {
+      "commit": "57ee2e189f54b4949bc0ed7237024225798daaad",
+      "previous": {
+        "novaOS/kernel/src/hardware/usb/admission.rs": {
+          "blob": "16e5a34854df727e8517e41ba6bb705a344c6bb6",
+          "bytes": 20663,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "49bb76ffa1f761517a79423991e238731153dc4557aaf6e0c58308fa3bb09494"
+        },
+        "novaOS/kernel/src/hardware/usb/cle.rs": {
+          "blob": "c248c5754e752adcabae1cb588c2fa311dc9108a",
+          "bytes": 5952,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "971171af3c8c97e99ae3fbd63f81de8c25db766e42690a4372acac7cb7fafcf6"
+        },
+        "novaOS/kernel/src/hardware/usb/mod.rs": {
+          "blob": "7fd6b3c744456a670ebfe58aebe489b4ab36c25b",
+          "bytes": 27921,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "87e4c792f4d1acf554f04eb97eb3941f119803df14bd5f356ad1a53dd376a13e"
+        },
+        "novaOS/kernel/src/sched/process/comptes.rs": {
+          "blob": "12126c377d97b70e3577504acef7e9d1cc42a8ce",
+          "bytes": 33501,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "2c15e84d992c7ef9659ae97c90d5747cd6bb294748a66cb5b906bf9a5f8903e3"
+        }
+      },
+      "tree": "065d50c7918b974d83df85473f23db3625586577"
+    },
+    {
+      "commit": "b4cc16b473343861bcfa7daa5426e47a2ac4301d",
+      "previous": {
+        "novaOS/kernel/src/hardware/usb/admission.rs": {
+          "blob": "e9525629bdf8e00718f36c50663a5bdfe911d5c6",
+          "bytes": 20747,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "bbf8351a938c92f6efd0ca83351ef7ae083cf27c1442169115e8c98bf72360db"
+        },
+        "novaOS/kernel/src/hardware/usb/admission/tests.rs": {
+          "blob": "f93210cc7fdc61f560f14e264bccc67e031e8efd",
+          "bytes": 14206,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "66f701320e04c6d89a008e6d139038f990e4f273e266773b5ec00d82430d8376"
+        },
+        "novaOS/kernel/src/hardware/usb/mod.rs": {
+          "blob": "d80fe75e01f2dae6578d0e43abd7ccd30eea504d",
+          "bytes": 28023,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "b962c9d21fa2256e233eb99a90ac7e475458854ef31157f6b8be3b70586dba62"
+        },
+        "novaOS/kernel/src/sched/process/pilote_usb.rs": {
+          "blob": "cfce3b5179231909ea926e4fd5a570318f43e715",
+          "bytes": 8778,
+          "mode": "100644",
+          "role": "kernel",
+          "sha256": "13f63e6624040c8fb386a66df51e58c89137f58263c40dd5e8219c86690f3781"
+        }
+      },
+      "tree": "9cc085c0a11d03600322f4c9857908fbe9c90a53"
     }
   ],
-  "tree": "8f3bc8a69212cd072bb9c2a074aec1415f2f54e7"
+  "tree": "c9e68c5795e973ac80ee4ba4f67cebf818b35366"
 }

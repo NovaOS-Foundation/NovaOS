@@ -53,7 +53,7 @@ class Echec(Exception):
 
 
 class PC:
-    def __init__(self, support, dossier, usb, garder=False):
+    def __init__(self, support, dossier, usb, garder=False, autre=None):
         dossier.mkdir()
         self.d = dossier
         # Le clavier USB de QEMU rend un changement par lecture et perd les suivants.
@@ -72,6 +72,8 @@ class PC:
             c += ["-drive", f"if=none,id=cle,format=raw,snapshot={'off' if garder else 'on'},file={support}", "-device", "usb-storage,id=demarrage,drive=cle,bootindex=1,bus=xhci.0"]
         else:
             c += ["-cdrom", str(support)]
+        if autre:
+            c += ["-drive", f"if=none,id=autre,format=raw,snapshot=on,file={autre}", "-device", "usb-storage,id=seconde,drive=autre,bus=xhci.0"]
         self.p = subprocess.Popen(c, stderr=open(dossier / "qemu.out", "wb"))
         for _ in range(100):
             self.s = socket.socket(socket.AF_UNIX)
@@ -404,8 +406,9 @@ def essai(m, usb, avis):
     journal = (m.d / "com1").read_text(errors="replace")
     libres = [int(x) for x in re.findall(r"phase=services_admis .* libres=(\d+)", journal)]
     # Relevé pendant le lancement : quelques dizaines de pages varient d'une session à
-    # l'autre. Une perte les ferait baisser pour de bon.
-    if len(libres) != 5 or max(libres[3:]) < max(libres[:2]) - 24:
+    # l'autre. Une perte les ferait baisser pour de bon. La première est relevée avant que les
+    # comptes de la clé de démarrage soient lus, et ne compte pas.
+    if len(libres) != 5 or max(libres[3:]) < libres[1] - 24:
         raise Echec(f"pages libres par session : {libres}")
     if journal.count("SESSION fin ok=true servie=true") != 4 or "Panique" in journal:
         raise Echec("fin de session")

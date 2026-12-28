@@ -15,6 +15,8 @@ Le 27 décembre 2026, Théo a essayé l'image de cette version sur le MSI, puis 
 
 Sur ces journaux, une tâche démarre en général à la seconde 0 ou 1. Deux fois, elle a démarré 5 et 11 secondes après la minute.
 
+Windows démarre normalement après l'essai.
+
 La présentation des pages de manuel avait été validée avant, sur des images de QEMU.
 
 ## Essayé sous QEMU

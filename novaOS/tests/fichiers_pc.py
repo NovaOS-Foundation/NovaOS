@@ -151,7 +151,7 @@ def troisieme(m):
     m.qmp("blockdev-add", **{"driver": "raw", "node-name": "retour", "file": {"driver": "file", "filename": str(m.d.parent / "cle.img")}})
     m.qmp("device_add", driver="usb-storage", id="demarrage2", drive="retour", bus="xhci.0")
     m.sortir()
-    m.ouvrir_cle()
+    m.rouvrir_cle()
     m.entrer("theo", THEO)
     m.ordre("cat note", motif=SECRET + "\n?")
     dire("fichiers retrouvés après un retrait")

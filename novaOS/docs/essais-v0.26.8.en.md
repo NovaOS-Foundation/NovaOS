@@ -15,6 +15,8 @@ On 27 December 2026, Théo tried this version's image on the MSI, then on the Dy
 
 In these logs, a job usually starts at second 0 or 1. Twice, it started 5 and 11 seconds after the minute.
 
+Windows starts normally after the trial.
+
 The layout of the manual pages had been approved earlier, from QEMU images.
 
 ## Tried under QEMU

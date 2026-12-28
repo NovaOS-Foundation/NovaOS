@@ -72,6 +72,17 @@ class Poste(PC):
         return self.attendre(rf"^nsh> {re.escape(ligne)}\n{motif}(?=^nsh> _?\s*\Z)", 60)
 
     def ouvrir_cle(self):
+        """Clé de démarrage : NovaOS l'ouvre seul, sans aucune touche."""
+        fin = time.monotonic() + 60
+        while "USB comptes remis" not in (self.d / "com1").read_text(errors="replace"):
+            if time.monotonic() > fin:
+                raise Echec("clé de démarrage non ouverte")
+            time.sleep(0.2)
+        # Le service relit les comptes remis.
+        time.sleep(1)
+
+    def rouvrir_cle(self):
+        """Clé rebranchée, ou qui n'est pas seule : un accord est demandé."""
         self.touche("shift")
         self.taper(" ")
         self.touche("backspace")
@@ -94,10 +105,9 @@ class Poste(PC):
 
 def premier_demarrage(m):
     m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
-    m.ordre("whoami", motif="anonyme\nclé des comptes fermée.*\n")
-    m.ordre("useradd theo", motif="clé des comptes fermée.*\n")
     m.ouvrir_cle()
-    dire("clé des comptes ouverte")
+    m.ordre("whoami", motif="anonyme\naucun compte .*\n")
+    dire("clé des comptes ouverte sans Ctrl+O")
     m.ordre("login theo", motif="aucun compte .*\n")
     m.ordre("useradd Theo", motif="nom refusé .*\n")
     premier = r"Premier compte, administrateur\. Mot de passe de theo :"
@@ -181,7 +191,7 @@ def verrou_et_cle(m):
     # QEMU a fermé l'image avec l'appareil : la rouvrir.
     m.qmp("blockdev-add", **{"driver": "raw", "node-name": "retour", "file": {"driver": "file", "filename": str(m.d.parent / "cle.img")}})
     m.qmp("device_add", driver="usb-storage", id="demarrage2", drive="retour", bus="xhci.0")
-    m.ouvrir_cle()
+    m.rouvrir_cle()
     m.ordre("whoami", motif="theo\n")
     m.ordre("usermod -L lea", motif=r"Compte lea suspendu\.\n")
     m.taper("logout\n")
@@ -226,6 +236,18 @@ def compte_ordinaire(m):
     dire("essais ralentis")
 
 
+def deux_cles(m):
+    """Deux clés au démarrage, dont une copie : aucune ne s'ouvre sans accord."""
+    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    time.sleep(8)
+    if "USB support ouvert" in (m.d / "com1").read_text(errors="replace"):
+        raise Echec("clé ouverte sans accord")
+    m.ordre("whoami", motif="anonyme\nclé des comptes fermée.*\n")
+    m.ordre("useradd x", motif="clé des comptes fermée.*\n")
+    m.rouvrir_cle()
+    dire("deux clés : un accord est demandé")
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -233,8 +255,9 @@ def main():
     dossier.mkdir()
     cle = dossier / "cle.img"
     shutil.copyfile(sys.argv[1], cle)
-    for n, essai in enumerate((premier_demarrage, second_demarrage), 1):
-        m = Poste(cle, dossier / f"demarrage{n}", False, garder=True)
+    for n, essai in enumerate((premier_demarrage, second_demarrage, deux_cles), 1):
+        autre = Path(sys.argv[1]).resolve() if essai is deux_cles else None
+        m = Poste(cle, dossier / f"demarrage{n}", False, garder=True, autre=autre)
         try:
             essai(m)
             journal = (m.d / "com1").read_text(errors="replace")

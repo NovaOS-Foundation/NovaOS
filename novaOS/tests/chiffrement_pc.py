@@ -176,16 +176,16 @@ def deuxieme(m):
     m.taper(LEA_NEUF + "\n")
     m.invite("lea", "%")
     m.autoriser("cat journal", "journal", lu(JOURNAL))
-    m.ordre("protect --duree", motif=".* 15 minutes.*\n")
-    m.ordre("protect --duree 61", motif="durée refusée.*\n")
-    m.ordre("protect --duree 0", ("Demander ton accord à chaque lancement \\? Mot de passe :", LEA_NEUF), motif="Un programme demande.*\n")
+    m.ordre("protect --duration", motif=".* 15 minutes.*\n")
+    m.ordre("protect --duration 61", motif="durée refusée.*\n")
+    m.ordre("protect --duration 0", ("Demander ton accord à chaque lancement \\? Mot de passe :", LEA_NEUF), motif="Un programme demande.*\n")
     m.autoriser("cat journal", "journal", lu(JOURNAL), minutes=0)
-    m.ordre("protect --duree 1", ("Accords de 1 minute aux programmes \\? Mot de passe :", LEA_NEUF), motif=".* 1 minute,.*\n")
+    m.ordre("protect --duration 1", ("Accords de 1 minute aux programmes \\? Mot de passe :", LEA_NEUF), motif=".* 1 minute,.*\n")
     m.autoriser("cat journal", "journal", lu(JOURNAL), choix=DUREE, minutes=1)
     m.ordre("cat journal", motif=lu(JOURNAL))
     time.sleep(75)
     m.autoriser("cat journal", "journal", "abandonné\n", choix="n", minutes=1)
-    m.ordre("protect --duree defaut", ("Accords de 15 minutes aux programmes \\? Mot de passe :", LEA_NEUF), motif=".* 15 minutes.*\n")
+    m.ordre("protect --duration default", ("Accords de 15 minutes aux programmes \\? Mot de passe :", LEA_NEUF), motif=".* 15 minutes.*\n")
     dire("accords retirés par le verrou, durée réglable")
     for langue, page, texte in (
         ("fr", "protect", "surprotéger un fichier ou un dossier"),
@@ -217,9 +217,9 @@ def deuxieme(m):
     m.autoriser("cat journal", "journal", lu(JOURNAL), mot=DERNIER)
     dire("mot de passe oublié : retrouvé avec le code de secours")
     q = r"Nouveau code de secours\. Mot de passe de lea :"
-    m.ordre("passwd --secours", (q, "faux mot"), motif="nom ou mot de passe faux\n")
+    m.ordre("passwd --recovery", (q, "faux mot"), motif="nom ou mot de passe faux\n")
     vieux = m.codes[-1]
-    m.ordre("passwd --secours", (q, DERNIER), m.noter, motif="Code de secours remplacé.*\n")
+    m.ordre("passwd --recovery", (q, DERNIER), m.noter, motif="Code de secours remplacé.*\n")
     m.sortir()
     m.ordre("login lea", ("Mot de passe de lea :", vieux.lower()), motif="nom ou mot de passe faux\n")
     dire("code de secours remplacé, l'ancien refusé")

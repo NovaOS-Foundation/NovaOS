@@ -6,7 +6,7 @@ Chaque compte a ses fichiers et ses droits, gardés sur la clé USB de démarrag
 
 ## Utilisation
 
-1. Ctrl+O ouvre la clé, puis `login theo` ouvre les fichiers de `theo`.
+1. La clé s'ouvre au démarrage (avec Ctrl+O avant la 0.26.9), puis `login theo` ouvre les fichiers de `theo`.
 2. La session commence dans son dossier, `/home/theo`, fermé aux autres comptes. `cd` seul y revient.
 3. `logout` ferme les fichiers et efface l'écran.
 

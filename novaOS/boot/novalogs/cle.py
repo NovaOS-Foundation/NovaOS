@@ -40,13 +40,13 @@ TOTAL = FICHIERS + (FICHIERS_MIO + 1) * support.MIO // S
 TYPE_FICHIERS = uuid.UUID("5c1d8a77-0f3e-4b62-9a40-6e6f76616663")
 TYPE_COMPTES = uuid.UUID("9f0c6d2e-51b7-4c3a-8e14-6e6f76616370")
 # Partition neuve de `novaos_comptes::image_vierge`, seule à permettre le premier compte.
-VIERGE = "edb7dd9cbba87efae5c3f403447a738086f3310d80dd499cc7be22f511f0f628"
+VIERGE = "92c3c1c8d394687db113bf9f293a1f86cfa70880094ea750f18fa89fd9b0da34"
 
 
 def comptes_vierges():
     corps = bytes(30)
-    empreinte = hashlib.sha256(b"NovaAuth/comptes/3" + struct.pack("<QQ", 0, len(corps)) + corps).digest()
-    b = (b"NVCPT003" + struct.pack("<QI", 0, len(corps)) + empreinte + corps).ljust(2 * EMPLACEMENT, b"\0")
+    empreinte = hashlib.sha256(b"NovaAuth/comptes/4" + struct.pack("<QQ", 0, len(corps)) + corps).digest()
+    b = (b"NVCPT004" + struct.pack("<QI", 0, len(corps)) + empreinte + corps).ljust(2 * EMPLACEMENT, b"\0")
     support.require(hashlib.sha256(b).hexdigest() == VIERGE, "Partition des comptes hors format")
     return b
 

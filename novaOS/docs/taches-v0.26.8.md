@@ -17,7 +17,7 @@ cat /var/log/cron/lea
 
 Une ligne donne cinq champs puis une commande, par exemple `*/15 * * * * touch passage`.
 
-Les tâches passent dès que la clé USB a été ouverte avec Ctrl+O, une fois par démarrage. Personne n’a besoin de se connecter.
+Les tâches passent dès que la clé USB est ouverte : au démarrage depuis la 0.26.9, avec Ctrl+O avant. Personne n’a besoin de se connecter.
 
 ## Comparaison avec cronie
 

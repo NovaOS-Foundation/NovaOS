@@ -7,7 +7,7 @@ Les comptes sont gardés sur la clé USB de démarrage, dans la partition `NOVAC
 ## Créer le premier compte
 
 1. Démarrer le PC sur la clé.
-2. Appuyer sur Ctrl+O quand l'écran le propose : la clé des comptes s'ouvre.
+2. Attendre « Clé des comptes ouverte ». Avant la 0.26.9, il faut appuyer sur Ctrl+O.
 3. Taper `useradd theo`, puis deux fois le mot de passe, demandé sous la commande.
 
 Ce premier compte est administrateur, et connecté aussitôt :
@@ -17,7 +17,7 @@ theo@novaos [14:05:09] [/home/theo]
 -> # 
 ```
 
-Aux démarrages suivants : Ctrl+O, puis `login theo`.
+Aux démarrages suivants : `login theo`.
 
 ## Commandes
 
@@ -31,7 +31,7 @@ Aux démarrages suivants : Ctrl+O, puis `login theo`.
 | `useradd nom`, `useradd -a nom` | créer un utilisateur, un administrateur | administrateur |
 | `userdel nom` | supprimer un compte | administrateur |
 | `usermod -L nom`, `usermod -U nom` | suspendre, rétablir | administrateur |
-| `passwd --secours` | remplacer son [code de secours](chiffrement-v0.26.7.md#mot-de-passe-oublié), depuis la 0.26.7 | tous |
+| `passwd --recovery` | remplacer son [code de secours](chiffrement-v0.26.7.md#mot-de-passe-oublié), depuis la 0.26.7 | tous |
 | `passwd nom` | donner un mot de passe, avec le sien d'abord ; provisoire depuis la 0.26.7 | administrateur |
 | `groupadd groupe`, `groupdel groupe` | créer, supprimer un groupe | administrateur |
 | `usermod -aG groupe nom`, `usermod -rG groupe nom` | mettre dans un groupe, en retirer | administrateur |

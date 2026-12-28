@@ -39,10 +39,10 @@ Mot de passe de lea :
 
 | Commande | Effet |
 |---|---|
-| `protect --duree` | montre la durée des accords |
-| `protect --duree 30` | 30 minutes, de 1 à 60 |
-| `protect --duree 0` | demande à chaque lancement |
-| `protect --duree defaut` | revient à 15 minutes |
+| `protect --duration` | montre la durée des accords |
+| `protect --duration 30` | 30 minutes, de 1 à 60 |
+| `protect --duration 0` | demande à chaque lancement |
+| `protect --duration default` | revient à 15 minutes |
 
 La durée est propre à chaque compte, et la changer demande le mot de passe. `man protect` et `man unprotect` résument ces commandes, en français et en anglais (`export LANG=en`).
 
@@ -51,7 +51,7 @@ La durée est propre à chaque compte, et la changer demande le mot de passe. `m
 - **Avec le code de secours** : `login`, puis le code à la place du mot de passe. NovaOS fait choisir un autre mot de passe et donne un nouveau code.
 - Un administrateur peut aussi donner un mot de passe provisoire avec `passwd lea`. Il n’ouvre aucun fichier chiffré : `lea` doit ensuite donner son ancien mot de passe ou son code.
 - **Sans mot de passe ni code, les fichiers chiffrés sont perdus pour toujours.** Le compte peut repartir à neuf.
-- `passwd --secours` remplace le code. L’ancien ne marche plus. NovaOS ne garde aucun code et ne peut pas en réafficher un.
+- `passwd --recovery` remplace le code. L’ancien ne marche plus. NovaOS ne garde aucun code et ne peut pas en réafficher un.
 
 ## Règles de sécurité
 

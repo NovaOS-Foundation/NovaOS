@@ -1,5 +1,18 @@
 # Journal des versions
 
+## NovaOS v0.26.9 — connexion par clé de sécurité, codes ou carte à puce
+
+[Utilisation, conception et limites](novaOS/docs/connexion-v0.26.9.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.9.md) · [English](novaOS/docs/essais-v0.26.9.en.md)
+
+- **Un compte peut demander une seconde preuve après son mot de passe** : une clé de sécurité FIDO2 comme une YubiKey (`fido`), sa carte à puce et son code PIN (`piv`), ou les codes à 6 chiffres d’une application (`totp`).
+- **Retirer la clé qui tient la session verrouille l’écran aussitôt.** Le rouvrir demande le mot de passe et la seconde preuve.
+- **Avec une clé ou une carte, le mot de passe seul n’ouvre plus les fichiers chiffrés**, même sur une copie de la clé USB.
+- Un administrateur peut exiger une méthode avec `useradd --force` ou `usermod --force`. Le compte l’inscrit à sa connexion suivante.
+- Clé ou téléphone perdus : le mot de passe et le code de secours ouvrent la session.
+- **La clé USB de démarrage s’ouvre seule**, sans `Ctrl+O`. Les autres clés USB restent bloquées.
+- **Toutes les options sont en anglais.** `protect --duree` devient `protect --duration`, `defaut` devient `default`, et `passwd --secours` devient `passwd --recovery`. Les anciens noms ne sont plus acceptés.
+- **Limites.** Une seule clé de sécurité à la fois, et sans code PIN FIDO2. Les codes à 6 chiffres protègent la connexion, pas une copie de la clé USB. Le code de secours ne rouvre pas un écran verrouillé. Une clé de la 0.26.8 n’est pas convertie.
+
 ## NovaOS v0.26.8 — tâches planifiées de chaque utilisateur
 
 [Utilisation, comparaison avec cronie et limites](novaOS/docs/taches-v0.26.8.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.8.md) · [English](novaOS/docs/essais-v0.26.8.en.md)
