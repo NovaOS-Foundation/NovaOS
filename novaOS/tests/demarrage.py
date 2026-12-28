@@ -14,7 +14,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BANNER = b"NovaOS v0.26.10\r\n"
+BANNER = b"NovaOS v0.26.11\r\n"
 # Captures PPM intégrales vérifiées visuellement, en 1920 × 1080 pour la session du PC et 800 × 600 sinon.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",

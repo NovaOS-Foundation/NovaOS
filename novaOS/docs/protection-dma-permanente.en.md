@@ -120,7 +120,8 @@ refused nothing there afterwards. Masking failures were only seen under QEMU.
 - A hostile card that floods the refusal log can cause the USB stick write to be
   refused. It gains no access from it.
 - NVMe and SATA have no ordinary driver: those disks stay blocked.
-- Only one card interrupt is routed at a time.
+- Two cards never share an interrupt route. Beyond 255 routes on one VT-d unit,
+  one more card is refused.
 - A USB controller limited to 32 bits is refused.
 - A VT-d unit that cannot confirm the end of accesses is refused, with the same
   effect as no VT-d.

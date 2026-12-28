@@ -1,5 +1,13 @@
 # Journal des versions
 
+## NovaOS v0.26.11 — une interruption par carte
+
+[Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.11.md) · [English](novaOS/docs/essais-v0.26.11.en.md) · [Protection DMA permanente](novaOS/docs/protection-dma-permanente.md)
+
+- **Chaque carte a sa propre interruption**, même quand plusieurs partagent une unité VT-d. Avant, seule la première l’obtenait, et un second contrôleur USB devait être interrogé en boucle.
+- **Les cartes restent isolées.** Une route n’accepte que les messages de sa carte. Une table modifiée hors du noyau fait refuser toute nouvelle route.
+- **Limite.** 255 routes par unité VT-d. La carte réseau n’a pas de pilote dans le noyau ordinaire : son partage avec l’USB reste à essayer.
+
 ## NovaOS v0.26.10 — écran de connexion, ports USB bloqués, verrouillage automatique
 
 [Utilisation, règles et limites](novaOS/docs/securite-v0.26.10.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.10.md) · [English](novaOS/docs/essais-v0.26.10.en.md)

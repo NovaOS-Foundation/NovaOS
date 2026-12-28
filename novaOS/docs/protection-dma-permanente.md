@@ -123,7 +123,8 @@ VT-d n'y a plus rien refusé. Les échecs de masquage n'ont été vus que sous Q
 - Une carte hostile qui sature le journal des refus peut faire refuser l'écriture
   sur la clé USB. Elle n'obtient aucun accès pour autant.
 - NVMe et SATA n'ont pas de pilote ordinaire : ces disques restent bloqués.
-- Une seule interruption de carte est acheminée à la fois.
+- Deux cartes ne partagent jamais la même route d'interruption. Au-delà de 255
+  routes sur une unité VT-d, une carte de plus est refusée.
 - Un contrôleur USB limité à 32 bits est refusé.
 - Une unité VT-d qui ne sait pas confirmer la fin des accès est refusée : même
   effet que sans VT-d.
