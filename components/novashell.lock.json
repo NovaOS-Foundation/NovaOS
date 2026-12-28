@@ -3,14 +3,14 @@
     "metadata": {},
     "sha256": "bdaa6bc0295bfed186993750265b6b0a2b1021e13491a91db11c20e66335d9b6"
   },
-  "commit": "934c6004531c1d151217d67173578fffb5a837db",
+  "commit": "4aa84fc6762dedc0fed5bd5f8f97a4afae806a50",
   "files": {
     "components/shell/accounts.rs": {
-      "blob": "0ef67aaf85f514c66856744532018e6cd9c862a0",
-      "bytes": 21423,
+      "blob": "02d071aceffb337fa7b421455d8d56ad386e6aba",
+      "bytes": 22956,
       "mode": "100644",
       "role": "shell",
-      "sha256": "088bda92dfc74685b36f779371d00a3f2ce867277327ea597551b2308b0c5e6d"
+      "sha256": "b50ccab40fc1a4e4eeac1c28d7f1f5a26bd21cafe0ae59dabd2623825cce79dc"
     },
     "components/shell/aliases.rs": {
       "blob": "33c2e56baf814d6fb881dff0894d18976a68ef3e",
@@ -27,11 +27,11 @@
       "sha256": "1c89a33de41d653b9c016702f3259399077ab7c62c95436e7075e9772d252aef"
     },
     "components/shell/builtins.rs": {
-      "blob": "e1ee240ec0d71a7f22d4cd02b2dfa51de03497f7",
-      "bytes": 4431,
+      "blob": "d3d53e2764ab99c1ed718eac08b6b0e1153d8af0",
+      "bytes": 4435,
       "mode": "100644",
       "role": "shell",
-      "sha256": "3eaca8af7e68df4ca997d46e12bf044790f88cd9a75a86b517f4854ed12965a4"
+      "sha256": "d872badc4dcc2ef2d38ed74369a4fda7961d18e827e2848e7c55e02988c507a4"
     },
     "components/shell/capabilities.rs": {
       "blob": "c79d600de6d73ac9a0b10afad9762810a2c8169e",
@@ -55,11 +55,11 @@
       "sha256": "7d7c1cee8c7cba54bd80baca1b88fb66e16805505da7c952c3b0711583516b88"
     },
     "components/shell/doc_options.rs": {
-      "blob": "d975b8e7ed1287a92087f54b6f4d3f296fdcefe6",
-      "bytes": 4405,
+      "blob": "4bb5ddbf5c07e1a5703cb8892f229ca1bbcaf724",
+      "bytes": 4478,
       "mode": "100644",
       "role": "shell",
-      "sha256": "c44563d1d27fd2796586dd977166958b1d446f86e7ba06fdbf3fbf113e303801"
+      "sha256": "47c5b5a70a8919ef7d0fcb4ec57b97ebef58f1414a8ddfae824e58dae0b0cf6d"
     },
     "components/shell/exec_reference_lab.rs": {
       "blob": "20229eb7c1471f66a75ffe5b5a3b91ca78c0f816",
@@ -125,11 +125,11 @@
       "sha256": "0590a810d352f7f1666ed3404174d5dbf62f7896d24a5fe434d99f9cde29d36a"
     },
     "components/shell/main.rs": {
-      "blob": "e60fbcc7d1c30f8e22ad105c55b91572d73f768b",
-      "bytes": 9487,
+      "blob": "3ec3681a056708b1bbc1f0ff7882a6c034b7e10b",
+      "bytes": 9488,
       "mode": "100644",
       "role": "shell",
-      "sha256": "0c35b4ba9cc7306090b0d137ace1d071197287648b8cd53f6e34afc89da9c6d8"
+      "sha256": "e2372fd2dd4b1c8089a7d3be717345477cc39660715d31181aabe41ed8d7801f"
     },
     "components/shell/manual.rs": {
       "blob": "568b751ee15d61a5984b6c04f06690fb9de47b45",
@@ -818,7 +818,41 @@
         }
       },
       "tree": "98217e5f1ba00326bfc9633eacd53f84d5fc080f"
+    },
+    {
+      "commit": "934c6004531c1d151217d67173578fffb5a837db",
+      "previous": {
+        "components/shell/accounts.rs": {
+          "blob": "0ef67aaf85f514c66856744532018e6cd9c862a0",
+          "bytes": 21423,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "088bda92dfc74685b36f779371d00a3f2ce867277327ea597551b2308b0c5e6d"
+        },
+        "components/shell/builtins.rs": {
+          "blob": "e1ee240ec0d71a7f22d4cd02b2dfa51de03497f7",
+          "bytes": 4431,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "3eaca8af7e68df4ca997d46e12bf044790f88cd9a75a86b517f4854ed12965a4"
+        },
+        "components/shell/doc_options.rs": {
+          "blob": "d975b8e7ed1287a92087f54b6f4d3f296fdcefe6",
+          "bytes": 4405,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "c44563d1d27fd2796586dd977166958b1d446f86e7ba06fdbf3fbf113e303801"
+        },
+        "components/shell/main.rs": {
+          "blob": "e60fbcc7d1c30f8e22ad105c55b91572d73f768b",
+          "bytes": 9487,
+          "mode": "100644",
+          "role": "shell",
+          "sha256": "0c35b4ba9cc7306090b0d137ace1d071197287648b8cd53f6e34afc89da9c6d8"
+        }
+      },
+      "tree": "a0854f910fd795919fb5213af0339518fadd1473"
     }
   ],
-  "tree": "a0854f910fd795919fb5213af0339518fadd1473"
+  "tree": "67cf0361f5a5c81f80944bf537a84ee2e6326254"
 }

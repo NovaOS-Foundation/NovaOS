@@ -50,8 +50,7 @@ class Chiffre(Fichiers):
 
 
 def premier(m):
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
-    m.ordre("protect bienvenue.txt", motif="rien à surprotéger en mémoire.*\n")
+    m.accueil()
     m.ouvrir_cle()
     p = r"Premier compte, administrateur\. Mot de passe de theo :"
     m.ordre("useradd theo", (p, THEO), ("Encore une fois :", THEO), m.coffre, motif=r"Compte theo créé\.\n" + OUVERTS)
@@ -127,7 +126,7 @@ def premier(m):
 
 
 def deuxieme(m):
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
     m.entrer("theo", THEO)
     m.invite("theo", "#")
@@ -227,7 +226,7 @@ def deuxieme(m):
 
 def troisieme(m):
     """Ni mot de passe, ni code : tout est perdu, et rien ne passe à l'administrateur."""
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
     m.entrer("theo", THEO)
     m.ordre("passwd lea", ("Mot de passe actuel de theo :", THEO), ("Mot de passe provisoire de lea :", LEA), ("Encore une fois :", LEA),

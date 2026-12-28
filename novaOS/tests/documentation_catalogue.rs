@@ -87,7 +87,7 @@ fn catalogue_et_rendu() {
             }
             assert!(page.manual(&["inconnue"], lang, 79).is_none() && page.help(&["inconnue"], lang).is_none());
         }
-        assert_eq!(names.len(), 49);
+        assert_eq!(names.len(), 50);
     }
 }
 

@@ -57,6 +57,8 @@ class Jeu(Fichiers):
         return self.attendre(rf"{TEMOIN}{motif}[ _]*\s*\Z", delai)
 
     def lancer(self, ligne):
+        if self.nommer(ligne):
+            return
         # Le mot d'abord : une touche tapée pendant que l'écran s'efface est perdue.
         self.taper("clear")
         self.attendre(r"^nsh> clear_?\s*\Z")
@@ -67,10 +69,12 @@ class Jeu(Fichiers):
     def fini(self, ligne, motif):
         if any(code in self.ecran() for code in self.codes):
             raise Echec("code de secours encore à l'écran")
+        if ligne.startswith("login "):
+            return self.issue(motif)
         return self.attendre(rf"^nsh> {re.escape(ligne)}\n{motif}(?=^nsh> _?\s*\Z)", 60)
 
     def premier_compte(self):
-        self.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+        self.accueil()
         self.ouvrir_cle()
         p = r"Premier compte, administrateur\. Mot de passe de theo :"
         self.ordre("useradd theo", (p, THEO), ("Encore une fois :", THEO), self.coffre, motif=r"Compte theo créé\.\n" + OUVERTS)
@@ -188,7 +192,7 @@ def session(m):
     # Sans session, la retirer ne masque rien.
     m.retirer()
     time.sleep(1)
-    m.invite("anonyme", "%")
+    m.accueil()
     m.brancher(tiroir)
     m.connecter()
     m.invite("theo", "#")
@@ -270,7 +274,7 @@ def perte(m):
 def reprise(m):
     """Redémarrage : les clés sont retrouvées, lea rouvre ses fichiers sans la sienne."""
     avant = Jeu.suite
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
     m.brancher(avant.jeu["tiroir"])
     m.connecter()
@@ -308,24 +312,25 @@ def force(m):
     """Méthode exigée par un administrateur, à la création puis après coup."""
     sienne, lea = Cle(), Cle()
     exigee = r"Un administrateur exige une clé de sécurité\. Branche la clé à inscrire :"
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
-    ligne = "useradd theo --force yubikey"
-    m.lancer(ligne)
-    m.secret(r"Premier compte, administrateur\. Mot de passe de theo :", THEO)
-    m.secret("Encore une fois :", THEO)
-    m.repondre(r"Chiffrer ton dossier personnel \? .* \[O/n\]", "")
+    p = r"Premier compte, administrateur\. Mot de passe de theo :"
+    m.ordre("useradd theo", (p, THEO), ("Encore une fois :", THEO), m.coffre, motif=OUVERTS)
+    m.ordre("usermod --force yubikey theo", motif="theo devra utiliser la méthode yubikey.*\n")
+    m.sortir()
+    m.lancer("login theo")
+    m.secret("Mot de passe de theo :", THEO)
     m.demande(exigee)
     m.brancher(sienne)
     m.noter()
-    m.fini(ligne, r"Compte theo créé\.\n" + OUVERTS)
+    m.fini("login theo", OUVERTS)
     m.invite("theo", "#")
     m.ordre("fido", motif="yubikey\nUne seule clé : .*\n")
     m.retirer()
     m.brancher(sienne)
     m.deverrouiller()
     m.ouvert()
-    dire("premier compte créé avec sa clé")
+    dire("clé exigée de l'administrateur, inscrite à sa connexion")
     # lea entre d'abord avec un simple mot de passe.
     m.ordre("useradd lea", ("Mot de passe provisoire de lea :", "provisoire 1"), ("Encore une fois :", "provisoire 1"),
             motif=r"Compte lea créé\.\n.*\n")
@@ -348,7 +353,7 @@ def force(m):
     m.demande(exigee)
     m.touche("esc")
     m.fini("login lea", "abandonné\n")
-    m.invite("anonyme", "%")
+    m.accueil()
     m.lancer("login lea")
     m.secret("Mot de passe de lea :", LEA)
     m.demande(exigee)

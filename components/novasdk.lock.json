@@ -1,6 +1,6 @@
 {
-  "commit": "a57ae8aba97b7aa969aa64f8b4d568addf7cf84b",
-  "current_sha256": "80d3db6f41fa6ff701c0222f997c52abaeb2ac8f05a5dc4d3092796ef3081b55",
+  "commit": "72f055bed1a4295369466069d57efcd4421ab139",
+  "current_sha256": "649bdae6ff242b1a0ef2d3d2854464639455c26c7018046a6c947b331d3270fe",
   "dependencies": {
     "novacoreutils.lock.json": "4d54b5b0ef2fcbe0881de178cd4fca254d8290b46fb08a8690afc3424899d239",
     "novafs.lock.json": "f9a0c32915b7892b8b49c850c306c8d0d2c06aedee1332e291045f3b8505feec"
@@ -229,10 +229,10 @@
       "sha256": "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c"
     },
     "novaOS/abi/terminal.rs": {
-      "blob": "59286acc8c29e54b0647f7222c8fd05153e978a8",
-      "bytes": 10454,
+      "blob": "a82137596779e54d80f2df3121b0e846e5d4667c",
+      "bytes": 10767,
       "mode": "100644",
-      "sha256": "b7459a0ea1bec5df233aa9abfd0c7aab479c34c6cc034db1fa537eefc87891fc"
+      "sha256": "ab0d42b94d8f2bd808779beb263c9badd16bf3927e5bbefb0de0a6759413b308"
     },
     "novaOS/abi/tmp.rs": {
       "blob": "3f84c942292ac46ef17601f56625172d5c7c6569",
@@ -835,5 +835,5 @@
   "projection_tree": "2fd2b34ae206abd3e5579468eb5fdb3a92deccc1",
   "repository": "https://github.com/NovaOS-Foundation/NovaSDK.git",
   "source": "ba398f73d57c37738fabfc0e0f1fae6bbee55532",
-  "tree": "be1cf78482d517d81db478a69fe598c0dc184d94"
+  "tree": "66a8dedd75b69211ac8778fbc8b0c2a4153fc3eb"
 }

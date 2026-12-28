@@ -158,7 +158,7 @@ def connexion(m):
 
 def reprise(m):
     app = Poste.suite
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
     m.donner("theo", THEO, ("", app.code()))
     m.invite("theo", "#")

@@ -1,5 +1,18 @@
 # Journal des versions
 
+## NovaOS v0.26.10 — écran de connexion, ports USB bloqués, verrouillage automatique
+
+[Utilisation, règles et limites](novaOS/docs/securite-v0.26.10.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.10.md) · [English](novaOS/docs/essais-v0.26.10.en.md)
+
+- **Plus de session sans compte.** Une clé neuve ne permet que de créer l’administrateur. Ensuite, un écran de connexion propose de se connecter, d’éteindre ou de redémarrer.
+- **Des comptes illisibles ferment le PC** : personne ne se connecte, et aucun nouvel administrateur ne peut être créé.
+- **Un administrateur peut bloquer les ports USB**, pour un compte ou pour tout le serveur, avec `usb --block` et `usb --unblock`. Restent admis les claviers présents au démarrage, la clé de sécurité et la clé de démarrage.
+- **L’écran se verrouille après 15 minutes sans frappe.**
+- **L’attente après des mots de passe faux survit à l’arrêt du PC.** Les essais manqués sont inscrits sur la clé avant la réponse.
+- **Connexion plus rapide** : NovaOS n’écrit et ne relit que ce qui change dans le registre des comptes.
+- **D’autres clés USB peuvent rester branchées au démarrage.** NovaOS trouve la clé de démarrage et écarte les autres. Devant une copie, il demande.
+- **Limites.** L’attente recommence entière à chaque démarrage. Le blocage est lu avec les comptes, quelques secondes après le démarrage. Une clé de la 0.26.9 n’est pas convertie.
+
 ## NovaOS v0.26.9 — connexion par clé de sécurité, codes ou carte à puce
 
 [Utilisation, conception et limites](novaOS/docs/connexion-v0.26.9.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.9.md) · [English](novaOS/docs/essais-v0.26.9.en.md)

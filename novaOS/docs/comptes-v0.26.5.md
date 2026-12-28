@@ -4,6 +4,8 @@
 
 Les comptes sont gardés sur la clé USB de démarrage, dans la partition `NOVACOMPTES`. Le SSD du PC n'est jamais utilisé.
 
+**Depuis la 0.26.10, un [écran de connexion](securite-v0.26.10.md) remplace la session sans compte.** Le premier compte s'y crée, et `login` n'est plus à taper.
+
 ## Créer le premier compte
 
 1. Démarrer le PC sur la clé.

@@ -33,8 +33,8 @@ class Fichiers(Poste):
     def sortir(self):
         """L'écran du compte s'efface avec sa session."""
         self.taper("logout\n")
-        self.invite("anonyme", "%")
-        self.attendre(r"\ANovaOS.*\n.*\n(\n)?Session terminée\..*\nanonyme@novaos .*\n-> % _?\s*\Z")
+        self.accueil()
+        self.attendre(r"^Nom : _\n(.*\n)*Session terminée\.\n")
 
     def editer(self, nom, texte):
         """Fichier neuf, ou texte ajouté en tête d'un fichier existant."""
@@ -53,7 +53,7 @@ class Fichiers(Poste):
 
 def premier(m):
     """Deux comptes, un dossier privé en clair, un dossier de groupe."""
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
     p = r"Premier compte, administrateur\. Mot de passe de theo :"
     m.ordre("useradd theo", (p, THEO), ("Encore une fois :", THEO), lambda: m.coffre(False), motif=r"Compte theo créé\.\n" + OUVERTS)
@@ -77,8 +77,6 @@ def premier(m):
     m.ordre("mkdir /commun/projet")
     m.ordre("chgrp projet /commun/projet", motif="refusé : il faut.*\n")
     m.sortir()
-    m.ordre("ls /home", motif=r"(.*\n)?.*introuvable.*\n(statut \d+\n)?")
-    m.ordre("chmod 600 bienvenue.txt", motif="pas de droits sur les fichiers en mémoire.*\n")
     m.entrer("theo", THEO)
     m.ordre("chgrp projet /commun/projet")
     m.ordre("chmod 770 /commun/projet")
@@ -98,7 +96,7 @@ def premier(m):
 
 def deuxieme(m):
     """Après une coupure : l'autre compte."""
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
     m.premiere("lea", LEA, LEA_NEUF, True)
     m.invite("lea", "%")
@@ -131,7 +129,7 @@ def deuxieme(m):
 
 def troisieme(m):
     """Clé très lente, puis retirée pendant une session et rebranchée."""
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
     lent = dict(bps=0, bps_rd=0, bps_wr=0, iops=25, iops_rd=0, iops_wr=0)
     m.qmp("block_set_io_throttle", device="cle", **lent)
@@ -150,8 +148,11 @@ def troisieme(m):
     dire("clé retirée")
     m.qmp("blockdev-add", **{"driver": "raw", "node-name": "retour", "file": {"driver": "file", "filename": str(m.d.parent / "cle.img")}})
     m.qmp("device_add", driver="usb-storage", id="demarrage2", drive="retour", bus="xhci.0")
-    m.sortir()
+    # Sans la clé, l'écran de connexion ne propose que d'éteindre ou de redémarrer.
+    m.taper("logout\n")
+    m.attendre(r"^Clé de démarrage (absente|à confirmer)\n(.*\n)*Session terminée\.\n")
     m.rouvrir_cle()
+    m.accueil()
     m.entrer("theo", THEO)
     m.ordre("cat note", motif=SECRET + "\n?")
     dire("fichiers retrouvés après un retrait")
@@ -159,17 +160,17 @@ def troisieme(m):
 
 def quatrieme(m):
     """Volume abîmé : aucun fichier, et rien n'est réparé en silence."""
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
-    m.taper("clear\n")
-    m.attendre(r"^nsh> _?\s*\Z")
-    m.taper("login theo\n")
+    m.nommer("login theo")
     m.attendre("Mot de passe de theo :")
     m.taper(THEO + "\n")
     # La session de la clé a pris fin : son écran est effacé, puis le refus s'affiche.
     m.attendre(rf"\ANovaOS.*\n.*\n(\n)?{ILLISIBLES}theo@novaos .*\n-> # _?\s*\Z", 60)
     m.ordre("whoami", motif="theo\n")
     m.ordre("ls", motif="(?!.*note)(.*\n)*")
+    m.ordre("touch essai")
+    m.ordre("chmod 600 essai", motif="pas de droits sur les fichiers en mémoire.*\n")
     dire("volume abîmé refusé")
 
 

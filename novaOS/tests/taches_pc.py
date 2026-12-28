@@ -47,7 +47,7 @@ class Taches(Fichiers):
         self.invite(nom, "#" if nom == "theo" else "%")
 
     def premier_compte(self, chiffrer):
-        self.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+        self.accueil()
         self.ouvrir_cle()
         p = r"Premier compte, administrateur\. Mot de passe de theo :"
         self.ordre("useradd theo", (p, THEO), ("Encore une fois :", THEO), lambda: self.coffre(chiffrer), motif=r"Compte theo créé\.\n" + OUVERTS)
@@ -239,16 +239,13 @@ def comptes(m):
 
 def reprise(m):
     """Second démarrage, sans connexion : CRON-05 à CRON-10."""
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
-    # L'invite reste vide et disponible pendant que les tâches passent.
+    # L'écran de connexion reste disponible pendant que les tâches passent.
     debut = time.monotonic()
     while time.monotonic() - debut < 130:
         time.sleep(5)
-    m.invite("anonyme", "%")
-    texte = m.ecran()
-    if texte.count("anonyme@novaos") != 1:
-        raise Echec(f"invite répétée :\n{texte}")
+    m.accueil(5)
     m.ouvrir("theo")
     m.ordre("ls /commun/projet", motif="demarre\nlea\n")
     m.ordre("cat /var/log/cron/lea", motif="(cat : |erreur : )?accès refusé\n(statut \\d+\n)?")
@@ -324,14 +321,14 @@ def veille(m):
     m.premier_compte(True)
     m.editer("note", "note de theo")
     # Comme cronie, la dernière ligne due part la première. Ici, chacune attend la précédente.
-    # Personne de connecté : le dossier chiffré est fermé, et l'invite reste utilisable.
+    # Personne de connecté : le dossier chiffré est fermé, et l'écran de connexion reste utilisable.
     m.ordre("mkdir /commun/libre")
     m.ordre("chmod 777 /commun/libre")
     m.saisir("crontab -", "HOME=/commun/libre\n* * * * * while true; do cd /; done\n* * * * * cat /home/theo/note\n* * * * * touch passee\n")
     m.sortir()
     time.sleep(62)
-    m.taper("echo libre\n")
-    m.attendre(r"-> % echo libre\nlibre\nanonyme@novaos .*\n-> % _?\s*\Z", 60)
+    m.accueil(5)
+    # Se connecter arrête la tâche sans fin.
     m.ouvrir("theo")
     texte = m.journal("theo", r"(.*\n)*" + ligne("theo", r"CMDEND \(cat /home/theo/note\)"))[0]
     m.ordre("ls /commun/libre", motif="passee\n")

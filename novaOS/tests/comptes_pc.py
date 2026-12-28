@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Comptes d'un PC sous QEMU : créés sur la clé de démarrage, retrouvés au démarrage suivant.
+"""Comptes d'un PC sous QEMU : écran de connexion, comptes créés sur la clé de démarrage, retrouvés au démarrage suivant.
 
 Usage : comptes_pc.py IMAGE_DE_CLE DOSSIER_NEUF
 
@@ -20,6 +20,7 @@ NEUF, LEA_NEUF = "cheval vert 88", "tulipe jaune 5"
 # Se connecter ouvre une session sur les fichiers du compte.
 CHOISIR = "Choisis ton mot de passe :"
 PROVISOIRE = r"Son mot de passe est provisoire : lea .*\n"
+ACCUEIL = r"\ANovaOS v.*\n.*\n\n(Connexion|Première utilisation)\n(.*\n)*"
 OUVERTS = r"Tes fichiers sont sur la clé, dans ton dossier\. « logout » les ferme\.\n"
 
 
@@ -32,7 +33,7 @@ class Poste(PC):
 
     def secret(self, question, mot):
         """Le noyau pose la question sous la commande, avec son témoin en haut de l'écran."""
-        temoin = r"\A.*\nSaisie protégée par NovaOS : .*\n(.*\n)*-> . .*\n"
+        temoin = r"\A.*\nSaisie protégée par NovaOS : .*\n(.*\n)*(-> . .*|  Redémarrer\n)\n"
         self.attendre(rf"{temoin}{question} _?\s*\Z", 60)
         self.taper(mot)
         self.attendre(rf"{temoin}{question} \*{{{len(mot)}}}_?\s*\Z")
@@ -58,10 +59,31 @@ class Poste(PC):
         self.attendre(rf"{note} _?\s*\Z")
         self.repondre(note, code[-4:].lower())
 
+    def accueil(self, delai=90):
+        """Écran de connexion au repos : personne n'est connecté, rien n'est demandé."""
+        self.attendre(ACCUEIL + r"> (Se connecter|Créer l'administrateur)\n  Éteindre\n  Redémarrer\n(.*\n)*Flèches : .*\s*\Z", delai)
+
+    def nommer(self, ligne):
+        """« login » et le premier « useradd » se font sur l'écran de connexion, s'il est là."""
+        mots = ligne.split()
+        if mots[0] not in ("login", "useradd") or not re.match(ACCUEIL, self.ecran()):
+            return False
+        self.accueil()
+        self.touche("esc")
+        self.taper(mots[1] + "\n")
+        return True
+
+    def issue(self, motif):
+        """Session ouverte, ou refus écrit sur l'écran de connexion."""
+        if OUVERTS in motif:
+            return self.attendre(rf"\ANovaOS.*\n.*\n\n?{OUVERTS}(?=^nsh> _?\s*\Z)", 60)
+        motif = motif.removesuffix("\n").removesuffix(r"\n")
+        return self.attendre(rf"{ACCUEIL}(?i:{motif})\.?\n\nFlèches", 60)
+
     def ordre(self, ligne, *secrets, motif=""):
-        self.taper("clear\n")
-        self.attendre(r"^nsh> _?\s*\Z")
-        self.taper(ligne + "\n")
+        accueil = self.nommer(ligne)
+        if not accueil:
+            self.effacer_puis(ligne)
         for secret in secrets:
             if callable(secret):
                 secret()
@@ -69,7 +91,14 @@ class Poste(PC):
                 self.secret(*secret)
         if any(code in self.ecran() for code in self.codes):
             raise Echec("code de secours encore à l'écran")
-        return self.attendre(rf"^nsh> {re.escape(ligne)}\n{motif}(?=^nsh> _?\s*\Z)", 60)
+        if accueil:
+            return self.issue(motif)
+        return self.attendre(rf"^nsh> {re.escape(ligne)}\n{motif}(?=^nsh> _?\s*\Z)", 120)
+
+    def effacer_puis(self, ligne):
+        self.taper("clear\n")
+        self.attendre(r"^nsh> _?\s*\Z")
+        self.taper(ligne + "\n")
 
     def ouvrir_cle(self):
         """Clé de démarrage : NovaOS l'ouvre seul, sans aucune touche."""
@@ -99,17 +128,20 @@ class Poste(PC):
         raise echec
 
     def invite(self, compte, signe):
-        dossier = "/" if compte == "anonyme" else f"/home/{compte}"
-        self.attendre(rf"^{compte}@novaos \[[\d:]+\] \[{dossier}\]\n-> {signe} _?\s*\Z", 60)
+        self.attendre(rf"^{compte}@novaos \[[\d:]+\] \[/home/{compte}\]\n-> {signe} _?\s*\Z", 60)
 
 
 def premier_demarrage(m):
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.attendre(ACCUEIL + r"> Créer l'administrateur\n", 90)
     m.ouvrir_cle()
-    m.ordre("whoami", motif="anonyme\naucun compte .*\n")
-    dire("clé des comptes ouverte sans Ctrl+O")
-    m.ordre("login theo", motif="aucun compte .*\n")
-    m.ordre("useradd Theo", motif="nom refusé .*\n")
+    dire("clé neuve : seul l'administrateur peut être créé")
+    m.taper("\n")
+    m.attendre(r"^Tape d'abord un nom\.")
+    m.ordre("useradd -theo", motif="nom refusé .*\n")
+    # Majuscules et signes : seul ce qui peut former un nom s'écrit.
+    m.touche("esc")
+    m.taper("Th/e")
+    m.attendre(r"^Nom : the_$")
     premier = r"Premier compte, administrateur\. Mot de passe de theo :"
     m.ordre("useradd theo", (premier, "court"), (r"8 caractères au moins\. " + premier, THEO), ("Encore une fois :", FAUX),
             motif="les deux mots de passe diffèrent\n")
@@ -136,12 +168,15 @@ def premier_demarrage(m):
     m.attendre(r"-> # passwd\nabandonné\nnsh> _")
     m.ordre("whoami", motif="theo\n")
     m.taper("exit\n")
-    m.invite("anonyme", "%")
-    m.ordre("useradd x", motif="personne n'est connecté .*\n")
+    m.accueil()
+    if "theo" in m.ecran() or "Première" in m.ecran():
+        raise Echec("écran de connexion après une session")
+    # Un compte qui n'existe pas se refuse comme un mot de passe faux, sans créer personne.
+    m.ordre("login x", ("Mot de passe de x :", FAUX), motif="nom ou mot de passe faux\n")
 
 
 def second_demarrage(m):
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.accueil()
     m.ouvrir_cle()
     demande = "Mot de passe de theo :"
     m.ordre("login theo", (demande, THEO), motif="nom ou mot de passe faux\n")
@@ -152,7 +187,7 @@ def second_demarrage(m):
     m.taper("audit\n")
     m.attendre(r"premier compte  theo\n(.*\n)*.*connexion  theo\n(.*\n)*.*compte créé  lea  par theo\n.*groupe créé  projet  par theo\n"
                r".*ajouté à un groupe  lea  par theo\n.*mot de passe changé  theo\n.*déconnexion  theo\n"
-               r".*mots de passe faux  theo\n.*connexion  theo\nnsh> _")
+               r".*mots de passe faux  \?\n.*mots de passe faux  theo\n.*connexion  theo\nnsh> _")
     dire("journal de sécurité complet")
     verrou_et_cle(m)
     compte_ordinaire(m)
@@ -195,7 +230,7 @@ def verrou_et_cle(m):
     m.ordre("whoami", motif="theo\n")
     m.ordre("usermod -L lea", motif=r"Compte lea suspendu\.\n")
     m.taper("logout\n")
-    m.invite("anonyme", "%")
+    m.accueil()
     m.ordre("login lea", ("Mot de passe de lea :", LEA), motif="nom ou mot de passe faux\n")
     m.ordre("login theo", (demande, NEUF), motif=OUVERTS)
     m.ordre("usermod -U lea", motif=r"Compte lea rétabli\.\n")
@@ -210,7 +245,7 @@ def compte_ordinaire(m):
     m.touche("ctrl", "o")
     m.attendre(r"^Journal (écrit et )?relu dans BOOT0001", 90)
     m.taper("logout\n")
-    m.invite("anonyme", "%")
+    m.accueil()
     # Celui que l'administrateur a donné ne sert qu'à choisir le sien.
     m.ordre("login lea", ("Mot de passe de lea :", LEA), (CHOISIR, LEA), ("Encore une fois :", LEA),
             (r"Différent de celui qu'on t'a donné\. " + CHOISIR, LEA_NEUF), ("Encore une fois :", LEA_NEUF), m.coffre, motif=OUVERTS)
@@ -220,7 +255,7 @@ def compte_ordinaire(m):
     m.ordre("id theo", motif="réservé à un administrateur\n")
     dire("compte ordinaire sans pouvoir")
     m.taper("logout\n")
-    m.invite("anonyme", "%")
+    m.accueil()
     # Sixième erreur : huit secondes d'attente, plus que la frappe du bon mot de passe.
     manques = 0
     while manques < 6:
@@ -238,13 +273,15 @@ def compte_ordinaire(m):
 
 def deux_cles(m):
     """Deux clés au démarrage, dont une copie : aucune ne s'ouvre sans accord."""
-    m.attendre(r"^anonyme@novaos .*\n-> % _", 90)
+    m.attendre(r"^Clé de démarrage à confirmer\n", 90)
     time.sleep(8)
-    if "USB support ouvert" in (m.d / "com1").read_text(errors="replace"):
+    journal = (m.d / "com1").read_text(errors="replace")
+    if journal.count("USB cle de demarrage reconnue") != 2 or "COMPTES lus" in journal:
         raise Echec("clé ouverte sans accord")
-    m.ordre("whoami", motif="anonyme\nclé des comptes fermée.*\n")
-    m.ordre("useradd x", motif="clé des comptes fermée.*\n")
+    m.taper("theo\n")
+    m.attendre(r"^Clé de démarrage à confirmer\n.*\n\n\n\n\n  Éteindre\n  Redémarrer\n")
     m.rouvrir_cle()
+    m.accueil()
     dire("deux clés : un accord est demandé")
 
 

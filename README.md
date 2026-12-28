@@ -6,7 +6,7 @@ Pour construire la révision courante, suivre la [recette hors ligne](components
 
 NovaOS est un système d’exploitation expérimental à micro-noyau, développé principalement en Rust pour x86_64 et AArch64. Le projet explore une question concrète : comment faire coopérer des programmes, des services et des pilotes tout en donnant à chacun le minimum de droits nécessaire ? Son noyau `no_std` et son interface binaire native (ABI) lui permettent de définir ses propres contrats, sans dépendance obligatoire à POSIX.
 
-**Les sources courantes portent NovaOS v0.26.9 et le SDK `nova-system` 0.2.3.** [Journal des versions](CHANGELOG.md) · [Clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md) · [0.25 closure](novaOS/docs/cloture-v0.25.0.en.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.9.md) · [Trials, including parts not tried on a PC](novaOS/docs/essais-v0.26.9.en.md)
+**Les sources courantes portent NovaOS v0.26.10 et le SDK `nova-system` 0.2.3.** [Journal des versions](CHANGELOG.md) · [Clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md) · [0.25 closure](novaOS/docs/cloture-v0.25.0.en.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.10.md) · [Trials, including parts not tried on a PC](novaOS/docs/essais-v0.26.10.en.md)
 
 **Les deux phases Rust de NovaOS v0.20.0 sont intégrées dans `main`.** Le SDK source `nova-system` 0.2.0 permet de compiler sur l’hôte une application Rust `no_std` pour AArch64 et x86_64. L’exemple admis au catalogue crée deux threads, leur attribue des valeurs TLS distinctes, synchronise leur travail avec un mutex et recueille leurs résultats par jonction. [Guide du SDK](novaOS/docs/sdk-rust-v0.20.0.md) · [Qualification sur les deux architectures](novaOS/docs/rust-sdk-phase2-v0.20.0.md)
 
@@ -143,6 +143,7 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 | v0.26.7 | Fichiers chiffrés | Phase 0.24.2. Dossier personnel chiffré au choix de chacun, données surprotégées même contre un programme, code de secours. |
 | v0.26.8 | Tâches planifiées de chaque utilisateur | Phase 0.24.3, la dernière de la 0.24. `crontab` et `cron` sur le modèle de cronie. Raccourcis clavier et pages de manuel refaites. |
 | v0.26.9 | Connexion renforcée : clé FIDO2, codes à 6 chiffres, carte à puce PIV | Demandes du 27 décembre 2026. Un administrateur peut exiger une méthode. Retirer la clé verrouille l’écran. Essai concluant sur le Dynabook et le MSI le 28 décembre 2026. |
+| v0.26.10 | Écran de connexion, ports USB bloqués, verrouillage automatique | Demandes du 27 décembre 2026. Plus de session sans compte. Blocage par compte ou pour tout le serveur. Attente après des mots de passe faux gardée à l’arrêt. |
 | v0.27.0 à v0.29.2 | Lots réseau, SDK, applications et distribution, ex-v0.26.0 à v0.28.2 | Contenu et ordre inchangés. Reprend aussi les essais Ethernet sur PC reportés à la [clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md#reporté-à-la-v027). |
 | v0.30.0 | AHCI/SATA, lecture puis écriture, avec NovaFS | Relais AHCI de v0.25.0. Qualification QEMU. |
 | v0.30.1 | Ethernet USB, CDC-ECM/NCM puis AX88179 | Socle réseau de v0.25.0, v0.26.0 et la pile réseau commune. |

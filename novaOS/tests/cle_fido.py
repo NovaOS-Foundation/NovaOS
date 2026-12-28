@@ -266,10 +266,13 @@ class Cle:
 
     `doigt` : délai avant le toucher, ou None si personne ne la touche. `trame` : ce que la
     clé fait de travers sur le bus, à la place de sa réponse à une commande touchée.
+    `refus` : échecs à jouer sur le bus, puis plus rien : lectures de « rapport », « envoi » perdu,
+    « reponse » en erreur, remise au « repos » d'un endpoint.
     `carte` : faux pour une carte à puce qui n'échange pas de commandes entières.
     """
 
-    def __init__(self, fido=None, doigt=0.6, trame=None, piv=None, carte=True):
+    def __init__(self, fido=None, doigt=0.6, trame=None, piv=None, carte=True, refus=None):
+        self.refus = refus or {}
         self.fido, self.doigt, self.trame, self.piv, self.carte = fido or Fido(), doigt, trame, piv, carte
         self.lectures, self.reponses = [], []
         self.s, self.verrou, self.touchers, self.fautes = None, threading.Lock(), 0, []
@@ -288,6 +291,11 @@ class Cle:
             s, self.s = self.s, None
             s.shutdown(socket.SHUT_RDWR)
             s.close()
+
+    def refuse(self, quoi):
+        reste = self.refus.get(quoi, 0)
+        self.refus[quoi] = max(0, reste - 1)
+        return reste > 0
 
     def paquet(self, genre, corps, numero=0):
         with self.verrou:
@@ -350,6 +358,8 @@ class Cle:
             self.lectures = [n for n in self.lectures if n != numero]
             self.paquet(101, struct.pack("<BBHIH", 0x82, 1, 0, 0, 0), numero)
         elif genre == 103:
+            if self.refuse("envoi"):
+                return
             self.paquet(103, struct.pack("<BBH", b[0], 0, struct.unpack_from("<H", b, 2)[0]), numero)
             self.rapport(b[4:])
 
@@ -359,10 +369,11 @@ class Cle:
         if (sorte, demande) in ((0x80, 6), (0x81, 6)):
             rendu = {0x100: APPAREIL, 0x200: configuration(self.carte), 0x300: b"\x04\x03\x09\x04", 0x302: b"\x10\x03" + "YubiKey".encode("utf-16le"),
                      0x301: b"\x0e\x03" + "Yubico".encode("utf-16le"), 0x2200: (RAPPORT_CLAVIER, RAPPORT_FIDO, b"")[min(index, 2)]}.get(valeur, b"")
-            etat = 0 if rendu else 4
+            etat = 0 if rendu and not (valeur == 0x2200 and index == 1 and self.refuse("rapport")) else 4
+            rendu = b"" if etat else rendu
         elif (sorte, demande) == (0x80, 0):
             rendu = b"\0\0"
-        elif sorte & 0x80:
+        elif sorte & 0x80 or (sorte, demande) == (2, 1) and self.refuse("repos"):
             etat = 4
         rendu = rendu[:longueur]
         n = len(rendu) if sorte & 0x80 else longueur
@@ -415,6 +426,8 @@ class Cle:
     def rendre(self, canal, commande, b):
         paquets = [canal + bytes([commande]) + len(b).to_bytes(2) + b[:57]]
         paquets += [canal + bytes([i]) + b[57 + 59 * i:116 + 59 * i] for i in range(-(-max(0, len(b) - 57) // 59))]
+        if self.refuse("reponse"):
+            return self.paquet(103, struct.pack("<BBH", 0x84, 4, 0))
         for p in paquets:
             self.paquet(103, struct.pack("<BBH", 0x84, 0, 64) + p.ljust(64, b"\0"))
 

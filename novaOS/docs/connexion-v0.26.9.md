@@ -39,11 +39,13 @@ Une clé déjà présente dans cet emplacement sert telle quelle, et n'est jamai
 Un administrateur choisit la méthode à la création du compte, ou après coup :
 
 ```
-useradd theo --force yubikey
-useradd theo --force totp
+useradd lea --force yubikey
+useradd lea --force totp
 usermod --force piv theo
 usermod --force none theo
 ```
+
+Le premier compte se crée sur l'[écran de connexion](securite-v0.26.10.md) depuis la 0.26.10 : il s'impose une méthode avec `usermod --force`.
 
 À sa connexion suivante, le compte inscrit la méthode avant toute autre chose. S'il abandonne, la connexion est refusée. Il ne peut pas la retirer ensuite. `users` montre la méthode exigée.
 

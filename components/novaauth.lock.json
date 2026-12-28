@@ -89,7 +89,7 @@
     },
     "sha256": "3044bba13f346240b58cc6c5c112557a65d1b971daccc99c94aba6ce1b272d74"
   },
-  "commit": "5ca7adae33916c92470f5d3cb5f4d263bd7acfba",
+  "commit": "dc3a9bbd5ed379e8f677319c197fccbc5310b06e",
   "files": {
     "novaOS/user/novaauth/Cargo.lock": {
       "blob": "a32fd02dc798b8455340cf55fae71d3ab13b58b2",
@@ -302,11 +302,11 @@
       "sha256": "8ebdfab9ee0bf754841361c95dc22876f44eb09b2c6e0326c32072be631f64f5"
     },
     "novaOS/user/novaauth/comptes/src/etat.rs": {
-      "blob": "5651241384fced95abe89503b9b0bbdceae4ac4f",
-      "bytes": 21169,
+      "blob": "022437222ffb6fc0abf6e48177aaf846d9afd967",
+      "bytes": 24046,
       "mode": "100644",
       "role": "auth",
-      "sha256": "979d091248cf59075a9076fd0a2cf9ad0663505f500a482e66b658c0fa17d42e"
+      "sha256": "57891638e2569635023f87d0109ac7994ab91c2cebf021cb02c8ec865d6839bc"
     },
     "novaOS/user/novaauth/comptes/src/fido.rs": {
       "blob": "7526cc74ba9a50ce4821fa717898375c9f831c2c",
@@ -323,11 +323,11 @@
       "sha256": "0878344be2849346a6d18e9e17829c4a99fb65f21909ad934ebb3f58f93707e9"
     },
     "novaOS/user/novaauth/comptes/src/magasin.rs": {
-      "blob": "5c07df94cb310a086a091d07f8ff76b013820dd5",
-      "bytes": 4967,
+      "blob": "bc84b61ae4be33a57467d7928ee7cba067947ada",
+      "bytes": 5092,
       "mode": "100644",
       "role": "auth",
-      "sha256": "33cf50ea55a19fa7cd6647c2c1a56ca572a697ca7adc6926475bed617ac9a1ec"
+      "sha256": "969731568c102e36e62d7d1a453694b6402db02557405eec576ece992ea327a8"
     },
     "novaOS/user/novaauth/comptes/src/mot_de_passe.rs": {
       "blob": "90d0838678f17ec13754df7800ab3315a67f20e6",
@@ -344,11 +344,11 @@
       "sha256": "52c6699c7b85a8b8b7c2afb86ff6e12c02f5dbce612e2793e0a6a60735e0f457"
     },
     "novaOS/user/novaauth/comptes/src/registre.rs": {
-      "blob": "b27c64a75473edaf1abbfabebe7474cc92d45518",
-      "bytes": 55990,
+      "blob": "6fce3997858da70f0ce377eb8a8cf492ecc2edfd",
+      "bytes": 59815,
       "mode": "100644",
       "role": "auth",
-      "sha256": "a8daebf27684619281b1d4891b86df9fe700228c604748f6e70d7f95064178eb"
+      "sha256": "ea8e9c6e93d49230cada85253ef6d84c3fed3d222b11b91198cafb8aa1a2238f"
     },
     "novaOS/user/novaauth/comptes/src/totp.rs": {
       "blob": "973e4c677dc94d4ffe37d321c1628416a1f89217",
@@ -358,32 +358,32 @@
       "sha256": "a855acd3c6d2d8cea480e19f5e29847b0379080ab533f6bb0b6d6b0be1321b69"
     },
     "novaOS/user/novaauth/comptes/tests/cles.rs": {
-      "blob": "e99ad2a7f1a8fe6dd2e69b371341c3e50b365212",
-      "bytes": 33810,
+      "blob": "286bd565c502c6ab06e959560161e625d4104406",
+      "bytes": 33939,
       "mode": "100644",
       "role": "auth",
-      "sha256": "43e9151391cee2b4c56656826fdb80f8e86244d141d91d2b9cf1db4893addfe5"
+      "sha256": "9426749d54501a3206586ede84d5c67ac1f7b75d398eb0abbae370b2b6f7a1a9"
     },
     "novaOS/user/novaauth/comptes/tests/comptes.rs": {
-      "blob": "bc8fcf8eccea42af2c5a32918ea84276285383c7",
-      "bytes": 28583,
+      "blob": "ef3cc095ea74d8becac5bd3a374e101ec679c282",
+      "bytes": 33656,
       "mode": "100644",
       "role": "auth",
-      "sha256": "ee445eac1fa796a19c3494c3e534146056ac1864b8fc06ca6c4231425f22a904"
+      "sha256": "e8affb638e3646281f4566e966c27d045a8c7cd43dc3d2d591bc9c553a241da0"
     },
     "novaOS/user/novaauth/comptes/tests/piv.rs": {
-      "blob": "65da9648548ed045f049eebd4dcd09f3de8cf3f5",
-      "bytes": 17969,
+      "blob": "6ef8f463792e81f814f77d0eede8820ef3983413",
+      "bytes": 17997,
       "mode": "100644",
       "role": "auth",
-      "sha256": "d271f72332dc037bd7505c2dad7198f09898708727cf2720424896c3abafb207"
+      "sha256": "6a271a29445ef884090780820314eee507dd93598cb9492bfc59b3ed4b6a95c3"
     },
     "novaOS/user/novaauth/comptes/tests/totp.rs": {
-      "blob": "71ae2f293edc87d00d4ca395642dc0b00c8608b7",
-      "bytes": 11179,
+      "blob": "823791340687663aaa1b976fd5b92a13edb0ae46",
+      "bytes": 11197,
       "mode": "100644",
       "role": "auth",
-      "sha256": "b5bce78787b10fb2c8ed4fb016516396d98e984a321c175824ba70045ec32a58"
+      "sha256": "ebb0f4f4a1132a2d653475513fc5f3a0427a63d9f80879f195bf1a7fe497a0e7"
     },
     "novaOS/user/novaauth/cron/.gitignore": {
       "blob": "eb5a316cbd195d26e3f768c7dd8e1b47299e17f8",
@@ -673,18 +673,18 @@
       "sha256": "6725e1c34444876a5bccf9cf9bdf5602326a03828706d091fe3da11a1410f9d1"
     },
     "novaOS/user/novaauth/service-comptes/fil.rs": {
-      "blob": "fc844195ea11f2e383b53bbc9b5f2d5a292f8888",
-      "bytes": 7035,
+      "blob": "36965f69150f0bce15d2b5de67844b07c68db193",
+      "bytes": 7850,
       "mode": "100644",
       "role": "auth",
-      "sha256": "cb82e6b8a07af6db1e635bb21a2fb31bf3291bbf4c05d0f31512f149da67846c"
+      "sha256": "dbe211a2d1200f2a0cb6df7a0b531ac5827ccc8004f7ec475f38dc16f4fd293b"
     },
     "novaOS/user/novaauth/service-comptes/main.rs": {
-      "blob": "e0c3cd2164e27497daabc505eac8ade39fc21bbd",
-      "bytes": 52406,
+      "blob": "1b6cdac2d90347e07a9b462cd07fe8c55508d1df",
+      "bytes": 56830,
       "mode": "100644",
       "role": "auth",
-      "sha256": "4f2801fad9c1248ac4bb740117cd090d93e271a88bd223e228e643713740c3a9"
+      "sha256": "29a629dea220eae1fbfc27f88999fde3808bc08fd1592754e677c22f4344c90a"
     },
     "novaOS/user/novaauth/service-cron/.gitignore": {
       "blob": "2f7896d1d1365eafb0da03d9fe456fac81408487",
@@ -1750,7 +1750,76 @@
         }
       },
       "tree": "d791f192ed59a90bb531816d7869004ac061d954"
+    },
+    {
+      "commit": "5ca7adae33916c92470f5d3cb5f4d263bd7acfba",
+      "previous": {
+        "novaOS/user/novaauth/comptes/src/etat.rs": {
+          "blob": "5651241384fced95abe89503b9b0bbdceae4ac4f",
+          "bytes": 21169,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "979d091248cf59075a9076fd0a2cf9ad0663505f500a482e66b658c0fa17d42e"
+        },
+        "novaOS/user/novaauth/comptes/src/magasin.rs": {
+          "blob": "5c07df94cb310a086a091d07f8ff76b013820dd5",
+          "bytes": 4967,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "33cf50ea55a19fa7cd6647c2c1a56ca572a697ca7adc6926475bed617ac9a1ec"
+        },
+        "novaOS/user/novaauth/comptes/src/registre.rs": {
+          "blob": "b27c64a75473edaf1abbfabebe7474cc92d45518",
+          "bytes": 55990,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "a8daebf27684619281b1d4891b86df9fe700228c604748f6e70d7f95064178eb"
+        },
+        "novaOS/user/novaauth/comptes/tests/cles.rs": {
+          "blob": "e99ad2a7f1a8fe6dd2e69b371341c3e50b365212",
+          "bytes": 33810,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "43e9151391cee2b4c56656826fdb80f8e86244d141d91d2b9cf1db4893addfe5"
+        },
+        "novaOS/user/novaauth/comptes/tests/comptes.rs": {
+          "blob": "bc8fcf8eccea42af2c5a32918ea84276285383c7",
+          "bytes": 28583,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "ee445eac1fa796a19c3494c3e534146056ac1864b8fc06ca6c4231425f22a904"
+        },
+        "novaOS/user/novaauth/comptes/tests/piv.rs": {
+          "blob": "65da9648548ed045f049eebd4dcd09f3de8cf3f5",
+          "bytes": 17969,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "d271f72332dc037bd7505c2dad7198f09898708727cf2720424896c3abafb207"
+        },
+        "novaOS/user/novaauth/comptes/tests/totp.rs": {
+          "blob": "71ae2f293edc87d00d4ca395642dc0b00c8608b7",
+          "bytes": 11179,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "b5bce78787b10fb2c8ed4fb016516396d98e984a321c175824ba70045ec32a58"
+        },
+        "novaOS/user/novaauth/service-comptes/fil.rs": {
+          "blob": "fc844195ea11f2e383b53bbc9b5f2d5a292f8888",
+          "bytes": 7035,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "cb82e6b8a07af6db1e635bb21a2fb31bf3291bbf4c05d0f31512f149da67846c"
+        },
+        "novaOS/user/novaauth/service-comptes/main.rs": {
+          "blob": "e0c3cd2164e27497daabc505eac8ade39fc21bbd",
+          "bytes": 52406,
+          "mode": "100644",
+          "role": "auth",
+          "sha256": "4f2801fad9c1248ac4bb740117cd090d93e271a88bd223e228e643713740c3a9"
+        }
+      },
+      "tree": "ccc658c0f660684b9a7e1c41c6313b278d768a98"
     }
   ],
-  "tree": "ccc658c0f660684b9a7e1c41c6313b278d768a98"
+  "tree": "ffd23420f625b6d059f00b6d826d6517913d371b"
 }

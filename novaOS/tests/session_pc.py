@@ -53,7 +53,7 @@ class Echec(Exception):
 
 
 class PC:
-    def __init__(self, support, dossier, usb, garder=False, autre=None):
+    def __init__(self, support, dossier, usb, garder=False, autre=None, autre_avant=False):
         dossier.mkdir()
         self.d = dossier
         # Le clavier USB de QEMU rend un changement par lecture et perd les suivants.
@@ -68,12 +68,16 @@ class PC:
              "-serial", f"file:{dossier / 'com1'}", "-qmp", f"unix:{qmp},server=on,wait=off", "-device", "qemu-xhci,id=xhci"]
         if usb:
             c += ["-device", "usb-kbd,bus=xhci.0"]
+        # NovaOS regarde les ports dans l'ordre : celui de la seconde clé compte.
+        seconde = ["-drive", f"if=none,id=autre,format=raw,snapshot=on,file={autre}", "-device", "usb-storage,id=seconde,drive=autre,bus=xhci.0"] if autre else []
+        if autre_avant:
+            c += seconde
         if support.suffix == ".img":
             c += ["-drive", f"if=none,id=cle,format=raw,snapshot={'off' if garder else 'on'},file={support}", "-device", "usb-storage,id=demarrage,drive=cle,bootindex=1,bus=xhci.0"]
         else:
             c += ["-cdrom", str(support)]
-        if autre:
-            c += ["-drive", f"if=none,id=autre,format=raw,snapshot=on,file={autre}", "-device", "usb-storage,id=seconde,drive=autre,bus=xhci.0"]
+        if not autre_avant:
+            c += seconde
         self.p = subprocess.Popen(c, stderr=open(dossier / "qemu.out", "wb"))
         for _ in range(100):
             self.s = socket.socket(socket.AF_UNIX)

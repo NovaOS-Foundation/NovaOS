@@ -119,7 +119,7 @@ pub static PAGES: &[Page] = &[
                 (s("‹%F{blue}›...‹%f›"), t("Text in colour.", "Texte en couleur.")),
                 (s("‹%B›...‹%b›"), t("Text in bold.", "Texte en gras.")),
             ]),
-            P(t("Commands for the accounts of a PC: ‹login›, ‹logout›, ‹lock›, ‹passwd›, ‹useradd›, ‹userdel›, ‹usermod›, ‹users›, ‹groupadd›, ‹groupdel›, ‹audit›, ‹fido›, ‹totp› and ‹piv›. For the rights of a file: ‹chmod›, ‹chgrp› and ‹chown›. For overprotected data: ‹protect› and ‹unprotect›.", "Commandes des comptes d’un PC : ‹login›, ‹logout›, ‹lock›, ‹passwd›, ‹useradd›, ‹userdel›, ‹usermod›, ‹users›, ‹groupadd›, ‹groupdel›, ‹audit›, ‹fido›, ‹totp› et ‹piv›. Droits d’un fichier : ‹chmod›, ‹chgrp› et ‹chown›. Données surprotégées : ‹protect› et ‹unprotect›.")),
+            P(t("Commands for the accounts of a PC: ‹login›, ‹logout›, ‹lock›, ‹passwd›, ‹useradd›, ‹userdel›, ‹usermod›, ‹users›, ‹groupadd›, ‹groupdel›, ‹audit›, ‹fido›, ‹totp›, ‹piv› and ‹usb›. For the rights of a file: ‹chmod›, ‹chgrp› and ‹chown›. For overprotected data: ‹protect› and ‹unprotect›.", "Commandes des comptes d’un PC : ‹login›, ‹logout›, ‹lock›, ‹passwd›, ‹useradd›, ‹userdel›, ‹usermod›, ‹users›, ‹groupadd›, ‹groupdel›, ‹audit›, ‹fido›, ‹totp›, ‹piv› et ‹usb›. Droits d’un fichier : ‹chmod›, ‹chgrp› et ‹chown›. Données surprotégées : ‹protect› et ‹unprotect›.")),
         ],
         topics: &[],
         rights: t("The commands have the rights of the session.", "Les commandes ont les droits de la session."),
@@ -842,6 +842,26 @@ pub static PAGES: &[Page] = &[
         limits: t("Only keys that also have FIDO2, such as a YubiKey 5: a separate card reader is not opened. The PIN and the secret of the card travel unencrypted on the USB cable, unlike FIDO2: fido(1) is the safer choice. A blocked card is unblocked on another computer. The recovery code does not unlock the screen.", "Seulement les clés qui ont aussi FIDO2, comme une YubiKey 5 : un lecteur de cartes séparé n’est pas ouvert. Le code PIN et le secret de la carte passent en clair sur le câble USB, contrairement à FIDO2 : fido(1) est le choix le plus sûr. Une carte bloquée se débloque sur un autre ordinateur. Le code de secours ne rouvre pas un écran verrouillé."),
     },
     Page {
+        name: "usb", provider: "shell",
+        summary: t("block the USB ports of this PC", "bloquer les ports USB de ce PC"),
+        synopsis: t("usb\nusb --block [⟨name⟩]\nusb --unblock [⟨name⟩]", "usb\nusb --block [⟨nom⟩]\nusb --unblock [⟨nom⟩]"),
+        body: &[
+            P(t("‹usb› says whether the USB ports are blocked for your account or for the whole server. While they are, a new USB device is turned away without a question: no program can use it, and ‹Ctrl+O› does not let it in.", "‹usb› dit si les ports USB sont bloqués pour ton compte ou pour tout le serveur. Tant qu’ils le sont, un nouvel appareil USB est écarté sans question : aucun programme ne peut s’en servir, et ‹Ctrl+O› ne le fait pas entrer.")),
+            P(OPTIONS),
+            List(&[
+                (t("-b, --block [⟨name⟩]", "-b, --block [⟨nom⟩]"), t("Block the ports during the sessions of ⟨name⟩. Without a name, block them for everyone, login screen included.", "Bloquer les ports pendant les sessions de ⟨nom⟩. Sans nom, les bloquer pour tout le monde, écran de connexion compris.")),
+                (t("-u, --unblock [⟨name⟩]", "-u, --unblock [⟨nom⟩]"), t("Open them again, after your password and your second proof. A device already plugged in must be plugged in again.", "Les rouvrir, après ton mot de passe et ta seconde preuve. Un appareil déjà branché est à rebrancher.")),
+            ]),
+            P(t("What you need to log in stays allowed: the keyboards plugged in when the PC started, your security key and the USB key the PC started from.", "Ce qui sert à te connecter reste admis : les claviers branchés au démarrage du PC, ta clé de sécurité et la clé USB qui a démarré le PC.")),
+        ],
+        topics: &[],
+        rights: t("An open session. ‹--block› and ‹--unblock› need an administrator.", "Une session ouverte. ‹--block› et ‹--unblock› demandent un administrateur."),
+        status: Usual(RIEN),
+        examples: &[(t("Block the ports of the whole server:", "Bloquer les ports de tout le serveur :"), t("usb --block", "usb --block")),
+            (t("Block them only for ⟨lea⟩:", "Les bloquer seulement pour ⟨lea⟩ :"), t("usb --block lea", "usb --block lea"))],
+        limits: t("The setting is kept with the accounts on the USB key, and read when that key is opened, a few seconds after the start. A USB keyboard unplugged while the ports are blocked needs a restart of the PC. The ports are blocked in NovaOS only: they still give power, and another system started on this PC does not know the setting.", "Le réglage est gardé avec les comptes sur la clé USB, et lu quand cette clé s’ouvre, quelques secondes après le démarrage. Un clavier USB débranché pendant le blocage demande de redémarrer le PC. Les ports sont bloqués dans NovaOS seulement : ils donnent encore du courant, et un autre système démarré sur ce PC ne connaît pas ce réglage."),
+    },
+    Page {
         name: "protect", provider: "shell",
         summary: t("overprotect a file or a directory", "surprotéger un fichier ou un dossier"),
         synopsis: t("protect [--] ⟨file⟩\nprotect --duration [⟨minutes⟩ | ‹default›]", "protect [--] ⟨fichier⟩\nprotect --duration [⟨minutes⟩ | ‹default›]"),
@@ -972,7 +992,7 @@ pub static PAGES: &[Page] = &[
         synopsis: s("‹crond› -h | -V"),
         body: &[
             P(t("‹cron› starts with the PC. Every minute, it looks for the jobs that are due in the tables written with crontab(1). There is nothing to start or reload: a changed table counts at once.", "‹cron› démarre avec le PC. Chaque minute, il cherche les tâches à lancer dans les tables écrites avec crontab(1). Il n’y a rien à démarrer ni à recharger : une table modifiée compte aussitôt.")),
-            P(t("Jobs run even when nobody is logged in, as soon as the USB key has been opened once with Ctrl+O. A job that was due while the PC was off is skipped.", "Les tâches passent même sans personne de connecté, dès que la clé USB a été ouverte une fois avec Ctrl+O. Une tâche dont l’heure est passée PC éteint est sautée.")),
+            P(t("Jobs run even when nobody is logged in, as soon as the USB key the PC started from is open. A job that was due while the PC was off is skipped.", "Les tâches passent même sans personne de connecté, dès que la clé USB de démarrage est ouverte. Une tâche dont l’heure est passée PC éteint est sautée.")),
             P(t("Before each job, NovaOS checks that its account still exists and is not suspended, and takes the rights the account has at that moment. A refusal is written in the log.", "Avant chaque tâche, NovaOS vérifie que son compte existe encore et n’est pas suspendu, et prend les droits qu’il a à ce moment. Un refus est écrit dans le journal.")),
             P(t("The log of each account is ⟨/var/log/cron/name⟩, which only that account can read. At 64 KiB it becomes ⟨name.1⟩. Its lines hold the date, the number of the process, the account, then:", "Le journal de chaque compte est ⟨/var/log/cron/nom⟩, que lui seul peut lire. À 64 Kio, il devient ⟨nom.1⟩. Ses lignes portent la date, le numéro du processus, le compte, puis :")),
             List(&[
