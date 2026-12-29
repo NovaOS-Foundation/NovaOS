@@ -2,7 +2,7 @@
 
 **Required before v0.30.0 by project decision of 4 December 2026.** Qualify cryptographic agility, ML-KEM-768 with X25519, ML-DSA-65, hybrid ML-DSA-65 and Ed25519 signatures on executables and updates, hybrid SSH and TLS 1.3, post-quantum certificates and downgrade rejection. Integrate NovaAuth and NovaKeyStore. Preserve FIDO2, PIV and YubiKey. Follow FIPS 203, 204 and 205 as applicable. Use reviewed libraries and check protocol standards and registries before freezing identifiers. Prepare Secure Boot migration. Fully post-quantum Secure Boot follows v0.30.0. Implementation awaits review approval. PCIe Ethernet was the v0.25.0 priority. Since 25 December 2026, a trial on a real PC no longer conditions its closure. [Audit FR](cryptographie/README.md) · [EN](cryptographie/README.en.md)
 
-**Binding decision, 4 December 2026.** Native PCIe Ethernet was to be qualified first for v0.25.0. On 25 December 2026 Théo replaced that condition: v0.25 closes on networking exercised under QEMU, with no new trial on a PC. Ethernet on a real PC is still required. USB-A/C Ethernet, internal PCIe and CNVi Wi-Fi, iPhone and Android USB tethering, security and concurrent interface selection and failover are also required before v0.30.0. See [dependencies and acceptance tests](connectivite.en.md).
+**Binding decision, 4 December 2026.** Native PCIe Ethernet was to be qualified first for v0.25.0. On 25 December 2026 Théo replaced that condition: v0.25 closes on networking exercised under QEMU, with no new trial on a PC. Ethernet on a real PC is still required. USB-A/C Ethernet, security and concurrent interface selection and failover are also required before v0.30.0. On 29 December 2026 Théo moved internal PCIe and CNVi Wi-Fi and iPhone and Android USB tethering: they are required between the pre-stable and the first stable release. See [dependencies and acceptance tests](connectivite.en.md).
 
 **Project owner decision, 28 November 2026. Functional scope frozen.** v0.30.0 must install natively on physical hardware, support daily operation of a complete server and native development, and build NovaOS from inside NovaOS. The first stable release will receive its version and date after qualification and feedback from daily use of the pre-stable release. Published revisions retain their original evidence. [Français](jalon-prestable.md) · [Official roadmap](proposition.md) · [Decision register](decisions.md)
 
@@ -10,19 +10,38 @@ As of 30 November 2026, T1–T6 is integrated for the experimental NovaFS P9 pro
 
 ## Release order
 
-**Théo's decisions, 18, 22 and 25 December 2026.** v0.25 closes on networking under QEMU. Then come v0.26 (USB), v0.24.1 to v0.24.3, and v0.27 (networking). v0.24.0 remains open. Earlier documents keep the old numbers: v0.26.x became v0.27.x, v0.27.x became v0.28.x, v0.28.x became v0.29.x, the v0.29.x candidate became v0.31.x and the v0.30.0 pre-stable became v0.32.0. Contents are unchanged. QEMU qualification is not physical qualification.
+**Théo's decisions, 18 to 29 December 2026.** v0.25 closes on networking under QEMU. Then come v0.26 (USB), v0.24.1 to v0.24.3, and v0.27 (networking). Phases 0.24.0 to 0.24.3 shipped on 27 December 2026 and the closure of 0.24 is in progress. Earlier documents keep the old numbers: v0.26.x became v0.27.x, v0.27.x became v0.28.x, v0.28.x became v0.29.x, the v0.29.x candidate became v0.31.x and the v0.30.0 pre-stable became v0.32.0. Contents are unchanged, apart from the additions of 29 December 2026 below and the move of Wi-Fi and tethering. QEMU qualification is not physical qualification.
 
 | Release | Content |
 |---|---|
 | v0.26.0 | Full USB xHCI stack, hubs and hot-plug. USB mouse excluded. |
 | v0.26.1 | USB mass storage, BOT then UAS. Logs on the boot stick. |
-| v0.24.1, v0.24.2, v0.24.3 | Continuation of v0.24.0. |
+| v0.24.1, v0.24.2, v0.24.3 | Continuation of v0.24.0. Shipped in v0.26.6 to v0.26.8. |
+| Before v0.27.0 | Closure of 0.24, then the hardening and backup work listed below. |
 | v0.27.0 to v0.29.2 | Networking, SDK, application and distribution lots, formerly v0.26.0 to v0.28.2. Also takes the PC Ethernet trials [deferred from v0.25](../cloture-v0.25.0.en.md#deferred-to-v027). |
 | v0.30.0 | AHCI/SATA, read then write, with NovaFS. |
 | v0.30.1 | USB Ethernet, CDC-ECM/NCM then AX88179. |
 | v0.30.2 | Remaining physical qualifications, including NVMe on a real SSD. |
 | v0.31.x | Integrated candidate, formerly v0.29.x. |
 | v0.32.0 | First autonomous pre-stable, formerly v0.30.0. |
+
+### Order of 29 December 2026
+
+Accepted by Théo, one work item at a time and with no dates. It approves neither PC trials nor releases.
+
+| When | Added work |
+|---|---|
+| Now | Close 0.24: rerun the general tests on v0.26.11, exercise storage failures, fix defects, write the closure record. In progress. |
+| Before v0.27.0 | USB fuzzing. Randomised memory addresses for programs. Backup and restore of accounts and files with their rights. Accounts kept from one release to the next. |
+| v0.27.0 | Network fuzzing while the stack is built. Network card and USB exercised together. Clock and grouped wait APIs. |
+| v0.27.1 | Several parallel sessions, shipped with SSH. Key custody by NovaKeyStore. Sender identity and quota APIs. |
+| v0.28 or v0.29 | API to launch a program with chosen rights. |
+| v0.29.0 | ACLs, ahead of NFS file sharing. |
+| Before v0.32.0 | Accounts, encrypted files and scheduled tasks on AArch64. Per-account quota. Tests with 4,096-byte sectors. Shared memory, and floating point and threads APIs. |
+
+These seven APIs are general purpose. The graphical interface will build on them and stays after v0.32.0.
+
+**Required between the pre-stable and the first stable release, exact place to be set:** Wi-Fi and iPhone and Android tethering, full SSD encryption, processor microcode, tracking of known vulnerabilities, file and disk fuzzing, an outside expert review, disk health, long runs with power cuts, and power management.
 
 ## Critical path and exit evidence
 
@@ -38,7 +57,7 @@ Native tools depend on the native contracts. Physical installation and server qu
 
 ## Scope control, risk and technical debt
 
-By default new features enter the backlog **after the future first stable release**. Previously approved deferrals retain their own schedule. Extended POSIX/Linux, Darwin and Win32 compatibility were specifically planned **after v0.30.0** in successive releases. On 27 December 2026, Théo dropped direct Linux compatibility in favour of the hypervisor; Darwin and Win32 compatibility remains to be confirmed. The order now in force is: `vi` rebuilt from a light Vim, graphical interface and USB mouse, first stable release, CPython, hypervisor, then macOS and Windows if confirmed. [Roadmap, in French](../../../README.md#feuille-de-route). The documentary inventory can progress independently. Each change to the freeze needs a scope classification, cost, dependencies, impact on evidence and an owner decision. Fixes and qualification work needed to meet frozen requirements retain their priority.
+By default new features enter the backlog **after the future first stable release**. Previously approved deferrals retain their own schedule. Extended POSIX/Linux, Darwin and Win32 compatibility were specifically planned **after v0.30.0** in successive releases. On 27 December 2026, Théo dropped direct Linux compatibility in favour of the hypervisor; Darwin and Win32 compatibility remains to be confirmed. The order now in force is: `vi` rebuilt from a light Vim, graphical interface and USB mouse (with Rust windowed applications: egui on NovaWM, then winit), first stable release, CPython, hypervisor, then macOS and Windows if confirmed. [Roadmap, in French](../../../README.md#feuille-de-route). The documentary inventory can progress independently. Each change to the freeze needs a scope classification, cost, dependencies, impact on evidence and an owner decision. Fixes and qualification work needed to meet frozen requirements retain their priority.
 
 | ID | Owner | Signal and closure evidence | Status |
 |---|---|---|---|

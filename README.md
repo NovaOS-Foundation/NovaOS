@@ -145,25 +145,52 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 | v0.26.9 | Connexion renforcée : clé FIDO2, codes à 6 chiffres, carte à puce PIV | Demandes du 27 décembre 2026. Un administrateur peut exiger une méthode. Retirer la clé verrouille l’écran. Essai concluant sur le Dynabook et le MSI le 28 décembre 2026. |
 | v0.26.10 | Écran de connexion, ports USB bloqués, verrouillage automatique | Demandes du 27 décembre 2026. Plus de session sans compte. Blocage par compte ou pour tout le serveur. Attente après des mots de passe faux gardée à l’arrêt. |
 | v0.26.11 | Une interruption par carte sur chaque unité VT-d | Préalable au réseau. Essai concluant sur le Dynabook et le MSI le 29 décembre 2026. |
-| v0.27.0 à v0.29.2 | Lots réseau, SDK, applications et distribution, ex-v0.26.0 à v0.28.2 | Contenu et ordre inchangés. Reprend aussi les essais Ethernet sur PC reportés à la [clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md#reporté-à-la-v027). |
+| Avant la v0.27.0 | Clôture de la 0.24, puis durcissement et sauvegarde | [Ordre du 29 décembre 2026](#ordre-du-29-décembre-2026). Numéros attribués au lancement. |
+| v0.27.0 à v0.29.2 | Lots réseau, SDK, applications et distribution, ex-v0.26.0 à v0.28.2 | Contenu et ordre inchangés, avec les ajouts du [29 décembre 2026](#ordre-du-29-décembre-2026). Reprend aussi les essais Ethernet sur PC reportés à la [clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md#reporté-à-la-v027). |
 | v0.30.0 | AHCI/SATA, lecture puis écriture, avec NovaFS | Relais AHCI de v0.25.0. Qualification QEMU. |
 | v0.30.1 | Ethernet USB, CDC-ECM/NCM puis AX88179 | Socle réseau de v0.25.0, v0.26.0 et la pile réseau commune. |
 | v0.30.2 | Qualifications physiques restantes, dont NVMe sur un vrai SSD | Admission D1–D5 et protection DMA de v0.25.3. Chaque essai actif exige sa propre autorisation MOA/MOE. A8 physique reste fermé. |
 | v0.31.0 à v0.31.x | Candidat intégré, ex-v0.29.x | Contenu inchangé. |
-| v0.32.0 | Première pré-stable autonome, ex-v0.30.0 | Périmètre gelé inchangé. |
+| v0.32.0 | Première pré-stable autonome, ex-v0.30.0 | Périmètre gelé, sauf le Wi-Fi et le partage de connexion, déplacés après elle le 29 décembre 2026. |
 
-**Après la pré-stable v0.32.0 · ordre accepté par Théo le 27 décembre 2026.** Aucune date n’est fixée. Chaque étape reçoit son numéro à son lancement.
+### Ordre du 29 décembre 2026
+
+Ordre accepté par Théo, un seul chantier à la fois et sans date. Il ne vaut accord ni pour un essai sur PC ni pour une publication.
+
+| Quand | Travail ajouté |
+|---|---|
+| Maintenant | Clore la 0.24 : essais généraux rejoués sur la v0.26.11, essais de pannes de stockage, corrections, dossier de clôture. En cours. |
+| Avant la v0.27.0 | Fuzzing de l’USB. Adresses mémoire aléatoires pour les programmes. Sauvegarde et restauration des comptes et des fichiers avec leurs droits. Comptes conservés d’une version à l’autre. |
+| v0.27.0 | Fuzzing du réseau pendant sa construction. Carte réseau et USB essayés ensemble. API d’horloge et d’attente groupée. |
+| v0.27.1 | Plusieurs sessions en parallèle, livrées avec SSH. Garde des clés par NovaKeyStore. API d’identité de l’émetteur et de quotas. |
+| v0.28 ou v0.29 | API de lancement d’un programme avec des droits choisis. |
+| v0.29.0 | ACL, avant le partage de fichiers NFS. |
+| Avant la v0.32.0 | Comptes, fichiers chiffrés et tâches planifiées sur AArch64. Quota par compte. Essais en secteurs de 4 096 octets. API de mémoire partagée, de virgule flottante et de threads. |
+
+Les sept API ci-dessus sont générales. L’interface graphique s’appuiera dessus et reste après la v0.32.0.
+
+### Après la pré-stable
+
+**Après la pré-stable v0.32.0 · ordre accepté par Théo le 27 décembre 2026, complété le 29.** Aucune date n’est fixée. Chaque étape reçoit son numéro à son lancement.
 
 1. `vi`, refait à partir d’une version légère de Vim.
-2. Interface graphique et souris USB : affichage et carte graphique (NovaGPU), fenêtres (NovaWM), boutons et menus (NovaUI), bureau et applications.
+2. Interface graphique et souris USB : affichage et carte graphique (NovaGPU), fenêtres (NovaWM), boutons et menus (NovaUI), bureau et applications. Applications Rust avec fenêtres : egui sur NovaWM, puis winit pour accueillir les applications existantes.
 3. Première version stable, après une période d’usage quotidien.
 4. Python (CPython).
 5. Hyperviseur, pour faire tourner un autre système, comme Linux, dans NovaOS.
 6. Compatibilité macOS et Windows, à confirmer : l’hyperviseur pourrait la remplacer aussi.
 
-Le Bluetooth vient après la première version stable, sur décision de Théo du 27 décembre 2026.
+**Exigés entre la pré-stable et la première version stable, place exacte à fixer :**
+
+- **Wi-Fi et partage de connexion par iPhone et Android.** Décision de Théo du 29 décembre 2026. Ils étaient exigés avant la pré-stable.
+- **Sécurité.** Chiffrement de tout le SSD, microcode du processeur, suivi des failles connues, fuzzing des fichiers et des disques, relecture par un expert extérieur.
+- **Fiabilité et énergie.** Santé des disques, essais longs avec coupures de courant, gestion de l’énergie du processeur puis du reste du PC.
+
+Le Bluetooth vient après la première version stable, sur décision de Théo du 27 décembre 2026. Viennent aussi après elle la mise en veille, l’hibernation, le son et un navigateur.
 
 **La compatibilité Linux directe est abandonnée**, sur décision de Théo du 27 décembre 2026. Les applications Linux tourneront dans l’hyperviseur. Les outils recompilés pour NovaOS, prévus avant la pré-stable, ne sont pas concernés.
+
+### Exigences et décisions détaillées
 
 **xHCI physique.** Sur le vrai matériel, le contrôleur xHCI fait du DMA. Son usage physique demande la même admission que l’I219 : protection DMA permanente de v0.25.3 et garanties équivalentes à D1–D5, dont la préservation du NVMe qui partage l’unité VT-d. Il exige en plus une autorisation d’essai actif. A8 reste fermé aujourd’hui. Sous QEMU, aucune admission matérielle n’est requise. Le verrou commun et les contrôles des magasins inactifs s’appliquent.
 
@@ -171,7 +198,7 @@ Le Bluetooth vient après la première version stable, sur décision de Théo du
 
 **Cryptographie obligatoire avant v0.30.0 · décision MOA du 4 décembre 2026.** Qualifier l'agilité cryptographique, ML-KEM-768 avec X25519, ML-DSA-65, les signatures hybrides ML-DSA-65 et Ed25519 des exécutables et mises à jour, SSH et TLS 1.3 hybrides, les certificats post-quantiques et le refus des rétrogradations. Intégrer NovaAuth et NovaKeyStore, préserver FIDO2, PIV et YubiKey. Respecter FIPS 203, 204 et 205 selon la primitive. Employer des bibliothèques éprouvées. Vérifier les normes et registres SSH et TLS avant de figer les identifiants. Préparer la migration Secure Boot. Le Secure Boot entièrement post-quantique est reporté après v0.30.0. La refonte attend la validation MOE de l'audit. Ethernet PCIe était prioritaire pour v0.25.0. Depuis le 25 décembre 2026, son essai sur un vrai PC n'en conditionne plus la clôture. [Audit FR](novaOS/docs/reconciliation-v0300/cryptographie/README.md) · [EN](novaOS/docs/reconciliation-v0300/cryptographie/README.en.md)
 
-**Connectivité obligatoire avant v0.30.0.** Le 4 décembre 2026, la qualification Ethernet PCIe native était prioritaire pour clore v0.25.0. Le 25 décembre 2026, Théo a remplacé cette condition : la v0.25 se clôt sur le réseau essayé sous QEMU, sans nouvel essai sur PC. L'Ethernet sur un vrai PC reste exigé avant la pré-stable. Qualifier aussi Ethernet USB-A et USB-C, Wi-Fi interne PCIe et Intel CNVi avec WPA2/WPA3, partage USB Android et iPhone avec appairage iPhone sécurisé. Mutualiser le gestionnaire USB natif et xHCI, la découverte dynamique et la sélection automatique de pilotes par famille en Ring 3 avec confinement DMA/IRQ. Utiliser une pile commune IPv4/IPv6, DHCP, DNS, TCP, UDP et pare-feu. Gérer plusieurs interfaces simultanées, leur sélection automatique ou manuelle et le basculement. Documenter dépendances, protocoles et licences des firmwares par variante. Toute activation physique reste soumise à une autorisation distincte. [Dépendances et preuves](novaOS/docs/reconciliation-v0300/connectivite.md) · [English](novaOS/docs/reconciliation-v0300/connectivite.en.md)
+**Connectivité obligatoire avant v0.30.0.** Le 4 décembre 2026, la qualification Ethernet PCIe native était prioritaire pour clore v0.25.0. Le 25 décembre 2026, Théo a remplacé cette condition : la v0.25 se clôt sur le réseau essayé sous QEMU, sans nouvel essai sur PC. L'Ethernet sur un vrai PC reste exigé avant la pré-stable. Qualifier aussi Ethernet USB-A et USB-C. Le 29 décembre 2026, Théo a déplacé le Wi-Fi interne PCIe et Intel CNVi avec WPA2/WPA3 et le partage USB Android et iPhone avec appairage iPhone sécurisé : exigés avant la première version stable, et non plus avant la pré-stable. Mutualiser le gestionnaire USB natif et xHCI, la découverte dynamique et la sélection automatique de pilotes par famille en Ring 3 avec confinement DMA/IRQ. Utiliser une pile commune IPv4/IPv6, DHCP, DNS, TCP, UDP et pare-feu. Gérer plusieurs interfaces simultanées, leur sélection automatique ou manuelle et le basculement. Documenter dépendances, protocoles et licences des firmwares par variante. Toute activation physique reste soumise à une autorisation distincte. [Dépendances et preuves](novaOS/docs/reconciliation-v0300/connectivite.md) · [English](novaOS/docs/reconciliation-v0300/connectivite.en.md)
 
 **Socle réseau v0.25.0.** La configuration des interfaces, le routage et les ports éphémères (`2fa57e61`), puis DHCP et DNS (`48f4367c`), ont rejoint `main` après IPv4/IPv6, ARP/NDP, ICMP, UDP et TCP. Leur qualification en laboratoire sert de base aux pilotes physiques. [Résultats réseau](novaOS/docs/validation/dhcp-dns/README.md) · [Priorités historiques après T6](novaOS/docs/reconciliation-v0300/priorites-apres-t6.md) · [Critères à atteindre](novaOS/docs/reconciliation-v0300/connectivite.md)
 

@@ -10,7 +10,11 @@
 | 18 décembre | La pile USB et le stockage USB passent en v0.26.0 et v0.26.1. Les versions suivantes sont décalées, la pré-stable devient v0.32.0. | [Versions fixées](proposition.md#stockage-et-usb--versions-fixées-le-18-décembre-2026) |
 | 22 décembre | La souris USB sort de la v0.26. | Sans numéro pour l'instant. |
 | 25 décembre | La v0.25 se clôt sur le réseau essayé sous QEMU, sans nouvel essai sur PC. | [Dossier de clôture](../cloture-v0.25.0.md) |
-| 25 décembre | Ordre : v0.26 (USB), puis v0.24.1, v0.24.2 et v0.24.3, puis v0.27 (réseau). | La v0.24.0 reste ouverte. |
+| 25 décembre | Ordre : v0.26 (USB), puis v0.24.1, v0.24.2 et v0.24.3, puis v0.27 (réseau). | Phases 0.24.0 à 0.24.3 livrées le 27 décembre. Clôture en cours. |
+| 27 décembre | Ordre après la pré-stable : `vi`, interface graphique et souris USB, première version stable, Python, hyperviseur. Compatibilité Linux directe abandonnée. | [Ordre en vigueur](../../../README.md#feuille-de-route) |
+| 29 décembre | Clore la 0.24, puis durcir l'USB et protéger les données avant la v0.27. SSH livré avec plusieurs sessions en parallèle. Sept API générales avant la v0.32.0. | [Ordre du 29 décembre](../../../README.md#ordre-du-29-décembre-2026) |
+| 29 décembre | Le Wi-Fi fait partie de la première version stable, avec le partage de connexion par iPhone et Android. | Ils ne conditionnent plus la pré-stable. [Connectivité](connectivite.md) |
+| 29 décembre | Applications graphiques en Rust : egui sur NovaWM, puis winit. | Avec l'interface graphique, après la v0.32.0. |
 
 ## Rapprochement du 30 novembre 2026
 
