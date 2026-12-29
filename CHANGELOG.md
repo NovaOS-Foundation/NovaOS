@@ -1,5 +1,14 @@
 # Journal des versions
 
+## NovaOS v0.26.12 — pannes de stockage, et clôture de la 0.24
+
+[Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.12.md) · [English](novaOS/docs/essais-v0.26.12.en.md) · [Dossier de clôture de la 0.24](novaOS/docs/cloture-v0.24.0.md)
+
+- **Un `protect` interrompu ne rend plus illisible le fichier suivant.** Avant, le fichier créé ensuite, même par un autre compte, héritait de ses droits.
+- **Une clé pleine reste utilisable** : `ls` et `cat` marchent, la session s’ouvre, et retirer un fichier rend la place.
+- **Retirer la clé plusieurs fois sans redémarrer ne bloque plus les programmes.** Avant, plus rien ne se lançait après cinq retraits environ.
+- **Limite.** Sur une clé tout à fait pleine, un compte neuf ne peut pas avoir son dossier : sa session reste en mémoire.
+
 ## NovaOS v0.26.11 — une interruption par carte
 
 [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.11.md) · [English](novaOS/docs/essais-v0.26.11.en.md) · [Protection DMA permanente](novaOS/docs/protection-dma-permanente.md)

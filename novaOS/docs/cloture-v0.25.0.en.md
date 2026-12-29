@@ -71,4 +71,4 @@ These trials took place from 23 to 25 December 2026 and were validated by Théo:
 - Leaving the firmware: at most 73 ms without proven protection.
 - SSD integrity: NovaOS does not write to it, but no before-and-after comparison was made.
 
-The release order is in the [pre-stable milestone](reconciliation-v0300/jalon-prestable.en.md#release-order). v0.24.0 remains open.
+The release order is in the [pre-stable milestone](reconciliation-v0300/jalon-prestable.en.md#release-order). v0.24.0 was still open at that date: see its [closure file](cloture-v0.24.0.en.md).

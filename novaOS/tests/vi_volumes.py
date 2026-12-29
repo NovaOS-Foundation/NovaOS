@@ -62,7 +62,8 @@ def trial(arch, folder):
             insert, _ = command("é", f"{name} [modifié] 1:2")
             remove, _ = command("\x08", f"{name} [enregistré] 1:1")
             command("X\x1b", f"vi [NORMAL] {name} [modifié] 1:1")
-            nav, _ = command("G", f"{name} [modifié] {n//128+1}:1")
+            # Un grand fichier, lu par parties, garde une ligne vide après la dernière.
+            nav, _ = command("G", f"{name} [modifié] {n//128 + (n > 8192)}:1")
             command("gg", f"{name} [modifié] 1:1")
             command("x", f"{name} [enregistré] 1:1")
             command("u", f"{name} [modifié] 1:1")

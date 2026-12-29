@@ -84,6 +84,8 @@ def accueil(ouvrir):
     m.pret()
     # Clé retirée : seule l'alimentation reste, et Entrée ne la choisit pas toute seule.
     m.taper("theo")
+    # Rebranchée dans les cinq secondes du démarrage, la clé s'ouvrirait sans rien demander.
+    time.sleep(8)
     m.qmp("device_del", id="demarrage")
     m.attendre(r"^Clé de démarrage absente\n.*\n\n\n\n\n  Éteindre\n  Redémarrer\n", 30)
     m.taper("\n")

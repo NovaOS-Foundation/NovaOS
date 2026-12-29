@@ -174,12 +174,13 @@ def trial(arch, sector, folder):
         with image.open("rb") as raw:
             return subprocess.check_output([HOST, cmd, "1024", str(sector), *args], stdin=raw)
 
+    # Depuis la 0.26.8, vi termine la dernière ligne de ce qu'il enregistre.
     expected = {"/frontiere": FRONTIERE, "/tronque": FRONTIERE[:-1], "/nul": b"a\0b",
-                "/source": "premier\r\néYté\nfin".encode(), "/d/copie": "premier\r\néYté\nfin".encode(),
+                "/source": "premier\r\néYté\nfin\n".encode(), "/d/copie": "premier\r\néYté\nfin\n".encode(),
                 "/occupe": b"protege", "/vide": b"", "/long": b"L"*8192,
-                "/d/long-copie": b"L"*8192+b"X", "/neuf": b"",
+                "/d/long-copie": b"L"*8192+b"X\n", "/neuf": b"",
                 "/d/script.nsh": script.encode(), "/vi-essai.nsh": b"tiers\n",
-                "/d/repris": b"revu", "/historique": "été!Z".encode(), "/touches": b"haut\nAB", "/fleches": b"1X2\n34Z"}
+                "/d/repris": b"revu\n", "/historique": "été!Z\n".encode(), "/touches": b"haut\nAB\n", "/fleches": b"1X2\n34Z\n"}
     def verify_bytes():
         host("verify", fs, lv)
         slots = re.findall(r"slot=(\d+) génération=(\d+)".encode(), host("inspect"))

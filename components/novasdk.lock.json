@@ -3,7 +3,7 @@
   "current_sha256": "649bdae6ff242b1a0ef2d3d2854464639455c26c7018046a6c947b331d3270fe",
   "dependencies": {
     "novacoreutils.lock.json": "4d54b5b0ef2fcbe0881de178cd4fca254d8290b46fb08a8690afc3424899d239",
-    "novafs.lock.json": "f9a0c32915b7892b8b49c850c306c8d0d2c06aedee1332e291045f3b8505feec"
+    "novafs.lock.json": "957663708b13050f2ac1f93aefb7a5f0eb2714dd4169344355ed3a92edce6ef5"
   },
   "files": {
     "components/libraries/vi_wire.rs": {

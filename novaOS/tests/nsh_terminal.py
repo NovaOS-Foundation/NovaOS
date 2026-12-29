@@ -64,7 +64,7 @@ def trial(arch, sector, folder):
         term.until(b"nsh> ")
         check(b"clear", b"\x1b[2J\x1b[H")
         send(b"help\n")
-        term.until(b"top touch true")
+        term.until(b"top totp touch true")
         term.until(b"nsh> ")
         send(b"ps\n")
         snapshot = term.until(b"nsh> ")

@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: MIT
 """Clé USB de démarrage du PC : partitions NOVAOS, NOVALOGS, NOVACOMPTES et NOVAFICHIERS.
 
-Usage : cle.py ISO_x86_64 IMAGE_NEUVE
+Usage : cle.py ISO_x86_64 IMAGE_NEUVE [MIO [LIBRES]]
+
+Pour les essais seulement. MIO : taille du volume des fichiers, 64 sinon, de 8 à 256.
+LIBRES : volume rempli d'avance, à ce nombre de pages de 4 Kio près.
 
 L'ISO vient de `scripts/iso.sh` ; ses fichiers de démarrage scellés sont repris à
 l'octet près. NOVALOGS a le format de la phase 6C : huit dossiers BOOT de fichiers
@@ -36,6 +39,7 @@ EMPLACEMENT = 256 * 1024
 # Aligné sur 1 Mio. NovaOS accepte de 8 à 256 Mio.
 FICHIERS = -(-(COMPTES + 2 * EMPLACEMENT // S) // (support.MIO // S)) * (support.MIO // S)
 FICHIERS_MIO = 64
+LIBRES = []
 TOTAL = FICHIERS + (FICHIERS_MIO + 1) * support.MIO // S
 TYPE_FICHIERS = uuid.UUID("5c1d8a77-0f3e-4b62-9a40-6e6f76616663")
 TYPE_COMPTES = uuid.UUID("9f0c6d2e-51b7-4c3a-8e14-6e6f76616370")
@@ -57,7 +61,7 @@ def fichiers_vierges(disque):
         # Hors de novaOS : sa configuration de cargo vise le noyau.
         env = {"CARGO_TARGET_DIR": t, **os.environ}
         volume = subprocess.run(["cargo", "run", "--quiet", "--release", "--locked", "--manifest-path", str(ICI / "volume/Cargo.toml"), "--",
-                                 disque.hex(), str(FICHIERS_MIO * 256)], cwd=t, env=env, check=True, stdout=subprocess.PIPE).stdout
+                                 disque.hex(), str(FICHIERS_MIO * 256), *LIBRES], cwd=t, env=env, check=True, stdout=subprocess.PIPE).stdout
     support.require(len(volume) == FICHIERS_MIO * support.MIO, "Volume des fichiers incomplet")
     return volume
 
@@ -138,8 +142,12 @@ def composer(iso):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if not 3 <= len(sys.argv) <= 5 or not all(n.isdecimal() for n in sys.argv[3:]):
         sys.exit(__doc__)
+    if sys.argv[3:]:
+        FICHIERS_MIO, LIBRES = int(sys.argv[3]), sys.argv[4:]
+        support.require(8 <= FICHIERS_MIO <= 256, "Volume des fichiers hors limites")
+        TOTAL = FICHIERS + (FICHIERS_MIO + 1) * support.MIO // S
     image = composer(Path(sys.argv[1]))
     with open(sys.argv[2], "xb") as f:
         f.write(image)

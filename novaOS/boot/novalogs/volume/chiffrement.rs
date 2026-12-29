@@ -51,6 +51,8 @@ const LEA_NEUVE: Compte = Compte(20, "lea", true);
 fn ouvrir(d: Disque, c: Compte) -> Result<(Fs, Droits, u64)> {
     let mut fs = Engine::mount_current(d, IDS, Mode::ReadWrite)?;
     fs.set_clock(Arc::new(Fixe));
+    // Comme le service : de quoi lancer des programmes sur un volume plein.
+    fs.reserve_directory_admission();
     let id = c.0 % 10 + u8::from(c.0 == 20) * 2;
     let moi = Personne::neuve([id; 16], c.1.as_bytes()).unwrap();
     let qui = Identite { moi, administrateur: id == 1, groupes: vec![Personne::neuve([id + 50; 16], c.1.as_bytes()).unwrap()] };
@@ -449,4 +451,156 @@ fn temporaires_chiffres_pour_la_session_seule() {
         let cle = droits::cle(Some(d), true, fs, id).unwrap();
         assert!(coffre::lire(fs, cle.as_ref(), id, 0, 99, false).is_err());
     });
+}
+
+/// Volume rempli jusqu'au dernier bloc, puis à chaque niveau proche : un refus dit « plus de
+/// place », ne laisse rien d'à moitié fait, et la place se reprend toujours.
+#[test]
+fn volume_presque_plein() {
+    fn remplir(fs: &mut Fs, d: &mut Droits, chez: u64) -> u64 {
+        let id = droits::creer(Some(d), fs, chez, "lest", Kind::File).unwrap().id;
+        let (mut de, mut pas) = (0, 65536);
+        loop {
+            match fs.prepare_write_id(id, de, &vec![7; pas]).and_then(|w| w.commit().map(|_| ())) {
+                Ok(()) => de += pas as u64,
+                Err(Error::NoSpace) if pas == 4096 => return de,
+                Err(Error::NoSpace) => pas /= 2,
+                Err(e) => panic!("remplissage : {e:?}"),
+            }
+        }
+    }
+    let depart = session(vierge(), LEA, |fs, d, chez| {
+        poser(fs, d, chez, "note", SECRET).unwrap();
+        droits::creer(Some(d), fs, chez, "album", Kind::Directory).unwrap();
+        for i in 0..3 {
+            poser(fs, d, chez, &format!("album/photo{i}"), SECRET).unwrap();
+        }
+    });
+    let mut plein = 0;
+    session(depart.clone(), LEA, |fs, d, chez| plein = remplir(fs, d, chez));
+    assert!(plein > 4 << 20, "{plein}");
+    let (mut refus, mut faits) = (0, 0);
+    // Jusqu'au dernier nom : le lest entier, puis des fichiers vides.
+    let mut petits = 0;
+    let lester = |fs: &mut Fs, d: &mut Droits, chez: u64, fin: u64| {
+        let id = droits::creer(Some(d), fs, chez, "lest", Kind::File).unwrap().id;
+        for de in (0..fin).step_by(65536) {
+            fs.prepare_write_id(id, de, &vec![7; 65536.min(fin - de) as usize]).unwrap().commit().unwrap();
+        }
+    };
+    session(depart.clone(), LEA, |fs, d, chez| {
+        lester(fs, d, chez, plein);
+        loop {
+            match droits::creer(Some(d), fs, chez, &format!("petit{petits}"), Kind::File) {
+                Ok(_) => petits += 1,
+                Err(Error::NoSpace) => break,
+                Err(e) => panic!("petit{petits} : {e:?}"),
+            }
+        }
+    });
+    for libres in -(petits as i64)..16 {
+        let d = session(depart.clone(), LEA, |fs, d, chez| {
+            lester(fs, d, chez, plein - libres.max(0) as u64 * 4096);
+            for n in 0..-libres {
+                droits::creer(Some(d), fs, chez, &format!("petit{n}"), Kind::File).unwrap();
+            }
+        });
+        // Première connexion d'un autre compte : son dossier, ou « plus de place », puis tout revient.
+        match ouvrir(d.clone(), THEO) {
+            Ok((fs, ..)) => fs.verify().unwrap(),
+            Err(Error::NoSpace) => {}
+            Err(e) => panic!("{libres} blocs : première connexion, {e:?}"),
+        }
+        for essai in 0..6 {
+            // Ce que fait une commande, avec ce que le service rend à l'utilisateur.
+            let (mut fs, mut d, chez) = ouvrir(d.clone(), LEA).unwrap_or_else(|e| panic!("{libres} blocs : session refusée, {e:?}"));
+            let racine = fs.root_id();
+            let r = match essai {
+                0 => poser(&mut fs, &mut d, chez, "neuf", SECRET).map(|_| ()),
+                1 => droits::creer(Some(&mut d), &mut fs, chez, "dossier", Kind::Directory).map(|_| ()),
+                2 => { let st = droits::chercher(Some(&d), &fs, chez, "note").unwrap(); ecrire(&mut fs, &d, st.id, SECRET.len() as u64, &[8; 9000]) }
+                3 => { let st = droits::chercher(Some(&d), &fs, chez, "note").unwrap(); d.choisir_mode(&mut fs, &st, 0o644) }
+                4 => surproteger(&mut fs, &mut d, LEA, chez, "album"),
+                _ => droits::deplacer(Some(&mut d), &mut fs, chez, "note", chez, "deplacee"),
+            };
+            match r {
+                Ok(()) => faits += 1,
+                Err(Error::NoSpace) => refus += 1,
+                Err(e) => panic!("{libres} blocs, essai {essai} : {e:?}"),
+            }
+            fs.verify().unwrap_or_else(|e| panic!("{libres} blocs, essai {essai} : {e:?}"));
+            // Même sans rien retirer, la session suivante s'ouvre.
+            fs = ouvrir(fs.unmount().unwrap(), LEA).map(|(f, neuf, _)| { d = neuf; f }).unwrap_or_else(|e| panic!("{libres} blocs, essai {essai} : réouverture, {e:?}"));
+            // La même session continue : elle reprend de la place, puis écrit.
+            droits::retirer(Some(&mut d), &mut fs, chez, "lest", Kind::File).unwrap_or_else(|e| panic!("{libres} blocs, essai {essai} : lest, {e:?}"));
+            while fs.collection_pending().unwrap() {
+                fs.collect().unwrap();
+            }
+            for nom in ["suite", "suite2"] {
+                poser(&mut fs, &mut d, chez, nom, SECRET).unwrap_or_else(|e| panic!("{libres} blocs, essai {essai} : {nom}, {e:?}"));
+            }
+            droits::creer(Some(&mut d), &mut fs, racine, "commun/suite", Kind::File).unwrap_or_else(|e| panic!("{libres} blocs, essai {essai} : commun, {e:?}"));
+            fs.verify().unwrap();
+            // Au démarrage suivant : tout est là, rien ne reste d'un travail refusé.
+            session(fs.unmount().unwrap(), LEA, |fs, d, chez| {
+                assert!(d.en_transit().is_empty(), "{libres} blocs, essai {essai}");
+                let note = if essai == 5 && r.is_ok() { "deplacee" } else { "note" };
+                assert!(lire(fs, d, chez, note).unwrap().starts_with(SECRET));
+                for nom in ["suite", "suite2"] {
+                    assert_eq!(lire(fs, d, chez, nom).unwrap(), SECRET);
+                }
+                let album = droits::chercher(Some(d), fs, chez, "album").unwrap();
+                // Faute de place après l'échange, la surprotection se termine à l'ouverture suivante.
+                let protege = d.garde(fs, album.id).unwrap().surprotege();
+                assert!(if r.is_ok() { protege == (essai == 4) } else { essai == 4 || !protege }, "{libres} blocs, essai {essai}");
+                if protege {
+                    ferme(lire(fs, d, chez, "album/photo1"));
+                    d.deverrouiller(R, [99; 32]);
+                }
+                for i in 0..3 {
+                    assert_eq!(lire(fs, d, chez, &format!("album/photo{i}")).unwrap(), SECRET);
+                }
+                let n = noms(fs, d, chez);
+                assert!(n.iter().all(|n| ["note", "deplacee", "album", "suite", "suite2", "neuf", "dossier"].contains(&&**n) || n.starts_with("petit")), "{libres} blocs, essai {essai} : {n:?}");
+            });
+        }
+    }
+    assert!(refus > 4 && faits > 60, "{refus} {faits}");
+}
+
+/// Surprotection coupée ou refusée avant que l'objet neuf existe : son numéro va à l'objet
+/// suivant, celui d'un autre compte, qui ne doit rien hériter d'elle.
+#[test]
+fn numero_promis_jamais_donne() {
+    let depart = session(vierge(), LEA, |fs, d, chez| {
+        poser(fs, d, chez, "note", SECRET).unwrap();
+    });
+    let depart = session(depart, THEO, |_, _, _| {});
+    for reste in 1..60 {
+        let (mut fs, mut d, chez) = ouvrir(depart.clone(), LEA).unwrap();
+        let st = droits::chercher(Some(&d), &fs, chez, "note").unwrap();
+        let mut disque = fs.unmount().unwrap();
+        disque.reste = reste;
+        fs = Engine::mount_current(disque, IDS, Mode::ReadWrite).unwrap();
+        fs.set_clock(Arc::new(Fixe));
+        d.deverrouiller(R, [99; 32]);
+        let _ = d.convertir(&mut fs, st, garde(LEA), None);
+        let mut disque = fs.into_device();
+        disque.reste = usize::MAX;
+        let disque = session(disque, THEO, |fs, d, chez| {
+            poser(fs, d, chez, "a-theo", SECRET).unwrap();
+            poser(fs, d, chez, "aussi", SECRET).unwrap();
+        });
+        let disque = session(disque, THEO, |fs, d, chez| {
+            for nom in ["a-theo", "aussi"] {
+                let st = droits::chercher(Some(d), fs, chez, nom).unwrap();
+                assert_eq!(d.garde(fs, st.id).unwrap(), Garde::Clair, "coupure à {reste} : {nom}");
+                assert_eq!(lire(fs, d, chez, nom).unwrap(), SECRET, "coupure à {reste} : {nom}");
+            }
+        });
+        session(disque, LEA, |fs, d, chez| {
+            assert_eq!(noms(fs, d, chez), ["note"], "coupure à {reste}");
+            assert_eq!(lire(fs, d, chez, "note").unwrap(), SECRET);
+        });
+    }
 }

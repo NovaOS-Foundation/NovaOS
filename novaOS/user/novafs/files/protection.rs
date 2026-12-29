@@ -79,12 +79,8 @@ impl Droits {
         self.exiger(fs, &ancien, if ancien.kind == Kind::Directory { 7 } else { droits::LIRE | droits::ECRIRE })?;
         // L'entrée avant l'objet, dont le numéro est déjà connu : jamais d'objet neuf sans
         // la marque qui permet de le retirer.
-        let neuf = fs.manifest().next_oid;
         let a = self.acces(fs, &ancien)?.0;
-        self.inscrire(fs, neuf, Acces { garde, transit: true, ..a })?;
-        if fs.create_at(dossier, &provisoire(neuf), ancien.kind)?.id != neuf {
-            return Err(Error::Corrupt("numéro d'objet"));
-        }
+        let neuf = self.naitre_inscrit(fs, dossier, provisoire, ancien.kind, Acces { garde, transit: true, ..a })?;
         let mut pile = Vec::new();
         pile.push(match ancien.kind {
             Kind::File => Travail::Fichier { de: ancien.id, vers: neuf, fait: 0 },
@@ -154,7 +150,8 @@ impl Conversion {
                         return Err(Error::Invalid(droits::MELANGE));
                     }
                     let nom = droits::nom(Some(d), fs, de, brut)?;
-                    let neuf = fs.create_at(vers, &droits::brut(Some(d), fs, vers, &nom)?, st.kind)?.id;
+                    let brut = droits::brut(Some(d), fs, vers, &nom)?;
+                    let neuf = d.naitre(fs, vers, &brut, st.kind)?.id;
                     if let Ok(propre) = d.acces_propre(st.id) {
                         let garde = d.garde(fs, vers)?;
                         d.inscrire(fs, neuf, Acces { garde, transit: false, ..propre })?;

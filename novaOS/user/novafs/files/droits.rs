@@ -233,6 +233,9 @@ impl Acces {
     }
 }
 
+/// Objet d'une entrée effacée : aucun objet n'a ce numéro.
+const PERSONNE: u64 = u64::MAX;
+
 struct Entree {
     rang: usize,
     acces: Acces,
@@ -244,6 +247,9 @@ pub struct Droits {
     catalogue: BTreeMap<u64, Entree>,
     /// Rangs d'objets disparus, à réemployer.
     libres: Vec<usize>,
+    /// Rangs écrits pour un objet qui n'est jamais né. Son numéro sera celui du prochain objet
+    /// créé, peut-être par un autre compte : rien ne naît avant qu'ils soient effacés.
+    promis: Vec<usize>,
     objet: u64,
     /// Entrées du fichier, en-tête comprise.
     longueur: usize,
@@ -257,6 +263,14 @@ fn entete<D: Device>(fs: &Engine<D>) -> [u8; ENTREE] {
     let c = crc(&b[..124]);
     b[124..].copy_from_slice(&c.to_le_bytes());
     b
+}
+/// Travail d'ouverture remis à la prochaine fois si le volume est plein : la session s'ouvre
+/// quand même, elle peut lire et retirer.
+fn si_place(fait: Result<()>) -> Result<()> {
+    match fait {
+        Err(Error::NoSpace) => Ok(()),
+        fait => fait,
+    }
 }
 fn dossier_vide<D: Device>(fs: &Engine<D>, id: u64) -> Result<bool> {
     Ok(fs.inspect_dir(id, None, 1)?.is_empty())
@@ -310,7 +324,7 @@ impl Droits {
             let st = match present(fs, dossier, nom)? {
                 Some(st) => st,
                 None => {
-                    let st = fs.create_at(dossier, nom, Kind::Directory)?;
+                    let st = self.naitre(fs, dossier, nom, Kind::Directory)?;
                     self.inscrire(fs, st.id, Acces { mode: 0o755, ..Acces::SYSTEME })?;
                     st
                 }
@@ -346,7 +360,7 @@ impl Droits {
         let st = match ici {
             Some(st) => st,
             None => {
-                let st = fs.create_at(dossier, nom, Kind::File)?;
+                let st = self.naitre(fs, dossier, nom, Kind::File)?;
                 self.inscrire(fs, st.id, Acces { proprietaire: qui, groupe: qui, mode: 0o600, ..Acces::SYSTEME })?;
                 st
             }
@@ -378,10 +392,11 @@ impl Droits {
             }
         };
         let mut d = Self::charger(fs, st, qui, cles)?;
+        si_place(d.tenir(fs))?;
         for (nom, mode) in [(DOSSIERS, None), (COMMUN, Some(MODE_MAX))] {
             let st = match present(fs, fs.root_id(), nom)? {
                 Some(st) => st,
-                None => fs.create_at(fs.root_id(), nom, Kind::Directory)?,
+                None => d.naitre(fs, fs.root_id(), nom, Kind::Directory)?,
             };
             if let Some(mode) = mode
                 && st.kind == Kind::Directory
@@ -391,7 +406,7 @@ impl Droits {
                 d.inscrire(fs, st.id, Acces { mode, ..Acces::SYSTEME })?;
             }
         }
-        d.reprendre(fs)?;
+        si_place(d.reprendre(fs))?;
         Ok(d)
     }
 
@@ -402,7 +417,7 @@ impl Droits {
         if taille % ENTREE != 0 || !(2..=ENTREES_MAX).contains(&longueur) {
             return Err(faux());
         }
-        let mut d = Self { qui, cles, catalogue: BTreeMap::new(), libres: Vec::new(), objet: st.id, longueur };
+        let mut d = Self { qui, cles, catalogue: BTreeMap::new(), libres: Vec::new(), promis: Vec::new(), objet: st.id, longueur };
         for lot in (0..taille).step_by(LOT) {
             let n = LOT.min(taille - lot);
             let b = fs.inspect_id(st.id, lot as u64, n)?;
@@ -419,6 +434,8 @@ impl Droits {
                 }
                 let (objet, acces) = Acces::decoder(e).ok_or_else(faux)?;
                 match fs.stat_id(objet) {
+                    // Coupure entre l'entrée et son objet : voir `promis`.
+                    Err(Error::NotFound) if objet != PERSONNE && objet >= fs.manifest().next_oid => d.promis.push(rang),
                     // Retiré depuis : la place sert à la prochaine entrée.
                     Err(Error::NotFound) => d.libres.push(rang),
                     Err(e) => return Err(e),
@@ -453,7 +470,7 @@ impl Droits {
                 // Coupure entre le dossier et son entrée : il est encore vide et sans maître.
                 Some(st) if !self.catalogue.contains_key(&st.id) && dossier_vide(fs, st.id)? => st,
                 Some(_) => continue,
-                None => fs.create_at(parent, &nom, Kind::Directory)?,
+                None => self.naitre(fs, parent, &nom, Kind::Directory)?,
             };
             let groupe = self.qui.groupes.first().copied().unwrap_or(moi);
             self.inscrire(fs, st.id, Acces { proprietaire: moi, groupe, mode: 0o700, garde, transit: false })?;
@@ -477,6 +494,39 @@ impl Droits {
         }
         self.catalogue.insert(objet, Entree { rang, acces });
         Ok(())
+    }
+
+    /// Efface les entrées d'objets jamais nés.
+    fn tenir<D: Device>(&mut self, fs: &mut Engine<D>) -> Result<()> {
+        while let Some(&rang) = self.promis.last() {
+            fs.prepare_write_id(self.objet, (rang * ENTREE) as u64, &Acces::SYSTEME.coder(PERSONNE))?.commit()?;
+            self.promis.pop();
+            self.libres.push(rang);
+        }
+        Ok(())
+    }
+    /// Crée un objet. Son numéro n'a servi à aucune entrée.
+    pub(super) fn naitre<D: Device>(&mut self, fs: &mut Engine<D>, dossier: u64, nom: &str, kind: Kind) -> Result<Stat> {
+        self.tenir(fs)?;
+        fs.create_at(dossier, nom, kind)
+    }
+    /// Crée un objet dont l'entrée précède la naissance. En cas de refus, elle ne reste pas
+    /// pour l'objet suivant.
+    pub(super) fn naitre_inscrit<D: Device>(&mut self, fs: &mut Engine<D>, dossier: u64, nom: impl Fn(u64) -> String, kind: Kind, acces: Acces) -> Result<u64> {
+        self.tenir(fs)?;
+        let objet = fs.manifest().next_oid;
+        self.inscrire(fs, objet, acces)?;
+        match fs.create_at(dossier, &nom(objet), kind) {
+            Ok(st) if st.id == objet => Ok(objet),
+            Ok(_) => Err(Error::Corrupt("numéro d'objet")),
+            Err(e) => {
+                if let Some(e) = self.catalogue.remove(&objet) {
+                    self.promis.push(e.rang);
+                }
+                let _ = self.tenir(fs);
+                Err(e)
+            }
+        }
     }
 
     /// Entrée la plus proche en remontant. Vrai si c'est celle de l'objet même.
@@ -755,7 +805,7 @@ pub fn creer_pour<D: Device>(d: Option<&mut Droits>, fs: &mut Engine<D>, base: u
         None => None,
     };
     let nom = &brut(Some(d), fs, dossier.id, nom)?;
-    let st = fs.create_at(dossier.id, nom, kind)?;
+    let st = d.naitre(fs, dossier.id, nom, kind)?;
     let fait = match modele {
         Some(a) if d.acces(fs, &st)?.0 == a => Ok(()),
         Some(a) => d.inscrire(fs, st.id, a),

@@ -63,7 +63,7 @@ Les tâches passent dès que la clé USB est ouverte : au démarrage depuis la 0
 
 - **Commande.** `nsh` n’a pas la redirection `>`, et ses tubes sont limités.
 - **Une tâche à la fois.** cronie les lance ensemble. Ici, chacune attend la précédente, et 64 au plus attendent pour chaque compte.
-- **Commande sans fin.** Après dix minutes, elle est arrêtée si un autre compte a une tâche qui attend. Sans personne de connecté, une touche tapée lui laisse dix secondes. `logout` aussi.
+- **Commande sans fin.** Après dix minutes, elle est arrêtée si un autre compte a une tâche qui attend. Sans personne de connecté, une touche tapée lui laisse dix secondes. `logout` aussi. `nsh` arrête de lui-même un script après 1 024 pas.
 - **Tailles.** 16 Kio par table, 128 Kio pour toutes les tables. La sortie est gardée jusqu’à 16 Kio par tâche.
 - **Invite sans compte.** Elle s’interrompt pour laisser passer les tâches, puis revient sans ses variables ni son historique. Un programme ouvert à cette invite retarde les tâches.
 - **Horloge.** Sans `CRON_TZ`, l’heure est celle de l’invite. Sur un PC réglé à l’heure locale, comme le fait Windows, ne pas utiliser `CRON_TZ`. Deux règles exceptionnelles manquent : Cuba jusqu’en mars 2027, Gaza et Hébron après 2036.

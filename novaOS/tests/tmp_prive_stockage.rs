@@ -81,7 +81,7 @@ fn real(sector: u32) -> Result<()> {
     ));
     outside(&fs)?;
     // Perte du service dans la même époque : les deux dossiers sont isolés.
-    let recovered = store.recover(&mut fs, FIRST)?;
+    let recovered = store.recover(&mut fs, FIRST, 0)?;
     assert_eq!((recovered.removed, recovered.quarantined), (0, 2));
     assert_eq!(fs.inspect_id(file.id, 0, 40)?, b"/exterieur");
     store.purge(&mut fs, a, a_dir)?;
@@ -89,9 +89,21 @@ fn real(sector: u32) -> Result<()> {
     assert!(matches!(fs.stat_id(file.id), Err(Error::NotFound)));
     assert_eq!(fs.stat_id(b_dir)?.kind, Kind::Directory);
     let mut fs = Engine::mount_current(fs.unmount()?, IDS, Mode::ReadWrite)?;
-    let recovered = Store::mount(&mut fs)?.recover(&mut fs, NEXT)?;
+    let recovered = Store::mount(&mut fs)?.recover(&mut fs, NEXT, 0)?;
     assert_eq!((recovered.removed, recovered.quarantined), (1, 0));
     assert!(!fs.collection_pending()?);
+    // Même démarrage, session d'avant finie (clé retirée puis rebranchée) : seules les vues
+    // des instances antérieures à la première de la nouvelle session sont retirées.
+    let store = Store::mount(&mut fs)?;
+    for seance in 0..40 {
+        for n in 0..6 {
+            store.create(&mut fs, owner(NEXT, 10 * seance + 10 + n))?;
+        }
+        let recovered = store.recover(&mut fs, NEXT, (1 << 63) + 10 * seance + 15)?;
+        assert_eq!((recovered.removed, recovered.quarantined), (5, 1));
+        let recovered = store.recover(&mut fs, NEXT, (1 << 63) + 10 * seance + 20)?;
+        assert_eq!((recovered.removed, recovered.quarantined), (1, 0));
+    }
     let fresh = Store::mount(&mut fs)?.create(&mut fs, owner(NEXT, 2))?;
     assert_ne!(fresh, b_dir);
     assert!(fs.inspect_dir(fresh, None, 1)?.is_empty());
@@ -175,7 +187,7 @@ fn quarantine(sector: u32) -> Result<()> {
     let bytes = fs.inspect_id(fa.id, 0, 104)?;
     fs.prepare_write_id(fb.id, 0, &bytes)?.commit()?; // substitution entre propriétaires
     let unknown = fs.create_at(manager, "objet-inconnu", Kind::File)?;
-    let report = s.recover(&mut fs, NEXT)?;
+    let report = s.recover(&mut fs, NEXT, 0)?;
     assert_eq!((report.removed, report.quarantined), (1, 2));
     assert!(matches!(fs.stat_id(a), Err(Error::NotFound)));
     assert!(fs.stat_id(unknown.id).is_ok());
@@ -183,7 +195,7 @@ fn quarantine(sector: u32) -> Result<()> {
     assert!(matches!(s.create(&mut fs, ob), Err(Error::Exists)));
     let before = fs.receipt();
     assert!(matches!(
-        s.recover(&mut fs, [0; 16]),
+        s.recover(&mut fs, [0; 16], 0),
         Err(Error::Unavailable)
     ));
     assert_eq!(fs.receipt(), before);
@@ -238,7 +250,7 @@ fn full_and_io(sector: u32) -> Result<()> {
     ctl.power_cut(Persistence::None)?;
     let mut fs = Engine::mount_current(ctl.snapshot().device(), IDS, Mode::ReadWrite)?;
     let s = Store::mount(&mut fs)?;
-    let recovered = s.recover(&mut fs, NEXT)?;
+    let recovered = s.recover(&mut fs, NEXT, 0)?;
     assert_eq!((recovered.removed, recovered.quarantined), (1, 0));
     assert!(matches!(fs.stat_id(leaf.id), Err(Error::NotFound)));
     outside(&fs)?;
@@ -305,7 +317,7 @@ fn bounded_quarantine(sector: u32) -> Result<()> {
         fs.create_at(manager, &format!("r{encoded}"), Kind::File)?;
     }
     let before = fs.receipt();
-    let a = store.recover(&mut fs, NEXT)?;
+    let a = store.recover(&mut fs, NEXT, 0)?;
     assert_eq!((a.quarantined, a.removed), (63, 0));
     for n in 1..=3 {
         assert!(matches!(
@@ -318,7 +330,7 @@ fn bounded_quarantine(sector: u32) -> Result<()> {
         fs.create_at(manager, name, Kind::File)?;
     }
     let before = fs.receipt();
-    assert!(matches!(store.recover(&mut fs, NEXT), Err(Error::Limit(_))));
+    assert!(matches!(store.recover(&mut fs, NEXT, 0), Err(Error::Limit(_))));
     assert_eq!(fs.receipt(), before);
     outside(&fs)?;
     println!(
@@ -379,7 +391,7 @@ fn cuts(sector: u32, step: Step) -> Result<()> {
         ctl.power_cut(Persistence::None)?;
         let mut fs = Engine::mount_current(ctl.snapshot().device(), IDS, Mode::ReadWrite)?;
         let store = Store::mount(&mut fs)?;
-        let result = store.recover(&mut fs, NEXT)?;
+        let result = store.recover(&mut fs, NEXT, 0)?;
         if matches!(step, Step::Create) {
             assert!(result.quarantined <= 1); // seul le registre vide peut rester isolé
         } else {
@@ -388,7 +400,7 @@ fn cuts(sector: u32, step: Step) -> Result<()> {
         if matches!(step, Step::Purge) {
             assert!(matches!(fs.stat_id(target), Err(Error::NotFound)));
         }
-        let again = store.recover(&mut fs, NEXT)?;
+        let again = store.recover(&mut fs, NEXT, 0)?;
         assert_eq!((again.removed, again.quarantined), (0, result.quarantined));
         let root = store.create(&mut fs, owner(NEXT, 1))?;
         assert!(fs.inspect_dir(root, None, 1)?.is_empty());

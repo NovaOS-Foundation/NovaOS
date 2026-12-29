@@ -92,7 +92,10 @@ impl Session<'_, '_> {
             Some(_) => return Err(rt::REFUSED),
             None => {
                 let store = tmp_store::Store::mount(fs).map_err(namespace::error)?;
-                let audit = store.recover(fs, epoch).map_err(namespace::error)?;
+                // Volume de la clé : la session d'avant a fini, ses programmes aussi. Sans quoi
+                // chaque retrait de la clé laisserait ses vues, et plus rien ne se lancerait.
+                let vivantes = if self.droits.is_some() { u64::from_le_bytes(owner[16..24].try_into().unwrap()) } else { 0 };
+                let audit = store.recover(fs, epoch, vivantes).map_err(namespace::error)?;
                 if audit.quarantined != 0 {
                     log(b"TMP reprise quarantaine");
                 }

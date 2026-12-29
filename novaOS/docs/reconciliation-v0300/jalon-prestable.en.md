@@ -10,7 +10,7 @@ As of 30 November 2026, T1–T6 is integrated for the experimental NovaFS P9 pro
 
 ## Release order
 
-**Théo's decisions, 18 to 29 December 2026.** v0.25 closes on networking under QEMU. Then come v0.26 (USB), v0.24.1 to v0.24.3, and v0.27 (networking). Phases 0.24.0 to 0.24.3 shipped on 27 December 2026 and the closure of 0.24 is in progress. Earlier documents keep the old numbers: v0.26.x became v0.27.x, v0.27.x became v0.28.x, v0.28.x became v0.29.x, the v0.29.x candidate became v0.31.x and the v0.30.0 pre-stable became v0.32.0. Contents are unchanged, apart from the additions of 29 December 2026 below and the move of Wi-Fi and tethering. QEMU qualification is not physical qualification.
+**Théo's decisions, 18 to 29 December 2026.** v0.25 closes on networking under QEMU. Then come v0.26 (USB), v0.24.1 to v0.24.3, and v0.27 (networking). Phases 0.24.0 to 0.24.3 shipped on 27 December 2026 and 0.24 closed on 29 December 2026. Earlier documents keep the old numbers: v0.26.x became v0.27.x, v0.27.x became v0.28.x, v0.28.x became v0.29.x, the v0.29.x candidate became v0.31.x and the v0.30.0 pre-stable became v0.32.0. Contents are unchanged, apart from the additions of 29 December 2026 below and the move of Wi-Fi and tethering. QEMU qualification is not physical qualification.
 
 | Release | Content |
 |---|---|
@@ -31,7 +31,7 @@ Accepted by Théo, one work item at a time and with no dates. It approves neithe
 
 | When | Added work |
 |---|---|
-| Now | Close 0.24: rerun the general tests on v0.26.11, exercise storage failures, fix defects, write the closure record. In progress. |
+| Done | 0.24 closed on 29 December 2026: general tests rerun, storage failures exercised, defects fixed in v0.26.12, [closure record](../cloture-v0.24.0.en.md). |
 | Before v0.27.0 | USB fuzzing. Complete the randomisation of program memory addresses. Backup and restore of accounts and files with their rights. Accounts kept from one release to the next. Then three APIs, in this order, each with its own release and PC trial: limits and quotas, shared memory, threads and floating point. |
 | v0.27.0 | Network fuzzing while the stack is built. Network card and USB exercised together. Clock and grouped wait APIs. |
 | v0.27.1 | Several parallel sessions, shipped with SSH. Key custody by NovaKeyStore. Sender identity API. |

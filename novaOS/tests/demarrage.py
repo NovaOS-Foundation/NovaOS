@@ -14,21 +14,18 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BANNER = b"NovaOS v0.26.11\r\n"
+BANNER = b"NovaOS v0.26.12\r\n"
 # Captures PPM intégrales vérifiées visuellement, en 1920 × 1080 pour la session du PC et 800 × 600 sinon.
 SCREENS = {
     "demarrage-aarch64": "06849161b54ffbe4e84265990c6954aa962e4a9d9682da0d2bfcb765c86f5268",
-    "session": "70dbf8ccdf0fb7675dd95525b7f377d894ed88996f9e4ac0e69311ff1133e9a4",
-    "session-commande": "745d98c1b1621c23c1a23da17fac949f62e5fcdb63d55a706c5fa997b96ae533",
+    "sans-cle": "957d707972c40a54d2ceca73684c54e5edadb22a244a585d6e98dda0315131d0",
+    "sans-cle-eteindre": "309d3abd4474a637ce8efed782a8daff3c8816e5da4a47a2d23ecdb9f89b7755",
+    "sans-cle-redemarrer": "bf4aece528efeee6281785b7004924732f5bdb60d420f3ca988fbfac7fa545ce",
     "demarrage": "8767c8d6626040d67e70249450b0c9b7ee1a400754886f95537b188346006576",
     "composition": "8c124a2207ee64e04c88668211ed3bb4762ea68896b684ca624db4cf8c065d49",
     "frappe": "ff667667cc2c94f32de9448a422c44bc2e8f45f4b5802c947ecd7808e15e29f0",
     "saisie": "6e82b606d407c2c392f23be5d1c59d598873b575160750f0583da2da6a55a6cd",
 }
-
-
-# Écrans où l’invite de nsh montre l’heure, et première rangée de pixels de ses lignes.
-HEURES = {"session": (54,), "session-commande": (54, 108)}
 
 
 def verifier_garde(brut):
@@ -43,9 +40,9 @@ def verifier_garde(brut):
 def wait_for_serial(vm, log, expected):
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline and vm.poll() is None:
-        # v0.25.1 et suivantes : les bilans « DMA ferme », « GARDE DMA » et « CFI : » suivent la bannière.
+        # v0.25.1 et suivantes : les bilans « DMA ferme », « GARDE DMA », « CFI : » et « ARRET » (0.26) suivent la bannière.
         brut = log.read_bytes() if log.exists() else b""
-        data = re.sub(rb"(?:DMA ferme|GARDE DMA|VTDM APIC|CFI :)[^\r\n]*\r\n", b"", brut)
+        data = re.sub(rb"(?:DMA ferme|GARDE DMA|VTDM APIC|CFI :|ARRET )[^\r\n]*\r\n", b"", brut)
         # Le PC annonce une seule fois l’horloge du LAPIC, même avec un processeur.
         horloge = b"SMP LAPIC xAPIC\r\n" if os.environ.get("NOVA_ARCH") != "aarch64" else b""
         if BANNER + horloge + expected.encode() + b"\r\n" in data:
@@ -94,23 +91,12 @@ def wait_for_halt(vm, interrupts_enabled):
     raise RuntimeError("Le processeur n’a pas atteint la veille avec l’état IF attendu.")
 
 
-def sans_heure(frame, lignes):
-    """Efface les huit signes de l'heure dans les invites, « anonyme@novaos [14:05:09] »."""
-    if not lignes or len(frame) < 1920 * 1080 * 3:
-        return frame
-    entete, pixels = frame[:-1920 * 1080 * 3], bytearray(frame[-1920 * 1080 * 3:])
-    for debut in lignes:
-        for y in range(debut, debut + 18):
-            pixels[(y * 1920 + 153) * 3:(y * 1920 + 225) * 3] = bytes(72 * 3)
-    return entete + bytes(pixels)
-
-
 def expect_screen(vm, directory, name, timeout=5):
     ppm = directory / "courant.ppm"
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         qmp(vm, "screendump", filename=str(ppm))
-        frame = sans_heure(ppm.read_bytes(), HEURES.get(name, ()))
+        frame = ppm.read_bytes()
         if hashlib.sha256(frame).hexdigest() == SCREENS[name]:
             qmp(vm, "screendump", filename=str(BUILD / f"{name}.png"), format="png")
             return frame
@@ -120,11 +106,17 @@ def expect_screen(vm, directory, name, timeout=5):
 
 
 def test_session(vm, directory):
-    """Le démarrage ordinaire du PC ouvre nsh ; `session_pc.py` l'essaie en entier."""
-    expect_screen(vm, directory, "session", timeout=45)
-    for code in ("e", "c", "h", "o", "spc", "o", "k", "ret"):
-        key(vm, code)
-    expect_screen(vm, directory, "session-commande", timeout=20)
+    """Sans clé de démarrage, aucune session ne s'ouvre : éteindre ou redémarrer seulement (0.26.10).
+    `securite_pc.py` essaie l'écran de connexion en entier."""
+    expect_screen(vm, directory, "sans-cle", timeout=45)
+    key(vm, "down")
+    expect_screen(vm, directory, "sans-cle-eteindre")
+    # Une lettre n'ouvre rien et ne change rien.
+    key(vm, "e")
+    time.sleep(0.5)
+    expect_screen(vm, directory, "sans-cle-eteindre")
+    key(vm, "down")
+    expect_screen(vm, directory, "sans-cle-redemarrer")
 
 
 def test_keyboard(vm, directory):

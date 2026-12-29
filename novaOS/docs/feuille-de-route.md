@@ -4,7 +4,7 @@
 
 ## Vue d’ensemble
 
-**En ce moment : 🔵 [clôture de la 0.24](#clôture-de-la-024).** Dernière version livrée : v0.26.11. Prochaine étape : [avant le réseau](#avant-le-réseau).
+**Dernière version livrée : v0.26.12**, avec la [clôture de la 0.24](#clôture-de-la-024). Prochaine étape : [avant le réseau](#avant-le-réseau).
 
 ✅ Livrée : le code est dans `main`. Chaque page d’essais dit ce qui n’a pas été essayé sur un vrai PC. Aucune date n’est fixée pour la suite.
 
@@ -24,7 +24,8 @@
 | v0.26.9 | [Connexion par clé FIDO2, carte PIV ou codes à 6 chiffres](#v0269-connexion-renforcée) | ✅ Livrée |
 | v0.26.10 | [Écran de connexion, ports USB bloqués, verrouillage automatique](#v02610-écran-de-connexion-et-ports-usb) | ✅ Livrée |
 | v0.26.11 | [Une interruption pour chaque carte](#v02611-interruptions-des-cartes) | ✅ Livrée |
-| **Clôture de la 0.24** | **[Essais généraux, corrections et dossier de clôture](#clôture-de-la-024)** | 🔵 **En cours** |
+| v0.26.12 | [Volume plein, clé USB de démarrage retirée, `protect` interrompu](#v02612-pannes-de-stockage) | ✅ Livrée |
+| **Clôture de la 0.24** | **[Essais généraux, corrections et dossier de clôture](#clôture-de-la-024)** | ✅ **Close** |
 | Avant la v0.27 | [Durcissement de l’USB, sauvegarde des comptes et des fichiers](#durcissement-et-sauvegarde) | ⬜ À faire |
 | Avant la v0.27 | [Limites et quotas](#limites-et-quotas) | ⬜ À faire |
 | Avant la v0.27 | [Mémoire partagée](#mémoire-partagée) | ⬜ À faire |
@@ -56,7 +57,7 @@
 
 ### Premières versions
 
-Toutes livrées, sauf la clôture de la 0.24, en cours.
+Toutes livrées.
 
 | Version | Contenu |
 |---|---|
@@ -175,15 +176,19 @@ Une interruption par carte sur chaque unité VT-d.
 
 **Prérequis et niveau de preuve.** Préalable au réseau. Essai concluant sur le Dynabook et le MSI le 29 décembre 2026.
 
-## Maintenant
+### v0.26.12, pannes de stockage
+
+Quatre défauts corrigés : volume plein, `protect` interrompu, session refusée faute de place, programmes bloqués après plusieurs retraits de la clé USB de démarrage.
+
+**Prérequis et niveau de preuve.** Pannes provoquées sous QEMU. Retraits répétés de la clé USB de démarrage réussis sur le Dynabook et le MSI le 29 décembre 2026. [Essais](essais-v0.26.12.md).
 
 ### Clôture de la 0.24
 
-Clore la 0.24 : essais généraux rejoués sur la v0.26.11, essais de pannes de stockage, corrections, dossier de clôture. En cours.
+Close le 29 décembre 2026 : essais généraux rejoués, pannes de stockage provoquées, défauts corrigés dans la v0.26.12. [Dossier de clôture](cloture-v0.24.0.md), avec la liste de ce qui est reporté.
 
 ## Avant le réseau
 
-Clôture de la 0.24, durcissement, sauvegarde, puis quotas, mémoire partagée et threads.
+Durcissement, sauvegarde, puis quotas, mémoire partagée et threads.
 
 **Prérequis et niveau de preuve.** [Ordre du 29 décembre 2026](#ordre-du-29-décembre-2026). Numéros attribués au lancement.
 

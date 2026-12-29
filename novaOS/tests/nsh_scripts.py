@@ -145,8 +145,12 @@ def trial(arch, sector, folder):
         cmd("nsh -c 'while true; do continue; done'", ["limite atteinte"])
         deep = "if true; then " * 9 + "echo interdit" + "; fi" * 9
         cmd("nsh -c '" + deep + "'", ["limite atteinte"], ["interdit\n"])
+        # Depuis la 0.26.8, l'environnement va jusqu'à 1 024 variables et TASK_BYTES octets.
         many = ";".join(f"v{i}=x" for i in range(33))
-        cmd("nsh -c '" + many + "'", ["limite atteinte"])
+        cmd("nsh -c '" + many + ";echo VARS=$v32'", ["VARS=x\n"], ["limite atteinte"])
+        double = "x=ab; for i in a b c d e f g h i j; do x=$x$x; done; "
+        cmd("nsh -c '" + double + ";".join(f"v{i}=$x" for i in range(13)) + "; echo interdit'",
+            ["limite atteinte"], ["interdit\n"])
         cmd("nsh -c 'test -d sous && test -f note.txt && [ aa != bb ] && echo TYPES'", ["TYPES\n"])
         cmd("nsh -c 'echo true; function f { touch interdit; }'", ["argument invalide"], ["true\n"])
         cmd("nsh -c '" + "true;" * 257 + "'", ["limite atteinte"])

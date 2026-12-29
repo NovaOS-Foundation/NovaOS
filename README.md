@@ -6,7 +6,7 @@ Pour construire la révision courante, suivre la [recette hors ligne](components
 
 NovaOS est un système d’exploitation expérimental à micro-noyau, développé principalement en Rust pour x86_64 et AArch64. Le projet explore une question concrète : comment faire coopérer des programmes, des services et des pilotes tout en donnant à chacun le minimum de droits nécessaire ? Son noyau `no_std` et son interface binaire native (ABI) lui permettent de définir ses propres contrats, sans dépendance obligatoire à POSIX.
 
-**Les sources courantes portent NovaOS v0.26.11 et le SDK `nova-system` 0.2.3.** [Journal des versions](CHANGELOG.md) · [Clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md) · [0.25 closure](novaOS/docs/cloture-v0.25.0.en.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.11.md) · [Trials, including parts not tried on a PC](novaOS/docs/essais-v0.26.11.en.md)
+**Les sources courantes portent NovaOS v0.26.12 et le SDK `nova-system` 0.2.3.** [Journal des versions](CHANGELOG.md) · [Clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md) · [0.25 closure](novaOS/docs/cloture-v0.25.0.en.md) · [Essais, dont les parties non essayées sur PC](novaOS/docs/essais-v0.26.12.md) · [Trials, including parts not tried on a PC](novaOS/docs/essais-v0.26.12.en.md)
 
 **Les deux phases Rust de NovaOS v0.20.0 sont intégrées dans `main`.** Le SDK source `nova-system` 0.2.0 permet de compiler sur l’hôte une application Rust `no_std` pour AArch64 et x86_64. L’exemple admis au catalogue crée deux threads, leur attribue des valeurs TLS distinctes, synchronise leur travail avec un mutex et recueille leurs résultats par jonction. [Guide du SDK](novaOS/docs/sdk-rust-v0.20.0.md) · [Qualification sur les deux architectures](novaOS/docs/rust-sdk-phase2-v0.20.0.md)
 
@@ -133,7 +133,7 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 
 ### Ordre du 29 décembre 2026
 
-1. [Clôture de la 0.24](novaOS/docs/feuille-de-route.md#clôture-de-la-024), en cours.
+1. [Clôture de la 0.24](novaOS/docs/feuille-de-route.md#clôture-de-la-024), faite.
 2. [Avant le réseau](novaOS/docs/feuille-de-route.md#avant-le-réseau) : durcissement et sauvegarde, puis limites et quotas, mémoire partagée, threads et virgule flottante.
 3. [Réseau et applications](novaOS/docs/feuille-de-route.md#réseau-et-applications), v0.27.0 à v0.29.2.
 4. [Disques internes et matériel](novaOS/docs/feuille-de-route.md#disques-internes-et-matériel), v0.30.0 à v0.30.2.

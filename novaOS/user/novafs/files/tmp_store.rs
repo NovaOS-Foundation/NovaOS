@@ -260,7 +260,9 @@ impl Store {
         collect(fs)
     }
 
-    pub fn recover<D: Device>(&self, fs: &mut Engine<D>, boot: [u8; 16]) -> Result<Recovery> {
+    /// Dans le même démarrage, seules sont retirées les vues des instances antérieures à
+    /// `vivantes`, que l'appelant sait toutes finies. Zéro : aucune, l'appelant n'en sait rien.
+    pub fn recover<D: Device>(&self, fs: &mut Engine<D>, boot: [u8; 16], vivantes: u64) -> Result<Recovery> {
         if boot == [0; 16] {
             return Err(Error::Unavailable);
         }
@@ -271,9 +273,10 @@ impl Store {
         while let Some(name) = fs.inspect_dir(self.id, after.as_deref(), 1)?.pop() {
             if let Some(owner) = identity_from(&name, 'r') {
                 let file = fs.lookup_at(self.id, &name)?;
-                if owner[..16] == boot {
+                let instance = u64::from_le_bytes(owner[16..24].try_into().unwrap());
+                if owner[..16] == boot && instance >= vivantes {
                     // Un redémarrage du service pendant le même boot n’autorise
-                    // ni l’adoption d’une capacité perdue ni la suppression.
+                    // ni l’adoption d’une capacité perdue, ni sa suppression sans preuve.
                     count.quarantined += 1;
                 } else {
                     match self

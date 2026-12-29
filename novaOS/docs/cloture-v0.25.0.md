@@ -71,4 +71,4 @@ Ces essais datent des 23 au 25 décembre 2026 et ont été validés par Théo :
 - Sortie du firmware : 73 ms au plus sans protection prouvée.
 - Intégrité du SSD : NovaOS n'y écrit pas, mais aucune comparaison avant et après n'a été faite.
 
-L'ordre des versions est dans la [feuille de route](../../README.md#feuille-de-route). La v0.24.0 reste ouverte.
+L'ordre des versions est dans la [feuille de route](../../README.md#feuille-de-route). La v0.24.0 restait ouverte à cette date : voir son [dossier de clôture](cloture-v0.24.0.md).
