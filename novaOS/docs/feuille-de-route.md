@@ -2,6 +2,93 @@
 
 [Release order, in English](reconciliation-v0300/jalon-prestable.en.md#release-order) · [Choix techniques](choix-techniques.md) · [Registre des décisions](reconciliation-v0300/decisions.md) · [Journal des versions](../../CHANGELOG.md)
 
+## Vue d’ensemble
+
+**En ce moment : 🔵 [clôture de la 0.24](#clôture-de-la-024).** Dernière version livrée : v0.26.11. Prochaine étape : [avant le réseau](#avant-le-réseau).
+
+✅ Livrée : le code est dans `main`. Chaque page d’essais dit ce qui n’a pas été essayé sur un vrai PC. Aucune date n’est fixée pour la suite.
+
+### Versions récentes et à venir
+
+| Version | Contenu | État |
+|---|---|---|
+| v0.26.0 | [Claviers et hubs USB](#v0260-pile-usb) | ✅ Livrée |
+| v0.26.1 | [Clés et disques USB, journal sur la clé de démarrage](#v0261-clés-et-disques-usb) | ✅ Livrée |
+| v0.26.2 | [`nsh` et ses commandes à l’écran du PC](#v0262-nsh-à-lécran-du-pc) | ✅ Livrée |
+| v0.26.3 | [`vi` enregistre par-dessus un fichier existant](#v0263-vi-remplace-un-fichier) | ✅ Livrée |
+| v0.26.4 | [Invite de `nsh` réglable](#v0264-invite-de-nsh) | ✅ Livrée |
+| v0.26.5 | [Comptes utilisateurs sur PC (phase 0.24.0)](#v0265-comptes-utilisateurs) | ✅ Livrée |
+| v0.26.6 | [Fichiers de chaque utilisateur (phase 0.24.1)](#v0266-fichiers-par-utilisateur) | ✅ Livrée |
+| v0.26.7 | [Fichiers chiffrés et données surprotégées (phase 0.24.2)](#v0267-fichiers-chiffrés) | ✅ Livrée |
+| v0.26.8 | [Tâches planifiées de chaque utilisateur (phase 0.24.3)](#v0268-tâches-planifiées) | ✅ Livrée |
+| v0.26.9 | [Connexion par clé FIDO2, carte PIV ou codes à 6 chiffres](#v0269-connexion-renforcée) | ✅ Livrée |
+| v0.26.10 | [Écran de connexion, ports USB bloqués, verrouillage automatique](#v02610-écran-de-connexion-et-ports-usb) | ✅ Livrée |
+| v0.26.11 | [Une interruption pour chaque carte](#v02611-interruptions-des-cartes) | ✅ Livrée |
+| **Clôture de la 0.24** | **[Essais généraux, corrections et dossier de clôture](#clôture-de-la-024)** | 🔵 **En cours** |
+| Avant la v0.27 | [Durcissement de l’USB, sauvegarde des comptes et des fichiers](#durcissement-et-sauvegarde) | ⬜ À faire |
+| Avant la v0.27 | [Limites et quotas](#limites-et-quotas) | ⬜ À faire |
+| Avant la v0.27 | [Mémoire partagée](#mémoire-partagée) | ⬜ À faire |
+| Avant la v0.27 | [Threads pour les services et virgule flottante](#threads-et-virgule-flottante) | ⬜ À faire |
+| v0.27.0 | [Réseau : adresses, DNS, heure et premier pare-feu](#v0270-réseau) | ⬜ À faire |
+| v0.27.1 | [SSH, transferts de fichiers et sessions en parallèle](#v0271-ssh-et-sessions-en-parallèle) | ⬜ À faire |
+| v0.27.2 | [Réseaux séparés (VLAN), liens groupés, découverte locale](reconciliation-v0300/proposition.md#jalons-réseau-validés) | ⬜ À faire |
+| v0.28.0 | [Annuaires LDAP et Kerberos, SDK croisé](reconciliation-v0300/proposition.md#jalons-réseau-validés) | ⬜ À faire |
+| v0.28.1 | [Web HTTP/1.1 et HTTP/2, WebDAV, cycle de vie des applications](reconciliation-v0300/proposition.md#jalons-réseau-validés) | ⬜ À faire |
+| v0.28.2 | [HTTP/3, 802.1X et VPN](reconciliation-v0300/proposition.md#jalons-réseau-validés) | ⬜ À faire |
+| v0.29.0 | [Partage de fichiers NFS et ACL](#v0290-acl-et-nfs) | ⬜ À faire |
+| v0.29.1 | [Partage de fichiers SMB, disques distants iSCSI](reconciliation-v0300/proposition.md#jalons-réseau-validés) | ⬜ À faire |
+| v0.29.2 | [Supervision, journaux distants, messagerie et MQTT](reconciliation-v0300/proposition.md#jalons-réseau-validés) | ⬜ À faire |
+| v0.30.0 | [Disques internes SATA](#v0300-disques-sata) | ⬜ À faire |
+| v0.30.1 | [Ethernet par USB](#v0301-ethernet-par-usb) | ⬜ À faire |
+| v0.30.2 | [Essais restants sur PC, dont un vrai SSD NVMe](#v0302-essais-restants-sur-pc) | ⬜ À faire |
+| v0.31 | [Version candidate](#v031-version-candidate) | ⬜ À faire |
+| **v0.32.0** | **[Pré-stable : installation sur PC, serveur complet, NovaOS compilé sous NovaOS](#v0320-pré-stable)** | ⬜ À faire |
+| Après la v0.32.0 | [`vi` refait](#éditeur-vi) | ⬜ À faire |
+| Après la v0.32.0 | [Interface graphique, souris USB, egui puis winit](#interface-graphique-et-souris-usb) | ⬜ À faire |
+| Avant la stable | [Wi-Fi et partage de connexion](#wi-fi-et-partage-de-connexion) | ⬜ À faire |
+| Avant la stable | [Chiffrement du SSD et autres travaux de sécurité](#sécurité-avant-la-version-stable) | ⬜ À faire |
+| Avant la stable | [Fiabilité et énergie](#fiabilité-et-énergie) | ⬜ À faire |
+| **Version stable** | **[Après une période d’usage quotidien](#première-version-stable)** | ⬜ À faire |
+| Après la stable | [Python](#python) | ⬜ À faire |
+| Après la stable | [Hyperviseur](#hyperviseur) | ⬜ À faire |
+| Après la stable | [Compatibilité macOS et Windows, à confirmer](#macos-et-windows) | ⬜ À faire |
+| Après la stable | [Bluetooth, veille, son et navigateur](#bluetooth-veille-son-et-navigateur) | ⬜ À faire |
+
+### Premières versions
+
+Toutes livrées, sauf la clôture de la 0.24, en cours.
+
+| Version | Contenu |
+|---|---|
+| v0.1.0 | Premier démarrage UEFI sur x86_64 |
+| v0.2.0 | Clavier |
+| v0.3.0 | Mémoire virtuelle protégée, x86_64 et AArch64 |
+| v0.4.0 | Mémoire dynamique du noyau |
+| v0.5.0 et v0.5.1 | Plusieurs tâches à la fois |
+| v0.6.0 | Programmes isolés du noyau |
+| v0.7.0 | [Appels système natifs](mesures-v0.7.0.md) |
+| v0.8.0 | [Messages entre programmes, avec des droits](mesures-v0.8.0.md) |
+| v0.9.0 | [Service de fichiers NovaFS hors du noyau](novafs-integration-v0.9.0.md) |
+| v0.10.0 | [Lecture et écriture sur disque virtuel](stockage-bloc-v0.10.0.md) |
+| v0.11.0 | [Volumes NovaFS montés dans NovaOS](novafs-integration-v0.11.0.md) |
+| v0.12.0 | [Espace de noms des fichiers](namespace-v0.12.0.md) |
+| v0.13.0 | [Shell et premières commandes](cli-v0.13.0.md) |
+| v0.14.0 | [Dates des fichiers](cli-v0.14.0.md) |
+| v0.15.0 et v0.15.1 | [Installation sur disque dans UTM, shell `nsh`](installer-v0.15.0.md) |
+| v0.16.0 à v0.16.4 | [Éditeur `vi` et scripts `nsh`](vi-v0.16.0.md) |
+| v0.16.5 à v0.16.7 | [Copie par plage, essais des transferts groupés](es-v0.16.5.md) |
+| v0.17.0 | [Plusieurs processeurs](fusion-smp-v0.17.0.md) |
+| v0.18.0 | [Découverte du matériel, pilotes isolés](fusion-materiel-v0.18.0.md) |
+| v0.19.0 | [Pilote NVMe isolé, sous QEMU](nvme-phase3-v0.19.0.md) |
+| v0.20.0 | [SDK Rust et threads](cloture-rust-v0.20.0.md) |
+| v0.21.0 | [Supervision des services, fichiers temporaires privés](cloture-v0.21.0.md) |
+| v0.22.0 | [Configuration et journaux des services](cloture-v0.22.0.md) |
+| v0.23.0 | [Aide et manuel des commandes, premiers pipes](cloture-v0.23.0.md) |
+| v0.24.0 à v0.24.3 | [Comptes, fichiers, chiffrement et tâches : livrés dans les v0.26.5 à v0.26.8](#clôture-de-la-024) |
+| v0.25.0 | [Réseau IPv4 et IPv6, essayé sous QEMU](cloture-v0.25.0.md) |
+| v0.25.1 et v0.25.2 | Protections obligatoires du noyau et démarrage vérifié |
+| v0.25.3 | [Protection de la mémoire contre les cartes (DMA)](protection-dma-permanente.md) |
+
 ## Repères
 
 ### Ordre et numéros des versions

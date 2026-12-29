@@ -129,7 +129,7 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 
 ## Feuille de route
 
-**[Feuille de route complète](novaOS/docs/feuille-de-route.md)** : une section par étape, avec les versions livrées. [Choix techniques](novaOS/docs/choix-techniques.md) · [Release order, in English](novaOS/docs/reconciliation-v0300/jalon-prestable.en.md#release-order)
+**[Feuille de route complète](novaOS/docs/feuille-de-route.md)** : [vue d’ensemble de toutes les versions](novaOS/docs/feuille-de-route.md#vue-densemble), puis une section par étape. [Choix techniques](novaOS/docs/choix-techniques.md) · [Release order, in English](novaOS/docs/reconciliation-v0300/jalon-prestable.en.md#release-order)
 
 ### Ordre du 29 décembre 2026
 
