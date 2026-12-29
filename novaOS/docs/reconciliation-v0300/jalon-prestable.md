@@ -6,7 +6,7 @@
 
 **Décision MOA, 28 novembre 2026. Périmètre fonctionnel gelé.** La version v0.30.0 doit s’installer sur matériel physique et permettre l’exploitation quotidienne d’un serveur complet, le développement natif et la reconstruction de NovaOS depuis NovaOS. Le numéro et la date de la première stable seront décidés après qualification et retour d’usage quotidien de la pré-stable. Les numéros publiés et les preuves antérieures gardent leur portée. [English](jalon-prestable.en.md) · [Feuille de route](proposition.md) · [Registre des décisions](decisions.md)
 
-Depuis le 18 décembre 2026, ce jalon porte le numéro v0.32.0. Son contenu ne change pas, sauf le Wi-Fi et le partage de connexion, déplacés après lui le 29 décembre 2026. [Ordre des versions](../../../README.md#feuille-de-route)
+Depuis le 18 décembre 2026, ce jalon porte le numéro v0.32.0. Son contenu ne change pas, sauf le Wi-Fi et le partage de connexion, déplacés après lui le 29 décembre 2026. [Ordre des versions](../feuille-de-route.md)
 
 Le [point après T6](priorites-apres-t6.md) précise ce qui est livré et propose le prochain travail sur Ethernet v1. Les critères de sortie ci-dessous restent applicables dans leur ensemble.
 
@@ -24,7 +24,7 @@ Le chemin d’auto-compilation dépend des contrats et de l’outillage. L’ins
 
 ## Gel, risques et dette
 
-Les fonctionnalités nouvelles entrent par défaut dans le carnet **post-stable**, après la future première stable. Les reports déjà décidés gardent leur calendrier propre. En particulier, les compatibilités POSIX/Linux étendues, Darwin et Win32 étaient programmées progressivement **après v0.30.0**. Le 27 décembre 2026, Théo a abandonné la compatibilité Linux directe au profit de l’hyperviseur ; celle de Darwin et Win32 reste à confirmer. [Ordre en vigueur](../../../README.md#feuille-de-route). L’élargissement documentaire du catalogue peut avancer indépendamment. Toute demande de modification du gel identifie le besoin déjà couvert ou la nouveauté, le coût, les dépendances, les preuves affectées et la décision MOA. Les corrections et qualifications nécessaires à une exigence gelée restent sur le chemin de cette exigence.
+Les fonctionnalités nouvelles entrent par défaut dans le carnet **post-stable**, après la future première stable. Les reports déjà décidés gardent leur calendrier propre. En particulier, les compatibilités POSIX/Linux étendues, Darwin et Win32 étaient programmées progressivement **après v0.30.0**. Le 27 décembre 2026, Théo a abandonné la compatibilité Linux directe au profit de l’hyperviseur ; celle de Darwin et Win32 reste à confirmer. [Ordre en vigueur](../feuille-de-route.md). L’élargissement documentaire du catalogue peut avancer indépendamment. Toute demande de modification du gel identifie le besoin déjà couvert ou la nouveauté, le coût, les dépendances, les preuves affectées et la décision MOA. Les corrections et qualifications nécessaires à une exigence gelée restent sur le chemin de cette exigence.
 
 | ID et nature | Responsable de suivi | Signal et impact | Réduction et preuve de clôture | État |
 |---|---|---|---|---|

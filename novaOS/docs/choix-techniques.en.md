@@ -25,11 +25,15 @@ A decided choice approves neither a PC trial nor a release.
 - **System reserve.** A share stays free for logging in and stopping a program, even when an account has reached its quota.
 - **Clean refusal.** Beyond the quota, the program receives an error and NovaOS carries on.
 
-**Why quotas rather than no limit?** Every thread and channel takes memory. Without a quota, a single faulty or malicious program could fill the memory and prevent anyone from stopping it.
+### Why quotas
 
-**Why no fixed total?** With a total of 1,024, three or four large programs would be enough to fill it.
+Why quotas rather than no limit? Every thread and channel takes memory. Without a quota, a single faulty or malicious program could fill the memory and prevent anyone from stopping it.
 
-**To be measured:**
+### Why no fixed total
+
+With a total of 1,024, three or four large programs would be enough to fill it.
+
+### Measurements to make
 
 - memory taken by each thread and channel;
 - speed with 1,024 open channels;
@@ -51,9 +55,11 @@ Estimated needs, not measured: 4 to 8 threads for NovaWM, 200 to 500 threads for
 | 6 | Sender identity | v0.27.1 | Know which session makes a request |
 | 7 | Launch with chosen rights | v0.28 or v0.29 | Launch an installed program, outside the catalogue |
 
-**Why before v0.32.0?** The pre-stable freezes the kernel’s public contracts. Changing the shape of rights or waits afterwards would force programs already compiled to be rebuilt. NovaWM will build on these APIs, but the graphical interface stays after v0.32.0.
+### Why before v0.32.0
 
-**Proposed security rules:**
+The pre-stable freezes the kernel’s public contracts. Changing the shape of rights or waits afterwards would force programs already compiled to be rebuilt. NovaWM will build on these APIs, but the graphical interface stays after v0.32.0.
+
+### Proposed security rules
 
 - **Shared memory.** Random addresses, strict rights, never executable, size frozen once granted, counted in the quota, erased before reuse.
 - **Threads and floating point.** Registers saved, then cleared between programs.
@@ -62,7 +68,9 @@ Estimated needs, not measured: 4 to 8 threads for NovaWM, 200 to 500 threads for
 - **Sender identity.** The kernel attaches it to the message. The sender cannot choose it.
 - **Launch.** No right inherited by default. The system call filter is set before the first instruction.
 
-**Proposed ABI precautions:** reserve a range of system call numbers for display, give each right a type in one shared table, and keep press, release, device and time in the input format.
+### Proposed ABI precautions
+
+Reserve a range of system call numbers for display, give each right a type in one shared table, and keep press, release, device and time in the input format.
 
 ## Graphical interface
 
@@ -78,7 +86,9 @@ The graphical interface comes after v0.32.0.
 
 NovaOS will offer ordinary applications no global keyboard listening, no synthetic keystrokes sent to another application and no reading of the whole screen. Accessibility tools will have a separate right.
 
-**Contract between NovaWM and applications:**
+### Contract between NovaWM and applications
+
+**Proposed.**
 
 - validate dimensions received by message, bound every read and trust nothing written in the shared area;
 - use random tokens for user gestures;
@@ -115,16 +125,37 @@ The screen prepared at boot does not signal the end of a frame. A timer will the
 
 ## Other decided choices
 
-| Choice | Reason |
-|---|---|
-| SSH ships with several parallel sessions | Work remotely without closing the local session |
-| Backup of accounts and files before networking | Protect data before adding features. It stays encrypted and does not reopen a withdrawn access |
-| Fuzzing of USB, networking and files | These parts receive data from strangers. Criterion: 24 hours in a row without a defect for each part |
-| ACLs before NFS | File sharing needs finer rights than `chmod` |
-| Wi-Fi and tethering between the pre-stable and the first stable release | Needed for daily use, without delaying v0.32.0 |
-| Processor power managed by the kernel alone | Programs neither set nor read the frequency |
-| No direct Linux compatibility | Linux applications will run in the hypervisor, after the first stable release |
-| Command options in English | One form for every command, such as `fido --add` |
+### SSH and parallel sessions
+
+**SSH ships with several parallel sessions.** Work remotely without closing the local session.
+
+### Backup before networking
+
+**Backup of accounts and files before networking.** Protect data before adding features. It stays encrypted and does not reopen a withdrawn access.
+
+### Fuzzing
+
+**Fuzzing of USB, networking and files.** These parts receive data from strangers. Criterion: 24 hours in a row without a defect for each part.
+
+### ACLs before NFS
+
+**ACLs before NFS.** File sharing needs finer rights than `chmod`.
+
+### Wi-Fi and tethering
+
+**Wi-Fi and tethering between the pre-stable and the first stable release.** Needed for daily use, without delaying v0.32.0.
+
+### Processor power
+
+**Processor power managed by the kernel alone.** Programs neither set nor read the frequency.
+
+### Linux applications
+
+**No direct Linux compatibility.** Linux applications will run in the hypervisor, after the first stable release.
+
+### Command options
+
+**Command options in English.** One form for every command, such as `fido --add`.
 
 ## Open points
 

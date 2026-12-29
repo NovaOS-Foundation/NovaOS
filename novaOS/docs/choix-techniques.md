@@ -1,6 +1,6 @@
 # Choix techniques de NovaOS
 
-[English](choix-techniques.en.md) · [Feuille de route](../../README.md#feuille-de-route) · [Registre des décisions](reconciliation-v0300/decisions.md)
+[English](choix-techniques.en.md) · [Feuille de route](feuille-de-route.md) · [Registre des décisions](reconciliation-v0300/decisions.md)
 
 État au 29 décembre 2026. Cette page garde les choix qui guident les prochaines versions, avec leurs raisons. Elle décrit un travail à faire, pas des fonctions livrées.
 
@@ -25,11 +25,15 @@ Un choix décidé ne vaut accord ni pour un essai sur PC ni pour une publication
 - **Réserve du système.** Une part reste libre pour se connecter et arrêter un programme, même quand un compte a atteint son quota.
 - **Refus propre.** Au-delà du quota, le programme reçoit une erreur et NovaOS continue.
 
-**Pourquoi des quotas plutôt qu’aucune limite ?** Chaque thread et chaque canal prend de la mémoire. Sans quota, un seul programme défectueux ou malveillant pourrait remplir la mémoire et empêcher de l’arrêter.
+### Pourquoi des quotas
 
-**Pourquoi un total sans nombre fixe ?** Avec un total de 1 024, trois ou quatre gros programmes suffiraient à le remplir.
+Pourquoi des quotas plutôt qu’aucune limite ? Chaque thread et chaque canal prend de la mémoire. Sans quota, un seul programme défectueux ou malveillant pourrait remplir la mémoire et empêcher de l’arrêter.
 
-**À mesurer :**
+### Pourquoi un total sans nombre fixe
+
+Avec un total de 1 024, trois ou quatre gros programmes suffiraient à le remplir.
+
+### Mesures à faire
 
 - mémoire prise par thread et par canal ;
 - vitesse avec 1 024 canaux ouverts ;
@@ -51,9 +55,11 @@ Besoins estimés, sans mesure : 4 à 8 threads pour NovaWM, 200 à 500 threads p
 | 6 | Identité de l’émetteur | v0.27.1 | Savoir quelle session fait une demande |
 | 7 | Lancement avec des droits choisis | v0.28 ou v0.29 | Lancer un programme installé, hors catalogue |
 
-**Pourquoi avant la v0.32.0 ?** La pré-stable fixe les contrats publics du noyau. Changer ensuite la forme des droits ou des attentes obligerait à refaire les programmes déjà compilés. NovaWM s’appuiera sur ces API, mais l’interface graphique reste après la v0.32.0.
+### Pourquoi avant la v0.32.0
 
-**Règles de sécurité proposées :**
+La pré-stable fixe les contrats publics du noyau. Changer ensuite la forme des droits ou des attentes obligerait à refaire les programmes déjà compilés. NovaWM s’appuiera sur ces API, mais l’interface graphique reste après la v0.32.0.
+
+### Règles de sécurité proposées
 
 - **Mémoire partagée.** Adresses aléatoires, droits stricts, jamais exécutable, taille figée après le don, comptée dans le quota, effacée avant réemploi.
 - **Threads et virgule flottante.** Registres sauvegardés, puis effacés entre programmes.
@@ -62,7 +68,9 @@ Besoins estimés, sans mesure : 4 à 8 threads pour NovaWM, 200 à 500 threads p
 - **Identité de l’émetteur.** Le noyau la joint au message. L’émetteur ne peut pas la choisir.
 - **Lancement.** Aucun droit hérité par défaut. Le filtre des appels est posé avant la première instruction.
 
-**Précautions proposées pour l’ABI :** réserver une plage de numéros d’appel à l’affichage, donner un type à chaque droit dans une table commune, et garder appui, relâchement, appareil et heure dans le format des entrées.
+### Précautions proposées pour l’ABI
+
+Réserver une plage de numéros d’appel à l’affichage, donner un type à chaque droit dans une table commune, et garder appui, relâchement, appareil et heure dans le format des entrées.
 
 ## Interface graphique
 
@@ -78,7 +86,9 @@ L’interface graphique vient après la v0.32.0.
 
 NovaOS n’offrira aux applications ordinaires ni écoute globale du clavier, ni fabrication de frappes vers une autre application, ni lecture de l’écran entier. Les outils d’accessibilité auront un droit à part.
 
-**Contrat entre NovaWM et les applications :**
+### Contrat entre NovaWM et les applications
+
+**Proposé.**
 
 - valider les dimensions reçues par message, borner chaque lecture et ne rien croire de ce qui est écrit dans la zone partagée ;
 - employer des jetons aléatoires pour les gestes de l’utilisateur ;
@@ -115,16 +125,37 @@ L’écran préparé au démarrage ne signale pas la fin d’une image. Une minu
 
 ## Autres choix décidés
 
-| Choix | Raison |
-|---|---|
-| SSH livré avec plusieurs sessions en parallèle | Travailler à distance sans fermer la session locale |
-| Sauvegarde des comptes et des fichiers avant le réseau | Protéger les données avant d’ajouter des fonctions. Elle reste chiffrée et ne rouvre pas un accès retiré |
-| Fuzzing de l’USB, du réseau et des fichiers | Ces parties reçoivent des données d’inconnus. Critère : 24 heures d’affilée sans défaut par partie |
-| ACL avant NFS | Le partage de fichiers a besoin de droits plus fins que `chmod` |
-| Wi-Fi et partage de connexion entre la pré-stable et la première version stable | Requis pour l’usage quotidien, sans retarder la v0.32.0 |
-| Énergie du processeur gérée par le noyau seul | Les programmes ne règlent pas la fréquence et ne la lisent pas |
-| Pas de compatibilité Linux directe | Les applications Linux tourneront dans l’hyperviseur, après la première version stable |
-| Options des commandes en anglais | Une seule forme pour toutes les commandes, comme `fido --add` |
+### SSH et sessions en parallèle
+
+**SSH livré avec plusieurs sessions en parallèle.** Travailler à distance sans fermer la session locale.
+
+### Sauvegarde avant le réseau
+
+**Sauvegarde des comptes et des fichiers avant le réseau.** Protéger les données avant d’ajouter des fonctions. Elle reste chiffrée et ne rouvre pas un accès retiré.
+
+### Fuzzing
+
+**Fuzzing de l’USB, du réseau et des fichiers.** Ces parties reçoivent des données d’inconnus. Critère : 24 heures d’affilée sans défaut par partie.
+
+### ACL avant NFS
+
+**ACL avant NFS.** Le partage de fichiers a besoin de droits plus fins que `chmod`.
+
+### Wi-Fi et partage de connexion
+
+**Wi-Fi et partage de connexion entre la pré-stable et la première version stable.** Requis pour l’usage quotidien, sans retarder la v0.32.0.
+
+### Énergie du processeur
+
+**Énergie du processeur gérée par le noyau seul.** Les programmes ne règlent pas la fréquence et ne la lisent pas.
+
+### Applications Linux
+
+**Pas de compatibilité Linux directe.** Les applications Linux tourneront dans l’hyperviseur, après la première version stable.
+
+### Options des commandes
+
+**Options des commandes en anglais.** Une seule forme pour toutes les commandes, comme `fido --add`.
 
 ## Points ouverts
 
