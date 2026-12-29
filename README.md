@@ -145,7 +145,7 @@ Les images de développement se construisent depuis le workspace assemblé. [Nov
 | v0.26.9 | Connexion renforcée : clé FIDO2, codes à 6 chiffres, carte à puce PIV | Demandes du 27 décembre 2026. Un administrateur peut exiger une méthode. Retirer la clé verrouille l’écran. Essai concluant sur le Dynabook et le MSI le 28 décembre 2026. |
 | v0.26.10 | Écran de connexion, ports USB bloqués, verrouillage automatique | Demandes du 27 décembre 2026. Plus de session sans compte. Blocage par compte ou pour tout le serveur. Attente après des mots de passe faux gardée à l’arrêt. |
 | v0.26.11 | Une interruption par carte sur chaque unité VT-d | Préalable au réseau. Essai concluant sur le Dynabook et le MSI le 29 décembre 2026. |
-| Avant la v0.27.0 | Clôture de la 0.24, puis durcissement et sauvegarde | [Ordre du 29 décembre 2026](#ordre-du-29-décembre-2026). Numéros attribués au lancement. |
+| Avant la v0.27.0 | Clôture de la 0.24, durcissement, sauvegarde, puis quotas, mémoire partagée et threads | [Ordre du 29 décembre 2026](#ordre-du-29-décembre-2026). Numéros attribués au lancement. |
 | v0.27.0 à v0.29.2 | Lots réseau, SDK, applications et distribution, ex-v0.26.0 à v0.28.2 | Contenu et ordre inchangés, avec les ajouts du [29 décembre 2026](#ordre-du-29-décembre-2026). Reprend aussi les essais Ethernet sur PC reportés à la [clôture de la 0.25](novaOS/docs/cloture-v0.25.0.md#reporté-à-la-v027). |
 | v0.30.0 | AHCI/SATA, lecture puis écriture, avec NovaFS | Relais AHCI de v0.25.0. Qualification QEMU. |
 | v0.30.1 | Ethernet USB, CDC-ECM/NCM puis AX88179 | Socle réseau de v0.25.0, v0.26.0 et la pile réseau commune. |
@@ -160,14 +160,14 @@ Ordre accepté par Théo, un seul chantier à la fois et sans date. Il ne vaut a
 | Quand | Travail ajouté |
 |---|---|
 | Maintenant | Clore la 0.24 : essais généraux rejoués sur la v0.26.11, essais de pannes de stockage, corrections, dossier de clôture. En cours. |
-| Avant la v0.27.0 | Fuzzing de l’USB. Adresses mémoire aléatoires pour les programmes. Sauvegarde et restauration des comptes et des fichiers avec leurs droits. Comptes conservés d’une version à l’autre. |
+| Avant la v0.27.0 | Fuzzing de l’USB. Aléa des adresses mémoire des programmes complété. Sauvegarde et restauration des comptes et des fichiers avec leurs droits. Comptes conservés d’une version à l’autre. Puis trois API, dans cet ordre, avec une version et un essai sur PC chacune : limites et quotas, mémoire partagée, threads et virgule flottante. |
 | v0.27.0 | Fuzzing du réseau pendant sa construction. Carte réseau et USB essayés ensemble. API d’horloge et d’attente groupée. |
-| v0.27.1 | Plusieurs sessions en parallèle, livrées avec SSH. Garde des clés par NovaKeyStore. API d’identité de l’émetteur et de quotas. |
+| v0.27.1 | Plusieurs sessions en parallèle, livrées avec SSH. Garde des clés par NovaKeyStore. API d’identité de l’émetteur. |
 | v0.28 ou v0.29 | API de lancement d’un programme avec des droits choisis. |
 | v0.29.0 | ACL, avant le partage de fichiers NFS. |
-| Avant la v0.32.0 | Comptes, fichiers chiffrés et tâches planifiées sur AArch64. Quota par compte. Essais en secteurs de 4 096 octets. API de mémoire partagée, de virgule flottante et de threads. |
+| Avant la v0.32.0 | Comptes, fichiers chiffrés et tâches planifiées sur AArch64. Quota de place sur le disque par compte. Essais en secteurs de 4 096 octets. |
 
-Les sept API ci-dessus sont générales. L’interface graphique s’appuiera dessus et reste après la v0.32.0.
+Les sept API ci-dessus sont générales. L’interface graphique s’appuiera dessus et reste après la v0.32.0. **Raisons, quotas de départ et règles de sécurité :** [choix techniques](novaOS/docs/choix-techniques.md) · [English](novaOS/docs/choix-techniques.en.md).
 
 ### Après la pré-stable
 

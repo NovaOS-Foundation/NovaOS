@@ -32,14 +32,14 @@ Accepted by Théo, one work item at a time and with no dates. It approves neithe
 | When | Added work |
 |---|---|
 | Now | Close 0.24: rerun the general tests on v0.26.11, exercise storage failures, fix defects, write the closure record. In progress. |
-| Before v0.27.0 | USB fuzzing. Randomised memory addresses for programs. Backup and restore of accounts and files with their rights. Accounts kept from one release to the next. |
+| Before v0.27.0 | USB fuzzing. Complete the randomisation of program memory addresses. Backup and restore of accounts and files with their rights. Accounts kept from one release to the next. Then three APIs, in this order, each with its own release and PC trial: limits and quotas, shared memory, threads and floating point. |
 | v0.27.0 | Network fuzzing while the stack is built. Network card and USB exercised together. Clock and grouped wait APIs. |
-| v0.27.1 | Several parallel sessions, shipped with SSH. Key custody by NovaKeyStore. Sender identity and quota APIs. |
+| v0.27.1 | Several parallel sessions, shipped with SSH. Key custody by NovaKeyStore. Sender identity API. |
 | v0.28 or v0.29 | API to launch a program with chosen rights. |
 | v0.29.0 | ACLs, ahead of NFS file sharing. |
-| Before v0.32.0 | Accounts, encrypted files and scheduled tasks on AArch64. Per-account quota. Tests with 4,096-byte sectors. Shared memory, and floating point and threads APIs. |
+| Before v0.32.0 | Accounts, encrypted files and scheduled tasks on AArch64. Per-account disk space quota. Tests with 4,096-byte sectors. |
 
-These seven APIs are general purpose. The graphical interface will build on them and stays after v0.32.0.
+These seven APIs are general purpose. The graphical interface will build on them and stays after v0.32.0. [Technical choices, starting quotas and security rules](../choix-techniques.en.md).
 
 **Required between the pre-stable and the first stable release, exact place to be set:** Wi-Fi and iPhone and Android tethering, full SSD encryption, processor microcode, tracking of known vulnerabilities, file and disk fuzzing, an outside expert review, disk health, long runs with power cuts, and power management.
 
